@@ -2,7 +2,7 @@
 
 ## 1. Préalables
 
-- [ ] 1.1 Relire proposal, design et les trois deltas.
+- [x] 1.1 Relire proposal, design et les trois deltas.
 
 ## 2. Rang de compétition (`NetRanking`, design D2)
 
