@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { ScoreLegend, ScoreMark } from '@/components/scores/score-mark';
+import { formatDayMonth } from '@/lib/format';
 import { scorecardNames } from '@/lib/scorecard-names';
 import { cn } from '@/lib/utils';
 
@@ -11,6 +12,8 @@ export type SavedCard = {
         name: string;
         colorSlot: number;
         strokes: number[];
+        /** Date of the round, given by a virtual match only: « 18 nov. » under the name. */
+        playedOn?: string;
     }[];
 };
 
@@ -25,6 +28,10 @@ const nine = (values: number[], from: number) => values.slice(from, from + 9);
  * joueurs ») ; au-delà, la carte défile dans son cadre (DO47).
  */
 const SCORE_CELL = 'w-[52px] min-w-11 max-w-[52px] p-0 text-center';
+
+/** The full name of a column, with the date of the round when it is shown. */
+const columnName = ({ name, playedOn }: SavedCard['lines'][number]) =>
+    playedOn === undefined ? name : `${name}, ${formatDayMonth(playedOn)}`;
 
 /** Rangée de sous-total : 40 px, fond `surface-1`, coins de 8 px. */
 function SubtotalRow({ label, totals }: { label: string; totals: number[] }) {
@@ -61,9 +68,10 @@ function SubtotalRow({ label, totals }: { label: string; totals: number[] }) {
  * 18. L'en-tête donne les cinq premières lettres de chaque nom, ou « JEA…F » et
  * « JEA…P » quand elles sont les mêmes (« Noms distincts sur la carte ») : la
  * colonne est alors annoncée par le nom complet. Un en-tête trop large pour sa
- * colonne est coupé par « … ». À 320 px avec quatre joueurs, les colonnes de
- * score gardent 44 px et la carte défile dans son cadre (DO47). La légende suit
- * la carte.
+ * colonne est coupé par « … ». Sous le nom, la date courte du round quand une
+ * partie virtuelle la donne (« 18 nov. »). À 320 px avec quatre joueurs, les
+ * colonnes de score gardent 44 px et la carte défile dans son cadre (DO47). La
+ * légende suit la carte.
  */
 export function RoundScorecard({ card }: { card: SavedCard }) {
     const pars = card.holes.map((hole) => hole.par);
@@ -100,7 +108,7 @@ export function RoundScorecard({ card }: { card: SavedCard }) {
                                     scope="col"
                                     aria-label={
                                         headers[i].includes('…')
-                                            ? line.name
+                                            ? columnName(line)
                                             : undefined
                                     }
                                     className={cn(
@@ -108,7 +116,18 @@ export function RoundScorecard({ card }: { card: SavedCard }) {
                                         'truncate-x border-b border-rule pb-2.5 font-medium',
                                     )}
                                 >
-                                    {headers[i]}
+                                    {line.playedOn === undefined ? (
+                                        headers[i]
+                                    ) : (
+                                        <>
+                                            <span className="block truncate-x">
+                                                {headers[i]}
+                                            </span>
+                                            <span className="mt-1 block font-mono text-meta-12 whitespace-nowrap normal-case">
+                                                {formatDayMonth(line.playedOn)}
+                                            </span>
+                                        </>
+                                    )}
                                 </th>
                             ))}
                         </tr>
