@@ -1,6 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
 import { Fragment } from 'react';
-import { create, show } from '@/actions/App/Http/Controllers/RoundController';
+import {
+    compare,
+    create,
+    show,
+} from '@/actions/App/Http/Controllers/RoundController';
 import { PageTopRow } from '@/components/page-top-row';
 import { PlayerSwatch } from '@/components/player-swatch';
 import { formatPlayedOn, NO_VALUE, playedOnParts } from '@/lib/format';
@@ -25,7 +29,9 @@ export type RoundListItem = {
  * ligne par round en trois colonnes, date, parcours et bruts, « 1ER NET ». La
  * troisième fait 100 px au plus : un nom trop long s'y coupe par « … », des ex
  * æquo passent à la ligne entre deux noms (« Noms longs sur la page Rounds »).
- * `pb-0.5 -mb-0.5` garde la cédille de « François » dans un nom coupé.
+ * `pb-0.5 -mb-0.5` garde la cédille de « François » dans un nom coupé. À droite
+ * du titre, « Comparer » ouvre la partie virtuelle (spec `virtual-match`) et
+ * « Saisie manuelle » l'éditeur.
  */
 export default function RoundsIndex({ rounds }: { rounds: RoundListItem[] }) {
     return (
@@ -36,9 +42,14 @@ export default function RoundsIndex({ rounds }: { rounds: RoundListItem[] }) {
             />
             <div className="flex items-end justify-between gap-3">
                 <h1 className="text-title">Rounds</h1>
-                <Link href={create()} className={TITLE_LINK}>
-                    Saisie manuelle
-                </Link>
+                <div className="flex gap-4">
+                    <Link href={compare()} className={TITLE_LINK}>
+                        Comparer
+                    </Link>
+                    <Link href={create()} className={TITLE_LINK}>
+                        Saisie manuelle
+                    </Link>
+                </div>
             </div>
             <div className="mt-3 border-t border-rule" />
             {rounds.length === 0 ? (
