@@ -6,6 +6,9 @@ All notable changes to this application, version by version. The format follows 
 
 ### Added
 
+- Virtual match page (`/rounds/compare`): pick player rounds of one course and tees played on different days and see who would have won on net, without saving anything.
+- Round page: suggests players who played the same course and tees within 7 days, with a link to the virtual match.
+- Demo data: a solo round and a two-player round the next day on PAYNES VALLEY / Blue.
 - Courses page: search by name, tees or place, without accents nor capitals, in the browser at each key; the number of courses found is announced.
 - Courses page: the confirmed courses sort by « Difficulté » (default), « Récents », with the date of the latest round, or « Nom ».
 - Courses page: the confirmed courses come ten per page, with « 1–10 sur 25 » between two arrows; the page follows the open course when its rank changes.
@@ -18,6 +21,7 @@ All notable changes to this application, version by version. The format follows 
 
 ### Changed
 
+- Rounds page: a « Comparer » link next to « Saisie manuelle ».
 - Courses page: one folding row per course instead of a block, in two groups, « À régler » in amber then « Confirmés », under the average slope of the group. A row shows the slope, a bar from 55 to 155 with a mark at 113, the rating, the par and the number of rounds; its SGT course, proposal, fields and links open in place, one row at a time. The « · CONFIRMÉ » pill is gone.
 - Courses page: one write at a time. While a rating is saved, removed or confirmed, or a lookup relaunched, the other rows open and fill but send nothing until the answer, so that a refusal is no longer lost; a refused row stays open with what was typed.
 - A change taken through `make pipeline` gives one pull request, from proposal to archive; a change made by hand keeps two (agent guidelines, `ROADMAP.md`, ADR 0017).
