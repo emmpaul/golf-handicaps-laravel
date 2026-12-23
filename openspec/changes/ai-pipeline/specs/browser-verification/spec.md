@@ -1,0 +1,77 @@
+# Spec Delta
+
+## Purpose
+
+Donner à un agent qui ne connaît pas l'application un moyen scripté de la lancer, de la piloter comme un joueur et de garder la preuve de ce qu'il a vu, sans versionner de test navigateur.
+
+## ADDED Requirements
+
+### Requirement: Mode d'emploi de vérification
+Le dépôt SHALL fournir aux agents un mode d'emploi qui couvre le lancement, le diagnostic, le pilotage, les preuves et le nettoyage, avec des commandes exactes. Suivi depuis une base vide, il MUST mener à une application utilisable avec le jeu de démonstration.
+
+#### Scenario: Agent qui découvre l'application
+- **WHEN** un agent sans autre contexte suit le mode d'emploi du début à la fin
+- **THEN** il ouvre une session par le code partagé, prouve une fonctionnalité de la carte et rend le poste propre
+
+#### Scenario: Instance déjà utilisée
+- **WHEN** un autre agent pilote déjà l'application sur ce poste
+- **THEN** le mode d'emploi demande de s'arrêter, parce que deux instances ne peuvent pas tourner côte à côte
+
+### Requirement: Diagnostic en lecture seule
+Une commande de diagnostic SHALL dire si l'instance mérite d'être pilotée : application qui répond, version servie égale à `version.txt`, assets compilés, code d'accès réglé, navigateur joignable. Elle MUST nommer chaque point en échec, sortir en code non nul s'il y en a un, et ne rien modifier.
+
+#### Scenario: Tout est prêt
+- **WHEN** l'application et le navigateur répondent
+- **THEN** chaque point est marqué réussi et la commande sort en code 0
+
+#### Scenario: Navigateur arrêté
+- **WHEN** aucun navigateur n'écoute sur le port de débogage
+- **THEN** la commande sort en code non nul, nomme le navigateur et indique `make browser`
+
+### Requirement: Pilotage par les repères visibles
+Les commandes de pilotage SHALL désigner un élément par son rôle et son nom accessibles, ou par son libellé, et passer par le vrai parcours de l'utilisateur. Un repère introuvable ou ambigu MUST faire échouer la commande.
+
+#### Scenario: Toucher un lien
+- **WHEN** on demande de toucher le lien nommé « Rounds » de la barre d'onglets
+- **THEN** la page des rounds s'ouvre, et la commande affiche son adresse et ses repères accessibles
+
+#### Scenario: Repère introuvable
+- **WHEN** aucun bouton ne porte le nom demandé
+- **THEN** la commande sort en code non nul en citant ce nom, sans rien toucher d'autre
+
+### Requirement: Code d'accès jamais affiché
+L'ouverture de session SHALL lire le code d'accès dans la configuration locale. Le code MUST NOT apparaître dans la sortie, une capture, un journal ou les arguments d'une commande.
+
+#### Scenario: Ouverture de session
+- **WHEN** l'agent lance la commande qui ouvre la session
+- **THEN** l'accueil s'affiche, et la sortie ne contient pas la valeur de `APP_PASSCODE`
+
+### Requirement: Preuves conservées
+Une preuve SHALL montrer l'action et l'état qui en résulte, et joindre les erreurs de console de chaque étape. Les captures et relevés vont sous `reports/captures/<changement>/` et MUST survivre au nettoyage.
+
+#### Scenario: Erreur de console
+- **WHEN** une page lève une erreur JavaScript pendant une étape
+- **THEN** la commande affiche cette erreur avec l'adresse de la page
+
+#### Scenario: Après le nettoyage
+- **WHEN** l'agent a nettoyé le poste
+- **THEN** les captures existent encore et le navigateur lancé pour la vérification est arrêté
+
+### Requirement: Nettoyage limité à ce qui a été lancé
+Le nettoyage SHALL arrêter seulement ce que la vérification a lancé, et rendre les données locales mises à l'abri. Il MUST NOT arrêter le navigateur personnel de l'utilisateur.
+
+#### Scenario: Navigateur personnel ouvert
+- **GIVEN** l'utilisateur a son propre Chrome ouvert
+- **WHEN** l'agent nettoie
+- **THEN** ce Chrome reste ouvert et celui de la vérification est arrêté
+
+### Requirement: Carte des fonctionnalités
+Le dépôt SHALL tenir une carte des fonctionnalités, un fichier chacune, qui dit du point de vue de l'utilisateur ce qu'elle est, comment l'atteindre, comment la piloter et quel état la prouve. Chaque page de l'application MUST figurer dans la carte ; un test échoue sinon.
+
+#### Scenario: Page ajoutée sans la carte
+- **WHEN** un changement ajoute la page `/rounds/compare` sans la mettre dans la carte
+- **THEN** `make test-backend` échoue en nommant `/rounds/compare`
+
+#### Scenario: Donnée absente du jeu de démonstration
+- **WHEN** un parcours demande une donnée que le jeu de démonstration n'a pas
+- **THEN** la carte le note comme un échec connu avec sa raison, sans alléger le parcours
