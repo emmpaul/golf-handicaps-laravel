@@ -105,7 +105,7 @@ function PendingImportsRow() {
     return (
         <Link
             href={importIndex()}
-            className="-mt-2.5 mb-[22px] flex min-h-11 items-center gap-2.5 text-link text-accent"
+            className="-mt-2.5 mb-[22px] flex min-h-11 items-center gap-2.5 text-link text-accent transition-opacity duration-(--dur-press) active:opacity-60"
         >
             <span className="rounded-pill bg-accent/15 px-2 py-[5px] font-mono text-section font-semibold tracking-normal">
                 {pendingImports}

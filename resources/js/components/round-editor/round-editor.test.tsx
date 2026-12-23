@@ -70,6 +70,8 @@ import { holeCells } from '@/tests/grid-cells';
 //   par TOT 67;
 // - « Ajouter une ligne » shown at 4 lines, « Retirer la ligne 1 » at 1 line →
 //   the two line count tests go red;
+// - the press class or `transition-[scale]` dropped from « Ajouter une ligne »
+//   → its press test goes red;
 // - « Création du joueur » without « … » → the pending creation test goes red;
 // - the known course resetting the lines → the course test loses the « 5 »;
 // - the added line put first (`[newLine(), ...state.lines]`) → line 3 is
@@ -354,6 +356,20 @@ describe('RoundEditor, lines of players', () => {
         expect(
             screen.queryByRole('button', { name: 'Ajouter une ligne' }),
         ).toBeNull();
+    });
+
+    // Spec visual-theme « Appui sur les boutons », « Bouton en pointillé de
+    // l'éditeur ».
+    it('presses « Ajouter une ligne » to 0,98 in 150 ms', () => {
+        render(editor());
+
+        expect(
+            screen.getByRole('button', { name: 'Ajouter une ligne' }),
+        ).toHaveClass(
+            'active:not-disabled:not-aria-disabled:scale-[0.98]',
+            'transition-[scale]',
+            'duration-(--dur-press)',
+        );
     });
 
     it('adds a forgotten third line, associated to Sean with its 18 scores', async () => {

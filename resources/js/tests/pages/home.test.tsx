@@ -20,6 +20,8 @@ import { expectPrefetchedOnTouchAndHover } from '@/tests/list-link-prefetch';
 // - « imports » written in the singular for 2 → the two imports test goes red;
 // - the imports row leading to the correction screen instead of /import → the
 //   imports tests go red;
+// - `active:opacity-60` dropped from the imports row → the imports row press
+//   test goes red;
 // - the imports row shown at 0 → the « no row » test goes red;
 // - the trend shown at the first round (`deltaT ?? 0`, « = STABLE ») → the
 //   state lines test reads « = STABLE · PROVISOIRE » on Sean and goes red;
@@ -330,6 +332,22 @@ describe('Home page', () => {
         expect(row.textContent).toBe('2imports à vérifier→');
         expect(row).toHaveClass('text-accent');
         expect(row).toHaveClass('min-h-11');
+    });
+
+    // Spec visual-theme « Appui sur les boutons », « Rangée des imports à
+    // vérifier »: the row dims like the other list rows.
+    it('dims the imports row to 0,6 while pressed', () => {
+        page.props = { pendingImports: 2 };
+
+        render(<Home players={players} latestRound={latestRound} />);
+
+        expect(
+            screen.getByRole('link', { name: /imports à vérifier/ }),
+        ).toHaveClass(
+            'active:opacity-60',
+            'transition-opacity',
+            'duration-(--dur-press)',
+        );
     });
 
     it('writes « 1 » « import à vérifier » in the singular', () => {

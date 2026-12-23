@@ -16,6 +16,10 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 // `border-rule` → the input and select tests go red; contour of a field in
 // error at `signal` (the former `aria-invalid:border-signal`) instead of the
 // amber of the grid cells and the date (DO25) → the error tests go red.
+// Mutations of the press (spec visual-theme « Appui sur les boutons », design
+// D4): the press class dropped from the base of `buttonVariants`, or
+// `not-aria-disabled` dropped from it → the default and `sm` press test goes
+// red; the `icon` size left at 0,98 → the icon press test goes red.
 
 function classesOf(element: Element): string[] {
     return element.className.split(/\s+/);
@@ -59,6 +63,35 @@ describe('buttons', () => {
         expect(screen.getByRole('button', { name: 'Supprimer' })).toHaveClass(
             'bg-signal',
             'text-on-signal',
+        );
+    });
+
+    it('presses the default and the `sm` buttons to 0,98, unless disabled', () => {
+        render(
+            <>
+                <Button>Ajouter</Button>
+                <Button size="sm">Vérifier</Button>
+            </>,
+        );
+
+        expect(screen.getByRole('button', { name: 'Ajouter' })).toHaveClass(
+            'active:not-disabled:not-aria-disabled:scale-[0.98]',
+        );
+        expect(screen.getByRole('button', { name: 'Vérifier' })).toHaveClass(
+            'active:not-disabled:not-aria-disabled:scale-[0.98]',
+        );
+    });
+
+    it('presses an icon button to 0,92 instead of 0,98', () => {
+        render(<Button size="icon" aria-label="Supprimer" />);
+
+        const button = screen.getByRole('button', { name: 'Supprimer' });
+
+        expect(button).toHaveClass(
+            'active:not-disabled:not-aria-disabled:scale-92',
+        );
+        expect(button).not.toHaveClass(
+            'active:not-disabled:not-aria-disabled:scale-[0.98]',
         );
     });
 });
