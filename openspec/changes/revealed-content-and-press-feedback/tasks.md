@@ -12,8 +12,8 @@
 
 ## 3. Pastille d'état (design D5)
 
-- [ ] 3.1 RED : dans `resources/js/tests/pages/import-index.test.tsx`, rendre un import `reading`, puis le même en `ready` par `rerender`. La pastille est le même nœud, dit « À VÉRIFIER », et porte `transition-[background-color,color]`, `duration-(--dur-swap)` et `ease-[ease]`. Mutation nommée : `transition-[color]` seul, qui laisse le fond changer d'un coup.
-- [ ] 3.2 GREEN : modifier `components/ui/badge.tsx`. Le test de 3.1 passe. Ajouter la pastille à la ligne « Ajouts au design » de `DESIGN.md`.
+- [x] 3.1 RED : dans `resources/js/tests/pages/import-index.test.tsx`, rendre un import `reading`, puis le même en `ready` par `rerender`. La pastille est le même nœud, dit « À VÉRIFIER », et porte `transition-[background-color,color]`, `duration-(--dur-swap)` et `ease-[ease]`. Mutation nommée : `transition-[color]` seul, qui laisse le fond changer d'un coup.
+- [x] 3.2 GREEN : modifier `components/ui/badge.tsx`. Le test de 3.1 passe. Ajouter la pastille à la ligne « Ajouts au design » de `DESIGN.md`.
 
 ## 4. Utilitaire et hook du contenu révélé (design D1, D2)
 

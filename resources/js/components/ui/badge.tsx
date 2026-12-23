@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils"
 // Pastille d'état du design (spec visual-theme « Pastilles d'état », D5) : Geist Mono 500,
 // 10 px, capitales, rayon 999 px, texte de la couleur de l'état sur cette couleur à 15 %. Un état
 // neutre (`default`, `secondary`, `outline`) prend le texte `ink-2` sur `surface-3`. La casse du
-// DOM reste celle du texte passé (D2).
+// DOM reste celle du texte passé (D2). Un changement d'état fond les deux couleurs en 300 ms.
 const badgeVariants = cva(
-  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-pill px-2 font-mono text-caption whitespace-nowrap uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-pill px-2 font-mono text-caption whitespace-nowrap uppercase transition-[background-color,color] duration-(--dur-swap) ease-[ease] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {
