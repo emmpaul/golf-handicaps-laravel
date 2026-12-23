@@ -7,7 +7,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs, parseEnv } from 'node:util';
 import { chromium } from 'playwright-core';
-import type { ConsoleMessage, Locator, Page } from 'playwright-core';
+import type {
+    CDPSession,
+    ConsoleMessage,
+    Locator,
+    Page,
+} from 'playwright-core';
 
 type Role = Parameters<Page['getByRole']>[0];
 
@@ -141,6 +146,27 @@ function writeSettings(changed: Partial<Settings>): void {
         SETTINGS_FILE,
         JSON.stringify({ ...readSettings(), ...changed }),
     );
+}
+
+/**
+ * Sous 768 px, la page s'affiche comme sur un téléphone, où la barre de défilement flotte :
+ * sinon `scrollbar-gutter` lui garde 15 px, et une page de 390 px n'en a plus que 375.
+ * La capture passe par la session rendue : `page.screenshot()` annulerait ce réglage.
+ */
+async function resize(
+    page: Page,
+    { width, height }: Settings['viewport'],
+): Promise<CDPSession> {
+    await page.setViewportSize({ width, height });
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setDeviceMetricsOverride', {
+        width,
+        height,
+        deviceScaleFactor: 0,
+        mobile: width < 768,
+    });
+
+    return session;
 }
 
 /** Attend que la page n'ait plus aucune requête en cours depuis QUIET_MS. */
@@ -335,7 +361,7 @@ async function drive(
         const settle = trackRequests(page);
         const settings = readSettings();
         // Chrome oublie ces réglages dès que la commande se détache : chacune les repose.
-        await page.setViewportSize(settings.viewport);
+        let session = await resize(page, settings.viewport);
         await page.emulateMedia({ reducedMotion: settings.reducedMotion });
 
         const scope = options.in ? await zone(page, options.in, options) : page;
@@ -392,11 +418,15 @@ async function drive(
                 const height = await page.evaluate(
                     () => document.documentElement.scrollHeight,
                 );
-                await page.setViewportSize({ ...settings.viewport, height });
+                session = await resize(page, {
+                    ...settings.viewport,
+                    height,
+                });
                 await settle();
             }
 
-            await page.screenshot({ path: `${target}.png` });
+            const { data } = await session.send('Page.captureScreenshot');
+            writeFileSync(`${target}.png`, Buffer.from(data, 'base64'));
             writeFileSync(`${target}.txt`, `${redact(text)}\n`);
             print(`Capture : reports/captures/${first}.png`);
         }
