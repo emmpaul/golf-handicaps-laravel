@@ -15,7 +15,7 @@ import { PLAYER_TEXT } from '@/components/player-swatch';
 import { ORB_FOR, PendingOrb } from '@/components/ui/pending';
 import { checkRoundCard, withTotals } from '@/lib/round-checks';
 import type { CellValue, HoleRow, ReadTotals } from '@/lib/round-checks';
-import { cn } from '@/lib/utils';
+import { cn, NAME_FIELD } from '@/lib/utils';
 import type { RouteDefinition } from '@/wayfinder';
 import { SAVING, useCorrectionAutosave } from './autosave';
 import { DateField } from './date-field';
@@ -344,6 +344,7 @@ export function RoundEditor({
                         <Field key={field} className="min-w-0 gap-1.5">
                             <FieldLabel htmlFor={field}>{label}</FieldLabel>
                             <Input
+                                {...NAME_FIELD}
                                 id={field}
                                 value={state[field] ?? ''}
                                 maxLength={TEXT_MAX_LENGTH}

@@ -90,6 +90,27 @@ textarea {
     font: inherit;
 }
 
+/* Pas de zoom au double toucher ; le défilement et le zoom à deux doigts
+ * restent (design D8 du changement polish-mobile-feel). */
+a,
+button,
+input,
+select,
+summary,
+label {
+    touch-action: manipulation;
+}
+
+/* Un appui long ne sélectionne pas le texte d'un contrôle. Les autres liens
+ * portent du contenu (noms, parcours, scores), qui se copie. */
+button,
+summary,
+label:has(input),
+nav[aria-label='Sections'] a {
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
 .container {
     width: 100%;
     max-width: var(--column);

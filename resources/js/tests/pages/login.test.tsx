@@ -89,6 +89,10 @@ describe('Login page', () => {
         expect(field.getAttribute('type')).toBe('password');
         expect(field.getAttribute('autocomplete')).toBe('current-password');
         expect(field.getAttribute('name')).toBe('passcode');
+        // The keyboard is told about names only (spec app-shell « Saisie des
+        // noms sans correction automatique »).
+        expect(field).not.toHaveAttribute('autocorrect');
+        expect(field).not.toHaveAttribute('spellcheck');
         expect(screen.getByRole('button', { name: 'Entrer' })).toBeEnabled();
     });
 

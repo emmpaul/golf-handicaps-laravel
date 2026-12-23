@@ -247,6 +247,25 @@ describe('Players page', () => {
         expect(list.parentElement).toHaveClass('gap-x-1.5', 'gap-y-3');
     });
 
+    // Spec app-shell « Saisie des noms sans correction automatique ».
+    // Mutation: `NAME_FIELD` removed from InlineForm → red.
+    it('asks the keyboard to correct neither the name of a player nor an alias', async () => {
+        render(<PlayersIndex players={players} />);
+
+        await openRow('Sean');
+
+        for (const label of [
+            'Nouveau joueur',
+            'Nom de Sean',
+            'Nouvel alias de Sean',
+        ]) {
+            const field = screen.getByLabelText(label);
+
+            expect(field).toHaveAttribute('autocorrect', 'off');
+            expect(field).toHaveAttribute('spellcheck', 'false');
+        }
+    });
+
     // Spec « Alias long »: the pill grows with its alias, which wraps instead
     // of being cut, and keeps its remove button.
     it('wraps an alias of 47 letters in its pill, beside its remove button', () => {

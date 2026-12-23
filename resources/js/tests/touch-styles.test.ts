@@ -66,6 +66,25 @@ function declarations(block: string): Record<string, string> {
     );
 }
 
+/** The selectors of every rule of base.css that declares `property`, by its value. */
+function selectorsOf(property: string): Record<string, string[]> {
+    const found: Record<string, string[]> = {};
+
+    for (const [, selectors, block] of base
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const value = declarations(block)[property];
+
+        if (value !== undefined) {
+            (found[value] ??= []).push(
+                ...selectors.split(',').map((selector) => selector.trim()),
+            );
+        }
+    }
+
+    return found;
+}
+
 // Spec app-shell « Zone de toucher plus grande que le dessin » (design D7).
 // Mutations: 40px in place of a 44px → red; `position: relative` removed, so
 // the zone leaves its element → red.
@@ -86,5 +105,49 @@ describe('touch-target utility in app.css', () => {
             height: 'max(100%, 44px)',
             translate: '-50% -50%',
         });
+    });
+});
+
+// Spec app-shell « Gestes du système sur les contrôles » (design D8). Only a
+// real phone shows the effect; these rules are what asks for it.
+// Mutations: `touch-action: none`, which also stops the scroll and the pinch →
+// red; `user-select: none` on `a` or `body` → red; `(pointer: fine)` removed
+// from the hover variant → red.
+describe('system gestures', () => {
+    it('zooms no control on a double tap, and keeps the pinch', () => {
+        expect(selectorsOf('touch-action')).toEqual({
+            manipulation: [
+                'a',
+                'button',
+                'input',
+                'select',
+                'summary',
+                'label',
+            ],
+        });
+    });
+
+    it('selects no text of a control on a long press, and leaves the content selectable', () => {
+        const controls = [
+            'button',
+            'summary',
+            'label:has(input)',
+            "nav[aria-label='Sections'] a",
+        ];
+
+        expect(selectorsOf('user-select')).toEqual({ none: controls });
+        expect(selectorsOf('-webkit-touch-callout')).toEqual({
+            none: controls,
+        });
+    });
+
+    it('applies `hover:` to a mouse or a trackpad only', () => {
+        const variant = app.match(
+            /@custom-variant hover\s*\{([\s\S]*?)\n\}/,
+        )?.[1];
+
+        expect(variant?.replace(/\s+/g, ' ').trim()).toBe(
+            '&:hover { @media (hover: hover) and (pointer: fine) { @slot; } }',
+        );
     });
 });

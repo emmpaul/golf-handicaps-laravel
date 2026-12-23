@@ -8,7 +8,7 @@ import {
     NativeSelect,
     NativeSelectOption,
 } from '@/components/ui/native-select';
-import { cn } from '@/lib/utils';
+import { cn, NAME_FIELD } from '@/lib/utils';
 import type { EditorLine, PlayerOption } from './form-state';
 
 /** Valeur de l'option « Nouveau joueur… » du choix du joueur. */
@@ -50,6 +50,7 @@ function NewPlayerForm({
         >
             <div className="flex gap-2">
                 <Input
+                    {...NAME_FIELD}
                     name="name"
                     aria-label={`Nom du nouveau joueur de la ligne ${number}`}
                     placeholder="Nom du joueur"
