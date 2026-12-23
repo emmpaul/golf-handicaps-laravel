@@ -4,7 +4,7 @@
 
 - Liste `/rounds` : du plus récent au plus ancien, scores bruts et gagnant net.
 - Page d'un round `/rounds/{round}` : classement net, carte de score, photo de la carte.
-- Saisie manuelle `/rounds/new` et modification `/rounds/{round}/edit`, avec le même éditeur.
+- Saisie manuelle `/rounds/new` et modification `/rounds/{round}/edit`, avec le même éditeur. Sous la grille, le bloc « Distances » est replié ; il s'ouvre seul quand une distance est en problème.
 - Suppression, confirmée dans une boîte de dialogue.
 
 ## How to get to it (user POV)
@@ -60,3 +60,4 @@ drive fill "Ligne 1 trou 1" "4"
 - « Modifier » et « Supprimer » portent le même nom ailleurs ; la boîte de dialogue se vise avec `--in alertdialog`.
 - Seul le round du 17 octobre 2026 a une photo.
 - `/rounds/{round}/photo` rend une image, pas une page.
+- Le `summary` du bloc « Distances » ne se vise pas par rôle et nom : `drive click` ne peut pas l'ouvrir. Un script branché sur le même Chrome le vise par la balise `summary`.

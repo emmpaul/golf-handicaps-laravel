@@ -38,7 +38,7 @@
 
 ## 7. Vérification
 
-- [ ] 7.1 Mettre à jour la carte `.ai/skills/verify-golf-handicaps/features/` :
+- [x] 7.1 Mettre à jour la carte `.ai/skills/verify-golf-handicaps/features/` :
     - `rounds.md` : citer le bloc « Distances », replié sous la grille de l'éditeur ; sous « Gotchas », dire que son `summary` ne se vise pas par rôle et nom ;
     - `scorecard-import.md`, `handicaps.md` et `courses-and-players.md` : sous « Gotchas », nommer le contenu de la page qui entre en 250 ms et dire qu'une capture de `drive` montre toujours l'état final ;
     - `access.md` : sous « Gotchas », dire que la rangée des imports à vérifier s'estompe pendant l'appui, et que `drive click` ne le montre pas : il relâche aussitôt.

@@ -33,3 +33,4 @@ drive login
 - Un mauvais code répété déclenche le limiteur de tentatives ; attendre le délai affiché.
 - « Se déconnecter » n'existe que sur l'accueil.
 - Échec connu : le mode hors ligne ne se pilote pas, `drive` n'a pas de commande qui coupe le réseau.
+- La rangée des imports à vérifier s'estompe pendant l'appui. `drive click` ne le montre pas : il relâche aussitôt.

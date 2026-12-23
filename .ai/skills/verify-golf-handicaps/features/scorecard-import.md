@@ -27,3 +27,4 @@ drive click button "Enregistrer"
 - L'import en attente le reste : `make demo` ne lance aucune lecture.
 - Les corrections s'enregistrent seules pendant la saisie ; la page peut donc envoyer une requête après la commande.
 - Une photo gardée hors ligne ne se pilote pas (voir `access.md`).
+- Quand une lecture se termine page ouverte, les actions de l'import, corbeille comprise, entrent en 250 ms. `drive` attend 400 ms de calme avant de capturer : une capture montre toujours l'état final, jamais l'entrée.
