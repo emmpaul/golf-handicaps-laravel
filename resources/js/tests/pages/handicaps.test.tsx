@@ -170,6 +170,29 @@ describe('Handicaps page', () => {
         ).toContain('bg-player-3');
     });
 
+    // Spec visual-theme « Appui » and « Changement de joueur sur la page
+    // Handicaps » (design D9 of polish-mobile-feel). Mutation: one duration
+    // for every property (`duration-(--dur-swap)`), the press in 300 ms → red.
+    it('presses a tab to 0,96 in 150 ms and changes its colours in 300 ms', () => {
+        render(
+            <HandicapsIndex
+                players={players}
+                selectedPlayerId={MANU}
+                history={[]}
+            />,
+        );
+
+        within(screen.getByRole('navigation', { name: 'Choisir un joueur' }))
+            .getAllByRole('link')
+            .forEach((tab) => {
+                expect(tab).toHaveClass(
+                    'active:scale-[0.96]',
+                    '[transition:background-color_var(--dur-swap)_var(--ease-design),color_var(--dur-swap)_var(--ease-design),border-color_var(--dur-swap)_var(--ease-design),scale_var(--dur-press)_ease-out]',
+                );
+                expect(tab.className).not.toMatch(/(?:^|\s)duration-/);
+            });
+    });
+
     it('opens Manu on « INDEX ACTUEL », « 15,8 » at 88 px and « ▲ 0,3 » in his colour', () => {
         render(
             <HandicapsIndex

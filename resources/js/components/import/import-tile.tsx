@@ -27,7 +27,7 @@ export function ImportTile({
         <label
             className={cn(
                 'flex flex-1 cursor-pointer flex-col gap-[22px] bg-surface-1 px-3.5 py-4',
-                'transition-[background-color,scale] duration-(--dur-press) hover:bg-surface-2 active:scale-[0.97]',
+                '[transition:background-color_200ms_ease,scale_var(--dur-press)_ease-out] hover:bg-surface-2 active:scale-[0.97]',
                 'focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-ring focus-within:outline-solid',
                 'has-disabled:cursor-not-allowed has-disabled:opacity-55',
             )}

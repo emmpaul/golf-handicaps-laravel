@@ -328,6 +328,22 @@ describe('Sending a photo', () => {
         expect(chooseTile.className).toContain('flex-1');
     });
 
+    // Spec visual-theme « Tuile d'import au survol » and « Appui » (design D9
+    // of polish-mobile-feel). Mutation: one duration for every property
+    // (`duration-(--dur-press)`), the hover in 150 ms → red.
+    it('hovers a tile in 200 ms and presses it to 0,97 in 150 ms', () => {
+        render(<ImportIndex imports={[]} readingEnabled />);
+
+        const tile = photoInput().closest('label') as HTMLElement;
+
+        expect(tile).toHaveClass(
+            'hover:bg-surface-2',
+            'active:scale-[0.97]',
+            '[transition:background-color_200ms_ease,scale_var(--dur-press)_ease-out]',
+        );
+        expect(tile.className).not.toMatch(/(?:^|\s)duration-/);
+    });
+
     // Spec « Mise en page de l'écran Importer ».
     it('shows the title, « Saisie manuelle », the hint and « NOUVELLE CARTE »', () => {
         render(<ImportIndex imports={[]} readingEnabled />);

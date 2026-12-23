@@ -52,7 +52,7 @@ export function StrokeHoleGrid({
                         role="img"
                         aria-label={holeLabel(hole, count)}
                         className={cn(
-                            'flex h-11 min-w-0 flex-col items-center justify-center gap-[3px] rounded-6 transition-[background-color] duration-(--dur-swap)',
+                            'flex h-11 min-w-0 flex-col items-center justify-center gap-[3px] rounded-6 transition-[background-color] duration-(--dur-swap) ease-[ease]',
                             count === 0 ? 'bg-transparent' : 'bg-surface-3',
                         )}
                     >
