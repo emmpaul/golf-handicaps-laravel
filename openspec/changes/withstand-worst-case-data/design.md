@@ -58,9 +58,12 @@ Mesuré : « JEA…F » tient dans 44 px, sans être coupé par `truncate`.
 La grille devient `grid-cols-[44px_minmax(0,1fr)_fit-content(100px)]`. `fit-content` laisse la colonne à la largeur de « Manu » et ne la borne qu'au-delà ; 100 px laissent « Jean-Philippe, » entier (97 px environ) et 116 px au parcours sur un écran de 320.
 
 - La colonne reçoit `min-w-0`, sinon son contenu en `nowrap` impose sa largeur.
+- Le conteneur des gagnants (`round-winner`) prend `max-w-full text-right` et perd `whitespace-nowrap`. Sans `max-w-full`, cet enfant d'une colonne `items-end` garde la largeur de son contenu, et le `max-w-full` de chaque gagnant se calcule sur elle : rien ne se coupe. `text-right` aligne à droite les ex æquo passés à la ligne. Le conteneur du « — » ne change pas.
 - Chaque gagnant est un `inline-block max-w-full truncate align-bottom`, sa virgule comprise, séparé du suivant par une vraie espace. Le texte lu reste « Gab, Manu ».
 - Le nom d'un joueur prend `min-w-0 truncate`, son brut `flex-none`, dans une ligne `min-w-0 max-w-full`. Une vraie espace reste entre les deux dans le DOM, pour le texte « Gab 72 » et le nom accessible du lien ; l'écart visible reste d'une espace.
 - Le parcours prend `[overflow-wrap:anywhere]`, comme sur l'accueil et la page Parcours.
+
+Mesuré dans Chromium à 320 px, sur une reproduction : sans `max-w-full` sur le conteneur, le gagnant recouvre le parcours (74 à 190 px) ; avec lui, il va de 204 à 304 px, coupé par « … », et les trois ex æquo tiennent sur trois lignes. « Gab, Manu » reste sur une ligne.
 
 Le nom complet d'un gagnant coupé reste dans le DOM et sur la page du round.
 
@@ -94,7 +97,7 @@ La pastille passe de `h-8` à `min-h-8 max-w-full py-1`, son texte à `min-w-0 [
 
 ### D8. Parcours, feuille, calcul
 
-- `sgt-outcome.tsx` : `[overflow-wrap:anywhere]` sur le lieu d'un candidat, le nom d'un tee et la proposition ; `min-w-0` sur les blocs qui les portent ; `whitespace-nowrap` sur chaque « rating / slope », et `flex-none` dans la ligne d'un tee.
+- `sgt-outcome.tsx` : `[overflow-wrap:anywhere]` sur le lieu d'un candidat, le nom d'un tee et la proposition ; `min-w-0` sur les blocs qui les portent ; `whitespace-nowrap` sur chaque « rating / slope », et `flex-none` dans la ligne d'un tee. Dans la proposition, « rating / slope » prend pour cela son propre `<span>` ; le texte lu reste « Proposition : tee Red, 71,4 / 144 ». `getByText` ne lit que les nœuds de texte directs d'un élément : le seul test existant qui cherche cette phrase ainsi passe à `getByTestId('course-proposal')` (tâche 4.5).
 - `ui/alert-dialog.tsx` : `[overflow-wrap:anywhere]` sur la description, donc pour toute feuille.
 - `retained-step.tsx` : `py-2` sur la rangée. `min-h-14` reste : une rangée d'une ligne garde ses 56 px.
 
