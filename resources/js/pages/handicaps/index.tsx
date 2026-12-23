@@ -75,8 +75,8 @@ function summary(history: HandicapHistoryRow[]): string {
 /**
  * Handicaps page, one player at a time (spec `handicap-index`, « Mise en page
  * de la page Handicaps »): the player tabs, the chosen player's index, trend
- * and summary, the chart of the differentials, the STATS block (a deferred
- * prop, D13), the list of the rounds, then the folded explanation of the
+ * and summary, the chart of the differentials, the STATS block, the
+ * list of the rounds, then the folded explanation of the
  * computation.
  */
 export default function HandicapsIndex({
@@ -88,7 +88,7 @@ export default function HandicapsIndex({
     players: PlayerStanding[];
     selectedPlayerId: string | null;
     history: HandicapHistoryRow[];
-    /** Undefined until the deferred prop arrives; null without round. */
+    /** Null without round; absent from an offline copy older than polish-mobile-feel (D3). */
     scoringStats?: ScoringStatsData | null;
 }) {
     const selected = players.find((player) => player.id === selectedPlayerId);
@@ -119,6 +119,7 @@ export default function HandicapsIndex({
                     <PlayerSection
                         player={selected}
                         history={history}
+                        // Absente d'une copie hors ligne gardée avant ce changement (D3 de polish-mobile-feel).
                         scoringStats={scoringStats ?? null}
                     />
                 </>

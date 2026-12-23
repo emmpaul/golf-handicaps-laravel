@@ -143,8 +143,9 @@ describe('ScoringStats', () => {
         );
     });
 
-    // M5, DO37: the stats come as a deferred prop, after the page. The bar
-    // must still grow from a null width when they arrive. Mutation:
+    // M5, DO37: the stats come with the page, but an offline copy kept before
+    // polish-mobile-feel has none until its next reading. The bar must still
+    // grow from a null width when they arrive. Mutation:
     // `useEntered` called in ScoringStats itself, before `stats === null`
     // returns (its frames run out while the prop is missing) → the segments
     // arrive at their final widths, this test goes red.

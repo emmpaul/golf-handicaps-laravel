@@ -19,6 +19,7 @@ All notable changes to this application, version by version. The format follows 
 - Scorecard of a round: players whose first five letters match are told apart as « JEA…F » and « JEA…P », and announced by their full name.
 - Buttons shrink slightly while pressed, and the « imports à vérifier » row of the home page dims like the other list rows.
 - `make browser` hides the scrollbars, so a page has the exact width asked for.
+- Handicaps page: the STATS block comes with the page instead of after it, so the list of the rounds no longer drops by its height while it is read; the page makes one HTTP request less, and its offline copy keeps the statistics.
 - `make lint`, `make test-frontend` and `make duplicates` also cover `.sandcastle/`, and `make lint` the scripts of `.ai/skills/`.
 
 ### Fixed

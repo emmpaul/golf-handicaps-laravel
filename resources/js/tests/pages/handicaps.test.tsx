@@ -547,9 +547,12 @@ describe('Handicaps page', () => {
     });
 
     // Spec « Mise en page de la page Handicaps »: the STATS block sits between
-    // the chart of the differentials and the history; the deferred prop not
-    // loaded yet shows no block. Mutations: the block rendered after the
-    // history, or not rendered → this test goes red.
+    // the chart of the differentials and the history. The
+    // first render has no `scoringStats`: it is an offline copy kept before
+    // the prop came with the page (design D3 of polish-mobile-feel), which
+    // still opens, without the block. Mutations: the block rendered after the
+    // history, or not rendered → red; `?? null` removed → the first render
+    // throws, red.
     it('places the STATS block under the chart and above the history', () => {
         const { rerender } = render(
             <HandicapsIndex

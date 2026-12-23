@@ -66,7 +66,7 @@ export function ScoringStats({ stats }: { stats: ScoringStatsData | null }) {
 
 /**
  * Le bloc rendu avec ses statistiques : son entrée (`useEntered`) part de son
- * montage, à l'arrivée de la prop différée, et non de la page (DO37).
+ * montage, rejoué à chaque joueur, et non de celui de la page (DO37).
  */
 function StatsBlock({ stats }: { stats: ScoringStatsData }) {
     const entered = useEntered();
