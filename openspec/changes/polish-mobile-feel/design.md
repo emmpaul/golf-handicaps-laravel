@@ -23,7 +23,7 @@ La barre d'enregistrement de l'éditeur est `sticky`, pas fixe. Page défilée j
 Autres constats :
 
 - **Noms rognés** : `truncate` pose `overflow: hidden` sur des styles d'interlignage 1. Comparées pixel à pixel, les captures avec et sans rognage diffèrent sur Accueil, Rounds, page d'un round, Handicaps, Coups et éditeur. `pages/rounds/index.tsx` le contourne déjà par `-mb-0.5 pb-0.5`, sans suffire.
-- **Cibles** : croix d'un alias 24 × 24 px, « Modifier » 32, lien de rating de Coups 32, d'un round 16, liens de Parcours 40, sélecteur de mode 42.
+- **Cibles** : croix d'un alias 24 × 24 px, « Modifier » 32, lien de rating de Coups 32, d'un round 16, liens de Parcours 40, sélecteur de mode 42. Lu dans le code, non mesuré : « Voir le round existant », seul dans son paragraphe de l'éditeur, 19,5 px.
 - **Durées** : `transition-[…,scale] duration-(--dur-swap)` donne 300 ms à l'appui de l'onglet de joueur et d'« Enregistrer ». La spec dit 150.
 - **Déjà bon** : reflet au toucher retiré par Tailwind, champs à 16 px, `dvh`, zones sûres, `theme-color`, polices de repli.
 - **STATS** : `PlayerScoringStats::get()` prend 1,5 ms et une requête pour 21 à 23 rounds.
@@ -45,6 +45,8 @@ Autres constats :
 ### D1. L'ordre et la frontière entre les passes
 
 Une section de tâches par skill, dans l'ordre demandé. Chaque section commence par relire le skill sur le code laissé par la précédente. Un constat nouveau qu'un scénario des deltas couvre se corrige dans la section. Tout autre constat va dans le compte rendu, sans code : c'est au mainteneur de l'ajouter au périmètre.
+
+Deux règles visent tous les liens, pas seulement ceux que leurs scénarios nomment : la zone de toucher (« Zone de toucher plus grande que le dessin ») et l'appui d'un lien texte (« Appui sur les boutons »). Un lien relevé en 3.1 ou en 5.1 qui y manque se corrige donc dans la section, avec son test, même si D7 ou D10 ne le cite pas.
 
 `review-animations` interdit son appel par un agent (`disable-model-invocation`) : lire `SKILL.md` et `STANDARDS.md` dans `~/.claude/skills/review-animations/`.
 
@@ -106,11 +108,13 @@ Chaque page monte `OfflineBanner` une seule fois, en ligne comme hors ligne. C'e
 
 `main` porte un `transform` pendant et après l'entrée de page (`translateY(0)`), ce qui en fait le bloc conteneur d'un descendant `fixed` : d'où la place hors de `main` avec la barre d'onglets. Dans l'éditeur, le bloc conteneur est la barre, `sticky`, et ce `transform` ne change rien.
 
+Page défilée jusqu'en bas sur téléphone, la ligne de version occupe la bande de 108 à 152 px au-dessus du bas de l'écran. La pilule va de 100 à 135 px, ou à 152 px sur deux lignes : elle couvre cette ligne et rien d'autre. C'est accepté : la version ne sert pas hors ligne, son lien mène à GitHub, et elle se relit au retour du réseau. Le delta `app-shell` l'écrit à côté de « Bas de page atteignable », qui l'interdisait. Dans l'éditeur, la pilule suit la barre d'enregistrement, au-dessus de cette ligne, et ne la couvre pas.
+
 `-order-1` de la rangée du haut disparaît, puisqu'il ne servait qu'au bandeau.
 
 Le scénario « Ombre » de `visual-theme` et `DESIGN.md` réservent l'ombre à la barre d'onglets, au bouton Importer et au toast. Le delta l'étend à la pilule, et au calendrier (`ui/popover.tsx`), qui la porte déjà. La liste reste fermée.
 
-Écarté : en haut de l'écran, où il recouvrirait le lien de retour et le toast ; dans l'éditeur, une hauteur fixe depuis le bas de l'écran, qui tombe sur le bouton quand la page est défilée jusqu'en bas.
+Écarté : en haut de l'écran, où il recouvrirait le lien de retour et le toast ; au-dessus de la ligne de version, où il couvrirait la fin du contenu, un round ou un joueur ; une marge basse plus grande hors ligne, qui changerait la hauteur de la page ; dans l'éditeur, une hauteur fixe depuis le bas de l'écran, qui tombe sur le bouton quand la page est défilée jusqu'en bas.
 
 ### D6. Barre de défilement
 
@@ -118,7 +122,9 @@ Le scénario « Ombre » de `visual-theme` et `DESIGN.md` réservent l'ombre à 
 
 ### D7. Zone de toucher
 
-Utilitaire `touch-target` d'`app.css` : `position: relative` et un `::after` transparent, centré, haut de 44 px au moins et large de 44 px au moins. Il va sur la croix d'un alias, « Modifier », les deux liens de rating et `COURSE_LINK`. Les radios du sélecteur de mode débordent de 1 px en haut et en bas, sans utilitaire.
+Utilitaire `touch-target` d'`app.css` : `position: relative` et un `::after` transparent, centré, haut de 44 px au moins et large de 44 px au moins. Il va sur la croix d'un alias, « Modifier » d'un joueur, les deux liens de rating, `COURSE_LINK` et « Voir le round existant ». Les deux radios du sélecteur de mode débordent de 1 px en haut et en bas, sans utilitaire : `inset-x-0 -inset-y-px` au lieu d'`inset-0`, soit 42 + 2 = 44, dans les 4 px de remplissage du cadre.
+
+« Voir le round existant » déborde de 12,25 px de chaque côté ; « Enregistrer quand même » est 16 px plus bas, donc les deux zones ne se touchent pas. « Modifier » d'un round, « Supprimer », `ACTION_LINK`, `TITLE_LINK` et la ligne de version font déjà 44 px. « Saisie manuelle » d'un message d'import est écrit dans une phrase : la spec ne le vise pas.
 
 Pour que deux zones ne se recouvrent pas, l'écart vertical entre rangées passe à 12 px pour les alias (32 + 12 = 44) et à 4 px pour les liens d'un parcours (40 + 4 = 44). Pour les alias, `gap-y-3` va à la fois sur leur liste et sur la rangée qui contient « Alias », la liste et « Modifier » : quand les alias prennent toute la largeur, « Modifier » passe sous la dernière croix, à 6 px aujourd'hui. Cet écart ne se voit que si les rangées passent à la ligne.
 
@@ -143,7 +149,15 @@ Les champs de nom reçoivent `autoCorrect="off"` et `spellCheck={false}`, par un
 
 ### D10. Appui des éléments restants
 
-Utilitaire `press-dim` : `transition: opacity var(--dur-press) ease`, et opacité 0,6 sur `:active` hors désactivé. Il entre dans `ACTION_LINK`, `TITLE_LINK` et `COURSE_LINK`, puis sur les liens et contrôles que la spec cite. La valeur est celle des lignes de liste : un seul langage pour ce qui n'a pas de fond.
+Utilitaire `press-dim` : `transition: opacity var(--dur-press) ease`, et opacité 0,6 sur `:active` hors désactivé. Il entre dans `ACTION_LINK`, `TITLE_LINK` et `COURSE_LINK`, puis va un par un sur les autres :
+
+- rangée du haut : « Golf », le lien de retour, « Se déconnecter », « Modifier » et « Supprimer » d'un round ;
+- page Joueurs : « Modifier » d'un joueur et la croix d'un alias ;
+- liens de rating : `strokes-planner.tsx` et `rounds/show.tsx` ;
+- « Comment l'index est calculé » (`ComputationLink`), « Voir le round existant » (`round-editor.tsx`), « Saisie manuelle » d'un message (`ManualEntryLink`, employé par trois messages) et la ligne de version quand elle est un lien (`AppVersion`) ;
+- « Distances » et la ligne d'un joueur de la page Coups.
+
+La liste vient d'une recherche de chaque `<a>`, `<Link>` et `<button>` de `resources/js`. Les deux photos qui ouvrent l'image en grand n'y sont pas : ce ne sont ni des liens texte ni des boutons. L'opacité est celle des lignes de liste : un seul langage pour ce qui n'a pas de fond.
 
 `press-dim` ne va que sur un élément sans autre transition. Tailwind 4.3.3 émet `transition-[…]` après lui : `transition-property` perd `opacity`, et l'opacité saute. Un seul élément visé est dans ce cas, le `label` d'une position du sélecteur de mode. Il porte à la place, comme `AppNav`, une transition par propriété : `[transition:color_var(--dur-swap)_var(--ease-design),opacity_var(--dur-press)_ease] active:opacity-60`.
 
@@ -159,7 +173,7 @@ Les tests vérifient les classes, l'ordre des nœuds, les attributs et le texte 
 
 - [`virtual-match` touche `round-scorecard`, `net-leaderboard` et `strokes-planner`] → conflits d'une ligne chacun (`truncate` devenu `truncate-x`, et les classes du cadre de la carte). Ses nouveaux noms coupés devront prendre `truncate-x`.
 - [La page Parcours s'allonge de 18 px par parcours, soit 450 px pour 25] → accepté : une rating retirée par erreur coûte plus cher, « Retirer la rating » n'a pas de confirmation.
-- [La pilule hors ligne recouvre 35 px de contenu au-dessus de la barre d'onglets ou de la barre d'enregistrement] → accepté : elle laisse passer les touchers, et la page défile dessous. Page défilée jusqu'en bas, elle couvre la ligne de version, hors ligne seulement.
+- [La pilule hors ligne recouvre 35 px de contenu au-dessus de la barre d'onglets ou de la barre d'enregistrement] → accepté : elle laisse passer les touchers, et la page défile dessous. Hors de l'éditeur, page défilée jusqu'en bas, elle couvre la ligne de version, et elle seule, tant qu'elle est affichée : le delta `app-shell` le permet (D5).
 - [La barre d'enregistrement prend 34 px de plus sans problème] → accepté : c'est le prix d'un bouton immobile, collé ou en bas de page.
 - [Double toucher, appui long, correction du clavier, survol collé : Chrome sans interface ne les reproduit pas] → les tests prouvent les règles, un vrai iPhone prouve l'effet. À la charge du mainteneur, noté dans `ROADMAP.md`.
 - [`scrollbar-gutter` invisible avec `make browser`, qui masque les barres] → le mesurer dans un Chrome lancé à part, sans `--hide-scrollbars`.
