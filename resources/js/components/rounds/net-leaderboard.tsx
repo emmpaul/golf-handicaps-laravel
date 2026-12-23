@@ -28,6 +28,21 @@ export function ranked(entries: LeaderboardEntry[]): LeaderboardEntry[] {
 }
 
 /**
+ * « 104 − 33 », « 131 · pas encore d'index » sans handicap de jeu, ou
+ * « 70 − −2 » : un handicap négatif prend le signe moins U+2212 (DO44).
+ */
+export function grossLabel({
+    gross,
+    playingHandicap,
+}: Pick<LeaderboardEntry, 'gross' | 'playingHandicap'>): string {
+    if (playingHandicap === null) {
+        return `${gross} · ${NO_INDEX}`;
+    }
+
+    return `${gross} \u2212 ${playingHandicap < 0 ? '\u2212' : ''}${Math.abs(playingHandicap)}`;
+}
+
+/**
  * Classement net d'un round (spec `rounds`, « Classement net d'un round »,
  * « Mise en page de la page d'un round ») : sous « CLASSEMENT NET » et
  * « BRUT − HCP », une ligne par joueur, rang en Geist Mono 18 px gris, nom en
@@ -87,9 +102,7 @@ export function NetLeaderboard({ entries }: { entries: LeaderboardEntry[] }) {
                                         'whitespace-nowrap',
                                 )}
                             >
-                                {entry.playingHandicap === null
-                                    ? `${entry.gross} · ${NO_INDEX}`
-                                    : `${entry.gross} − ${entry.playingHandicap}`}
+                                {grossLabel(entry)}
                             </span>
                         </span>
                         <span

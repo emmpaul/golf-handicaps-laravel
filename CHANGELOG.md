@@ -20,6 +20,11 @@ All notable changes to this application, version by version. The format follows 
 - `make browser` hides the scrollbars, so a page has the exact width asked for.
 - `make lint`, `make test-frontend` and `make duplicates` also cover `.sandcastle/`, and `make lint` the scripts of `.ai/skills/`.
 
+### Fixed
+
+- Negative playing handicap written with the typographic minus sign, « 70 − −2 », in the net leaderboard of a round and on the home page.
+- Latest round of the home page: « 104 − 33 » stays on one line, and « pas encore d'index » wraps before a short name is cut.
+
 ## [0.4.0] - 2026-10-31
 
 ### Added
