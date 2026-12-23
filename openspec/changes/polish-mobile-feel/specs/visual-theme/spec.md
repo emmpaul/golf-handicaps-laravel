@@ -33,6 +33,21 @@ Le calendrier de l'éditeur SHALL s'ouvrir depuis le champ « Date », de l'éch
 
 ## MODIFIED Requirements
 
+### Requirement: Rayons, ombre et filets
+Chaque coin arrondi SHALL prendre l'un des rayons du design et chaque élément flottant l'ombre unique du design. Les séparations de liste MUST être des filets de 1 px, plus marqués sous un libellé de section qu'entre deux lignes.
+
+#### Scenario: Rayons
+- **WHEN** une page affiche une pilule, une feuille, un bouton principal collé en bas, une tuile, un champ, un sous-total et une case de coups
+- **THEN** leurs rayons valent respectivement 999 px, 22 px (coins du haut), 14 px, 14 px (groupe de tuiles), 10 px, 8 px et 6 px
+
+#### Scenario: Ombre
+- **WHEN** la barre d'onglets, le bouton Importer, un toast, le calendrier de l'éditeur et la pilule « Hors ligne » s'affichent
+- **THEN** chacun porte l'ombre `0 10px 30px rgba(0, 0, 0, 0.5)` et aucun autre élément ne porte d'ombre
+
+#### Scenario: Filets
+- **WHEN** une liste s'affiche sous un libellé de section
+- **THEN** le filet sous le libellé est `oklch(0.27 0.008 260)` et le filet entre deux lignes `oklch(0.21 0.006 260)`, chacun de 1 px
+
 ### Requirement: Animations du design
 Le système SHALL animer, comme le design, l'entrée des pages, l'appui sur un élément, la barre d'onglets, les onglets de joueur, le changement d'index, les barres de différentiels, les cases à cocher, le sélecteur de mode, les cases de coups, les tuiles d'import, le bouton d'enregistrement, le toast et la feuille. La courbe par défaut est `cubic-bezier(0.2, 0.8, 0.2, 1)`, notée « courbe » ci-dessous.
 
