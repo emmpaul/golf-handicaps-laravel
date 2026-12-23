@@ -15,8 +15,8 @@ Une section de `tasks.md` par skill, chacune vérifiée et commitée avant la su
     - une photo d'import introuvable, qui montre l'icône d'image brisée du navigateur.
 2. **`fix-layout-shift`**.
     - Le bloc STATS arrive avec la page Handicaps, plus après elle.
-    - Une attente ou un refus d'une ligne s'affiche dans une place réservée : ni bouton, ni champ, ni ligne ne bouge. Concerne la connexion, les joueurs, les ratings, l'éditeur, les imports, les photos en attente d'envoi et les deux feuilles de suppression.
-    - Le bandeau « Hors ligne » devient une pilule flottante au-dessus de la barre d'onglets (décision du mainteneur), ou de la barre d'enregistrement dans l'éditeur. Elle porte l'ombre unique du design. Hors de l'éditeur, page défilée jusqu'en bas, elle peut couvrir la ligne de version, et elle seule.
+    - Une attente ou un refus d'une ligne s'affiche dans une place réservée : ni bouton, ni champ, ni ligne ne bouge. Concerne la connexion, les joueurs, les ratings, l'éditeur, la sauvegarde automatique d'une correction, les imports, les photos en attente d'envoi et les deux feuilles de suppression.
+    - Le bandeau « Hors ligne » devient une pilule flottante au-dessus de la barre d'onglets (décision du mainteneur), ou de la barre d'enregistrement dans l'éditeur. Elle porte l'ombre unique du design. Hors de l'éditeur, page défilée jusqu'en bas, elle peut couvrir la ligne de version, et elle seule ; cette ligne fait désormais 44 px de haut à toute largeur. Son texte est annoncé par une région à part, qui reste la même d'une page à l'autre.
     - Sur ordinateur, la colonne garde sa place quand la barre de défilement apparaît.
 3. **`mobile-native`**.
     - Chaque lien et bouton trop petit reçoit une zone de toucher de 44 px, sans changer de dessin, « Voir le round existant » et le sélecteur de mode compris. Un lien écrit dans une phrase n'est pas visé.
@@ -36,6 +36,7 @@ Non-objectifs :
 - bloquer le geste « tirer pour recharger », utile dans une application qui se lit comme un document ;
 - redimensionner la page à l'ouverture du clavier Android (`interactive-widget`) : la barre d'onglets et la barre d'enregistrement remonteraient sur le contenu ;
 - garder les fondus sous mouvement réduit : la spec demande l'état final sans fondu ;
+- agrandir les jours du calendrier sous 348 px de large, réduits pour que la semaine tienne dans l'écran ;
 - animer une hauteur, ajouter une dépendance, versionner un test navigateur.
 
 ## Capabilities
@@ -57,9 +58,9 @@ Aucune.
 
 - Front : `resources/css/app.css` et `base.css`, les primitives `alert-dialog`, `popover` et `pending`, le layout, le bandeau hors ligne et les composants cités ci-dessus. Un composant nouveau, `form-status`.
 - PHP : `HandicapController::index` seulement. La prop `scoringStats` n'est plus différée. Coût mesuré sur la base locale : une requête et 1,5 ms par affichage ; une requête HTTP de moins.
-- Aucune route, migration, règle de validation ou dépendance nouvelle.
+- Aucune route, migration, règle de validation ou dépendance nouvelle. `tw-animate-css` est retirée : le calendrier était seul à s'en servir (accord du mainteneur).
 - Accès et confidentialité : rien ne change. Aucune page nouvelle ; la copie hors ligne de la page Handicaps contient désormais les statistiques déjà visibles sur cette page. Une copie gardée avant ce changement s'affiche sans elles.
 - `virtual-match`, en cours, touche `round-scorecard`, `net-leaderboard` et `strokes-planner` : voir les risques de `design.md`.
-- Le pipeline ne charge aucun skill personnel : ce changement s'applique à la main, donc en deux pull requests (code, puis archivage).
+- Le changement est mené par `make pipeline`, donc en une seule pull request. Ses sessions ne chargent aucun skill personnel : les tâches font lire chaque `SKILL.md` par son chemin, sous `~/.claude/skills/`.
 - Documentation : `DESIGN.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md` et la carte du skill `verify-golf-handicaps`.
 - Retour arrière : annuler les commits, section par section au besoin. Aucune donnée n'est écrite.

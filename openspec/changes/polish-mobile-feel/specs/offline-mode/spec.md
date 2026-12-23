@@ -27,7 +27,12 @@ Tant que l'appareil est hors ligne, ou qu'une page affichée vient d'une copie g
 #### Scenario: Éditeur de round
 - **GIVEN** l'éditeur d'un round ouvert, avec un problème à corriger
 - **WHEN** l'appareil perd le réseau, la page en haut puis défilée jusqu'en bas
-- **THEN** dans les deux positions, la pilule s'affiche au-dessus de la barre d'enregistrement, sans recouvrir le message du problème ni le bouton
+- **THEN** dans les deux positions, la pilule s'affiche au-dessus de la barre d'enregistrement, sans recouvrir le message du problème ni le bouton ; tout en bas, elle peut recouvrir le bas du dernier bloc, et les touchers passent au travers
+
+#### Scenario: Passage par l'éditeur hors ligne
+- **GIVEN** l'appareil hors ligne, la page Rounds affichée et une copie gardée de `/rounds/new`
+- **WHEN** l'utilisateur ouvre la saisie d'un round, puis revient à Rounds
+- **THEN** la pilule s'affiche au-dessus de la barre de chaque page, et la région lue par le lecteur d'écran reste la même du début à la fin
 
 #### Scenario: Écran étroit
 - **GIVEN** une copie gardée le 30 octobre 2026 à 21 h 04

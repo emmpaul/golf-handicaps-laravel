@@ -15,6 +15,7 @@ Au chargement, en Slow 4G, cache coupé, à 390 et 1440 px, douze pages n'ont au
 | Joueurs, « Ajouter » | toute la liste | 26 px, puis 24 | `Pending` puis refus insérés sous le champ |
 | Parcours, « Enregistrer » | liens et parcours suivants | 26 px, puis 24 | idem |
 | Connexion | « Entrer » | 26 px | refus inséré entre le champ et le bouton |
+| Vérification d'un import, sauvegarde automatique | tout l'éditeur | 19 px à l'échec ; à 320 px, 19 à l'envoi et 38,5 à l'échec | l'état partage la rangée du repère IA, qui passe à la ligne |
 
 Lus dans le code, non mesurés : la feuille de suppression d'un import, qui met « Annuler » avant « Supprimer » contre la spec ; l'envoi d'une photo ; la relance d'une lecture ; la création d'un joueur depuis une ligne ; « Envoi de N photos… », inséré sous les photos en attente, qui descend « IMPORTS » d'environ 32 px au retour du réseau ; la barre de défilement d'ordinateur, que le Chrome d'essai masque.
 
@@ -48,7 +49,7 @@ Une section de tâches par skill, dans l'ordre demandé. Chaque section commence
 
 Deux règles visent tous les liens, pas seulement ceux que leurs scénarios nomment : la zone de toucher (« Zone de toucher plus grande que le dessin ») et l'appui d'un lien texte (« Appui sur les boutons »). Un lien relevé en 3.1 ou en 5.1 qui y manque se corrige donc dans la section, avec son test, même si D7 ou D10 ne le cite pas.
 
-`review-animations` interdit son appel par un agent (`disable-model-invocation`) : lire `SKILL.md` et `STANDARDS.md` dans `~/.claude/skills/review-animations/`.
+Le changement est mené par `make pipeline`, dont les sessions ne chargent aucun skill personnel (ADR 0017). « Relire le skill » veut donc dire lire son fichier : `~/.claude/skills/<nom>/SKILL.md`, et aussi `STANDARDS.md` pour `review-animations`. Un fichier absent bloque la section.
 
 ### D2. `truncate-x` coupe en largeur seulement
 
@@ -87,6 +88,7 @@ Ceci remplace la partie « différée » de D13 de `visual-redesign`, prise sans
 | Ligne de l'éditeur, « Créer » | sous le champ | + 20 px |
 | Rating d'un parcours | entre la saisie et les liens | + 18 px par parcours |
 | Import en échec | bas de la ligne | + 8 px |
+| Sauvegarde automatique d'un import | sa propre ligne, sous le repère IA | + 24 px sous le repère, aucun sans repère |
 | Barre d'enregistrement de l'éditeur | au-dessus du bouton, rangée partagée avec les problèmes | + 34 px sans problème, + 7 px avec une ligne |
 
 `InlineForm` porte le bloc, et ses appelants perdent leur marge. Deux refus de rating à la fois prennent deux lignes : la place grandit, comme la spec le permet.
@@ -95,26 +97,35 @@ Dans la feuille d'un import, « Supprimer » passe avant « Annuler », comme la
 
 Sous les photos en attente, le bloc est là tant que la section est affichée, avec une marge basse de −24 px : l'écart de 30 px avant « IMPORTS » ne change pas. Il remplace le `mt-3` posé au moment de l'envoi. La liste ne bouge que lorsqu'une photo quitte la section.
 
-`EditorSaveBar` garde au-dessus du bouton une rangée `min-h-6` toujours présente. Elle montre les problèmes ou `Pending`, jamais les deux : un problème bloque le bouton, donc l'envoi. Sans cette place, le bouton ne tiendrait que barre collée ; en bas de page, `Pending` le pousserait de 30 px vers le bas. `Pending` y est monté en permanence, comme dans `FormStatus`.
+`EditorSaveBar` garde au-dessus du bouton une rangée `min-h-6` toujours présente. Elle montre les problèmes ou l'attente, jamais les deux. Pendant `saving`, c'est l'attente seule : les cases restent modifiables, donc un problème peut apparaître en plein envoi, et il s'affiche à la fin de l'attente. Sans cette place, le bouton ne tiendrait que barre collée ; en bas de page, `Pending` le pousserait de 30 px vers le bas. `Pending` y est monté en permanence, comme dans `FormStatus`.
+
+L'état de la sauvegarde automatique (`autosave-status`) n'emploie pas `FormStatus` : il garde sa région `role="status"` toujours montée, son style et ses textes. Il quitte la rangée qu'il partage avec « Carte lue par l’IA, vérifie chaque case » pour une ligne à lui, `min-h-5`, 4 px dessous. Seul, chaque texte tient sur une ligne à 320 px ; le plus long est « Modifications non enregistrées ». Sans réseau, l'envoi est retenté 5 s après chaque échec : dans la rangée partagée, l'éditeur descend et remonte à chaque essai, pendant la saisie. Sans repère IA (import en échec), la ligne prend la place de la rangée actuelle.
 
 Écarté : l'attente dans le bouton, trop étroit pour « Enregistrement du joueur… » ; un bloc en position absolue, qui recouvrirait la suite dès qu'un refus fait deux lignes.
 
 ### D5. Bandeau hors ligne flottant
 
-Chaque page monte `OfflineBanner` une seule fois, en ligne comme hors ligne. C'est un seul élément `role="status"`, `sr-only` et vide en ligne, rempli et visible hors ligne : seuls son contenu et ses classes changent, jamais son parent. Une région insérée déjà remplie ne serait pas toujours annoncée par VoiceOver. Visible, c'est une pilule centrée dans la colonne, marges de `--gutter`, `pointer-events-none`, avec les couleurs actuelles et `shadow-float`. La prop `chrome` choisit son ancrage :
+L'annonce et le dessin sont deux éléments d'`offline-banner.tsx`, qui lisent le même état et donnent le même texte :
 
-- `nav` : monté par le layout hors de `main`, à côté d'`AppNav`. `fixed`, `z-(--z-sticky-nav)`, bas à `calc(100px + var(--safe-bottom))` ; la barre d'onglets finit à 88 px.
-- `editor` : monté par `EditorSaveBar`, et pas par le layout. `absolute bottom-full` : la pilule est posée sur le bord haut de la barre, hors flux, et la suit collée ou non, quel que soit le nombre de lignes de problèmes. Les trois pages en `chrome="editor"` (nouveau round, modification, vérification d'un import) affichent toujours cette barre.
+- `OfflineStatus`, l'annonce : une seule région `role="status"`, toujours `sr-only`, vide en ligne. `AppLayout` la monte hors de `main`, au même endroit pour les deux valeurs de `chrome`. Inertia garde le layout monté d'une visite à l'autre : c'est donc le même nœud de Rounds à l'éditeur et au retour. Une région insérée déjà remplie ne serait pas toujours annoncée par VoiceOver.
+- `OfflinePill`, le dessin : rendu seulement hors ligne, `aria-hidden`, sans rôle. Une pilule centrée dans la colonne, marges de `--gutter`, `pointer-events-none`, avec les couleurs actuelles et `shadow-float`.
+
+La prop `chrome` d'`OfflinePill` choisit son ancrage :
+
+- `nav` : montée par le layout hors de `main`, à côté d'`AppNav`. `fixed`, `z-(--z-sticky-nav)`, bas à `calc(100px + var(--safe-bottom))` ; la barre d'onglets finit à 88 px.
+- `editor` : montée par `EditorSaveBar`, et pas par le layout. `absolute bottom-full` : la pilule est posée sur le bord haut de la barre, hors flux, et la suit collée ou non, quel que soit le nombre de lignes de problèmes. Les trois pages en `chrome="editor"` (nouveau round, modification, vérification d'un import) affichent toujours cette barre.
 
 `main` porte un `transform` pendant et après l'entrée de page (`translateY(0)`), ce qui en fait le bloc conteneur d'un descendant `fixed` : d'où la place hors de `main` avec la barre d'onglets. Dans l'éditeur, le bloc conteneur est la barre, `sticky`, et ce `transform` ne change rien.
 
-Page défilée jusqu'en bas sur téléphone, la ligne de version occupe la bande de 108 à 152 px au-dessus du bas de l'écran. La pilule va de 100 à 135 px, ou à 152 px sur deux lignes : elle couvre cette ligne et rien d'autre. C'est accepté : la version ne sert pas hors ligne, son lien mène à GitHub, et elle se relit au retour du réseau. Le delta `app-shell` l'écrit à côté de « Bas de page atteignable », qui l'interdisait. Dans l'éditeur, la pilule suit la barre d'enregistrement, au-dessus de cette ligne, et ne la couvre pas.
+Page défilée jusqu'en bas sur téléphone, la ligne de version occupe la bande de 108 à 152 px au-dessus du bas de l'écran. La pilule va de 100 à 135 px, ou à 152 px sur deux lignes : elle couvre cette ligne et rien d'autre. C'est accepté : la version ne sert pas hors ligne, son lien mène à GitHub, et elle se relit au retour du réseau. Le delta `app-shell` l'écrit à côté de « Bas de page atteignable », qui l'interdisait. Ce calcul suppose une ligne de 44 px. Elle ne les fait aujourd'hui que sous 768 px (`max-md:min-h-11`) ; au-dessus, téléphone en paysage compris, elle en fait 11, et la pilule couvrirait la fin du contenu. `AppVersion` prend donc `min-h-11` à toute largeur.
+
+Dans l'éditeur, la pilule suit la barre d'enregistrement, au-dessus de cette ligne, et ne la couvre pas. Page défilée jusqu'en bas, 24 px séparent la barre du dernier bloc (« Distances », ou l'avertissement de doublon) : la pilule en couvre le bas, environ 11 px, ou 28 px sur deux lignes. C'est accepté : les touchers passent au travers, et le bloc se relit au retour du réseau.
 
 `-order-1` de la rangée du haut disparaît, puisqu'il ne servait qu'au bandeau.
 
 Le scénario « Ombre » de `visual-theme` et `DESIGN.md` réservent l'ombre à la barre d'onglets, au bouton Importer et au toast. Le delta l'étend à la pilule, et au calendrier (`ui/popover.tsx`), qui la porte déjà. La liste reste fermée.
 
-Écarté : en haut de l'écran, où il recouvrirait le lien de retour et le toast ; au-dessus de la ligne de version, où il couvrirait la fin du contenu, un round ou un joueur ; une marge basse plus grande hors ligne, qui changerait la hauteur de la page ; dans l'éditeur, une hauteur fixe depuis le bas de l'écran, qui tombe sur le bouton quand la page est défilée jusqu'en bas.
+Écarté : une seule région qui serait aussi la pilule, donc démontée et recréée déjà remplie à l'entrée et à la sortie de l'éditeur ; en haut de l'écran, où il recouvrirait le lien de retour et le toast ; au-dessus de la ligne de version, où il couvrirait la fin du contenu, un round ou un joueur ; une marge basse plus grande hors ligne, qui changerait la hauteur de la page ; dans l'éditeur, une hauteur fixe depuis le bas de l'écran, qui tombe sur le bouton quand la page est défilée jusqu'en bas.
 
 ### D6. Barre de défilement
 
@@ -124,7 +135,7 @@ Le scénario « Ombre » de `visual-theme` et `DESIGN.md` réservent l'ombre à 
 
 Utilitaire `touch-target` d'`app.css` : `position: relative` et un `::after` transparent, centré, haut de 44 px au moins et large de 44 px au moins. Il va sur la croix d'un alias, « Modifier » d'un joueur, les deux liens de rating, `COURSE_LINK` et « Voir le round existant ». Les deux radios du sélecteur de mode débordent de 1 px en haut et en bas, sans utilitaire : `inset-x-0 -inset-y-px` au lieu d'`inset-0`, soit 42 + 2 = 44, dans les 4 px de remplissage du cadre.
 
-« Voir le round existant » déborde de 12,25 px de chaque côté ; « Enregistrer quand même » est 16 px plus bas, donc les deux zones ne se touchent pas. « Modifier » d'un round, « Supprimer », `ACTION_LINK`, `TITLE_LINK` et la ligne de version font déjà 44 px. « Saisie manuelle » d'un message d'import est écrit dans une phrase : la spec ne le vise pas.
+« Voir le round existant » déborde de 12,25 px de chaque côté ; « Enregistrer quand même » est 16 px plus bas, donc les deux zones ne se touchent pas. « Modifier » d'un round, « Supprimer », `ACTION_LINK`, `TITLE_LINK` et la ligne de version font déjà 44 px. « Saisie manuelle » d'un message d'import est écrit dans une phrase : la spec ne le vise pas. Elle ne vise pas non plus les jours du calendrier : ils font 44 px dès 348 px de large et se réduisent en dessous (40 px à 320), en sept colonnes jointives, pour que la semaine tienne dans l'écran.
 
 Pour que deux zones ne se recouvrent pas, l'écart vertical entre rangées passe à 12 px pour les alias (32 + 12 = 44) et à 4 px pour les liens d'un parcours (40 + 4 = 44). Pour les alias, `gap-y-3` va à la fois sur leur liste et sur la rangée qui contient « Alias », la liste et « Modifier » : quand les alias prennent toute la largeur, « Modifier » passe sous la dernière croix, à 6 px aujourd'hui. Cet écart ne se voit que si les rangées passent à la ligne.
 
@@ -145,7 +156,7 @@ Les champs de nom reçoivent `autoCorrect="off"` et `spellCheck={false}`, par un
 
 - Onglet de joueur et « Enregistrer » : une transition par propriété, comme `AppNav`. Couleurs en `--dur-swap`, `scale` en `--dur-press`. Tuile d'import : fond en 200 ms, `scale` en `--dur-press`.
 - Feuille et voile : `data-ending-style:duration-(--dur-fade)`.
-- Calendrier : les images clés `animate-in` et `animate-out` laissent place à une transition d'`opacity` et de `scale` entre `data-starting-style` et `data-ending-style`, comme la feuille. Une transition repart de l'état du moment ; une image clé repart du début. Le glissement de 8 px disparaît : l'échelle depuis le déclencheur dit déjà d'où il vient.
+- Calendrier : les images clés `animate-in` et `animate-out` laissent place à une transition d'`opacity` et de `scale` entre `data-starting-style` et `data-ending-style`, comme la feuille. Une transition repart de l'état du moment ; une image clé repart du début. Le glissement de 8 px disparaît : l'échelle depuis le déclencheur dit déjà d'où il vient. `ui/popover.tsx` était le seul à employer `tw-animate-css` et les variantes `data-open` et `data-closed` d'`app.css` : l'import, les deux `@custom-variant` avec leur commentaire, et la dépendance sont retirés (accord du mainteneur).
 
 ### D10. Appui des éléments restants
 
@@ -167,13 +178,16 @@ Une ligne de la page Coups se désactive par sa case : `has-disabled:opacity-*` 
 
 Les tests vérifient les classes, l'ordre des nœuds, les attributs et le texte des feuilles de style, comme `reveal.test.ts`. La géométrie se mesure par un script jetable sous `reports/`, non versionné, avec les mêmes gestes avant et après chaque section.
 
-**Ce script ne doit rien écrire en base.** Une requête retenue par `page.route` part au serveur si le script plante : c'est arrivé pendant la proposition, et deux lignes ont dû être remises en place. Le blocage se fait donc dans la page, par `addInitScript` : `XMLHttpRequest.prototype.send` et `fetch` ne laissent passer que `GET`. Un refus se simule en remplaçant `props.errors` dans la réponse d'une page.
+**Ce script ne doit rien écrire en base.** Une requête retenue par `page.route` part au serveur si le script plante : c'est arrivé pendant la proposition, et deux lignes ont dû être remises en place. Le blocage se fait donc dans la page, par `addInitScript` : `XMLHttpRequest.prototype.send` et `fetch` ne laissent passer que `GET`. Un refus se simule en remplaçant `props.errors` dans la réponse d'une page. L'échec de la sauvegarde automatique se simule dans la page, par un `fetch` remplacé qui rejette le `PUT`.
+
+Chaque section est faite par une session neuve : les mesures et les constats passent de l'une à l'autre par les deux fichiers de `reports/polish-mobile-feel/` que nomme l'en-tête de `tasks.md`.
 
 ## Risks / Trade-offs
 
 - [`virtual-match` touche `round-scorecard`, `net-leaderboard` et `strokes-planner`] → conflits d'une ligne chacun (`truncate` devenu `truncate-x`, et les classes du cadre de la carte). Ses nouveaux noms coupés devront prendre `truncate-x`.
 - [La page Parcours s'allonge de 18 px par parcours, soit 450 px pour 25] → accepté : une rating retirée par erreur coûte plus cher, « Retirer la rating » n'a pas de confirmation.
-- [La pilule hors ligne recouvre 35 px de contenu au-dessus de la barre d'onglets ou de la barre d'enregistrement] → accepté : elle laisse passer les touchers, et la page défile dessous. Hors de l'éditeur, page défilée jusqu'en bas, elle couvre la ligne de version, et elle seule, tant qu'elle est affichée : le delta `app-shell` le permet (D5).
+- [La pilule hors ligne recouvre 35 px de contenu au-dessus de la barre d'onglets ou de la barre d'enregistrement] → accepté : elle laisse passer les touchers, et la page défile dessous. Hors de l'éditeur, page défilée jusqu'en bas, elle couvre la ligne de version, et elle seule, tant qu'elle est affichée : le delta `app-shell` le permet (D5). Dans l'éditeur, elle couvre alors le bas du dernier bloc : le delta `offline-mode` le permet.
+- [La ligne de version prend environ 33 px de plus dès 768 px de large] → accepté : c'est ce qui garde la fin du contenu lisible hors ligne.
 - [La barre d'enregistrement prend 34 px de plus sans problème] → accepté : c'est le prix d'un bouton immobile, collé ou en bas de page.
 - [Double toucher, appui long, correction du clavier, survol collé : Chrome sans interface ne les reproduit pas] → les tests prouvent les règles, un vrai iPhone prouve l'effet. À la charge du mainteneur, noté dans `ROADMAP.md`.
 - [`scrollbar-gutter` invisible avec `make browser`, qui masque les barres] → le mesurer dans un Chrome lancé à part, sans `--hide-scrollbars`.
