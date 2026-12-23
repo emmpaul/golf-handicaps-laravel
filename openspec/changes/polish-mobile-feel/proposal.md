@@ -16,7 +16,7 @@ Une section de `tasks.md` par skill, chacune vérifiée et commitée avant la su
 2. **`fix-layout-shift`**.
     - Le bloc STATS arrive avec la page Handicaps, plus après elle.
     - Une attente ou un refus d'une ligne s'affiche dans une place réservée : ni bouton, ni champ, ni ligne ne bouge. Concerne la connexion, les joueurs, les ratings, l'éditeur, les imports, les photos en attente d'envoi et les deux feuilles de suppression.
-    - Le bandeau « Hors ligne » devient une pilule flottante au-dessus de la barre d'onglets (décision du mainteneur), ou de la barre d'enregistrement dans l'éditeur.
+    - Le bandeau « Hors ligne » devient une pilule flottante au-dessus de la barre d'onglets (décision du mainteneur), ou de la barre d'enregistrement dans l'éditeur. Elle porte l'ombre unique du design.
     - Sur ordinateur, la colonne garde sa place quand la barre de défilement apparaît.
 3. **`mobile-native`**.
     - Chaque lien et bouton trop petit reçoit une zone de toucher de 44 px, sans changer de dessin.
@@ -46,7 +46,7 @@ Aucune.
 
 ### Modified Capabilities
 
-- `visual-theme` : noms accentués entiers, fermeture de la feuille et du calendrier, appui sur les liens et les contrôles restants.
+- `visual-theme` : noms accentués entiers, ombre étendue à la pilule « Hors ligne » et au calendrier, qui la porte déjà, fermeture de la feuille et du calendrier, appui sur les liens et les contrôles restants.
 - `scorecard-import` : miniature d'une photo introuvable.
 - `handicap-index` : bloc STATS présent à l'ouverture de la page.
 - `loading-feedback` : attente et refus sans décalage ; à la fin de l'attente, la place réservée reste.
@@ -58,7 +58,7 @@ Aucune.
 - Front : `resources/css/app.css` et `base.css`, les primitives `alert-dialog`, `popover` et `pending`, le layout, le bandeau hors ligne et les composants cités ci-dessus. Un composant nouveau, `form-status`.
 - PHP : `HandicapController::index` seulement. La prop `scoringStats` n'est plus différée. Coût mesuré sur la base locale : une requête et 1,5 ms par affichage ; une requête HTTP de moins.
 - Aucune route, migration, règle de validation ou dépendance nouvelle.
-- Accès et confidentialité : rien ne change. Aucune page nouvelle ; la copie hors ligne de la page Handicaps contient désormais les statistiques déjà visibles sur cette page.
+- Accès et confidentialité : rien ne change. Aucune page nouvelle ; la copie hors ligne de la page Handicaps contient désormais les statistiques déjà visibles sur cette page. Une copie gardée avant ce changement s'affiche sans elles.
 - `virtual-match`, en cours, touche `round-scorecard`, `net-leaderboard` et `strokes-planner` : voir les risques de `design.md`.
 - Le pipeline ne charge aucun skill personnel : ce changement s'applique à la main, donc en deux pull requests (code, puis archivage).
 - Documentation : `DESIGN.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md` et la carte du skill `verify-golf-handicaps`.

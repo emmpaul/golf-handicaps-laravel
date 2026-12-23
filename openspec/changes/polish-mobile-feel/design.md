@@ -50,19 +50,23 @@ Une section de tâches par skill, dans l'ordre demandé. Chaque section commence
 
 ### D2. `truncate-x` coupe en largeur seulement
 
-Utilitaire d'`app.css` : `overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; white-space: nowrap`. Il remplace les dix `truncate` de `resources/js`, et `-mb-0.5 pb-0.5` disparaît de la page Rounds. Essayé dans la page : plus aucun nom rogné sur les six pages, et « … » reste.
+Utilitaire d'`app.css` : `overflow-x: clip; overflow-y: visible; text-overflow: ellipsis; white-space: nowrap`. Il remplace les dix `truncate` de `resources/js`, et `-mb-0.5 pb-0.5` disparaît de la page Rounds. Essayé dans la page : « … » reste, et plus aucun nom n'est rogné par sa propre boîte. Seule la carte de score demande une correction de plus, décrite ci-dessous.
 
 `base.css` emploie déjà `overflow-x: clip` : la prise en charge des navigateurs ne change pas. `clip` et non `hidden`, parce que `hidden` sur un axe transforme `visible` en `auto` sur l'autre.
 
 `clip` ne crée pas de conteneur de défilement, donc ne remet pas à zéro la largeur minimale d'un enfant flex. Mesuré dans Chromium, rangée de 200 px : 184 px avec `hidden`, 344,75 px avec `clip`, 184 px avec `clip` et `min-width: 0`. Chaque `truncate-x` enfant d'une rangée flex porte donc aussi `min-w-0`. Il manque à cinq endroits : les deux noms de `home.tsx`, celui de `net-leaderboard.tsx` et les deux de `strokes-planner.tsx`. Les cinq autres l'ont déjà, ou tiennent leur largeur d'une colonne, d'une cellule ou de `max-w-full`.
 
+Sur la carte de score, le cadre défilant de `RoundScorecard` rogne à son tour : `overflow-x-auto` donne `overflow-y: auto`, et la rangée d'en-tête, d'interlignage 1, touche son bord haut. Ce cadre reçoit donc `-mt-1 pt-1` : 4 px pour l'accent, repris par la marge négative. Rendu dans Chromium avec Geist Mono 500 : « ÉLOÏS » et « ZOÉ » rognés sans ces classes, entiers avec elles, et la carte garde son `y`. C'est le seul des dix noms placé dans un cadre qui défile : la rangée de noms de l'éditeur est `sticky` dans la page, sans cadre.
+
 Écarté : redéfinir `truncate`, dont Tailwind émettrait aussi sa version ; un interlignage plus grand, qui changerait l'échelle de la maquette.
 
 ### D3. STATS avec la page
 
-`Inertia::defer(…)` devient une simple fermeture, comme `history`. La page passe de 4 à 5 requêtes ; une visite partielle qui ne demande pas `scoringStats` ne la calcule pas. Côté React, la prop n'est plus facultative.
+`Inertia::defer(…)` devient une simple fermeture, comme `history`. La page passe de 4 à 5 requêtes ; une visite partielle qui ne demande pas `scoringStats` ne la calcule pas. Le serveur envoie toujours la prop.
 
-Écarté : un squelette, dont la hauteur dépend de la ligne « Eagle ou mieux » et du nombre de pars, donc de la donnée attendue ; STATS sous la liste des rounds, contraire à la maquette.
+Côté React, elle reste facultative dans le type de la page et `scoringStats ?? null` est gardé, avec le commentaire « absente d'une copie hors ligne gardée avant ce changement ». Le cache `pages` de `public/sw.js` n'est pas vidé au déploiement, et ses anciennes copies n'ont pas cette prop : elle était différée, et une visite partielle n'est pas gardée. Sans `?? null`, `StatsBlock` lirait `stats.classes` sur `undefined` et la page planterait hors ligne. Une telle copie s'affiche sans bloc STATS jusqu'à la prochaine visite en ligne, qui la remplace ; le scénario « Page relue hors ligne » vise les copies gardées depuis ce changement.
+
+Écarté : vider le cache `pages` au déploiement, qui retirerait toutes les pages hors ligne pour une seule prop ; un squelette, dont la hauteur dépend de la ligne « Eagle ou mieux » et du nombre de pars, donc de la donnée attendue ; STATS sous la liste des rounds, contraire à la maquette.
 
 Ceci remplace la partie « différée » de D13 de `visual-redesign`, prise sans mesure. Pas d'ADR : aucun motif nouveau.
 
@@ -103,6 +107,8 @@ Chaque page monte `OfflineBanner` une seule fois, en ligne comme hors ligne. C'e
 `main` porte un `transform` pendant et après l'entrée de page (`translateY(0)`), ce qui en fait le bloc conteneur d'un descendant `fixed` : d'où la place hors de `main` avec la barre d'onglets. Dans l'éditeur, le bloc conteneur est la barre, `sticky`, et ce `transform` ne change rien.
 
 `-order-1` de la rangée du haut disparaît, puisqu'il ne servait qu'au bandeau.
+
+Le scénario « Ombre » de `visual-theme` et `DESIGN.md` réservent l'ombre à la barre d'onglets, au bouton Importer et au toast. Le delta l'étend à la pilule, et au calendrier (`ui/popover.tsx`), qui la porte déjà. La liste reste fermée.
 
 Écarté : en haut de l'écran, où il recouvrirait le lien de retour et le toast ; dans l'éditeur, une hauteur fixe depuis le bas de l'écran, qui tombe sur le bouton quand la page est défilée jusqu'en bas.
 
@@ -151,7 +157,7 @@ Les tests vérifient les classes, l'ordre des nœuds, les attributs et le texte 
 
 ## Risks / Trade-offs
 
-- [`virtual-match` touche `round-scorecard`, `net-leaderboard` et `strokes-planner`] → conflits d'une ligne (`truncate` devenu `truncate-x`). Ses nouveaux noms coupés devront prendre `truncate-x`.
+- [`virtual-match` touche `round-scorecard`, `net-leaderboard` et `strokes-planner`] → conflits d'une ligne chacun (`truncate` devenu `truncate-x`, et les classes du cadre de la carte). Ses nouveaux noms coupés devront prendre `truncate-x`.
 - [La page Parcours s'allonge de 18 px par parcours, soit 450 px pour 25] → accepté : une rating retirée par erreur coûte plus cher, « Retirer la rating » n'a pas de confirmation.
 - [La pilule hors ligne recouvre 35 px de contenu au-dessus de la barre d'onglets ou de la barre d'enregistrement] → accepté : elle laisse passer les touchers, et la page défile dessous. Page défilée jusqu'en bas, elle couvre la ligne de version, hors ligne seulement.
 - [La barre d'enregistrement prend 34 px de plus sans problème] → accepté : c'est le prix d'un bouton immobile, collé ou en bas de page.
