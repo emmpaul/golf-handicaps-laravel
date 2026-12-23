@@ -8,11 +8,13 @@ import {
     vi,
 } from 'vite-plus/test';
 
-import { OfflineBanner } from '@/components/offline-banner';
+import { OfflinePill, OfflineStatus } from '@/components/offline-banner';
 import { installOfflineHandling } from '@/lib/offline';
 
 // Spec offline-mode « Bandeau hors ligne » (scenarios « Copie affichée »,
-// « Retour du réseau », « En ligne »); design D5. The real offline state of
+// « Retour du réseau », « En ligne »); design D5 of offline-pwa and of
+// polish-mobile-feel: the announcement (`OfflineStatus`) and the drawing
+// (`OfflinePill`) are two elements with one text. The real offline state of
 // `lib/offline.ts` runs; the browser events and the message of the service
 // worker are fired by hand. usePage gives the current page. Tests run under
 // TZ=America/Montreal.
@@ -21,8 +23,12 @@ import { installOfflineHandling } from '@/lib/offline';
 //   goes red;
 // - the copy shown whatever its page (url not compared) → the « other page »
 //   test goes red;
-// - the banner shown while online without copy → the « online » test goes red;
-// - the status region mounted only once offline → the role test goes red.
+// - the text given while online without copy → the « online » test goes red;
+// - the status region mounted only once offline → the « online » and « same
+//   region » tests go red;
+// - `aria-hidden`, `pointer-events-none` or `shadow-float` removed from the
+//   pill → the drawing test goes red;
+// - `fixed` in the editor → the anchor test goes red.
 
 const page = vi.hoisted(() => ({ url: '/rounds' }));
 
@@ -56,8 +62,20 @@ function servedFromCache(url: string) {
     });
 }
 
-const banner = () =>
-    document.querySelector<HTMLElement>('[data-slot="offline-banner"]')!;
+const pill = () =>
+    document.querySelector<HTMLElement>('[data-slot="offline-pill"]');
+
+/** The two elements, as the layout mounts them on a page with the tab bar. */
+function renderBoth() {
+    render(
+        <>
+            <OfflineStatus />
+            <OfflinePill chrome="nav" />
+        </>,
+    );
+
+    return screen.getByRole('status');
+}
 
 beforeEach(() => {
     page.url = '/rounds';
@@ -77,62 +95,107 @@ afterEach(() => {
     Reflect.deleteProperty(navigator, 'serviceWorker');
 });
 
-describe('OfflineBanner', () => {
-    it('shows nothing online, in an empty status region mounted beforehand', () => {
-        render(<OfflineBanner />);
+describe('OfflineStatus and OfflinePill', () => {
+    it('show nothing online: an empty status region mounted beforehand, no pill', () => {
+        const status = renderBoth();
 
-        expect(screen.getByRole('status')).toBe(banner());
-        expect(banner().textContent).toBe('');
-        expect(banner().className).toContain('sr-only');
+        expect(status).toBeEmptyDOMElement();
+        expect(status).toHaveClass('sr-only');
+        expect(pill()).toBeNull();
     });
 
-    it('shows « Hors ligne » on the offline event', () => {
-        render(<OfflineBanner />);
+    it('say « Hors ligne » on the offline event, in the same region', () => {
+        const status = renderBoth();
 
         browser('offline');
 
-        expect(screen.getByRole('status').textContent).toBe('Hors ligne');
-        expect(banner().className).not.toContain('sr-only');
+        expect(screen.getByRole('status')).toBe(status);
+        expect(status.textContent).toBe('Hors ligne');
+        expect(status).toHaveClass('sr-only');
+        expect(pill()?.textContent).toBe('Hors ligne');
     });
 
-    it('shows « Hors ligne · page du 30 oct. à 21:04 » for the copy of the current page', () => {
-        render(<OfflineBanner />);
+    it('say « Hors ligne · page du 30 oct. à 21:04 » for the copy of the current page', () => {
+        const status = renderBoth();
 
         browser('offline');
         servedFromCache('http://localhost/rounds');
 
-        expect(screen.getByRole('status').textContent).toBe(
+        expect(status.textContent).toBe('Hors ligne · page du 30 oct. à 21:04');
+        expect(pill()?.textContent).toBe(
             'Hors ligne · page du 30 oct. à 21:04',
         );
     });
 
-    it('shows the copy even when the device believes it is online', () => {
+    it('show the copy even when the device believes it is online', () => {
         page.url = '/rounds?player=2';
-        render(<OfflineBanner />);
+        const status = renderBoth();
 
         servedFromCache('http://localhost/rounds?player=2');
 
-        expect(screen.getByRole('status').textContent).toBe(
+        expect(status.textContent).toBe('Hors ligne · page du 30 oct. à 21:04');
+        expect(pill()?.textContent).toBe(
             'Hors ligne · page du 30 oct. à 21:04',
         );
     });
 
-    it('ignores the copy of another page', () => {
-        render(<OfflineBanner />);
+    it('ignore the copy of another page', () => {
+        const status = renderBoth();
 
         servedFromCache('http://localhost/handicaps');
 
-        expect(banner().textContent).toBe('');
+        expect(status).toBeEmptyDOMElement();
+        expect(pill()).toBeNull();
     });
 
-    it('disappears when the network comes back', () => {
-        render(<OfflineBanner />);
+    it('go away when the network comes back', () => {
+        const status = renderBoth();
         browser('offline');
         servedFromCache('http://localhost/rounds');
 
         browser('online');
 
-        expect(banner().textContent).toBe('');
-        expect(banner().className).toContain('sr-only');
+        expect(status).toBeEmptyDOMElement();
+        expect(pill()).toBeNull();
     });
+});
+
+describe('OfflinePill, drawing', () => {
+    it('is a decoration that lets the touches through, with the shadow of what floats', () => {
+        render(<OfflinePill chrome="nav" />);
+        browser('offline');
+
+        expect(pill()).toHaveAttribute('aria-hidden', 'true');
+        expect(pill()).not.toHaveAttribute('role');
+        expect(pill()).toHaveClass(
+            'pointer-events-none',
+            'shadow-float',
+            'rounded-pill',
+        );
+    });
+
+    it.each([
+        {
+            chrome: 'nav' as const,
+            anchor: ['fixed', 'bottom-[calc(100px+var(--safe-bottom))]'],
+            other: ['absolute', 'bottom-full'],
+        },
+        {
+            chrome: 'editor' as const,
+            anchor: ['absolute', 'bottom-full'],
+            other: ['fixed'],
+        },
+    ])(
+        'is anchored for the chrome « $chrome »',
+        ({ chrome, anchor, other }) => {
+            render(<OfflinePill chrome={chrome} />);
+            browser('offline');
+
+            expect(pill()).toHaveClass(...anchor);
+
+            for (const name of other) {
+                expect(pill()).not.toHaveClass(name);
+            }
+        },
+    );
 });

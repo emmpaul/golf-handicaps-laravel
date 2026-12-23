@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { AppNav } from '@/components/app-nav';
 import { AppVersion } from '@/components/app-version';
-import { OfflineBanner } from '@/components/offline-banner';
+import { OfflinePill, OfflineStatus } from '@/components/offline-banner';
 import { Toaster } from '@/components/ui/toaster';
 import { showFlashToast } from '@/lib/flash-toast';
 import { pageEnterStyle, useEntered, useReducedMotion } from '@/lib/motion';
@@ -20,8 +20,9 @@ import { pageEnterStyle, useEntered, useReducedMotion } from '@/lib/motion';
  * toast, monté une fois, affiche la donnée flash `toast` de chaque réponse.
  * `main` joue l'entrée de page (D8) à chaque changement d'adresse hors
  * requête : changer de joueur ne la rejoue pas. Le bandeau « Hors ligne »
- * (offline-pwa, D5) est le premier enfant de `main` ; la `PageTopRow` de la
- * page passe avant lui (`-order-1`) : il s'affiche sous la rangée du haut.
+ * (polish-mobile-feel, D5) est hors de `main` : son annonce (`OfflineStatus`)
+ * toujours au même endroit, sa pilule (`OfflinePill`) à côté de la barre
+ * d'onglets ; dans l'éditeur, la barre d'enregistrement porte la pilule.
  */
 export default function AppLayout({
     children,
@@ -52,13 +53,18 @@ export default function AppLayout({
             />
             <main
                 style={pageEnterStyle(entered, reduced)}
-                className="mx-auto flex w-full max-w-(--column) min-w-0 flex-1 flex-col px-(--gutter) pb-[calc(108px+var(--safe-bottom))] *:data-[slot=page-top-row]:-order-1"
+                className="mx-auto flex w-full max-w-(--column) min-w-0 flex-1 flex-col px-(--gutter) pb-[calc(108px+var(--safe-bottom))]"
             >
-                <OfflineBanner />
                 {children}
                 <AppVersion version={app.version} commit={app.commit} />
             </main>
-            {chrome === 'nav' && <AppNav />}
+            <OfflineStatus />
+            {chrome === 'nav' && (
+                <>
+                    <OfflinePill chrome="nav" />
+                    <AppNav />
+                </>
+            )}
             <Toaster />
         </div>
     );

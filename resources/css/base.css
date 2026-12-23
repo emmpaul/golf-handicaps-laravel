@@ -12,6 +12,9 @@ body {
 }
 
 html {
+    /* La place de la barre de défilement reste prise sur une page courte : la
+     * colonne ne se décale pas. Sans effet où la barre flotte (téléphone). */
+    scrollbar-gutter: stable;
     scrollbar-color: var(--color-ink-3) var(--color-bg);
 }
 

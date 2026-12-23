@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { OfflinePill } from '@/components/offline-banner';
 import { Button } from '@/components/ui/button';
 import { Pending } from '@/components/ui/pending';
 import { problemCountLabel } from '@/lib/round-checks';
@@ -24,10 +25,12 @@ function groupedMessages(problems: readonly Problem[]): string[] {
  * 24 px, vide au repos pour que le bouton ne bouge pas : l'attente de
  * l'enregistrement, sinon les problèmes restants, après un point ambre, en
  * Geist 500, 13 px, ambre. Une case vidée pendant l'envoi se dit donc à la fin
- * de l'attente. Puis le bouton de 56 px, rayon 14 px, bloqué tant que la carte est incohérente (fond
- * `surface-3`, texte `ink-3`) ou pendant l'enregistrement. `children` : ce qui
- * accompagne l'attente (indicateur de sauvegarde d'un import). Le bouton
- * change de fond et de texte en 300 ms et s'enfonce à 0,98 à l'appui (D8).
+ * de l'attente. Puis le bouton de 56 px, rayon 14 px, bloqué tant que la carte
+ * est incohérente (fond `surface-3`, texte `ink-3`) ou pendant
+ * l'enregistrement. `children` : ce qui accompagne l'attente (indicateur de
+ * sauvegarde d'un import). Le bouton change de fond et de texte en 300 ms et
+ * s'enfonce à 0,98 à l'appui (D8).
+ * Hors ligne, la pilule « Hors ligne » est posée sur le bord haut de la barre.
  */
 export function EditorSaveBar({
     problems,
@@ -42,6 +45,7 @@ export function EditorSaveBar({
 }) {
     return (
         <div className="sticky bottom-0 z-20 -mx-(--gutter) mt-6 flex flex-col gap-2.5 bg-linear-to-t from-bg from-70% to-bg/0 px-(--gutter-nav) pt-3.5 pb-[max(30px,var(--safe-bottom))]">
+            <OfflinePill chrome="editor" />
             <div className="flex min-h-6 flex-col justify-center">
                 <Pending
                     label={saving ? 'Enregistrement du round…' : null}
