@@ -32,7 +32,7 @@
 ## 6. Coups, joueurs et distances (design D2, D3)
 
 - [x] 6.1 RED : dans `resources/js/tests/pages/strokes.test.tsx`, cocher Gab puis Manu montre deux blocs portant `reveal` ; cocher Tom garde les nœuds de Gab et de Manu ; passer en « Complet » garde les trois nœuds. Mutation nommée : une clé de bloc qui contient le mode.
-- [ ] 6.2 RED : dans `resources/js/tests/pages/players.test.tsx`, « Modifier » sur Sean montre un panneau portant `reveal`, et « Fermer » le retire aussitôt.
+- [x] 6.2 RED : dans `resources/js/tests/pages/players.test.tsx`, « Modifier » sur Sean montre un panneau portant `reveal`, et « Fermer » le retire aussitôt.
 - [ ] 6.3 RED : dans `resources/js/components/round-editor/distances-block.test.tsx`, un bloc replié à l'ouverture porte `open:details-content:reveal` ; un bloc ouvert dès l'ouverture par une distance invalide ne la porte pas, puis la porte une fois replié. Mutation nommée : la classe posée sans condition.
 - [ ] 6.4 GREEN : modifier `strokes-planner.tsx`, `pages/players/index.tsx` et `distances-block.tsx`. Les tests de 6.1 à 6.3 et les tests existants de ces fichiers passent. Après `make build`, une recherche de `details-content` dans `public/build/assets/*.css` trouve la règle de `reveal`.
 

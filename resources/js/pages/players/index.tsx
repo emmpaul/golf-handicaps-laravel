@@ -133,7 +133,7 @@ function PlayerLine({
                 </button>
             </div>
             {open ? (
-                <div id={panelId} className="mt-3.5 flex flex-col gap-2">
+                <div id={panelId} className="mt-3.5 flex reveal flex-col gap-2">
                     <InlineForm
                         key={`name-${player.name}`}
                         action={updatePlayer(player.id)}
