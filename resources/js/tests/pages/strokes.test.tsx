@@ -464,6 +464,36 @@ describe('Strokes page', () => {
         expect(within(result('Gab')).queryByTestId('strokes-holes')).toBeNull();
     });
 
+    // Spec visual-theme « Contenu révélé », scenarios « Deuxième joueur coché »
+    // and « Troisième joueur, puis autre mode »: a block enters when it mounts,
+    // so a block already shown stays the same node. Mutations: `reveal` dropped
+    // from the block → red; a `key` of the block that holds the mode → the
+    // three nodes change with « Complet » and this test goes red.
+    it('reveals the blocks of Gab and Manu, then the one of Tom alone, and none again in « Complet »', async () => {
+        render(<StrokesIndex players={players} courses={courses} />);
+
+        await userEvent.click(checkbox('Gab'));
+        await userEvent.click(checkbox('Manu'));
+
+        const [gab, manu, ...others] = blocks();
+        expect(others).toEqual([]);
+        expect(gab).toHaveClass('reveal');
+        expect(manu).toHaveClass('reveal');
+
+        await userEvent.click(checkbox('Tom'));
+
+        const tom = result('Tom');
+        expect(tom).toHaveClass('reveal');
+        expect(result('Gab')).toBe(gab);
+        expect(result('Manu')).toBe(manu);
+
+        await userEvent.click(screen.getByRole('radio', { name: 'Complet' }));
+
+        expect(result('Gab')).toBe(gab);
+        expect(result('Manu')).toBe(manu);
+        expect(result('Tom')).toBe(tom);
+    });
+
     it('disables the fifth box once four are checked, and enables it again after unchecking one', async () => {
         render(<StrokesIndex players={players} courses={courses} />);
 
