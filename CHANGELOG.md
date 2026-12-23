@@ -11,6 +11,7 @@ All notable changes to this application, version by version. The format follows 
 - `make data-save` and `make data-restore`: copy the development database and the photos under `reports/data-backup/`, then put them back, schema included, in a single transaction.
 - Development dependencies `@ai-hero/sandcastle` (agent sessions), `@alibaba-group/open-code-review` (files and rules of the code review), `zod` (validation of their outputs) and `playwright-core` (driving the browser of `make browser`).
 - Content added to an open page fades in from 6 px above in 250 ms: actions of an import once read, SGT lookup result, strokes blocks, player edit forms and the « Distances » block; status pills change colour in 300 ms.
+- « Aucun joueur. » on the home and Players pages of an empty group, with an « Ajouter un joueur » link on the home page.
 
 ### Changed
 

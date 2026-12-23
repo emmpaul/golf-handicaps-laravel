@@ -31,7 +31,9 @@ import { JO, PAPADIMITRAKOPOULOS } from '@/tests/worst-case';
 // - the latest round block kept without round (« Aucun round enregistré ») →
 //   the « no round » test goes red;
 // - a negative playing handicap written raw, « 70 − -2 » → the plus player
-//   test goes red.
+//   test goes red;
+// - the empty state shown without condition → the « first player » test goes
+//   red.
 
 const page = vi.hoisted(() => ({ props: {} as Record<string, unknown> }));
 
@@ -357,6 +359,36 @@ describe('Home page', () => {
 
         expect(unranked).toHaveClass('shrink-999');
         expect(unranked).not.toHaveClass('whitespace-nowrap');
+    });
+
+    // Spec « Accueil sans joueur ».
+    it('shows « Aucun joueur. » and « Ajouter un joueur » leading to /players for an empty group', () => {
+        render(<Home players={[]} latestRound={null} />);
+
+        const board = within(screen.getByRole('region', { name: 'Index' }));
+        const link = board.getByRole('link', { name: 'Ajouter un joueur' });
+
+        expect(board.getByText('Aucun joueur.')).toBeInTheDocument();
+        expect(link.getAttribute('href')).toBe('/players');
+        expect(link).toHaveClass('max-md:min-h-11');
+        expect(screen.queryByRole('list', { name: 'Index' })).toBeNull();
+    });
+
+    it('shows the line of Gab, the first player, without the empty state', () => {
+        render(
+            <Home
+                players={[
+                    { ...players[0], indexT: null, deltaT: null, rounds: 0 },
+                ]}
+                latestRound={null}
+            />,
+        );
+
+        expect(boardLines()).toEqual([['–', 'Gab', "PAS ENCORE D'INDEX", '—']]);
+        expect(screen.queryByText('Aucun joueur.')).toBeNull();
+        expect(
+            screen.queryByRole('link', { name: 'Ajouter un joueur' }),
+        ).toBeNull();
     });
 
     it('shows no « DERNIER ROUND » block without round', () => {

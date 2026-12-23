@@ -38,4 +38,5 @@ drive click button "Ajouter l’alias"
 - « Relancer la recherche » interroge le vrai site Simulator Golf Tour. Ne pas s'en servir pour une preuve.
 - Les apostrophes des noms sont tantôt droites, tantôt courbes : copier le nom d'un `snapshot`.
 - Un joueur ne se supprime pas ; `make demo` repart de trois joueurs.
+- Groupe vide : sur `/players`, « Aucun joueur. » remplace la liste, sous « Nouveau joueur » et « Ajouter ». `make demo` ne le montre pas.
 - Entrent en 250 ms : sur `/courses`, le parcours SGT et la proposition ou les choix d'une recherche qui se termine page ouverte ; sur `/players`, les formulaires ouverts par « Modifier ». `drive` attend 400 ms de calme avant de capturer : une capture montre toujours l'état final, jamais l'entrée.

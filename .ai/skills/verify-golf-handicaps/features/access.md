@@ -34,3 +34,4 @@ drive login
 - « Se déconnecter » n'existe que sur l'accueil.
 - Échec connu : le mode hors ligne ne se pilote pas, `drive` n'a pas de commande qui coupe le réseau.
 - La rangée des imports à vérifier s'estompe pendant l'appui. `drive click` ne le montre pas : il relâche aussitôt.
+- Groupe vide : sous « INDEX », « Aucun joueur. » puis le lien « Ajouter un joueur », qui ouvre `/players`. `make demo` ne le montre pas, il crée trois joueurs.
