@@ -103,7 +103,9 @@ export function StrokesPlanner({
 
     return (
         <>
-            <fieldset className="mt-6">
+            {/* A fieldset is as wide as its content by default: without
+                `min-w-0`, a long name pushes every index off the screen. */}
+            <fieldset className="mt-6 min-w-0">
                 <legend className={SECTION}>Joueurs · 2 à 4</legend>
                 {players.map((player) => {
                     const disabled =

@@ -193,6 +193,18 @@ describe('Strokes page', () => {
         );
     });
 
+    // Spec « Noms longs au choix des joueurs » (design D3): a fieldset is as
+    // wide as its content by default, so a long name pushed every index off the
+    // screen. jsdom lays nothing out, the edges are measured in the browser.
+    // Mutation: `min-w-0` dropped from the fieldset → red.
+    it('lets the group « Joueurs · 2 à 4 » shrink under a long name', () => {
+        render(<StrokesIndex players={players} courses={courses} />);
+
+        expect(
+            screen.getByRole('group', { name: 'Joueurs · 2 à 4' }),
+        ).toHaveClass('min-w-0');
+    });
+
     it('greys Sean out with « pas encore d’index », his box disabled', () => {
         render(<StrokesIndex players={players} courses={courses} />);
 

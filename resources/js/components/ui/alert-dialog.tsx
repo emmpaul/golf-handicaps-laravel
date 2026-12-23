@@ -134,7 +134,10 @@ function AlertDialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn("mb-2 text-body text-ink-2", className)}
+      className={cn(
+        "mb-2 text-body text-ink-2 [overflow-wrap:anywhere]",
+        className
+      )}
       {...props}
     />
   )

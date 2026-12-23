@@ -8,6 +8,7 @@ import { RETAINED_BY_ROUNDS } from '@/components/handicaps/computation/retained-
 import HandicapsComputation from '@/pages/handicaps/computation';
 import { GAB, MANU, ROUND, SEAN } from '@/tests/reference-round';
 import { expectPlayerTabs } from '@/tests/player-tabs';
+import { NATIONAL_COURSE } from '@/tests/worst-case';
 
 // Spec handicap-index (index-computation-page): « Page « Calcul de l'index » »,
 // « Lignes de règle du calcul de l'index », « Étape 01 » to « Étape 05 »,
@@ -754,6 +755,30 @@ describe('Index computation page, step 03', () => {
         expect(within(row).getByTestId('row-differential').textContent).toBe(
             '0,5',
         );
+    });
+
+    // Spec « Marge d'un round sur plusieurs lignes » (design D8): 8 px above and
+    // below the text, 56 px for a row of one line. jsdom lays nothing out, the
+    // margins are measured in the browser.
+    // Mutation: `py-2` or `min-h-14` dropped from the row → red.
+    it('keeps the text of a row off its rules when the course takes several lines', () => {
+        render(
+            <HandicapsComputation
+                players={[gab, manu, sean]}
+                selectedPlayerId={GAB}
+                computation={{
+                    ...gabAlone,
+                    rounds: [{ ...gabReference, courseName: NATIONAL_COURSE }],
+                }}
+            />,
+        );
+
+        const [row] = listRows();
+
+        expect(within(row).getByTestId('row-course').textContent).toBe(
+            'THE NATIONAL GOLF LINKS OF AMERICA - CHAMPIONSHIP COURSE',
+        );
+        expect(row).toHaveClass('py-2', 'min-h-14');
     });
 });
 

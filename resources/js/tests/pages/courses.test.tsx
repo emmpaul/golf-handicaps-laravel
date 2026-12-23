@@ -18,6 +18,7 @@ import {
 } from '@/tests/poll';
 import type { PollReload } from '@/tests/poll';
 import { STROKE_INDEXES } from '@/tests/reference-round';
+import { LLANFAIR_PLACE, LONG_TEE } from '@/tests/worst-case';
 import CoursesIndex from '@/pages/courses/index';
 import type { CourseWithLookup } from '@/pages/courses/index';
 
@@ -870,6 +871,78 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         expect(post.mock.calls[0][1]).toEqual({ sgtCourseId: 477 });
     });
 
+    // Spec course-ratings « Noms longs dans les résultats SGT » (design D8).
+    // jsdom lays nothing out: these are the classes that carry the fix, the
+    // edges are measured in the browser.
+    // Mutations: the wrap class dropped from the place, the tee or the proposal
+    // → the test of that name goes red; `whitespace-nowrap` dropped from the
+    // rating of a tee or of the proposal → its test goes red.
+    describe('with long names', () => {
+        const longTee = { name: LONG_TEE, ratingT: 771, slope: 155 };
+
+        it('wraps the place of a candidate inside a word', () => {
+            render(
+                <CoursesIndex
+                    courses={[
+                        {
+                            ...chooseCourse,
+                            candidates: [
+                                {
+                                    ...chooseCourse.candidates[0],
+                                    location: LLANFAIR_PLACE,
+                                },
+                            ],
+                        },
+                    ]}
+                    lookupPending={false}
+                />,
+            );
+
+            expect(
+                screen.getByText(
+                    'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch, Wales',
+                ),
+            ).toHaveClass('[overflow-wrap:anywhere]');
+        });
+
+        it('wraps the name of a tee and keeps « 77,1 / 155 » on one line', () => {
+            render(
+                <CoursesIndex
+                    courses={[{ ...chooseTee, teesRead: [longTee] }]}
+                    lookupPending={false}
+                />,
+            );
+
+            expect(
+                screen.getByText(
+                    'Championship/Tournament Men Combo Blue-White',
+                ),
+            ).toHaveClass('[overflow-wrap:anywhere]');
+            expect(screen.getByText('77,1 / 155')).toHaveClass(
+                'whitespace-nowrap',
+            );
+        });
+
+        it('wraps the proposal and keeps « 77,1 / 155 » on one line', () => {
+            render(
+                <CoursesIndex
+                    courses={[{ ...proposed, proposal: longTee }]}
+                    lookupPending={false}
+                />,
+            );
+
+            const proposal = screen.getByTestId('course-proposal');
+
+            expect(proposal.textContent).toBe(
+                'Proposition : tee Championship/Tournament Men Combo Blue-White, 77,1 / 155',
+            );
+            expect(proposal).toHaveClass('[overflow-wrap:anywhere]');
+            expect(within(proposal).getByText('77,1 / 155')).toHaveClass(
+                'whitespace-nowrap',
+            );
+        });
+    });
+
     it('offers « Relancer la recherche » on every row with an id, pending included, and on none without', () => {
         render(
             <CoursesIndex
@@ -1082,9 +1155,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
             const sgtCourse = entering(
                 screen.getByText('SGT : Bethpage Black'),
             );
-            const proposal = entering(
-                screen.getByText('Proposition : tee Red, 71,4 / 144'),
-            );
+            const proposal = entering(screen.getByTestId('course-proposal'));
             expect(sgtCourse).not.toBeNull();
             expect(proposal).not.toBeNull();
             expect(sgtCourse).not.toContainElement(proposal);

@@ -13,6 +13,7 @@ import {
 
 import { DeleteRound } from '@/components/rounds/delete-round';
 import { ROUND } from '@/tests/reference-round';
+import { LLANFAIR_COURSE } from '@/tests/worst-case';
 
 // Spec rounds « Suppression d'un round » (« Texte de la feuille »,
 // « Suppression annulée ») and loading-feedback « Attentes des joueurs et des
@@ -43,11 +44,11 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-function sheet() {
+function sheet(courseName = 'BETHPAGE BLACK') {
     render(
         <DeleteRound
             roundId={ROUND}
-            courseName="BETHPAGE BLACK"
+            courseName={courseName}
             playedOn="2026-10-17"
         />,
     );
@@ -81,6 +82,21 @@ describe('DeleteRound', () => {
                 .map((button) => button.textContent),
         ).toEqual(['Supprimer', 'Annuler']);
         expect(remove).not.toHaveBeenCalled();
+    });
+
+    // Spec rounds « Parcours long dans la feuille de suppression » (design D8).
+    // jsdom lays nothing out, the width is measured in the browser.
+    // Mutation: the wrap class dropped from AlertDialogDescription → red.
+    it('wraps a course without spaces inside the word', async () => {
+        sheet(LLANFAIR_COURSE);
+
+        const dialog = await openSheet();
+
+        expect(
+            within(dialog).getByText(
+                /^LLANFAIRPWLLGWYNGYLLGOGERYCHWYRNDROBWLL · 17 oct\. 2026\./,
+            ),
+        ).toHaveClass('[overflow-wrap:anywhere]');
     });
 
     it('shows « Suppression du round… » and disables « Supprimer » while deleting', async () => {
