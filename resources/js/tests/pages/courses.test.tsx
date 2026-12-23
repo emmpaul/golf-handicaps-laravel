@@ -1038,4 +1038,115 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
             screen.getByLabelText('Slope de PAYNES VALLEY / Blue'),
         ).toHaveValue('150');
     });
+
+    // Spec visual-theme « Contenu révélé », « Textes d'un résultat affichés
+    // d'un coup », « Contenu présent à l'ouverture de la page ».
+    // Mutations: the change looked for in SgtOutcome, mounted with the result
+    // only → it sees none, the three outcomes go red; one followed value for
+    // both blocks → the SGT course enters when the proposal is confirmed: red;
+    // `reveal` set without condition → the rows with an outcome when the page
+    // opens go red; `reveal` on the note → « SGT injoignable » goes red.
+    describe('entrance of the outcome', () => {
+        const show = (shown: CourseWithLookup) => (
+            <CoursesIndex
+                courses={[shown]}
+                lookupPending={shown.status === 'pending'}
+            />
+        );
+        /** The same row while its lookup runs, without SGT course. */
+        const searching = ({ courseName, tees, id, par }: CourseWithLookup) =>
+            course(courseName, tees, {
+                id,
+                par,
+                status: 'pending',
+                label: 'Recherche en cours',
+            });
+        const accepted: CourseWithLookup = {
+            ...proposed,
+            status: 'confirmed',
+            label: 'Confirmé',
+            ratingT: 714,
+            slope: 144,
+            source: 'sgt',
+            proposal: null,
+        };
+        /** The element that enters and holds `content`, or null. */
+        const entering = (content: HTMLElement) =>
+            content.closest<HTMLElement>('.reveal');
+
+        it('reveals the SGT course and its proposal apart, then keeps the SGT course in place once confirmed', () => {
+            const { rerender } = render(show(pending));
+
+            rerender(show(proposed));
+
+            const sgtCourse = entering(
+                screen.getByText('SGT : Bethpage Black'),
+            );
+            const proposal = entering(
+                screen.getByText('Proposition : tee Red, 71,4 / 144'),
+            );
+            expect(sgtCourse).not.toBeNull();
+            expect(proposal).not.toBeNull();
+            expect(sgtCourse).not.toContainElement(proposal);
+            expect(proposal).not.toContainElement(sgtCourse);
+
+            rerender(show(accepted));
+
+            expect(screen.queryByTestId('course-proposal')).toBeNull();
+            expect(entering(screen.getByText('SGT : Bethpage Black'))).toBe(
+                sgtCourse,
+            );
+        });
+
+        it('leaves a proposal there when the page opens without entrance, and its SGT course too once confirmed', () => {
+            const { rerender } = render(show(proposed));
+
+            expect(
+                entering(screen.getByText('SGT : Bethpage Black')),
+            ).toBeNull();
+            expect(entering(screen.getByTestId('course-proposal'))).toBeNull();
+
+            rerender(show(accepted));
+
+            expect(
+                entering(screen.getByText('SGT : Bethpage Black')),
+            ).toBeNull();
+        });
+
+        it.each([
+            {
+                outcome: chooseTee,
+                list: 'Tees lus pour BETHPAGE BLACK / Gold',
+            },
+            {
+                outcome: chooseCourse,
+                list: 'Parcours SGT possibles pour SANCTUARY COVE / Blue',
+            },
+        ])(
+            'reveals the list « $list » when the lookup ends, not when the page opens with it',
+            ({ outcome, list }) => {
+                const { rerender, unmount } = render(show(searching(outcome)));
+                expect(screen.queryByRole('list', { name: list })).toBeNull();
+
+                rerender(show(outcome));
+                expect(screen.getByRole('list', { name: list })).toHaveClass(
+                    'reveal',
+                );
+                unmount();
+
+                render(show(outcome));
+                expect(
+                    screen.getByRole('list', { name: list }),
+                ).not.toHaveClass('reveal');
+            },
+        );
+
+        it('shows « SGT injoignable » at once when the lookup fails', () => {
+            const { rerender } = render(show(searching(failed)));
+
+            rerender(show(failed));
+
+            expect(entering(screen.getByText('SGT injoignable'))).toBeNull();
+        });
+    });
 });
