@@ -31,8 +31,9 @@ function AlertDialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"
       className={cn(
-        // Voile `scrim` (noir à 60 %), fondu de 300 ms ; mouvement réduit : base.css.
-        "fixed inset-0 isolate z-(--z-modal) bg-scrim opacity-100 transition-opacity duration-(--dur-swap) ease-[ease] data-ending-style:opacity-0 data-starting-style:opacity-0",
+        // Voile `scrim` (noir à 60 %), fondu de 300 ms, 250 à la fermeture. Mouvement réduit :
+        // base.css ramène la durée à rien, et le voile est là dès la première image.
+        "fixed inset-0 isolate z-(--z-modal) bg-scrim opacity-100 transition-opacity duration-(--dur-swap) ease-[ease] data-ending-style:opacity-0 data-ending-style:duration-(--dur-fade) data-starting-style:opacity-0 motion-reduce:data-starting-style:opacity-100",
         className
       )}
       {...props}
@@ -64,9 +65,10 @@ function AlertDialogContent({
             ) ?? true)
         }
         className={cn(
-          // Monte du bas de l'écran en 400 ms dans la colonne de 390 px ; coins du haut de 22 px,
+          // Monte du bas de l'écran en 400 ms et redescend en 250 ms, dans la colonne de 390 px ;
+          // en place dès la première image sous mouvement réduit. Coins du haut de 22 px,
           // marges 24 px 20 px 34 px plus la zone sûre du bas.
-          "fixed inset-x-0 bottom-0 z-(--z-modal) mx-auto flex max-w-(--column) translate-y-0 flex-col gap-2.5 rounded-t-22 border-t border-rule bg-surface-1 px-5 pt-6 pb-[calc(34px+var(--safe-bottom))] text-ink outline-none transition-[translate] duration-(--dur-sheet) ease-design data-ending-style:translate-y-full data-starting-style:translate-y-full",
+          "fixed inset-x-0 bottom-0 z-(--z-modal) mx-auto flex max-w-(--column) translate-y-0 flex-col gap-2.5 rounded-t-22 border-t border-rule bg-surface-1 px-5 pt-6 pb-[calc(34px+var(--safe-bottom))] text-ink outline-none transition-[translate] duration-(--dur-sheet) ease-design data-ending-style:translate-y-full data-ending-style:duration-(--dur-fade) data-starting-style:translate-y-full motion-reduce:data-starting-style:translate-y-0",
           className
         )}
         {...props}

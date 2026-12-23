@@ -87,6 +87,39 @@ describe('confirmation sheet', () => {
         expect(action).toHaveClass('bg-signal', 'text-on-signal');
     });
 
+    // Spec visual-theme « Feuille » (design D9 of polish-mobile-feel): the
+    // scrim opens in 300 ms and the sheet in 400 ms, both close in 250 ms.
+    // Mutation: one duration for both directions (the `data-ending-style`
+    // duration removed) → red.
+    it('closes the sheet and the scrim in 250 ms, faster than they open', async () => {
+        const { sheet } = await open();
+        const scrim = document.querySelector('[data-slot="alert-dialog-overlay"]');
+
+        expect(sheet).toHaveClass(
+            'duration-(--dur-sheet)',
+            'data-ending-style:duration-(--dur-fade)',
+        );
+        expect(scrim).toHaveClass(
+            'duration-(--dur-swap)',
+            'data-ending-style:duration-(--dur-fade)',
+        );
+    });
+
+    // Spec « Mouvement réduit sur une boîte de dialogue ».
+    // base-ui draws one or two images in the starting state: a transition of
+    // 0,01 ms alone leaves them hidden.
+    // Mutation: a `motion-reduce:` class removed → red.
+    it('is in place from the first image under reduced motion', async () => {
+        const { sheet } = await open();
+
+        expect(sheet).toHaveClass(
+            'motion-reduce:data-starting-style:translate-y-0',
+        );
+        expect(
+            document.querySelector('[data-slot="alert-dialog-overlay"]'),
+        ).toHaveClass('motion-reduce:data-starting-style:opacity-100');
+    });
+
     // B3, DO33: a destructive sheet opens on « Annuler », so Enter then Enter
     // from the keyboard never confirms. Mutation: `initialFocus` dropped from
     // AlertDialogContent (base-ui focuses the first button, the action) →
