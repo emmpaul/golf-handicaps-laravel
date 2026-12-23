@@ -6,7 +6,8 @@ import { cn } from '@/lib/utils';
  * choisie porte un curseur d'encre aux coins de 9 px qui glisse, texte `bg`.
  * Deux radios natives couvrent chacune leur moitié et la débordent de 1 px en
  * haut et en bas, soit 44 px de toucher : le clavier, le nom et l'état viennent
- * du navigateur.
+ * du navigateur. Une transition par propriété : la couleur suit le curseur,
+ * l'appui répond en 150 ms.
  */
 export function SegmentedControl<T extends string>({
     name,
@@ -43,7 +44,7 @@ export function SegmentedControl<T extends string>({
             {options.map((option) => (
                 <label
                     key={option.value}
-                    className="relative flex h-[42px] cursor-pointer items-center justify-center text-label-14 text-ink-2 transition-[color] duration-(--dur-swap) ease-(--ease-design) has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-focus-visible:outline-solid"
+                    className="relative flex h-[42px] cursor-pointer items-center justify-center text-label-14 text-ink-2 [transition:color_var(--dur-swap)_var(--ease-design),opacity_var(--dur-press)_ease] active:opacity-60 has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-focus-visible:outline-solid"
                 >
                     <input
                         type="radio"

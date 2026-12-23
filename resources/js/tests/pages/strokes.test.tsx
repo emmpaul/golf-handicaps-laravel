@@ -239,6 +239,36 @@ describe('Strokes page', () => {
         expect(checkbox('Sean')).toBeDisabled();
     });
 
+    // Spec visual-theme « Ligne d'un joueur de la page Coups » (design D10).
+    // Mutation: `press-dim` set without condition on the row → red.
+    it('dims the row of Gab while pressed, not the one of Sean, without index', () => {
+        render(<StrokesIndex players={players} courses={courses} />);
+
+        expect(screen.getByTestId('player-choice-Gab')).toHaveClass(
+            'press-dim',
+        );
+        expect(screen.getByTestId('player-choice-Sean')).not.toHaveClass(
+            'press-dim',
+        );
+    });
+
+    // The label of a disabled box still matches `:active`: the row reads the
+    // box. Mutation: the condition reduced to the missing index → red.
+    it('leaves the row of a fifth player still while four are checked', async () => {
+        render(<StrokesIndex players={players} courses={courses} />);
+
+        for (const name of ['Alex', 'Gab', 'Manu', 'Rory']) {
+            await userEvent.click(checkbox(name));
+        }
+
+        expect(screen.getByTestId('player-choice-Tom')).not.toHaveClass(
+            'press-dim',
+        );
+        expect(screen.getByTestId('player-choice-Gab')).toHaveClass(
+            'press-dim',
+        );
+    });
+
     it('asks for at least 2 players with an index, in a dashed frame, while only one is checked', async () => {
         render(<StrokesIndex players={players} courses={courses} />);
 
@@ -310,6 +340,9 @@ describe('Strokes page', () => {
         // Spec app-shell « Liens de rating et « Modifier » » (design D7).
         // Mutation: `touch-target` removed → red.
         expect(link).toHaveClass('touch-target', 'min-h-8');
+        // Spec visual-theme « Lien dans un texte ou un message ».
+        // Mutation: `press-dim` removed → red.
+        expect(link).toHaveClass('press-dim');
     });
 
     it('writes « sans rating (slope 113) » for PAYNES VALLEY, in a link to /courses', async () => {
@@ -366,6 +399,27 @@ describe('Strokes page', () => {
             expect(radio).toHaveClass('inset-x-0', '-inset-y-px');
             expect(radio).not.toHaveClass('inset-0');
             expect(radio.closest('label')).toHaveClass('h-[42px]');
+        }
+    });
+
+    // Spec visual-theme « Appui sur les boutons » and « Sélecteur de mode »
+    // (design D10): the label changes colour in 300 ms and dims in 150. A
+    // `transition-[…]` class comes after `press-dim` and would drop `opacity`.
+    // Mutation: `press-dim` added to `transition-[color]` → red.
+    it('dims a position of the mode while pressed, apart from its colour', () => {
+        render(<StrokesIndex players={players} courses={courses} />);
+
+        for (const name of ['Écart', 'Complet']) {
+            const position = screen
+                .getByRole('radio', { name })
+                .closest('label');
+
+            expect(position).toHaveClass(
+                '[transition:color_var(--dur-swap)_var(--ease-design),opacity_var(--dur-press)_ease]',
+                'active:opacity-60',
+            );
+            expect(position).not.toHaveClass('press-dim');
+            expect(position).not.toHaveClass('transition-[color]');
         }
     });
 

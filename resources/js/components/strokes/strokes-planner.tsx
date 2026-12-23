@@ -120,6 +120,8 @@ export function StrokesPlanner({
                             data-disabled={player.indexT === null || undefined}
                             className={cn(
                                 'flex min-h-13 cursor-pointer items-center gap-3 border-b border-rule-soft has-disabled:cursor-not-allowed',
+                                // Not `has-disabled:`: a label matches `:active` even around a disabled box.
+                                !disabled && 'press-dim',
                                 player.indexT === null && 'opacity-45',
                             )}
                         >
@@ -184,7 +186,7 @@ export function StrokesPlanner({
                     <Link
                         href={coursesIndex()}
                         data-testid="course-rating"
-                        className="touch-target mt-2 flex min-h-8 w-fit items-center font-mono text-meta-12 text-ink-2 underline underline-offset-3"
+                        className="touch-target mt-2 flex min-h-8 w-fit items-center font-mono text-meta-12 text-ink-2 underline underline-offset-3 press-dim"
                     >
                         {ratingText(course)}
                     </Link>

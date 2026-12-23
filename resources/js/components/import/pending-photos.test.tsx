@@ -370,6 +370,10 @@ describe('section « EN ATTENTE D’ENVOI »', () => {
                 .getByRole('link', { name: 'Saisie manuelle' })
                 .getAttribute('href'),
         ).toBe('/rounds/new');
+        // Spec visual-theme « Lien dans un texte ou un message ».
+        expect(
+            within(refusal).getByRole('link', { name: 'Saisie manuelle' }),
+        ).toHaveClass('press-dim');
         await waitFor(() => expect(section()).toBeNull());
     });
 

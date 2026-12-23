@@ -46,7 +46,7 @@ export default function RoundsShow({ round }: { round: RoundDetail }) {
                     <div className="-mr-2 flex">
                         <Link
                             href={edit(round.id)}
-                            className="flex min-h-11 items-center px-2 text-link"
+                            className="flex min-h-11 items-center px-2 text-link press-dim"
                         >
                             Modifier
                         </Link>
@@ -70,7 +70,7 @@ export default function RoundsShow({ round }: { round: RoundDetail }) {
                 · PAR {round.par} ·{' '}
                 <Link
                     href={coursesIndex()}
-                    className="touch-target inline-block underline"
+                    className="touch-target inline-block underline press-dim"
                 >
                     {round.rating.rated
                         ? `${formatTenths(round.rating.ratingT)} / ${round.rating.slope}`

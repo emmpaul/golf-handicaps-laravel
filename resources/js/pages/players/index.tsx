@@ -64,7 +64,7 @@ function AliasPill({
                         type="submit"
                         disabled={processing}
                         aria-label={`Retirer l’alias ${alias.alias} de ${player.name}`}
-                        className="touch-target flex size-6 flex-none items-center justify-center rounded-full text-ink-2 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:text-ink-3"
+                        className="touch-target flex size-6 flex-none items-center justify-center rounded-full text-ink-2 press-dim focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:text-ink-3"
                     >
                         <XIcon aria-hidden="true" className="size-3" />
                     </button>
@@ -136,7 +136,7 @@ function PlayerLine({
                     aria-expanded={open}
                     aria-controls={open ? panelId : undefined}
                     onClick={onToggle}
-                    className="touch-target ml-auto flex min-h-8 min-w-11 items-center justify-end text-link-13 text-ink-2"
+                    className="touch-target ml-auto flex min-h-8 min-w-11 items-center justify-end text-link-13 text-ink-2 press-dim"
                 >
                     {open ? 'Fermer' : 'Modifier'}
                 </button>

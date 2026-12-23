@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { PageTopRow } from '@/components/page-top-row';
@@ -35,6 +35,22 @@ describe('PageTopRow', () => {
 
         expect([...row(container).classList]).toContain(
             'pt-[max(44px,var(--safe-top))]',
+        );
+    });
+
+    // Spec visual-theme « Lien texte ».
+    // Mutation: `press-dim` removed from either link → red.
+    it('dims « Golf » and the back link while pressed', () => {
+        const { rerender } = render(<PageTopRow />);
+
+        expect(screen.getByRole('link', { name: 'Golf' })).toHaveClass(
+            'press-dim',
+        );
+
+        rerender(<PageTopRow back={{ href: '/rounds', label: 'Rounds' }} />);
+
+        expect(screen.getByRole('link', { name: 'Rounds' })).toHaveClass(
+            'press-dim',
         );
     });
 });

@@ -41,7 +41,7 @@ export function PageTopRow({
             {back ? (
                 <Link
                     href={back.href}
-                    className="-ml-1 flex min-h-11 items-center gap-0.5 text-link text-ink-2"
+                    className="-ml-1 flex min-h-11 items-center gap-0.5 text-link text-ink-2 press-dim"
                 >
                     <ChevronLeft aria-hidden className="size-[18px]" />
                     {back.label}
@@ -51,7 +51,7 @@ export function PageTopRow({
             ) : (
                 <Link
                     href={home.url()}
-                    className="flex min-h-11 items-center text-label"
+                    className="flex min-h-11 items-center text-label press-dim"
                 >
                     Golf
                 </Link>

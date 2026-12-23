@@ -681,6 +681,9 @@ describe('Handicaps page', () => {
         const link = screen.getByRole('link', { name: 'Coups à donner' });
 
         expect(link.getAttribute('href')).toBe('/strokes');
+        // Spec visual-theme « Lien texte ».
+        // Mutation: `press-dim` removed from TITLE_LINK → red.
+        expect(link).toHaveClass('press-dim');
         expect(link.parentElement?.className).toBe(
             'flex items-end justify-between gap-3',
         );

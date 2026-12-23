@@ -59,6 +59,21 @@ describe('AppVersion', () => {
         },
     );
 
+    // Spec visual-theme « Lien dans un texte ou un message »: the line answers
+    // when it is a link; plain text does nothing.
+    // Mutation: `press-dim` removed from the link, or put on the text → red.
+    it('dims the link while pressed, not the plain text', () => {
+        const { rerender } = render(
+            <AppVersion version="0.6.0" commit={null} />,
+        );
+
+        expect(screen.getByText('v0.6.0')).toHaveClass('press-dim');
+
+        rerender(<AppVersion version="0.0.0" commit={null} />);
+
+        expect(screen.getByText('v0.0.0')).not.toHaveClass('press-dim');
+    });
+
     // V3, DO45: the closed scale of the theme has no `text-xs` (it gave no
     // style): the line is in Geist Mono 500, 11 px (`text-section`), grey.
     // Mutation: `text-xs` back → red.

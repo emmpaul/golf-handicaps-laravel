@@ -399,6 +399,9 @@ describe('Home page', () => {
         expect(board.getByText('Aucun joueur.')).toBeInTheDocument();
         expect(link.getAttribute('href')).toBe('/players');
         expect(link).toHaveClass('max-md:min-h-11');
+        // Spec visual-theme « Appui sur les boutons ».
+        // Mutation: `press-dim` removed from ACTION_LINK → red.
+        expect(link).toHaveClass('press-dim');
         expect(screen.queryByRole('list', { name: 'Index' })).toBeNull();
     });
 

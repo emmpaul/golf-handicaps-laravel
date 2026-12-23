@@ -78,10 +78,10 @@ export const NAME_FIELD = { autoCorrect: 'off', spellCheck: false } as const;
  * une zone de toucher de 44 px de haut sous `md`.
  */
 export const ACTION_LINK =
-    'inline-flex items-center underline underline-offset-3 max-md:min-h-11';
+    'inline-flex press-dim items-center underline underline-offset-3 max-md:min-h-11';
 
 /**
  * Lien de la rangée d'un titre de page (« Parcours », « Saisie manuelle ») : Geist 500, 14 px,
  * bas aligné sur le titre, 44 px de toucher (design, pages Rounds et Importer).
  */
-export const TITLE_LINK = 'flex min-h-11 items-end pb-1 text-link';
+export const TITLE_LINK = 'flex min-h-11 press-dim items-end pb-1 text-link';
