@@ -14,6 +14,7 @@ import { listLinkPrefetch } from '@/lib/prefetch';
 import { cn } from '@/lib/utils';
 import type { RouteDefinition } from '@/wayfinder';
 import { DeleteImport } from './delete-import';
+import { PhotoThumbnail } from './photo-thumbnail';
 
 export type ImportStatus = 'queued' | 'reading' | 'ready' | 'failed';
 
@@ -141,13 +142,7 @@ function ImportLine({ item }: { item: ImportListItem }) {
     return (
         <li className="border-b border-rule-soft py-4">
             <div className="flex items-center gap-3">
-                <div className="h-[42px] w-14 flex-none overflow-hidden rounded-6 bg-surface-2">
-                    <img
-                        src={ImportPhotoController.url(item.id)}
-                        alt=""
-                        className="size-full object-cover object-[50%_55%]"
-                    />
-                </div>
+                <PhotoThumbnail src={ImportPhotoController.url(item.id)} />
                 <h3 className="min-w-0 text-label">
                     <time dateTime={item.createdAt.replace(' ', 'T')}>
                         {heading}

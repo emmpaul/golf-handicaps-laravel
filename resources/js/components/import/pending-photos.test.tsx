@@ -1,4 +1,11 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import {
+    act,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import {
@@ -180,6 +187,41 @@ describe('section « EN ATTENTE D’ENVOI »', () => {
                     ).disabled,
             ),
         ).toEqual([false, false]);
+    });
+
+    // Spec « Miniature d'une photo introuvable ». A new photo makes the queue
+    // read again, with a new address for each thumbnail. Mutations: the frame
+    // removed with the image → red; the failure forgotten at the next reading
+    // of the queue → red.
+    it('keeps an empty frame for a photo that does not load, with its time and « Retirer », once the queue is read again too', async () => {
+        const { queue } = await load();
+        await enqueueAt(queue, T1, 'first');
+        await show();
+        await waitFor(() => expect(times()).toEqual(['21:04']));
+        const thumbnail = items()[0].querySelector('img') as HTMLImageElement;
+        const frame = thumbnail.parentElement as HTMLElement;
+        expect(thumbnail).not.toHaveAttribute('hidden');
+
+        fireEvent.error(thumbnail);
+
+        expect(thumbnail).toHaveAttribute('hidden');
+        expect(frame).toBeInTheDocument();
+        expect(frame).toHaveClass('h-[42px]', 'w-14', 'bg-surface-2');
+
+        await act(async () => {
+            await enqueueAt(queue, T2, 'second');
+        });
+        await waitFor(() => expect(times()).toEqual(['21:04', '21:06']));
+
+        expect(
+            items().map((item) =>
+                item.querySelector('img')?.hasAttribute('hidden'),
+            ),
+        ).toEqual([true, false]);
+        expect(frame).toBeInTheDocument();
+        expect(
+            within(items()[0]).getByRole('button', { name: 'Retirer' }),
+        ).toBeEnabled();
     });
 
     it('« Retirer » forgets the photo without sending anything', async () => {

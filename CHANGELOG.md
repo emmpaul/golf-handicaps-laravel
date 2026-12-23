@@ -34,6 +34,7 @@ All notable changes to this application, version by version. The format follows 
 - Index computation page: a course on several lines keeps 8 px between its text and the rules of its row.
 - Demonstration rounds drawn from a generator of their own: a Faker generator freed during the seeding no longer changes them, which made `make test-backend` fail from time to time.
 - Accents, cedillas and commas of names cut in width are no longer clipped in height, on the home, Rounds, round, Handicaps, Strokes and round editor pages: « ÉLOÏS » no longer reads « ELOIS » on the scorecard.
+- Import and pending photos whose image does not load keep an empty frame of the same size instead of the broken-image icon of the browser.
 
 ## [0.4.0] - 2026-10-31
 
