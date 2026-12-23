@@ -840,6 +840,34 @@ describe('List of imports', () => {
         );
     });
 
+    // Spec « Miniature d'une photo introuvable ». Mutations: the frame removed
+    // with the image → red; the failure forgotten at the next reload → red.
+    it('keeps an empty frame for a photo not found, with the state and « Vérifier », reload included', () => {
+        const page = (item: ImportListItem) => (
+            <ImportIndex imports={[item]} readingEnabled />
+        );
+        const { rerender } = render(page(ready));
+        const item = line('17 oct. 2026 · 21:05');
+        const thumbnail = item.querySelector('img') as HTMLImageElement;
+        const frame = thumbnail.parentElement as HTMLElement;
+        expect(thumbnail).not.toHaveAttribute('hidden');
+
+        fireEvent.error(thumbnail);
+
+        expect(thumbnail).toHaveAttribute('hidden');
+        expect(frame).toBeInTheDocument();
+        expect(frame).toHaveClass('h-[42px]', 'w-14', 'bg-surface-2');
+        expect(within(item).getByTestId('import-status').textContent).toBe(
+            'À VÉRIFIER',
+        );
+        expect(actions(item)).toEqual(['Vérifier', 'Supprimer']);
+
+        rerender(page({ ...ready }));
+
+        expect(item.querySelector('img')).toHaveAttribute('hidden');
+        expect(frame).toBeInTheDocument();
+    });
+
     // Mutations: « Vérifier » in an outline button → red; « Supprimer » kept as
     // a text button (no trash icon in `text-signal`) → red; a « Recadrer »
     // button rendered → red.

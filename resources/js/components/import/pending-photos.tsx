@@ -6,6 +6,7 @@ import { Pending } from '@/components/ui/pending';
 import { formatClockTime } from '@/lib/format';
 import { list, remove, sendingKey, subscribe } from '@/lib/photo-queue';
 import { clearRefusals, subscribeSync, syncSnapshot } from '@/lib/photo-sync';
+import { PhotoThumbnail } from './photo-thumbnail';
 import { ManualEntryLink } from './unreadable-photo';
 
 /** Photo gardée, prête à l'affichage : sa miniature est une adresse `blob:`. */
@@ -106,13 +107,7 @@ export function PendingPhotos() {
                                 key={photo.key}
                                 className="flex items-center gap-3 border-b border-rule-soft py-3"
                             >
-                                <div className="h-[42px] w-14 flex-none overflow-hidden rounded-6 bg-surface-2">
-                                    <img
-                                        src={photo.src}
-                                        alt=""
-                                        className="size-full object-cover object-[50%_55%]"
-                                    />
-                                </div>
+                                <PhotoThumbnail src={photo.src} />
                                 <p className="min-w-0 text-label">
                                     <time dateTime={photo.takenAt}>
                                         {formatClockTime(photo.takenAt)}
