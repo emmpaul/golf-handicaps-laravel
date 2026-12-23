@@ -68,6 +68,12 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
+ * Champ d'un nom (joueur, alias, parcours, tees) : le clavier du téléphone ne le
+ * corrige pas et ne le souligne pas.
+ */
+export const NAME_FIELD = { autoCorrect: 'off', spellCheck: false } as const;
+
+/**
  * Lien d'action isolé (« Saisie manuelle », « Modifier »…) : garde son style de lien, avec
  * une zone de toucher de 44 px de haut sous `md`.
  */

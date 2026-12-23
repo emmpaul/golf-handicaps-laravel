@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { FormStatus } from '@/components/form-status';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { NAME_FIELD } from '@/lib/utils';
 
 /**
  * Un champ et un bouton, avec le refus du serveur sous le champ (« Ce joueur
@@ -46,6 +47,7 @@ export function InlineForm({
                 <>
                     <div className="flex gap-2">
                         <Input
+                            {...NAME_FIELD}
                             name={field}
                             aria-label={label}
                             placeholder={label}

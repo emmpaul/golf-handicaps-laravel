@@ -871,6 +871,26 @@ describe('RoundEditor, layout of the design', () => {
         );
     });
 
+    // Spec app-shell « Saisie des noms sans correction automatique ».
+    // Mutation: `NAME_FIELD` removed from one of the two inputs → red.
+    it('asks the keyboard to correct neither the course, the tees nor the name of a new player', async () => {
+        render(editor());
+
+        await userEvent.selectOptions(
+            screen.getByLabelText('Joueur de la ligne 1'),
+            'Nouveau joueur…',
+        );
+
+        for (const field of [
+            cell('Parcours'),
+            cell('Tees'),
+            screen.getByLabelText('Nom du nouveau joueur de la ligne 1'),
+        ]) {
+            expect(field).toHaveAttribute('autocorrect', 'off');
+            expect(field).toHaveAttribute('spellcheck', 'false');
+        }
+    });
+
     it('draws the list of a line without player with an amber border and « Choisir un joueur »', () => {
         render(
             editor({

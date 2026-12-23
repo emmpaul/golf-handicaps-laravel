@@ -45,6 +45,18 @@
     }
 }
 
+/* Survol réservé à la souris et au pavé tactile (design D8 du changement
+ * polish-mobile-feel) : au doigt, il resterait collé après le toucher. Le
+ * `hover` de Tailwind n'exige que `(hover: hover)`, que certains Android
+ * annoncent avec un pointeur grossier. */
+@custom-variant hover {
+    &:hover {
+        @media (hover: hover) and (pointer: fine) {
+            @slot;
+        }
+    }
+}
+
 /* Contenu révélé (design D1 du changement revealed-content-and-press-feedback) :
  * ce qui s'ajoute à une page ouverte vient de 6 px plus haut. L'entrée joue
  * quand l'élément reçoit la classe, sans rejouer aux rendus suivants. La
