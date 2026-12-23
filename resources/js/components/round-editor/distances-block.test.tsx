@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vite-plus/test';
 
@@ -64,6 +64,45 @@ describe('DistancesBlock', () => {
         expect(block().open).toBe(true);
 
         await userEvent.click(screen.getByText('Distances'));
+        expect(block().open).toBe(false);
+    });
+
+    // Spec visual-theme « Contenu révélé », scenario « Bloc Distances rouvert »,
+    // and « Contenu présent à l'ouverture de la page », scenario « Distance déjà
+    // en problème ». The class is there before the block opens: put on by
+    // `toggle`, it would show the cells, hide them, then bring them back.
+    // Mutations: the class set without condition → the second test goes red;
+    // set only once `open` has changed → the first test goes red.
+    it('reveals the cells of a block folded when the page opens, from the first opening', () => {
+        render(
+            <DistancesBlock
+                distances={distances}
+                invalid={new Set()}
+                onCell={() => {}}
+            />,
+        );
+
+        expect(block().open).toBe(false);
+        expect(block()).toHaveClass('open:details-content:reveal');
+    });
+
+    it('leaves the cells open with the page without entrance, then reveals them once folded', async () => {
+        render(
+            <DistancesBlock
+                distances={distances}
+                invalid={new Set(['distance:3'])}
+                onCell={() => {}}
+            />,
+        );
+
+        expect(block().open).toBe(true);
+        expect(block()).not.toHaveClass('open:details-content:reveal');
+
+        await userEvent.click(screen.getByText('Distances'));
+
+        await waitFor(() =>
+            expect(block()).toHaveClass('open:details-content:reveal'),
+        );
         expect(block().open).toBe(false);
     });
 });
