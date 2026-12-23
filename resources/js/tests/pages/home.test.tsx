@@ -5,7 +5,7 @@ import Home from '@/pages/home';
 import type { LatestRound, PlayerStanding } from '@/pages/home';
 import { GAB, MANU, ROUND, SEAN } from '@/tests/reference-round';
 import { expectPrefetchedOnTouchAndHover } from '@/tests/list-link-prefetch';
-import { JO, PAPADIMITRAKOPOULOS } from '@/tests/worst-case';
+import { FRANCOISE, JO, PAPADIMITRAKOPOULOS } from '@/tests/worst-case';
 
 // Spec home-dashboard « Action d'import en tête », « Index des joueurs »,
 // « Dernier round », « Imports à vérifier » (MODIFIED by visual-redesign) and
@@ -364,6 +364,29 @@ describe('Home page', () => {
 
         expect(unranked).toHaveClass('shrink-999');
         expect(unranked).not.toHaveClass('whitespace-nowrap');
+    });
+
+    // Spec visual-theme « Noms accentués entiers » (design D2): `clip` keeps the
+    // minimum width of a flex child, `min-w-0` lets the name shrink. Mutation:
+    // `min-w-0` dropped from one of the two names → red.
+    it('cuts a name of the players and of the latest round in width only', () => {
+        render(
+            <Home
+                players={[{ ...players[0], name: FRANCOISE }]}
+                latestRound={{
+                    ...latestRound,
+                    leaderboard: [entry(FRANCOISE, 104, 33, 71, 1)],
+                }}
+            />,
+        );
+
+        const names = screen.getAllByText('Françoise');
+
+        expect(names).toHaveLength(2);
+
+        for (const name of names) {
+            expect(name).toHaveClass('truncate-x', 'min-w-0');
+        }
     });
 
     // Spec « Accueil sans joueur ».

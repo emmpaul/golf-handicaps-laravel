@@ -82,7 +82,7 @@ export function RoundHistory({
                                         />
                                     ) : null}
                                 </span>
-                                <span className="truncate text-body-12 leading-none text-ink-2">
+                                <span className="truncate-x text-body-12 leading-none text-ink-2">
                                     {round.courseName} · {round.tees}
                                 </span>
                             </span>

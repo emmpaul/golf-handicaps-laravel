@@ -438,7 +438,7 @@ describe('Handicaps page', () => {
         const course = within(first).getByText('BETHPAGE BLACK · Red');
 
         expect(course.className).toContain('text-body-12');
-        expect(course.className).toContain('truncate');
+        expect(course.className).toContain('truncate-x');
         expect(
             within(first).getByTestId('round-index-after').className,
         ).toContain('text-ink-2');

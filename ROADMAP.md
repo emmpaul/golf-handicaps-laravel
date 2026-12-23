@@ -91,6 +91,12 @@ Reste au mainteneur, sur un vrai iPhone : l'appui des boutons, et l'entrée du b
 
 L'interface tient avec les pires données réelles : noms et parcours longs, prénoms composés semblables sur une même carte, handicap de jeu négatif, groupe encore vide. Aucune information ne sort de l'écran ni ne se perd sans un mot.
 
+### 29. `polish-mobile-feel`
+
+**Statut** : en cours. **Dépend de** : 26 et 28 (archivées).
+
+Cinq passes de finition sur téléphone : noms accentués entiers, rien qui bouge pendant une attente, zones de toucher de 44 px, fermetures plus vives, et tout ce qui se touche répond à l'appui.
+
 ## Outillage
 
 ### 27. `ai-pipeline`
