@@ -47,6 +47,16 @@ L'indicateur d'attente d'un envoi et le refus d'une ligne qui lui répond SHALL 
 - **WHEN** l'utilisateur crée depuis la ligne 1 de l'éditeur un joueur dont le nom existe déjà
 - **THEN** la ligne 2 reste à la même place pendant l'attente et à l'arrivée du refus
 
+#### Scenario: Sauvegarde automatique d'une correction
+- **GIVEN** l'écran de vérification d'un import lu par l'IA, à 390 px, puis à 320 px
+- **WHEN** l'utilisateur corrige une case, et que l'état passe de vide à « Enregistrement… », puis à « Enregistré » ou à « Modifications non enregistrées »
+- **THEN** les champs, les lignes et la grille restent à la même place, nouveaux essais compris
+
+#### Scenario: Problème apparu pendant l'enregistrement
+- **GIVEN** « Enregistrement du round… » affiché au-dessus du bouton
+- **WHEN** l'utilisateur vide une case avant la réponse
+- **THEN** l'attente reste affichée seule et le bouton à la même place ; si l'éditeur reste ouvert, « Case vide » s'affiche à la fin de l'attente
+
 ## MODIFIED Requirements
 
 ### Requirement: Indicateur d'attente
@@ -58,7 +68,7 @@ Pendant toute attente déclenchée par l'utilisateur ou suivie à l'écran, le s
 
 #### Scenario: Fin de l'attente
 - **WHEN** l'attente se termine
-- **THEN** le motif et le texte disparaissent, et leur départ ne déplace rien dans la page : la place réservée à l'attente et au refus reste
+- **THEN** le motif et le texte disparaissent, et leur départ seul ne déplace rien : la place réservée reste tant que l'élément qui la porte est affiché. Une réponse qui retire cet élément (formulaire refermé, import qui quitte « Échec », photo envoyée) peut déplacer la suite
 
 #### Scenario: Attente annoncée dès son début
 - **WHEN** une attente commence dans une zone de la page qui n'affichait rien

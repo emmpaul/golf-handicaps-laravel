@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Zone de toucher plus grande que le dessin
-Sous 768 px de large, un lien ou un bouton dessiné à moins de 44 px de haut SHALL répondre au toucher sur 44 px de haut, et sur 44 px de large au moins, sans changer de taille à l'écran. Deux zones voisines MUST NOT se recouvrir. Un lien écrit dans une phrase, comme « Saisie manuelle » d'un message d'import, n'est pas visé.
+Sous 768 px de large, un lien ou un bouton dessiné à moins de 44 px de haut SHALL répondre au toucher sur 44 px de haut, et sur 44 px de large au moins, sans changer de taille à l'écran. Deux zones voisines MUST NOT se recouvrir. Un lien écrit dans une phrase, comme « Saisie manuelle » d'un message d'import, n'est pas visé. Les jours du calendrier de l'éditeur non plus : ils font 44 px dès 348 px de large et se réduisent en dessous pour que la semaine tienne dans l'écran.
 
 #### Scenario: Retrait d'un alias
 - **GIVEN** la croix de l'alias « MANU », dessinée dans 24 px
@@ -102,6 +102,11 @@ Le système SHALL afficher quatre sections (Rounds, Handicaps, Parcours, Joueurs
 - **GIVEN** la pilule « Hors ligne » (spec `offline-mode`) est affichée au-dessus de la barre flottante, sur une ou deux lignes
 - **WHEN** l'utilisateur fait défiler la page jusqu'en bas sur téléphone, puis touche la ligne de version
 - **THEN** la pilule peut recouvrir la ligne de version, et elle seule ; le toucher passe au travers et atteint la ligne, qui se lit de nouveau dès que la pilule disparaît
+
+#### Scenario: Bas de page avec le bandeau, écran large
+- **GIVEN** la pilule « Hors ligne » est affichée sur l'accueil, à 844 px de large
+- **WHEN** l'utilisateur fait défiler la page jusqu'en bas
+- **THEN** la ligne de version fait 44 px de haut, et la pilule ne recouvre rien de ce qui la précède
 
 #### Scenario: Ordinateur
 - **WHEN** l'utilisateur ouvre l'application sur un écran de 1024 px de large
