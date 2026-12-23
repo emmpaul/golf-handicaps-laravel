@@ -101,7 +101,7 @@ Après un refus, une session SHALL réviser le changement à partir des objectio
 - **THEN** le pipeline s'arrête en code non nul, sans quatrième révision ni apply
 
 ### Requirement: Une session par section de tâches
-L'apply SHALL lancer une session neuve pour chaque section numérotée de `tasks.md` qui a une tâche non cochée, dans l'ordre du fichier, une à la fois. Chaque session MUST finir par au moins un commit et cocher les tâches faites. Une section sans case à cocher n'a pas de session.
+L'apply SHALL lancer une session neuve pour chaque section numérotée de `tasks.md` qui a une tâche non cochée, dans l'ordre du fichier, une à la fois. Chaque session MUST cocher les tâches faites et finir par au moins un commit, sauf s'il ne reste dans sa section que des tâches ouvertes pour une raison admise. Une section sans case à cocher n'a pas de session.
 
 #### Scenario: Trois sections
 - **WHEN** `tasks.md` a les sections 1, 2 et 3, plus « Workflow follow-up » sans case
@@ -110,6 +110,10 @@ L'apply SHALL lancer une session neuve pour chaque section numérotée de `tasks
 #### Scenario: Section déjà faite
 - **WHEN** toutes les tâches de la section 1 sont cochées
 - **THEN** l'apply commence à la section 2
+
+#### Scenario: Section sans rien à commiter
+- **WHEN** il ne reste dans la section que la passe navigateur, et qu'aucun navigateur n'est disponible
+- **THEN** la session est acceptée sans commit, et la tâche reste ouverte avec sa raison
 
 ### Requirement: Contrôles entre deux sections
 Après chaque session qui écrit du code, le script SHALL vérifier lui-même les cases de la section, l'arbre propre, les messages de commit, l'absence d'attribution à un modèle d'IA et `make check`. La section suivante MUST NOT commencer tant qu'un contrôle échoue.
@@ -156,11 +160,15 @@ Une session qui rencontre une règle métier non tranchée, une tâche ambiguë 
 - **THEN** le pipeline s'arrête en code non nul, affiche la question et garde les fichiers modifiés en place
 
 ### Requirement: Plan figé pendant l'apply
-Une fois le council passé, aucune session d'apply, de réparation ou de correction MUST modifier la proposition, le design ou les specs du changement. Le script SHALL refuser une section qui le fait.
+Une fois le council passé, aucune session d'apply, de réparation ou de correction MUST modifier la proposition, le design, les specs du changement ou le texte de `tasks.md` : seul l'état des cases change. Le script SHALL refuser une section qui le fait.
 
 #### Scenario: Spec modifiée pendant l'apply
 - **WHEN** un commit de la section 3 modifie un delta de spec du changement
 - **THEN** la section n'est pas acceptée, et le fichier est nommé
+
+#### Scenario: Tâche récrite pendant l'apply
+- **WHEN** une session récrit ou retire une tâche de `tasks.md`
+- **THEN** la section n'est pas acceptée, et `tasks.md` est nommé
 
 ### Requirement: Contrôle de conformité
 Après la dernière section, une session en lecture seule SHALL associer chaque scénario des specs du changement et chaque tâche cochée à une preuve. Le script MUST compter comme un écart tout scénario absent du rapport. Les écarts partent en correction, trois fois au plus ; ensuite le pipeline s'arrête sans pull request.
@@ -178,7 +186,7 @@ Après la dernière section, une session en lecture seule SHALL associer chaque 
 - **THEN** le pipeline s'arrête en le nommant, et aucune pull request n'est ouverte
 
 ### Requirement: Revue de code
-Des sessions neuves en lecture seule SHALL relire tout le diff de la branche : bogues, sécurité, performance, valeur des tests et règles du dépôt. Un problème de gravité `critical` ou `high` est bloquant ; il est corrigé et relu, trois rondes au plus. Les bloquants qui restent MUST figurer dans une pull request ouverte en brouillon.
+Des sessions neuves en lecture seule SHALL relire le diff de la branche, prompts et consignes d'agent compris : bogues, sécurité, performance, valeur des tests et règles du dépôt. Un problème de gravité `critical` ou `high` est bloquant ; il est corrigé et relu, trois rondes au plus. Une correction qui trouve ses problèmes déjà réglés est acceptée sans commit. Les bloquants qui restent MUST figurer dans une pull request ouverte en brouillon.
 
 #### Scenario: Revue sans problème bloquant
 - **WHEN** la revue ne rend que des problèmes `medium` ou `low`
@@ -193,7 +201,7 @@ Des sessions neuves en lecture seule SHALL relire tout le diff de la branche : b
 - **THEN** la pull request s'ouvre en brouillon et le liste
 
 ### Requirement: Couverture de la revue
-La liste des fichiers à relire et les règles de chacun SHALL venir d'un outil déterministe, pas de la session. Les tests en font partie. Le script MUST comparer cette liste aux fichiers déclarés relus et faire relire les manquants. Un fichier encore non relu ensuite est nommé dans la pull request, ouverte en brouillon.
+La liste des fichiers à relire et les règles de chacun SHALL venir d'un outil déterministe, pas de la session. Les tests, les prompts du pipeline et les consignes Markdown de `.ai/` en font partie ; `openspec/` et le reste de la documentation n'en font pas partie. Le script MUST comparer cette liste aux fichiers déclarés relus et faire relire les manquants. Un fichier encore non relu ensuite est nommé dans la pull request, ouverte en brouillon.
 
 #### Scenario: Fichier oublié
 - **WHEN** 40 fichiers sont à relire et que les sessions en déclarent 39
@@ -202,6 +210,10 @@ La liste des fichiers à relire et les règles de chacun SHALL venir d'un outil 
 #### Scenario: Test modifié
 - **WHEN** la branche modifie un test Vitest et un test Pest
 - **THEN** les deux figurent dans la liste à relire
+
+#### Scenario: Prompt ou skill modifié
+- **WHEN** la branche modifie un prompt de `.sandcastle/prompts/` et un skill de `.ai/skills/`
+- **THEN** les deux figurent dans la liste à relire, sans les fichiers d'`openspec/`
 
 #### Scenario: Grande branche
 - **WHEN** le diff dépasse la taille d'un lot

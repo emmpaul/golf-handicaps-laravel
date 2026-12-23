@@ -1,0 +1,192 @@
+import {
+    existsSync,
+    linkSync,
+    mkdirSync,
+    readFileSync,
+    renameSync,
+    rmSync,
+    writeFileSync,
+} from 'node:fs';
+import { dirname, join } from 'node:path';
+import type { ChangeType, Objection, OpenTask } from './reports.ts';
+import type { Finding, UnreadFile } from './review-plan.ts';
+import type { Fingerprints } from './tasks-file.ts';
+
+/** Les étapes acceptées, dans l'ordre. L'apply se lit dans `tasks.md`. */
+export const ACCEPTED_STEPS = [
+    'propose',
+    'council',
+    'conformity',
+    'review',
+    'archive',
+] as const;
+
+export type AcceptedStep = (typeof ACCEPTED_STEPS)[number];
+
+/** La session d'écriture commencée et pas encore acceptée. */
+export type PendingWrite = {
+    step: 'propose' | 'revise' | 'apply' | 'fix' | 'archive';
+    /** Le commit d'où partent les contrôles. */
+    from: string;
+    /** Les problèmes à corriger ou les objections, pour les étapes qui en reçoivent. */
+    problems?: string;
+    section?: string;
+    /** La session interrompue qu'une révision du plan a fait passer devant elle. */
+    after?: PendingWrite;
+};
+
+export type ReviewNotes = {
+    minor: Finding[];
+    blocking: Finding[];
+    impacts: string[];
+    unread: UnreadFile[];
+};
+
+export type Counters = { revisions: number; conformity: number };
+
+export const NO_COUNT: Counters = { revisions: 0, conformity: 0 };
+
+export type State = {
+    change: string;
+    type: ChangeType;
+    /** Le commit d'`origin/main` d'où part la branche. */
+    base: string;
+    accepted?: AcceptedStep;
+    /** Le dernier commit fait par le pipeline : un autre HEAD annonce un geste du mainteneur. */
+    head?: string;
+    /** Le plan approuvé par le council, fichier par fichier. */
+    approvedPlan?: Fingerprints;
+    pending?: PendingWrite;
+    idea?: { text: string; answers: string };
+    minorObjections: Objection[];
+    openTasks: OpenTask[];
+    /** Ce que le contrôle de conformité a prouvé, pour la pull request. */
+    proofs: string[];
+    review?: ReviewNotes;
+    counters: Counters;
+};
+
+export function newState(
+    change: string,
+    type: ChangeType,
+    base: string,
+): State {
+    return {
+        change,
+        type,
+        base,
+        minorObjections: [],
+        openTasks: [],
+        proofs: [],
+        counters: NO_COUNT,
+    };
+}
+
+function writeAtomically(file: string, value: unknown): void {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(`${file}.tmp`, `${JSON.stringify(value, null, 4)}\n`);
+    renameSync(`${file}.tmp`, file);
+}
+
+const stateFile = (root: string, change: string): string =>
+    join(root, change, 'state.json');
+
+export function writeState(root: string, state: State): void {
+    writeAtomically(stateFile(root, state.change), state);
+}
+
+export function readState(root: string, change: string): State | null {
+    const file = stateFile(root, change);
+
+    return existsSync(file)
+        ? (JSON.parse(readFileSync(file, 'utf8')) as State)
+        : null;
+}
+
+export type Lock = { rename(change: string): void; release(): void };
+
+/** Un PID repris par un autre programme ne tient pas le verrou : Linux dit ce qu'il exécute. */
+function isPipelineAlive(pid: number): boolean {
+    try {
+        process.kill(pid, 0);
+    } catch {
+        return false;
+    }
+
+    const commandLine = `/proc/${pid}/cmdline`;
+
+    return (
+        !existsSync(commandLine) ||
+        readFileSync(commandLine, 'utf8').includes('.sandcastle/main.ts')
+    );
+}
+
+type Holder = { pid: number; change: string };
+
+/** Le tenant du verrou, ou null s'il n'y en a pas ou si le fichier est abîmé. */
+function readHolder(file: string): Holder | null {
+    try {
+        return JSON.parse(readFileSync(file, 'utf8')) as Holder;
+    } catch {
+        return null;
+    }
+}
+
+/** Pose le verrou déjà rempli : `linkSync` échoue s'il existe, et personne ne le lit à moitié écrit. */
+function placeLock(file: string, holder: Holder): boolean {
+    const draft = `${file}.${holder.pid}`;
+    writeFileSync(draft, JSON.stringify(holder));
+
+    try {
+        linkSync(draft, file);
+
+        return true;
+    } catch {
+        return false;
+    } finally {
+        rmSync(draft);
+    }
+}
+
+export function acquireLock(
+    root: string,
+    change: string,
+    {
+        pid = process.pid,
+        isAlive = isPipelineAlive,
+    }: { pid?: number; isAlive?: (pid: number) => boolean } = {},
+): Lock {
+    const file = join(root, 'lock.json');
+    mkdirSync(root, { recursive: true });
+
+    if (!placeLock(file, { pid, change })) {
+        const holder = readHolder(file);
+
+        if (holder !== null && isAlive(holder.pid)) {
+            throw new Error(
+                `Une exécution tourne déjà pour « ${holder.change} » (processus ${holder.pid}).`,
+            );
+        }
+
+        // Le renommage ne réussit que pour un seul des lancements qui voient ce verrou mort. Si un
+        // autre l'a déjà remplacé, c'est son verrou vivant qui est déplacé : il est remis en place.
+        const stale = `${file}.${pid}.stale`;
+        renameSync(file, stale);
+        const moved = readHolder(stale);
+
+        if (moved?.pid !== holder?.pid) {
+            renameSync(stale, file);
+        } else {
+            rmSync(stale);
+        }
+
+        if (moved?.pid !== holder?.pid || !placeLock(file, { pid, change })) {
+            throw new Error('Une autre exécution vient de démarrer.');
+        }
+    }
+
+    return {
+        rename: (name) => writeAtomically(file, { pid, change: name }),
+        release: () => rmSync(file, { force: true }),
+    };
+}

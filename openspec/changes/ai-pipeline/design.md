@@ -9,7 +9,7 @@ Voir `proposal.md` pour le besoin. Les faits qui contraignent l'approche, vérif
 - **Contexte d'une session `claude -p`.** Par défaut : 135 skills et 11 serveurs MCP. Avec `--setting-sources project,local`, il reste 35 skills, mais `AGENTS.md` n'est **plus** chargé ; `--append-system-prompt-file AGENTS.md` le remet. `--strict-mcp-config` écarte les MCP du compte, `--disable-slash-commands` retire tous les skills. `~/.claude/CLAUDE.md` et l'index de mémoire restent chargés dans tous les cas.
 - **`make demo` efface la base et les photos** : `DemoRoundsSeeder` et `DemoImportsSeeder` suppriment les dossiers `rounds` et `imports` du disque `photos`.
 - **`browser-use` n'est pas installé.** `make browser` fonctionne dès qu'un Chrome ou un Chromium est présent (essayé avec un Chromium 159).
-- **Open Code Review 1.15.1**, essayé sur une copie du dépôt : `ocr delegate preview` et `ocr delegate rule` rendent la liste des fichiers et les règles en JSON, sans clé d'API ni appel à un modèle. Par défaut, il écarte les `*.test.ts(x)`. Il reconnaît PHP. Son binaire vient d'un paquet npm par plateforme, donc `ignore-scripts=true` ne gêne pas.
+- **Open Code Review 1.15.0**, essayé sur une copie du dépôt : `ocr delegate preview` et `ocr delegate rule` rendent la liste des fichiers et les règles en JSON, sans clé d'API ni appel à un modèle. Par défaut, il écarte les `*.test.ts(x)`. Il reconnaît PHP. Son binaire vient d'un paquet npm par plateforme, donc `ignore-scripts=true` ne gêne pas.
 - `main` n'accepte que la fusion par rebase : chaque commit de la branche y arrive tel quel.
 
 ## Goals / Non-Goals
@@ -91,9 +91,9 @@ Les skills `openspec-*` du dépôt restent visibles du profil écriture. Les pro
 
 Du moins cher au plus cher, arrêt au premier échec :
 
-1. arbre propre et au moins un commit depuis le début de la session ;
+1. arbre propre et au moins un commit depuis le début de la session, sauf s'il ne reste que des tâches ouvertes avec une raison (contrôlée au point 2) ou si une correction trouve ses problèmes déjà réglés ;
 2. cases de la section cochées, sauf celles de `open[]` ; `browser` est refusé si le diagnostic de D9 passe ;
-3. aucun fichier de `proposal.md`, `design.md` ou `specs/` du changement modifié (apply, réparation, correction) ;
+3. `proposal.md`, `design.md`, `specs/` et le texte de `tasks.md` inchangés (apply, réparation, correction) : seul l'état des cases bouge ;
 4. `make commitlint`, et aucun message avec `Co-Authored-By` d'un modèle ou « Generated with » ;
 5. `make check`.
 
@@ -155,7 +155,7 @@ L'ADR 0003 prévoit deux pull requests, le code puis l'archivage. L'ADR 0017 rem
 
 Les rondes 2 et 3 relisent seulement les fichiers que la correction a touchés, avec les problèmes à vérifier.
 
-`.opencodereview/rule.json`, versionné, ajoute les tests (`include` : `tests/**/*.php`, `**/*.test.{ts,tsx}`) et écarte `openspec/**`, déjà couvert par le council et la conformité. Il ne porte aucune règle de style : les règles du dépôt arrivent par `AGENTS.md`. Les règles intégrées parlent de `file_read` et `code_search`, les outils du mode natif ; le prompt les traduit en lecture de fichier et recherche.
+`.opencodereview/rule.json`, versionné, ajoute ce qu'`ocr` écarte par défaut : les tests (`tests/**/*.php`, `**/*.test.{ts,tsx}`) et le Markdown qui dirige un agent (`.ai/**/*.md`, `.sandcastle/prompts/*.md`). Il écarte `openspec/**`, déjà couvert par le council et la conformité. Le reste de la documentation n'est pas relu ici ; `AGENTS.md` est généré depuis `.ai/`, qui l'est. Il ne porte aucune règle de style : les règles du dépôt arrivent par `AGENTS.md`. Les règles intégrées parlent de `file_read` et `code_search`, les outils du mode natif ; le prompt les traduit en lecture de fichier et recherche.
 
 `host.ts` pose `OCR_NO_UPDATE=1` : sans cela, le lanceur peut chercher une version plus récente que celle verrouillée. La télémétrie est éteinte par défaut et le reste.
 

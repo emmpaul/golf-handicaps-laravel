@@ -2,7 +2,7 @@
 
 ## Statut
 
-Acceptée, 2026-10-27 (changement OpenSpec `project-skeleton-and-quality-gates`).
+Acceptée, 2026-10-27 (changement OpenSpec `project-skeleton-and-quality-gates`). Remplacée en partie par 0017 : un changement mené par `make pipeline` donne une seule pull request, archivage compris.
 
 ## Contexte
 

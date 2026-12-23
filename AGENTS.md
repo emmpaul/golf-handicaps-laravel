@@ -16,6 +16,12 @@ Ces règles priment sur les consignes génériques de Boost.
 - La CLI est épinglée dans `package.json` : `make openspec ARGS="…"` (par exemple `ARGS="validate --all --strict"`). Jamais d'installation globale.
 - Une règle métier non tranchée, une tâche ambiguë ou un conflit avec `design.md` arrête l'apply jusqu'à la décision du mainteneur.
 
+## Pipeline
+
+- `make pipeline IDEA="…"` ou `CHANGE=<nom>` mène un changement jusqu'à sa pull request (ADR 0017). Le mainteneur le lance ; une session d'agent ne le lance jamais elle-même.
+- Un changement mené par le pipeline donne une seule pull request : proposition, code et archivage. Un changement fait à la main en donne deux, le code puis l'archivage.
+- Le code du pipeline est dans `.sandcastle/`. Seul `agent.ts` y importe Sandcastle, et `pipeline.ts` se teste avec de faux ports.
+
 ## ADR
 
 - Une décision d'architecture s'écrit en ADR numérotée sous `docs/adr/`, dans le même lot que le code qu'elle décide, avec sa ligne dans `docs/adr/README.md`.
@@ -57,7 +63,7 @@ Ces règles priment sur les consignes génériques de Boost.
 ## Journal des changements
 
 - Chaque pull request de code inscrit, dans le même lot, chacun de ses changements sous `## [Unreleased]` de `CHANGELOG.md` : fonctionnalité, outillage, CI, dépendances, consignes d'agent, suppression. Une ligne par changement, rangée sous `### Added`, `### Changed`, `### Removed` ou `### Fixed`. Format Keep a Changelog, en anglais.
-- Une pull request de documentation seule (proposition ou archive OpenSpec) n'y touche pas.
+- Une pull request de documentation seule (proposition ou archive OpenSpec) n'y touche pas. Celle du pipeline contient du code : elle inscrit ses changements.
 - Une version se publie seulement par le skill `/release`, que le mainteneur lance. `tests/Feature/VersionFileTest.php` exige la section de toute version autre que `0.0.0`.
 
 ## Langue
@@ -74,7 +80,8 @@ Ces règles priment sur les consignes génériques de Boost.
 
 ## Passe navigateur
 
-- En fin d'apply, après `make check` : `make up`, `make dev`, `make browser`, puis le skill `browser-use` sur `http://localhost`. Lire la console, rapporter ce qui a été vu, finir par `make dev-stop`.
+- En fin d'apply, après `make check` : le skill `verify-golf-handicaps`, du lancement au nettoyage. Lire la console et rapporter ce qui a été vu.
+- Un changement qui ajoute ou modifie une page met à jour la carte `.ai/skills/verify-golf-handicaps/features/` dans le même lot.
 
 === foundation rules ===
 

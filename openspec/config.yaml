@@ -53,8 +53,9 @@ rules:
     - Order tasks by prerequisites, in small verifiable increments.
     - Plan a failing behavior-focused test before implementing each substantive rule.
     - Use Makefile targets for checks; do not bypass make with ad hoc commands.
-    - End with focused tests, make check, a browser pass with browser-use (make up, make dev,
-      make browser, then make dev-stop), and a review of the acceptance criteria.
+    - End with focused tests, make check, a browser pass with the verify-golf-handicaps
+      skill, and a review of the acceptance criteria.
+    - Plan the update of the skill's feature map for every page added or changed.
     - Plan the factory, its states and the demo seeder of every new model.
 
 operations:
