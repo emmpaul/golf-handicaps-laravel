@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Appui sur les boutons
-Un bouton actif, plein, à contour ou carré à icône seule, SHALL répondre à l'appui en passant à l'échelle 0,98 en 150 ms (`ease-out`), ou à 0,92 s'il ne porte qu'une icône. Un bouton désactivé MUST NOT bouger. Les liens texte et le retrait d'un alias ne sont pas visés. La rangée des imports à vérifier de l'accueil SHALL répondre comme une ligne de liste. Les contrôles dont « Animations du design » fixe l'appui gardent le leur.
+Un bouton actif, plein, à contour ou carré à icône seule, SHALL passer à l'appui à l'échelle 0,98 en 150 ms (`ease-out`), ou à 0,92 s'il ne porte qu'une icône. Les jours du calendrier, qui portent un nombre, passent à 0,98. Un bouton désactivé MUST NOT bouger. Les liens texte et le retrait d'un alias ne sont pas visés. La rangée des imports à vérifier de l'accueil SHALL répondre comme une ligne de liste. Les contrôles dont « Animations du design » fixe l'appui gardent le leur.
 
 #### Scenario: Bouton d'un formulaire
 - **WHEN** l'utilisateur appuie sur « Ajouter » de la page Joueurs
@@ -22,6 +22,16 @@ Un bouton actif, plein, à contour ou carré à icône seule, SHALL répondre à
 - **WHEN** l'utilisateur appuie sur la corbeille d'un import, carrée de 44 px
 - **THEN** elle passe à l'échelle 0,92 en 150 ms
 
+#### Scenario: Calendrier de l'éditeur
+- **GIVEN** le calendrier de l'éditeur ouvert sur octobre 2026
+- **WHEN** l'utilisateur appuie sur la flèche du mois précédent, puis sur le 13
+- **THEN** la flèche passe à l'échelle 0,92 en 150 ms, et le jour à 0,98 en 150 ms
+
+#### Scenario: Flèche sans mois à montrer
+- **GIVEN** le calendrier de l'éditeur ouvert sur janvier 2020, son premier mois
+- **WHEN** l'utilisateur appuie sur la flèche du mois précédent
+- **THEN** la flèche garde l'échelle 1
+
 #### Scenario: Bouton désactivé
 - **GIVEN** la relance de la lecture d'un import est en cours, ses actions désactivées
 - **WHEN** l'utilisateur appuie sur « Relancer la lecture » ou « Ouvrir l'écran de correction vide »
@@ -33,12 +43,22 @@ Un bouton actif, plein, à contour ou carré à icône seule, SHALL répondre à
 - **THEN** la rangée passe à l'opacité 0,6 en 150 ms
 
 ### Requirement: Contenu révélé
-Le contenu ajouté à une page déjà ouverte par la fin d'une lecture ou d'une recherche, par le choix des joueurs de la page Coups, par « Modifier » d'un joueur ou par le bloc « Distances » SHALL entrer en passant de l'opacité 0 à 1 et de 6 px plus haut à sa place, en 250 ms (`cubic-bezier(0.2, 0.8, 0.2, 1)`). Sa hauteur MUST NOT être animée. Il MUST répondre au toucher dès la première image. Il disparaît d'un coup.
+Les actions d'un import dont la lecture se termine, le parcours SGT et la proposition ou les choix d'une recherche qui se termine, les blocs de la page Coups, les formulaires de « Modifier » d'un joueur et les cases du bloc « Distances » SHALL entrer de l'opacité 0 à 1 et de 6 px plus haut à leur place, en 250 ms (`cubic-bezier(0.2, 0.8, 0.2, 1)`), sans animer leur hauteur. Ils MUST répondre au toucher dès la première image. Ils disparaissent d'un coup.
 
 #### Scenario: Lecture terminée
 - **GIVEN** la page Importer ouverte, avec un import « LECTURE… » sans action
 - **WHEN** sa lecture se termine et que la liste se recharge
 - **THEN** « Vérifier » et la corbeille entrent en 250 ms sous sa ligne, et les autres imports ne rejouent aucune entrée
+
+#### Scenario: Lecture échouée aussitôt
+- **GIVEN** la page Importer ouverte, avec un import « En attente » et sa corbeille
+- **WHEN** sa lecture échoue faute de budget avant la relecture suivante de la liste, puis que la liste se recharge
+- **THEN** « Ouvrir l'écran de correction vide », « Relancer la lecture » et la corbeille entrent ensemble en 250 ms
+
+#### Scenario: Lecture relancée
+- **GIVEN** la page Importer ouverte, avec un import en échec
+- **WHEN** l'utilisateur touche « Relancer la lecture », que l'import passe « En attente », puis que sa lecture échoue de nouveau
+- **THEN** la corbeille reste en place sans entrée pendant l'attente, puis les actions de l'échec entrent en 250 ms
 
 #### Scenario: Proposition trouvée
 - **GIVEN** la page Parcours ouverte, avec « BETHPAGE BLACK · Red » en « Recherche en cours »
@@ -73,8 +93,21 @@ Le contenu ajouté à une page déjà ouverte par la fin d'une lecture ou d'une 
 - **WHEN** l'utilisateur ouvre le bloc « Distances »
 - **THEN** ses cases s'affichent d'un coup, toutes visibles et utilisables
 
+### Requirement: Textes d'un résultat affichés d'un coup
+La raison de l'échec d'un import et la note d'une recherche MUST s'afficher d'un coup, sans l'entrée du contenu révélé.
+
+#### Scenario: Raison d'un échec
+- **GIVEN** la page Importer ouverte, avec un import « En attente »
+- **WHEN** sa lecture échoue faute de budget et que la liste se recharge
+- **THEN** « Budget IA du mois atteint » s'affiche d'un coup, au-dessus des actions qui entrent
+
+#### Scenario: Recherche échouée
+- **GIVEN** la page Parcours ouverte, avec « BETHPAGE BLACK · Red » en « Recherche en cours », sans parcours SGT
+- **WHEN** la recherche échoue parce que SGT ne répond pas
+- **THEN** « Recherche échouée » et « SGT injoignable » s'affichent d'un coup
+
 ### Requirement: Contenu présent à l'ouverture de la page
-Le contenu déjà présent quand une page s'ouvre MUST suivre la seule entrée de page, sans jouer aussi celle du contenu révélé. Quand l'appareil demande un mouvement réduit, le contenu révélé MUST être opaque et à sa place dès la première image.
+Le contenu déjà présent quand une page s'ouvre MUST arriver par la seule entrée de page, sans jouer en même temps celle du contenu révélé. La corbeille d'un import en attente arrive ainsi avec la page, puis entre avec les autres actions quand la lecture se termine. Quand l'appareil demande un mouvement réduit, le contenu révélé MUST être opaque et à sa place dès la première image.
 
 #### Scenario: Import déjà prêt
 - **GIVEN** un import « À VÉRIFIER »
