@@ -32,6 +32,11 @@ import { JO, PAPADIMITRAKOPOULOS } from '@/tests/worst-case';
 //   the « no round » test goes red;
 // - a negative playing handicap written raw, « 70 − -2 » → the plus player
 //   test goes red;
+// - `flex-none whitespace-nowrap` dropped from the gross of a ranked player, or
+//   `shrink-999` from the one of a player without index → the « 104 − 33 » on
+//   one line test goes red;
+// - « Aucun joueur. » dropped, or « Ajouter un joueur » leading to /handicaps →
+//   the « empty group » test goes red;
 // - the empty state shown without condition → the « first player » test goes
 //   red.
 
