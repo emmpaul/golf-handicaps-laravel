@@ -24,7 +24,7 @@ La barre d'enregistrement de l'éditeur est `sticky`, pas fixe. Page défilée j
 Autres constats :
 
 - **Noms rognés** : `truncate` pose `overflow: hidden` sur des styles d'interlignage 1. Comparées pixel à pixel, les captures avec et sans rognage diffèrent sur Accueil, Rounds, page d'un round, Handicaps, Coups et éditeur. `pages/rounds/index.tsx` le contourne déjà par `-mb-0.5 pb-0.5`, sans suffire.
-- **Cibles** : croix d'un alias 24 × 24 px, « Modifier » 32, lien de rating de Coups 32, d'un round 16, liens de Parcours 40, sélecteur de mode 42. Lu dans le code, non mesuré : « Voir le round existant », seul dans son paragraphe de l'éditeur, 19,5 px.
+- **Cibles** : croix d'un alias 24 × 24 px, « Modifier » 32, lien de rating de Coups 32, d'un round 16, liens de Parcours 40, sélecteur de mode 42. Lu dans le code, non mesuré : « Voir le round existant », seul dans son paragraphe de l'éditeur, 19,5 px ; les deux flèches du calendrier, 40 × 40 px à 320 px de large, 44 dès 348 (`--cell-size`, fixée par `date-field.tsx`).
 - **Durées** : `transition-[…,scale] duration-(--dur-swap)` donne 300 ms à l'appui de l'onglet de joueur et d'« Enregistrer ». La spec dit 150.
 - **Déjà bon** : reflet au toucher retiré par Tailwind, champs à 16 px, `dvh`, zones sûres, `theme-color`, polices de repli.
 - **STATS** : `PlayerScoringStats::get()` prend 1,5 ms et une requête pour 21 à 23 rounds.
@@ -47,7 +47,7 @@ Autres constats :
 
 Une section de tâches par skill, dans l'ordre demandé. Chaque section commence par relire le skill sur le code laissé par la précédente. Un constat nouveau qu'un scénario des deltas couvre se corrige dans la section. Tout autre constat va dans le compte rendu, sans code : c'est au mainteneur de l'ajouter au périmètre.
 
-Deux règles visent tous les liens, pas seulement ceux que leurs scénarios nomment : la zone de toucher (« Zone de toucher plus grande que le dessin ») et l'appui d'un lien texte (« Appui sur les boutons »). Un lien relevé en 3.1 ou en 5.1 qui y manque se corrige donc dans la section, avec son test, même si D7 ou D10 ne le cite pas.
+Deux règles visent plus que les éléments nommés par leurs scénarios : la zone de toucher vaut pour tout lien ou bouton (« Zone de toucher plus grande que le dessin »), l'appui à l'opacité 0,6 pour tout lien texte (« Appui sur les boutons »). Un lien ou un bouton relevé en 3.1, ou un lien texte relevé en 5.1, qui y manque se corrige donc dans la section, avec son test, même si D7 ou D10 ne le cite pas.
 
 Le changement est mené par `make pipeline`, dont les sessions ne chargent aucun skill personnel (ADR 0017). « Relire le skill » veut donc dire lire son fichier : `~/.claude/skills/<nom>/SKILL.md`, et aussi `STANDARDS.md` pour `review-animations`. Un fichier absent bloque la section.
 
@@ -133,9 +133,11 @@ Le scénario « Ombre » de `visual-theme` et `DESIGN.md` réservent l'ombre à 
 
 ### D7. Zone de toucher
 
-Utilitaire `touch-target` d'`app.css` : `position: relative` et un `::after` transparent, centré, haut de 44 px au moins et large de 44 px au moins. Il va sur la croix d'un alias, « Modifier » d'un joueur, les deux liens de rating, `COURSE_LINK` et « Voir le round existant ». Les deux radios du sélecteur de mode débordent de 1 px en haut et en bas, sans utilitaire : `inset-x-0 -inset-y-px` au lieu d'`inset-0`, soit 42 + 2 = 44, dans les 4 px de remplissage du cadre.
+Utilitaire `touch-target` d'`app.css` : `position: relative` et un `::after` transparent, centré, haut de 44 px au moins et large de 44 px au moins. Il va sur la croix d'un alias, « Modifier » d'un joueur, les deux liens de rating, `COURSE_LINK`, « Voir le round existant » et les deux flèches du calendrier (`button_previous` et `button_next` de `ui/calendar.tsx`). Les deux radios du sélecteur de mode débordent de 1 px en haut et en bas, sans utilitaire : `inset-x-0 -inset-y-px` au lieu d'`inset-0`, soit 42 + 2 = 44, dans les 4 px de remplissage du cadre.
 
 « Voir le round existant » déborde de 12,25 px de chaque côté ; « Enregistrer quand même » est 16 px plus bas, donc les deux zones ne se touchent pas. « Modifier » d'un round, « Supprimer », `ACTION_LINK`, `TITLE_LINK` et la ligne de version font déjà 44 px. « Saisie manuelle » d'un message d'import est écrit dans une phrase : la spec ne le vise pas. Elle ne vise pas non plus les jours du calendrier : ils font 44 px dès 348 px de large et se réduisent en dessous (40 px à 320), en sept colonnes jointives, pour que la semaine tienne dans l'écran.
+
+Les flèches du calendrier suivent la même taille que les jours, mais rien ne les serre : à 320 px, leur zone déborde de 2 px de chaque côté, dans les 8 px de marge du calendrier et les 16 px qui les séparent des jours de la semaine. Entre elles, les listes du mois et de l'année sont centrées, à plus de 2 px. Leur dessin ne change pas. Pendant l'appui, la zone suit l'échelle 0,92 de la flèche, comme celle de tout bouton à icône seule. Ces deux listes ne sont ni des liens ni des boutons : la spec ne les vise pas. Le bouton « Fermer le message » du toast n'est pas dessiné au toucher (`sr-only` hors focus du clavier) : elle ne le vise pas non plus.
 
 Pour que deux zones ne se recouvrent pas, l'écart vertical entre rangées passe à 12 px pour les alias (32 + 12 = 44) et à 4 px pour les liens d'un parcours (40 + 4 = 44). Pour les alias, `gap-y-3` va à la fois sur leur liste et sur la rangée qui contient « Alias », la liste et « Modifier » : quand les alias prennent toute la largeur, « Modifier » passe sous la dernière croix, à 6 px aujourd'hui. Cet écart ne se voit que si les rangées passent à la ligne.
 

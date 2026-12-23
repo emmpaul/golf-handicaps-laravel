@@ -19,7 +19,7 @@ Une section de `tasks.md` par skill, chacune vérifiée et commitée avant la su
     - Le bandeau « Hors ligne » devient une pilule flottante au-dessus de la barre d'onglets (décision du mainteneur), ou de la barre d'enregistrement dans l'éditeur. Elle porte l'ombre unique du design. Hors de l'éditeur, page défilée jusqu'en bas, elle peut couvrir la ligne de version, et elle seule ; cette ligne fait désormais 44 px de haut à toute largeur. Son texte est annoncé par une région à part, qui reste la même d'une page à l'autre.
     - Sur ordinateur, la colonne garde sa place quand la barre de défilement apparaît.
 3. **`mobile-native`**.
-    - Chaque lien et bouton trop petit reçoit une zone de toucher de 44 px, sans changer de dessin, « Voir le round existant » et le sélecteur de mode compris. Un lien écrit dans une phrase n'est pas visé.
+    - Chaque lien et bouton trop petit reçoit une zone de toucher de 44 px, sans changer de dessin, « Voir le round existant », le sélecteur de mode et les flèches du calendrier compris. Un lien écrit dans une phrase n'est pas visé.
     - Un double toucher ne zoome plus la page, un appui long ne sélectionne plus le texte d'un bouton.
     - iOS ne corrige plus un nom de joueur, un alias ou un parcours pendant la saisie.
     - Les effets de survol ne s'appliquent qu'à une souris ou un pavé tactile.
@@ -56,7 +56,7 @@ Aucune.
 
 ## Impact
 
-- Front : `resources/css/app.css` et `base.css`, les primitives `alert-dialog`, `popover` et `pending`, le layout, le bandeau hors ligne et les composants cités ci-dessus. Un composant nouveau, `form-status`.
+- Front : `resources/css/app.css` et `base.css`, les primitives `alert-dialog`, `calendar`, `popover` et `pending`, le layout, le bandeau hors ligne et les composants cités ci-dessus. Un composant nouveau, `form-status`.
 - PHP : `HandicapController::index` seulement. La prop `scoringStats` n'est plus différée. Coût mesuré sur la base locale : une requête et 1,5 ms par affichage ; une requête HTTP de moins.
 - Aucune route, migration, règle de validation ou dépendance nouvelle. `tw-animate-css` est retirée : le calendrier était seul à s'en servir (accord du mainteneur).
 - Accès et confidentialité : rien ne change. Aucune page nouvelle ; la copie hors ligne de la page Handicaps contient désormais les statistiques déjà visibles sur cette page. Une copie gardée avant ce changement s'affiche sans elles.
