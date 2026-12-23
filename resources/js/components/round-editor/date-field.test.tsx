@@ -14,7 +14,9 @@ import { DateField } from '@/components/round-editor/date-field';
 //   day of `onDayFocus` on close) → the Escape test reads « 15 octobre 2026 »;
 // - `weekStartsOn` forced to Sunday → the first column is « dimanche »;
 // - `captionLayout="label"` → no month nor year list, the month and year test
-//   goes red.
+//   goes red;
+// - an arrow of the calendar left at 0,98 (the press class of the base kept) →
+//   the press test goes red.
 
 function Harness() {
     const [value, setValue] = useState<string | null>('2026-10-17');
@@ -119,6 +121,32 @@ describe('DateField calendar', () => {
 
         expect(dateField().textContent).toBe('13 octobre 2026');
         expect(iso()).toBe('2026-10-13');
+    });
+
+    // Spec visual-theme « Appui sur les boutons », « Calendrier de l'éditeur »
+    // (design D4): the arrows only hold an icon, the days hold a number.
+    it('presses the month arrows to 0,92 and a day to 0,98', async () => {
+        render(<Harness />);
+
+        const grid = await openCalendar();
+
+        for (const name of [
+            'Aller au mois précédent',
+            'Aller au mois suivant',
+        ]) {
+            const arrow = screen.getByRole('button', { name });
+
+            expect(arrow).toHaveClass(
+                'active:not-disabled:not-aria-disabled:scale-92',
+            );
+            expect(arrow).not.toHaveClass(
+                'active:not-disabled:not-aria-disabled:scale-[0.98]',
+            );
+        }
+
+        expect(
+            within(grid).getByRole('button', { name: 'mardi 13 octobre 2026' }),
+        ).toHaveClass('active:not-disabled:not-aria-disabled:scale-[0.98]');
     });
 
     it('chooses March, then 2025, then the 4th without paging month by month', async () => {

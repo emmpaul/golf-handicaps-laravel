@@ -148,6 +148,7 @@ Les animations du design sont toutes reprises. Courbes `--ease-design` (`cubic-b
 - Onglets : fond, couleur et remplissage en 350 ms ; le libellé s'ouvre de 0 à 90 px de largeur maximale et de 0 à 8 px de marge en 350 ms, son opacité en 250 ms.
 - Handicaps : l'index s'échange en deux temps (`useSwap`, 140 ms) ; les barres partent de 4 px et grandissent en 600 ms, les segments de répartition partent de 0 en 700 ms, de nouveau à chaque joueur.
 - Case à cocher, sélecteur de mode, tuile au survol, bouton « Enregistrer » (fond et texte en 300 ms `ease`), toast (16 px et échelle 0,96, 400 ms), feuille (voile en 300 ms, translation du bas en 400 ms).
+- Ajouts au design : à l'appui, un bouton actif passe à l'échelle 0,98 en 150 ms (`ease-out`), ou à 0,92 à icône seule, flèches du calendrier comprises ; ses jours prennent 0,98, un bouton désactivé ne bouge pas. La rangée des imports à vérifier de l'accueil passe à l'opacité 0,6 en 150 ms, comme une ligne de liste.
 - Chaque transition nomme ses propriétés ; jamais `transition-all`, jamais `outline`. Hauteur, largeur, largeur maximale, marge et remplissage ne s'animent que là où le design les anime.
 - Mouvement réduit : `base.css` ramène animations et transitions à 0,01 ms sous `prefers-reduced-motion: reduce`, et `lib/motion.ts` donne l'état final dès la première image, sans transition en ligne.
 
