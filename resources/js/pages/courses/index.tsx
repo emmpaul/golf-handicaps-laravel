@@ -8,11 +8,16 @@ import {
 import type { CourseActionKind } from '@/components/courses/course-action';
 import { COURSE_PILL, LookupStatus } from '@/components/courses/lookup-status';
 import { ManualRatingForm } from '@/components/courses/manual-rating-form';
-import { hasSgtOutcome, SgtOutcome } from '@/components/courses/sgt-outcome';
+import {
+    choiceKind,
+    hasSgtCourse,
+    SgtOutcome,
+} from '@/components/courses/sgt-outcome';
 import { ComputationLink } from '@/components/handicaps/computation-help';
 import { PageTopRow } from '@/components/page-top-row';
 import { Badge } from '@/components/ui/badge';
 import { formatTenths } from '@/lib/format';
+import { useChangedSinceMount } from '@/lib/motion';
 
 /** Un parcours connu, tel que CourseOverview l'envoie (design D6). */
 export type CourseOverview = {
@@ -105,12 +110,18 @@ function RatingPill({ course }: { course: CourseWithLookup }) {
  * nombre de rounds ; note ; parcours SGT, proposition, tees lus ou candidats ;
  * saisie à la main, puis « Relancer la recherche » quand il a une ligne,
  * recherche en cours comprise (Q6), et « Retirer la rating ». Une action
- * envoyée attend sur son seul bloc.
+ * envoyée attend sur son seul bloc. Le résultat d'une recherche qui se termine
+ * page ouverte entre ; le changement se suit ici, `SgtOutcome` n'étant monté
+ * qu'avec un résultat.
  */
 function CourseRow({ course }: { course: CourseWithLookup }) {
     const label = `${course.courseName} / ${course.tees}`;
     const { id, ratingT, slope } = course;
     const [sending, setSending] = useState<CourseActionKind | null>(null);
+    const sgtCourseShown = hasSgtCourse(course);
+    const choice = choiceKind(course);
+    const courseRevealed = useChangedSinceMount(sgtCourseShown);
+    const choiceRevealed = useChangedSinceMount(choice);
 
     return (
         <CourseActionScope value={{ sending, setSending }}>
@@ -145,9 +156,13 @@ function CourseRow({ course }: { course: CourseWithLookup }) {
                         {course.note}
                     </p>
                 ) : null}
-                {hasSgtOutcome(course) ? (
+                {sgtCourseShown || choice !== null ? (
                     <div className="mt-3 flex min-w-0 flex-col gap-1">
-                        <SgtOutcome course={course} />
+                        <SgtOutcome
+                            course={course}
+                            courseRevealed={courseRevealed}
+                            choiceRevealed={choiceRevealed}
+                        />
                     </div>
                 ) : null}
                 {/* Clé sur la rating reçue : après une saisie ou un retrait, les champs repartent des valeurs du serveur ; une relecture qui la garde ne vide pas une saisie en cours. */}
