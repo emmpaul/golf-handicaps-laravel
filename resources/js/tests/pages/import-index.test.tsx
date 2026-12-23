@@ -680,6 +680,31 @@ describe('List of imports', () => {
         expect(pill('17 oct. 2026 · 21:01')).not.toContain('text-accent');
     });
 
+    // Spec visual-theme « Changement de couleur d'une pastille d'état ».
+    // Mutation: `transition-[color]` alone, the background changes at once → red.
+    it('keeps the same pill from « LECTURE… » to « À VÉRIFIER », its background and text changing colour in 300 ms', () => {
+        const { rerender } = render(
+            <ImportIndex imports={[reading]} readingEnabled />,
+        );
+        const pill = screen.getByTestId('import-status');
+        expect(pill.textContent).toBe('LECTURE…');
+
+        rerender(
+            <ImportIndex
+                imports={[{ ...ready, id: READING }]}
+                readingEnabled
+            />,
+        );
+
+        expect(screen.getByTestId('import-status')).toBe(pill);
+        expect(pill.textContent).toBe('À VÉRIFIER');
+        expect(pill).toHaveClass(
+            'transition-[background-color,color]',
+            'duration-(--dur-swap)',
+            'ease-[ease]',
+        );
+    });
+
     // Mutations: the date written « 23 octobre 2026 à 16:58 » (the former
     // heading) → red; the thumbnail dropped → red.
     it('titles a line with the instant of sending, « 23 oct. 2026 · 16:58 », beside the thumbnail of its photo', () => {
