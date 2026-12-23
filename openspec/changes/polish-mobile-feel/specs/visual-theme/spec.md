@@ -139,8 +139,12 @@ Un bouton actif, plein, à contour ou carré à icône seule, SHALL passer à l'
 - **WHEN** l'utilisateur appuie sur le lien de retour « Rounds », sur « Coups à donner » ou sur « Se déconnecter »
 - **THEN** le lien passe à l'opacité 0,6 en 150 ms, puis revient à 1 en 150 ms quand il relâche
 
+#### Scenario: Lien dans un texte ou un message
+- **WHEN** l'utilisateur appuie sur la rating de la page Coups, sur celle de la page d'un round, sur « Voir le round existant », sur « Saisie manuelle » d'un message d'import ou sur la ligne de version quand elle est un lien
+- **THEN** le lien passe à l'opacité 0,6 en 150 ms, et le texte qui l'entoure ne change pas
+
 #### Scenario: Action dessinée comme un lien
-- **WHEN** l'utilisateur appuie sur « Modifier » d'un joueur, sur la croix d'un alias, sur « Retirer la rating » ou sur « Supprimer » d'un round
+- **WHEN** l'utilisateur appuie sur « Modifier » d'un joueur ou d'un round, sur la croix d'un alias, sur « Retirer la rating » ou sur « Supprimer » d'un round
 - **THEN** l'élément passe à l'opacité 0,6 en 150 ms
 
 #### Scenario: Ligne d'un joueur de la page Coups

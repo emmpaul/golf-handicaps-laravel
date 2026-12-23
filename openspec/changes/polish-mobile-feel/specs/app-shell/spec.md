@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Zone de toucher plus grande que le dessin
-Un lien ou un bouton dessiné à moins de 44 px de haut SHALL répondre au toucher sur 44 px de haut, et sur 44 px de large au moins, sans changer de taille à l'écran. Deux zones voisines MUST NOT se recouvrir. Un lien au milieu d'une phrase n'est pas visé.
+Sous 768 px de large, un lien ou un bouton dessiné à moins de 44 px de haut SHALL répondre au toucher sur 44 px de haut, et sur 44 px de large au moins, sans changer de taille à l'écran. Deux zones voisines MUST NOT se recouvrir. Un lien écrit dans une phrase, comme « Saisie manuelle » d'un message d'import, n'est pas visé.
 
 #### Scenario: Retrait d'un alias
 - **GIVEN** la croix de l'alias « MANU », dessinée dans 24 px
@@ -27,6 +27,16 @@ Un lien ou un bouton dessiné à moins de 44 px de haut SHALL répondre au touch
 #### Scenario: Liens de rating et « Modifier »
 - **WHEN** l'utilisateur touche 20 px sous le centre de « Modifier » d'un joueur, du lien de rating de la page Coups ou de celui de la page d'un round
 - **THEN** l'élément visé répond
+
+#### Scenario: Lien vers le round existant
+- **GIVEN** l'avertissement « Ce round semble déjà enregistré » dans l'éditeur
+- **WHEN** l'utilisateur touche 20 px sous le centre de « Voir le round existant »
+- **THEN** ce lien répond, et « Enregistrer quand même », dessous, ne répond pas
+
+#### Scenario: Sélecteur de mode
+- **GIVEN** la page Coups en mode « Écart », chaque position dessinée sur 42 px
+- **WHEN** l'utilisateur touche juste au-dessus de la position « Complet », à moins de 1 px de son bord
+- **THEN** le mode « Complet » est choisi
 
 ### Requirement: Gestes du système sur les contrôles
 Un double toucher sur un lien, un bouton, un champ ou une case MUST NOT zoomer la page. Un appui long sur un bouton, un onglet de la barre ou une case MUST NOT sélectionner son texte. Le zoom à deux doigts et la sélection du contenu (noms, parcours, scores, messages d'erreur) restent possibles. Les effets de survol MUST NOT s'appliquer à un écran tactile.
@@ -65,3 +75,34 @@ Avec une barre de défilement toujours visible, la colonne de la page SHALL gard
 - **GIVEN** un ordinateur dont les barres de défilement sont toujours visibles, à 1440 px
 - **WHEN** l'utilisateur passe de la page Coups, sans défilement, à la page Parcours, puis ouvre une feuille de suppression depuis un round
 - **THEN** le bord gauche de la colonne ne bouge pas
+
+## MODIFIED Requirements
+
+### Requirement: Navigation entre sections sur téléphone
+Le système SHALL afficher quatre sections (Rounds, Handicaps, Parcours, Joueurs) dans une barre flottante en bas de l'écran, suivie du bouton Importer. La barre fait 60 px de haut, à 16 px des bords et 28 px au-dessus du bas de la zone sûre, fond `oklch(0.2 0.006 260)`, filet `oklch(0.27 0.008 260)`, rayon 999 px. Chaque onglet a son icône et son nom accessible ; seul l'onglet courant montre son libellé. La barre MUST NOT masquer le contenu de la page.
+
+#### Scenario: Toutes les sections visibles à 320 px
+- **WHEN** l'utilisateur ouvre `/handicaps` sur un écran de 320 px de large
+- **THEN** les quatre onglets « Rounds », « Handicaps », « Parcours », « Joueurs » et le bouton « Importer » sont entièrement visibles, chacun de 44 px de haut au moins, et le libellé « Handicaps » est affiché en entier
+
+#### Scenario: Libellé « Parcours » à 320 px
+- **WHEN** l'utilisateur ouvre `/courses` sur un écran de 320 px de large
+- **THEN** le libellé « Parcours » est affiché en entier, et la barre et le bouton « Importer » tiennent entre les marges de 16 px
+
+#### Scenario: Plus d'onglet Coups
+- **WHEN** l'utilisateur ouvre n'importe quelle page de section
+- **THEN** la barre ne contient aucun lien nommé « Coups » ni aucun lien vers `/strokes`
+
+#### Scenario: Bas de page atteignable
+- **GIVEN** aucun bandeau « Hors ligne » n'est affiché
+- **WHEN** l'utilisateur fait défiler une page jusqu'en bas sur téléphone
+- **THEN** la ligne de version, dernier élément de la page, s'affiche au-dessus de la barre flottante, sans être recouverte, la page ayant une marge basse de 108 px plus la zone sûre
+
+#### Scenario: Bas de page avec le bandeau « Hors ligne »
+- **GIVEN** la pilule « Hors ligne » (spec `offline-mode`) est affichée au-dessus de la barre flottante, sur une ou deux lignes
+- **WHEN** l'utilisateur fait défiler la page jusqu'en bas sur téléphone, puis touche la ligne de version
+- **THEN** la pilule peut recouvrir la ligne de version, et elle seule ; le toucher passe au travers et atteint la ligne, qui se lit de nouveau dès que la pilule disparaît
+
+#### Scenario: Ordinateur
+- **WHEN** l'utilisateur ouvre l'application sur un écran de 1024 px de large
+- **THEN** la même barre flottante est en bas de la colonne centrée, et aucune navigation n'est en haut

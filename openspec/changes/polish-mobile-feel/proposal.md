@@ -16,10 +16,10 @@ Une section de `tasks.md` par skill, chacune vérifiée et commitée avant la su
 2. **`fix-layout-shift`**.
     - Le bloc STATS arrive avec la page Handicaps, plus après elle.
     - Une attente ou un refus d'une ligne s'affiche dans une place réservée : ni bouton, ni champ, ni ligne ne bouge. Concerne la connexion, les joueurs, les ratings, l'éditeur, les imports, les photos en attente d'envoi et les deux feuilles de suppression.
-    - Le bandeau « Hors ligne » devient une pilule flottante au-dessus de la barre d'onglets (décision du mainteneur), ou de la barre d'enregistrement dans l'éditeur. Elle porte l'ombre unique du design.
+    - Le bandeau « Hors ligne » devient une pilule flottante au-dessus de la barre d'onglets (décision du mainteneur), ou de la barre d'enregistrement dans l'éditeur. Elle porte l'ombre unique du design. Hors de l'éditeur, page défilée jusqu'en bas, elle peut couvrir la ligne de version, et elle seule.
     - Sur ordinateur, la colonne garde sa place quand la barre de défilement apparaît.
 3. **`mobile-native`**.
-    - Chaque lien et bouton trop petit reçoit une zone de toucher de 44 px, sans changer de dessin.
+    - Chaque lien et bouton trop petit reçoit une zone de toucher de 44 px, sans changer de dessin, « Voir le round existant » et le sélecteur de mode compris. Un lien écrit dans une phrase n'est pas visé.
     - Un double toucher ne zoome plus la page, un appui long ne sélectionne plus le texte d'un bouton.
     - iOS ne corrige plus un nom de joueur, un alias ou un parcours pendant la saisie.
     - Les effets de survol ne s'appliquent qu'à une souris ou un pavé tactile.
@@ -27,7 +27,7 @@ Une section de `tasks.md` par skill, chacune vérifiée et commitée avant la su
     - L'appui sur un onglet de joueur et sur « Enregistrer » dure 150 ms, comme la spec le demande, au lieu de 300. Le survol d'une tuile d'import dure 200 ms, au lieu de 150.
     - La feuille de confirmation se ferme en 250 ms au lieu de 400, le calendrier en 150 ms au lieu de 250.
     - Le calendrier peut être fermé pendant son ouverture sans saut.
-5. **`emil-design-eng`**. Tout ce qui se touche répond à l'appui : liens texte, « Modifier », « Supprimer », retrait d'un alias, ligne d'un joueur de la page Coups, sélecteur de mode, « Distances ».
+5. **`emil-design-eng`**. Tout ce qui se touche répond à l'appui : tous les liens texte, ratings, liens d'un message et ligne de version compris, « Modifier », « Supprimer », retrait d'un alias, ligne d'un joueur de la page Coups, sélecteur de mode, « Distances ».
 
 Non-objectifs :
 
@@ -51,7 +51,7 @@ Aucune.
 - `handicap-index` : bloc STATS présent à l'ouverture de la page.
 - `loading-feedback` : attente et refus sans décalage ; à la fin de l'attente, la place réservée reste.
 - `offline-mode` : place du bandeau « Hors ligne ».
-- `app-shell` : zones de toucher, gestes du système, saisie des noms, largeur stable sur ordinateur.
+- `app-shell` : zones de toucher, gestes du système, saisie des noms, largeur stable sur ordinateur, ligne de version que la pilule « Hors ligne » peut couvrir.
 
 ## Impact
 
