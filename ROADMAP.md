@@ -77,9 +77,9 @@ Une image de résumé d'un round ou d'un tournoi (parcours, classement net, gagn
 
 Sur la page Handicaps, ce que le joueur peut travailler : aller contre retour, coups perdus selon l'index de trou, écarts de score d'un parcours à l'autre. Ne garder que ce qui reste lisible avec peu de rounds.
 
-### 26. `revealed-content-and-press-feedback`
+### 26. `revealed-content-and-press-feedback` (terminée le 2026-12-23)
 
-**Statut** : code terminé et vérifié dans Chrome à 390 et 320 px. **Dépend de** : la refonte visuelle (`visual-redesign`, archivée).
+**Statut** : archivée, vérifiée dans Chrome à 390 et 320 px. **Dépend de** : la refonte visuelle (`visual-redesign`, archivée).
 
 Les boutons répondent à l'appui, et le contenu ajouté après l'ouverture d'une page entre en douceur au lieu de surgir d'un coup.
 
