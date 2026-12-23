@@ -160,7 +160,7 @@ function IndexBoard({ players }: { players: PlayerStanding[] }) {
                                         />
                                         <span
                                             data-part="name"
-                                            className="truncate text-name-m-17"
+                                            className="min-w-0 truncate-x text-name-m-17"
                                         >
                                             {player.name}
                                         </span>
@@ -238,7 +238,7 @@ function LatestRoundBlock({ round }: { round: LatestRound }) {
                                 <PlayerSwatch colorSlot={line.colorSlot} />
                                 <span
                                     data-part="name"
-                                    className="truncate text-label"
+                                    className="min-w-0 truncate-x text-label"
                                 >
                                     {line.name}
                                 </span>

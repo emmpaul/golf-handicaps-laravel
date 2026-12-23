@@ -80,7 +80,7 @@ export function NetLeaderboard({ entries }: { entries: LeaderboardEntry[] }) {
                                 />
                                 <span
                                     data-slot="leaderboard-name"
-                                    className="truncate"
+                                    className="min-w-0 truncate-x"
                                 >
                                     {entry.name}
                                 </span>

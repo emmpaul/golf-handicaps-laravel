@@ -135,7 +135,7 @@ export function StrokesPlanner({
                             />
                             <span className="flex min-w-0 items-center gap-2">
                                 <PlayerSwatch colorSlot={player.colorSlot} />
-                                <span className="truncate text-label">
+                                <span className="min-w-0 truncate-x text-label">
                                     {player.name}
                                 </span>
                             </span>{' '}
@@ -214,7 +214,7 @@ export function StrokesPlanner({
                                         />
                                         <span
                                             data-testid="strokes-name"
-                                            className="truncate text-label"
+                                            className="min-w-0 truncate-x text-label"
                                         >
                                             {player.name}
                                         </span>

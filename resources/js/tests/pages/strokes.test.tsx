@@ -13,6 +13,7 @@ import {
 
 import StrokesIndex from '@/pages/strokes/index';
 import { GAB, MANU, SEAN, STROKE_INDEXES } from '@/tests/reference-round';
+import { ELOISE } from '@/tests/worst-case';
 
 // Spec match-strokes « Page Coups protégée et sans écriture », « Préparation
 // d'une partie », « Modes de calcul des coups », « Handicap de jeu négatif »,
@@ -203,6 +204,26 @@ describe('Strokes page', () => {
         expect(
             screen.getByRole('group', { name: 'Joueurs · 2 à 4' }),
         ).toHaveClass('min-w-0');
+    });
+
+    // Spec visual-theme « Noms accentués entiers » (design D2). Mutation:
+    // `min-w-0` dropped from one of the two names → red.
+    it('cuts the name of a player in width only, in the choice and in the result', async () => {
+        render(
+            <StrokesIndex
+                players={[{ ...players[1], name: ELOISE }, players[2]]}
+                courses={courses}
+            />,
+        );
+        await choose(['Éloïse', 'Manu'], 'BETHPAGE BLACK / Red');
+
+        const names = screen.getAllByText('Éloïse');
+
+        expect(names).toHaveLength(2);
+
+        for (const name of names) {
+            expect(name).toHaveClass('truncate-x', 'min-w-0');
+        }
     });
 
     it('greys Sean out with « pas encore d’index », his box disabled', () => {

@@ -63,6 +63,17 @@
     }
 }
 
+/* Nom coupé (design D2 du changement polish-mobile-feel) : `truncate` rogne
+ * aussi en hauteur, donc les accents et les cédilles d'un interlignage de 1.
+ * `clip`, parce que `hidden` sur un axe donne `auto` à l'autre. Il ne remet pas
+ * à zéro la largeur minimale : dans une rangée flex, ajouter `min-w-0`. */
+@utility truncate-x {
+    overflow-x: clip;
+    overflow-y: visible;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);

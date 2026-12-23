@@ -12,7 +12,7 @@ import {
     ROUND,
     SEAN,
 } from '@/tests/reference-round';
-import { JEAN_FRANCOIS, JEAN_PHILIPPE } from '@/tests/worst-case';
+import { ELOISE, JEAN_FRANCOIS, JEAN_PHILIPPE, ZOE } from '@/tests/worst-case';
 
 // Spec rounds « En-tête d'un round », « Rating affichée sur le round »,
 // « Carte de score d'un round », « Mise en page de la page d'un round »,
@@ -267,7 +267,7 @@ describe('Round page', () => {
     // page, and a name too long for its column ends with « … ». jsdom lays out
     // nothing: the classes are the contract, measured in the browser pass.
     // Mutations: `min-w-8` back on the score cells → red; the frame without
-    // `overflow-x-auto` → red; the header without `truncate` → red.
+    // `overflow-x-auto` → red; the header without `truncate-x` → red.
     it('keeps the score columns at 44 px at least, the card scrolling in its own frame', () => {
         render(<RoundsShow round={round} />);
 
@@ -277,11 +277,51 @@ describe('Round page', () => {
 
         expect(frame).toHaveClass('overflow-x-auto');
         expect(frame.tabIndex).toBe(0);
-        expect(gab).toHaveClass('min-w-11', 'max-w-[52px]', 'truncate');
+        expect(gab).toHaveClass('min-w-11', 'max-w-[52px]', 'truncate-x');
         expect(gab).not.toHaveClass('min-w-8');
         expect(
             within(table).getAllByRole('cell', { name: '5, bogey' })[0],
         ).toHaveClass('min-w-11');
+    });
+
+    // Spec visual-theme « Noms accentués entiers », scenario « Carte de score »
+    // (design D2): the frame that scrolls clips in height too, so it leaves 4 px
+    // above the headers and takes them back. Mutations: `pt-1` dropped from the
+    // frame → red; `min-w-0` dropped from the name of the leaderboard → red.
+    it('heads the card « ÉLOÏS » and « ZOÉ » with room for their accents, the leaderboard cutting names in width only', () => {
+        const lines = [
+            { playerId: GAB, name: ELOISE },
+            { playerId: MANU, name: ZOE },
+        ].map((player, colorSlot) => ({
+            ...player,
+            colorSlot,
+            strokes: GAB_STROKES,
+        }));
+
+        render(
+            <RoundsShow
+                round={{
+                    ...round,
+                    leaderboard: [{ ...round.leaderboard[0], name: ELOISE }],
+                    card: { holes: HOLES, lines },
+                }}
+            />,
+        );
+
+        const table = screen.getByRole('table', { name: 'Carte de score' });
+
+        expect(
+            within(table)
+                .getAllByRole('columnheader')
+                .slice(2)
+                .map((header) => header.textContent),
+        ).toEqual(['ÉLOÏS', 'ZOÉ']);
+        expect(table.parentElement).toHaveClass('-mt-1', 'pt-1');
+        expect(
+            within(
+                screen.getByRole('list', { name: 'Classement net' }),
+            ).getByText('Éloïse'),
+        ).toHaveClass('truncate-x', 'min-w-0');
     });
 
     it('marks Gab’s 4 at hole 7 (par 5) birdie and his 5 at hole 1 bogey', () => {

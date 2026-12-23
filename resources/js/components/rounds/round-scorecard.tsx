@@ -71,10 +71,10 @@ export function RoundScorecard({ card }: { card: SavedCard }) {
 
     return (
         <section aria-label="Carte de score du round" className="flex flex-col">
-            {/* À 320 px avec quatre joueurs, la carte défile dans son cadre, jamais la page (DO47). */}
+            {/* À 320 px avec quatre joueurs, la carte défile dans son cadre, jamais la page (DO47) : 4 px pour l'accent des en-têtes. */}
             <div
                 tabIndex={0}
-                className="overflow-x-auto overscroll-x-contain outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                className="-mt-1 overflow-x-auto overscroll-x-contain pt-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             >
                 <table
                     aria-label="Carte de score"
@@ -105,7 +105,7 @@ export function RoundScorecard({ card }: { card: SavedCard }) {
                                     }
                                     className={cn(
                                         SCORE_CELL,
-                                        'truncate border-b border-rule pb-2.5 font-medium',
+                                        'truncate-x border-b border-rule pb-2.5 font-medium',
                                     )}
                                 >
                                     {headers[i]}

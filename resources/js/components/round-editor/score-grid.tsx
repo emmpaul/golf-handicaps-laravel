@@ -188,7 +188,7 @@ export function ScoreGrid({
                         key={row.key}
                         data-slot="grid-line-name"
                         className={cn(
-                            'min-w-0 flex-1 truncate text-center',
+                            'min-w-0 flex-1 truncate-x text-center',
                             row.headClass,
                         )}
                     >

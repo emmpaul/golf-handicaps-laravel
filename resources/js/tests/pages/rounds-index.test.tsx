@@ -253,7 +253,7 @@ describe('Rounds page', () => {
 // - the third column back to `auto` → the column test goes red;
 // - `max-w-full` dropped from the container of the winners → the tied winners
 //   test goes red;
-// - `truncate` on the name and the gross together → the gross test goes red.
+// - `truncate-x` on the name and the gross together → the gross test goes red.
 describe('Rounds page with long names', () => {
     const worst: RoundListItem = {
         ...reference,
@@ -300,7 +300,7 @@ describe('Rounds page with long names', () => {
         ]);
 
         for (const winner of winners.children) {
-            expect(winner).toHaveClass('truncate', 'max-w-full');
+            expect(winner).toHaveClass('truncate-x', 'max-w-full');
         }
     });
 
@@ -314,9 +314,11 @@ describe('Rounds page with long names', () => {
         );
         expect(
             within(gross).getByText('Papadimitrakopoulos-Konstantinidis'),
-        ).toHaveClass('truncate');
+        ).toHaveClass('truncate-x');
         expect(within(gross).getByText('104')).toHaveClass('flex-none');
-        expect(within(gross).getByText('104').closest('.truncate')).toBeNull();
+        expect(
+            within(gross).getByText('104').closest('.truncate-x'),
+        ).toBeNull();
     });
 });
 

@@ -109,7 +109,7 @@ export default function RoundsIndex({ rounds }: { rounds: RoundListItem[] }) {
                                                         />
                                                         {/* Le nom se coupe, jamais le brut ; `1ch` est l'espace de Geist Mono. */}
                                                         <span className="flex min-w-0 gap-[1ch]">
-                                                            <span className="-mb-0.5 min-w-0 truncate pb-0.5">
+                                                            <span className="min-w-0 truncate-x">
                                                                 {name}
                                                             </span>{' '}
                                                             <span className="flex-none">
@@ -134,7 +134,7 @@ export default function RoundsIndex({ rounds }: { rounds: RoundListItem[] }) {
                                                     (name, i, { length }) => (
                                                         <Fragment key={name}>
                                                             {i > 0 ? ' ' : null}
-                                                            <span className="-mb-0.5 inline-block max-w-full truncate pb-0.5 align-bottom">
+                                                            <span className="inline-block max-w-full truncate-x align-bottom">
                                                                 {i < length - 1
                                                                     ? `${name},`
                                                                     : name}
