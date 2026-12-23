@@ -123,6 +123,32 @@ describe('DateField calendar', () => {
         expect(iso()).toBe('2026-10-13');
     });
 
+    // Spec visual-theme « Ouverture et fermeture du calendrier » (design D9 of
+    // polish-mobile-feel): 0,95 → 1 in 250 ms, back in 150 ms, by a transition
+    // that starts again from the current state. Mutations: the keyframes
+    // (`animate-in`, `animate-out`) back → red; one duration for both
+    // directions → red; a `motion-reduce:` class removed → red.
+    it('opens from 0,95 in 250 ms and closes in 150 ms by a transition, never by keyframes', async () => {
+        render(<Harness />);
+
+        await openCalendar();
+        const popup = document.querySelector('[data-slot="popover-content"]')!;
+
+        expect(popup).toHaveClass(
+            'origin-(--transform-origin)',
+            'transition-[opacity,scale]',
+            'duration-(--dur-fade)',
+            'data-starting-style:scale-95',
+            'data-starting-style:opacity-0',
+            'data-ending-style:scale-95',
+            'data-ending-style:opacity-0',
+            'data-ending-style:duration-(--dur-press)',
+            'motion-reduce:data-starting-style:scale-100',
+            'motion-reduce:data-starting-style:opacity-100',
+        );
+        expect(popup.className).not.toMatch(/animate-(?:in|out)\b/);
+    });
+
     // Spec visual-theme « Appui sur les boutons », « Calendrier de l'éditeur »
     // (design D4): the arrows only hold an icon, the days hold a number.
     it('presses the month arrows to 0,92 and a day to 0,98', async () => {

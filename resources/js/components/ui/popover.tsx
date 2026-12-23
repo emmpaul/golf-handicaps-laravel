@@ -38,7 +38,9 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-14 border border-rule bg-surface-1 p-2.5 text-body-13 text-ink shadow-float outline-hidden duration-(--dur-fade) motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            // S'ouvre depuis son déclencheur en 250 ms, se ferme en 150 ms. Une transition, pas des
+            // images clés : fermé pendant l'ouverture, il repart de son état du moment.
+            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-14 border border-rule bg-surface-1 p-2.5 text-body-13 text-ink shadow-float outline-hidden transition-[opacity,scale] duration-(--dur-fade) ease-design data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-(--dur-press) data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:data-starting-style:scale-100 motion-reduce:data-starting-style:opacity-100",
             className
           )}
           {...props}
