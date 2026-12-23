@@ -39,7 +39,7 @@
 ## 7. Vérification
 
 - [ ] 7.1 `make format`, puis `make check` au vert. Après un échec, lire `reports/check/<étape>.log` et corriger sans affaiblir de règle.
-- [ ] 7.2 Passe navigateur : `make up`, `make dev`, `make browser`, puis le skill `browser-use` sur `http://localhost`, à 390 et 320 px. `make demo` efface la base locale : demander au mainteneur avant de le lancer. Vérifier :
+- [ ] 7.2 Passe navigateur : le skill `verify-golf-handicaps`, du lancement au nettoyage, à 390 et 320 px. `make demo` efface la base locale : seulement après `make data-save`, que le pipeline lance lui-même. Vérifier :
     - l'appui sur « Ajouter », sur la corbeille d'un import et sur un bouton désactivé ;
     - les blocs de la page Coups au deuxième, puis au troisième joueur ;
     - « Modifier » d'un joueur, puis d'un autre ;
@@ -52,4 +52,4 @@
 
 ## Workflow follow-up
 
-- Archiver le changement une fois les critères d'acceptation vérifiés et `make check` vert, dans une pull request d'archivage séparée.
+- Archiver le changement une fois les critères d'acceptation vérifiés et `make check` vert : dans la même pull request par `make pipeline`, dans une pull request séparée à la main.
