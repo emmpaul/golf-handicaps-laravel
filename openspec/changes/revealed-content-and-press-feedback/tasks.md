@@ -44,8 +44,8 @@
     - `access.md` : sous « Gotchas », dire que la rangée des imports à vérifier s'estompe pendant l'appui, et que `drive click` ne le montre pas : il relâche aussitôt.
 
   Preuve : `make test-backend FILES=tests/Feature/VerificationMapTest.php` passe et les cinq fichiers figurent dans le diff.
-- [ ] 7.2 `make format`, puis `make check` au vert. Après un échec, lire `reports/check/<étape>.log` et corriger sans affaiblir de règle.
-- [ ] 7.3 Passe navigateur, à 390 et 320 px. Le skill `verify-golf-handicaps` lance, ouvre la session, capture les états finaux et nettoie. `make demo` efface la base locale : seulement après `make data-save`, que le pipeline lance lui-même.
+- [x] 7.2 `make format`, puis `make check` au vert. Après un échec, lire `reports/check/<étape>.log` et corriger sans affaiblir de règle.
+- [x] 7.3 Passe navigateur, à 390 et 320 px. Le skill `verify-golf-handicaps` lance, ouvre la session, capture les états finaux et nettoie. `make demo` efface la base locale : seulement après `make data-save`, que le pipeline lance lui-même.
 
   L'appui et les entrées se mesurent par un script jetable sous `reports/`, non versionné, qui rejoint le même Chrome avec `playwright-core` (`connectOverCDP`, port `CDP_PORT`, 9333 par défaut) et reprend la page ouverte. Il règle lui-même la taille d'écran et `emulateMedia` : Chrome oublie ceux de `drive` dès que la commande se détache.
     - Appui : `mouse.down()` au centre du bouton, lire `getComputedStyle(bouton).scale` après 200 ms, puis `mouse.up()`. Attendu : 0,98 sur « Ajouter » de la page Joueurs ; 0,92 sur la corbeille d'un import et sur « Aller au mois précédent » du calendrier ; `none` sur cette flèche en janvier 2020 et sur « Ajouter » pendant que `page.route` retient son envoi. Sur la rangée des imports de l'accueil, lire l'opacité : 0,6.
@@ -56,7 +56,7 @@
     - Mouvement réduit (`reduce` émulé) : pour « Modifier » et « Distances », l'opacité vaut 1 et `translate` vaut `none` dès la première lecture.
 
   Noter les valeurs lues dans le compte rendu. Lire la console, ranger les captures dans `reports/captures/revealed-content-and-press-feedback/` et finir par le nettoyage du skill.
-- [ ] 7.4 Relire chaque scénario du delta et noter, dans le compte rendu, le test, la mesure ou la capture qui le prouve. Y inscrire ce qui reste au mainteneur : le bloc « Distances » et l'appui sur un vrai iPhone. Mettre à jour l'entrée 26 de `ROADMAP.md`.
+- [x] 7.4 Relire chaque scénario du delta et noter, dans le compte rendu, le test, la mesure ou la capture qui le prouve. Y inscrire ce qui reste au mainteneur : le bloc « Distances » et l'appui sur un vrai iPhone. Mettre à jour l'entrée 26 de `ROADMAP.md`.
 
 ## Workflow follow-up
 
