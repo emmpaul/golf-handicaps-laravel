@@ -32,6 +32,6 @@ drive login
 - `drive login` lit le code dans `.env`. Ne pas remplir « Code d'accès » avec `fill` : le code se retrouverait dans les arguments de la commande.
 - Un mauvais code répété déclenche le limiteur de tentatives ; attendre le délai affiché.
 - « Se déconnecter » n'existe que sur l'accueil.
-- Échec connu : le mode hors ligne ne se pilote pas, `drive` n'a pas de commande qui coupe le réseau.
+- Échec connu : le mode hors ligne ne se pilote pas, `drive` n'a pas de commande qui coupe le réseau. Sans réseau, une pilule « Hors ligne » flotte au-dessus de la barre d'onglets, ou de la barre « Enregistrer » dans l'éditeur, sans rien déplacer ; page défilée jusqu'en bas, elle peut couvrir la ligne de version.
 - La rangée des imports à vérifier s'estompe pendant l'appui. `drive click` ne le montre pas : il relâche aussitôt.
 - Groupe vide : sous « INDEX », « Aucun joueur. » puis le lien « Ajouter un joueur », qui ouvre `/players`. `make demo` ne le montre pas, il crée trois joueurs.

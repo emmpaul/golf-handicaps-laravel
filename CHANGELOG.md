@@ -18,8 +18,12 @@ All notable changes to this application, version by version. The format follows 
 - A change taken through `make pipeline` gives one pull request, from proposal to archive; a change made by hand keeps two (agent guidelines, `ROADMAP.md`, ADR 0017).
 - Scorecard of a round: players whose first five letters match are told apart as « JEA…F » and « JEA…P », and announced by their full name.
 - Buttons shrink slightly while pressed, and the « imports à vérifier » row of the home page dims like the other list rows.
-- `make browser` hides the scrollbars, so a page has the exact width asked for.
+- `make browser` hides the scrollbars and the `verify-golf-handicaps` driver emulates a phone below 768 px, so a phone page has the exact width asked for.
 - Handicaps page: the STATS block comes with the page instead of after it, so the list of the rounds no longer drops by its height while it is read; the page makes one HTTP request less, and its offline copy keeps the statistics.
+- « Hors ligne » is a floating pill above the tab bar, or above the save bar of the round editor, instead of a banner that pushed the page down by 51 px.
+- The version line is 44 px high at every width, not only on phones.
+- « Supprimer cet import ? » sheet: « Supprimer » comes before « Annuler », as in the sheet of a round.
+- Round editor: the progress of « Enregistrer » shows above the button, in the row of the remaining problems, which come back once the saving is over.
 - `make lint`, `make test-frontend` and `make duplicates` also cover `.sandcastle/`, and `make lint` the scripts of `.ai/skills/`.
 
 ### Fixed
@@ -36,6 +40,9 @@ All notable changes to this application, version by version. The format follows 
 - Demonstration rounds drawn from a generator of their own: a Faker generator freed during the seeding no longer changes them, which made `make test-backend` fail from time to time.
 - Accents, cedillas and commas of names cut in width are no longer clipped in height, on the home, Rounds, round, Handicaps, Strokes and round editor pages: « ÉLOÏS » no longer reads « ELOIS » on the scorecard.
 - Import and pending photos whose image does not load keep an empty frame of the same size instead of the broken-image icon of the browser.
+- Waiting messages and refusals appear in a place kept for them: adding, renaming or giving an alias to a player, entering a rating or the access code, sending or retrying a photo, deleting a round or an import, and saving a round no longer move the buttons, fields and rows around them.
+- Review of an import: the state of the automatic saving has its own line, so the editor no longer goes down and up while typing.
+- On a computer, the column keeps its place when the scrollbar comes and goes.
 
 ## [0.4.0] - 2026-10-31
 
