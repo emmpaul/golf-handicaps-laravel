@@ -142,6 +142,10 @@ describe('DateField calendar', () => {
             expect(arrow).not.toHaveClass(
                 'active:not-disabled:not-aria-disabled:scale-[0.98]',
             );
+            // Spec app-shell « Flèches du calendrier à 320 px » (design D7):
+            // drawn on `--cell-size`, 40 px there. Mutation: `touch-target`
+            // removed from `button_previous` → red.
+            expect(arrow).toHaveClass('touch-target', 'size-(--cell-size)');
         }
 
         expect(

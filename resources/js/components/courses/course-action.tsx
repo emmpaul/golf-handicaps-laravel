@@ -14,10 +14,11 @@ export type CourseActionKind = keyof typeof COURSE_ACTION_PENDING;
 /**
  * Lien d'action du bloc d'un parcours (« Relancer la recherche », « Retirer la
  * rating », « Carte SGT ») : souligné, Geist 500, 13 px, gris, 40 px de haut
- * (spec « Mise en page de la page Parcours »).
+ * (spec « Mise en page de la page Parcours »), 44 px de toucher : une rangée de
+ * ces liens porte `gap-y-1`.
  */
 export const COURSE_LINK =
-    'flex min-h-10 w-fit items-center text-link-13 text-ink-2 underline underline-offset-3 disabled:cursor-not-allowed disabled:text-ink-3';
+    'touch-target flex min-h-10 w-fit items-center text-link-13 text-ink-2 underline underline-offset-3 disabled:cursor-not-allowed disabled:text-ink-3';
 
 /**
  * État d'envoi d'une ligne de `/courses` : l'action en cours, ou `null`. Une

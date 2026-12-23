@@ -4,8 +4,9 @@ import { cn } from '@/lib/utils';
  * Sélecteur à deux positions du design (page Coups, D5) : un cadre de 4 px de
  * remplissage, fond `surface-1`, contour `rule`, coins de 12 px ; la position
  * choisie porte un curseur d'encre aux coins de 9 px qui glisse, texte `bg`.
- * Deux radios natives couvrent chacune leur moitié : le clavier, le nom et
- * l'état viennent du navigateur.
+ * Deux radios natives couvrent chacune leur moitié et la débordent de 1 px en
+ * haut et en bas, soit 44 px de toucher : le clavier, le nom et l'état viennent
+ * du navigateur.
  */
 export function SegmentedControl<T extends string>({
     name,
@@ -47,7 +48,7 @@ export function SegmentedControl<T extends string>({
                     <input
                         type="radio"
                         name={name}
-                        className="absolute inset-0 cursor-pointer appearance-none opacity-0"
+                        className="absolute inset-x-0 -inset-y-px cursor-pointer appearance-none opacity-0"
                         checked={value === option.value}
                         onChange={() => onChange(option.value)}
                     />

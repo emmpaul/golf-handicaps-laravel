@@ -404,7 +404,10 @@ export function RoundEditor({
                     <AlertTitle>Ce round semble déjà enregistré</AlertTitle>
                     <AlertDescription>
                         <p>
-                            <Link href={show(duplicateOf)}>
+                            <Link
+                                href={show(duplicateOf)}
+                                className="touch-target"
+                            >
                                 Voir le round existant
                             </Link>
                         </p>
