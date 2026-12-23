@@ -22,6 +22,7 @@ All notable changes to this application, version by version. The format follows 
 
 ### Fixed
 
+- Rounds page: long or tied winners no longer cover the course nor leave the screen; the « 1ER NET » column is at most 100 px wide, a long name is cut with « … » and never its gross, and a course without spaces wraps.
 - Negative playing handicap written with the typographic minus sign, « 70 − −2 », in the net leaderboard of a round and on the home page.
 - Latest round of the home page: « 104 − 33 » stays on one line, and « pas encore d'index » wraps before a short name is cut.
 

@@ -5,6 +5,13 @@ import RoundsIndex from '@/pages/rounds/index';
 import type { RoundListItem } from '@/pages/rounds/index';
 import { ROUND } from '@/tests/reference-round';
 import { expectPrefetchedOnTouchAndHover } from '@/tests/list-link-prefetch';
+import {
+    JEAN_FRANCOIS_LONG,
+    JEAN_PHILIPPE,
+    JO,
+    NATIONAL_COURSE,
+    PAPADIMITRAKOPOULOS,
+} from '@/tests/worst-case';
 
 // Spec rounds « Liste des rounds », « Mise en page de la page Rounds » and
 // app-shell « Rangée du haut des pages ». Head needs the head manager of
@@ -236,6 +243,80 @@ describe('Rounds page', () => {
                 .getAttribute('href'),
         ).toBe('/rounds/new');
         expect(screen.queryByRole('list', { name: 'Rounds' })).toBeNull();
+    });
+});
+
+// Spec rounds « Noms longs sur la page Rounds » (design D2). jsdom lays nothing
+// out: these are the classes that carry the fix, the widths are measured in the
+// browser.
+// Mutations:
+// - the third column back to `auto` → the column test goes red;
+// - `max-w-full` dropped from the container of the winners → the tied winners
+//   test goes red;
+// - `truncate` on the name and the gross together → the gross test goes red.
+describe('Rounds page with long names', () => {
+    const worst: RoundListItem = {
+        ...reference,
+        courseName: NATIONAL_COURSE,
+        players: [
+            { name: PAPADIMITRAKOPOULOS, gross: 104, colorSlot: 0 },
+            { name: JO, gross: 131, colorSlot: 1 },
+        ],
+        netWinners: [JO, JEAN_PHILIPPE, JEAN_FRANCOIS_LONG],
+    };
+
+    it('bounds the « 1ER NET » column to 100 px and wraps the course inside a word', () => {
+        render(<RoundsIndex rounds={[worst]} />);
+
+        expect(within(lines()[0]).getByRole('link')).toHaveClass(
+            'grid-cols-[44px_minmax(0,1fr)_fit-content(100px)]',
+        );
+        expect(screen.getByText('1ER NET').parentElement).toHaveClass(
+            'min-w-0',
+        );
+        expect(
+            screen.getByText(
+                'THE NATIONAL GOLF LINKS OF AMERICA - CHAMPIONSHIP COURSE',
+            ),
+        ).toHaveClass('[overflow-wrap:anywhere]');
+    });
+
+    it('wraps the tied winners between two names and cuts each one on its own', () => {
+        render(<RoundsIndex rounds={[worst]} />);
+
+        const winners = screen.getByTestId('round-winner');
+
+        expect(winners.textContent).toBe(
+            'Jo, Jean-Philippe, Jean-François Beauchemin-Lévesque',
+        );
+        expect(winners).toHaveClass('max-w-full', 'text-right');
+        expect(winners).not.toHaveClass('whitespace-nowrap');
+        expect(
+            [...winners.children].map((winner) => winner.textContent),
+        ).toEqual([
+            'Jo,',
+            'Jean-Philippe,',
+            'Jean-François Beauchemin-Lévesque',
+        ]);
+
+        for (const winner of winners.children) {
+            expect(winner).toHaveClass('truncate', 'max-w-full');
+        }
+    });
+
+    it('cuts the name of a player, never the gross', () => {
+        render(<RoundsIndex rounds={[worst]} />);
+
+        const gross = screen.getAllByTestId('round-gross')[0];
+
+        expect(gross.textContent).toBe(
+            'Papadimitrakopoulos-Konstantinidis 104',
+        );
+        expect(
+            within(gross).getByText('Papadimitrakopoulos-Konstantinidis'),
+        ).toHaveClass('truncate');
+        expect(within(gross).getByText('104')).toHaveClass('flex-none');
+        expect(within(gross).getByText('104').closest('.truncate')).toBeNull();
     });
 });
 

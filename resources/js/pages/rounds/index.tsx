@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { Fragment } from 'react';
 import { create, show } from '@/actions/App/Http/Controllers/RoundController';
 import { PageTopRow } from '@/components/page-top-row';
 import { PlayerSwatch } from '@/components/player-swatch';
@@ -21,7 +22,10 @@ export type RoundListItem = {
  * Rounds du plus récent au plus ancien (l'ordre vient du serveur, RoundList),
  * avec les bruts dans l'ordre de la carte et le ou les gagnants nets (spec
  * `rounds`, « Liste des rounds », « Mise en page de la page Rounds ») : une
- * ligne par round en trois colonnes, date, parcours et bruts, « 1ER NET ».
+ * ligne par round en trois colonnes, date, parcours et bruts, « 1ER NET ». La
+ * troisième fait 100 px au plus : un nom trop long s'y coupe par « … », des ex
+ * æquo passent à la ligne entre deux noms (« Noms longs sur la page Rounds »).
+ * `pb-0.5 -mb-0.5` garde la cédille de « François » dans un nom coupé.
  */
 export default function RoundsIndex({ rounds }: { rounds: RoundListItem[] }) {
     return (
@@ -54,7 +58,7 @@ export default function RoundsIndex({ rounds }: { rounds: RoundListItem[] }) {
                                 <Link
                                     href={show(round.id)}
                                     {...listLinkPrefetch(show(round.id))}
-                                    className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3.5 py-4 transition-opacity duration-(--dur-press) active:opacity-60"
+                                    className="grid grid-cols-[44px_minmax(0,1fr)_fit-content(100px)] items-center gap-3.5 py-4 transition-opacity duration-(--dur-press) active:opacity-60"
                                 >
                                     {/* « 17 » sur « OCT » à l'œil ; la date complète pour les lecteurs d'écran. */}
                                     <time
@@ -79,7 +83,7 @@ export default function RoundsIndex({ rounds }: { rounds: RoundListItem[] }) {
                                         </span>
                                     </time>
                                     <span className="flex min-w-0 flex-col gap-[7px]">
-                                        <span className="text-label leading-[1.2]">
+                                        <span className="text-label leading-[1.2] [overflow-wrap:anywhere]">
                                             {round.courseName}{' '}
                                             <span className="font-normal text-ink-2">
                                                 · {round.tees}
@@ -95,7 +99,7 @@ export default function RoundsIndex({ rounds }: { rounds: RoundListItem[] }) {
                                                     <span
                                                         key={name}
                                                         data-testid="round-gross"
-                                                        className="flex items-center gap-[5px]"
+                                                        className="flex max-w-full min-w-0 items-center gap-[5px]"
                                                     >
                                                         <PlayerSwatch
                                                             colorSlot={
@@ -103,22 +107,41 @@ export default function RoundsIndex({ rounds }: { rounds: RoundListItem[] }) {
                                                             }
                                                             size={6}
                                                         />
-                                                        {name} {gross}
+                                                        {/* Le nom se coupe, jamais le brut ; `1ch` est l'espace de Geist Mono. */}
+                                                        <span className="flex min-w-0 gap-[1ch]">
+                                                            <span className="-mb-0.5 min-w-0 truncate pb-0.5">
+                                                                {name}
+                                                            </span>{' '}
+                                                            <span className="flex-none">
+                                                                {gross}
+                                                            </span>
+                                                        </span>
                                                     </span>
                                                 ),
                                             )}
                                         </span>
                                     </span>
-                                    <span className="flex flex-col items-end gap-[5px]">
+                                    <span className="flex min-w-0 flex-col items-end gap-[5px]">
                                         <span className="font-mono text-caption text-ink-2">
                                             1ER NET
                                         </span>
                                         {round.netWinners.length > 0 ? (
                                             <span
                                                 data-testid="round-winner"
-                                                className="text-label-14 whitespace-nowrap text-accent"
+                                                className="max-w-full text-right text-label-14 text-accent"
                                             >
-                                                {round.netWinners.join(', ')}
+                                                {round.netWinners.map(
+                                                    (name, i, { length }) => (
+                                                        <Fragment key={name}>
+                                                            {i > 0 ? ' ' : null}
+                                                            <span className="-mb-0.5 inline-block max-w-full truncate pb-0.5 align-bottom">
+                                                                {i < length - 1
+                                                                    ? `${name},`
+                                                                    : name}
+                                                            </span>
+                                                        </Fragment>
+                                                    ),
+                                                )}
                                             </span>
                                         ) : (
                                             <span
