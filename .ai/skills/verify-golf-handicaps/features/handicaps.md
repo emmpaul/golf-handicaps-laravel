@@ -35,6 +35,7 @@ drive click radio "Complet"
 
 - Le signe des index est le vrai moins « − », pas le tiret. Copier le nom d'un `snapshot`.
 - Tout round ajouté, modifié ou supprimé change les index : ceux cités valent juste après `make demo`.
+- Le bloc STATS arrive avec la page : il est là dès le premier relevé, et la liste des rounds ne descend pas.
 - Sans deux joueurs cochés, `/strokes` demande d'en choisir et n'affiche aucun coup.
 - Échec connu : aucun joueur de démonstration n'a d'index provisoire (1 ou 2 rounds). La page de calcul en donne seulement la règle.
 - Sur `/strokes`, le bloc de coups d'un joueur entre en 250 ms. `drive` attend 400 ms de calme avant de capturer : une capture montre toujours l'état final, jamais l'entrée.
