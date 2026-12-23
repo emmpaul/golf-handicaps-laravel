@@ -248,6 +248,9 @@ describe('Courses page', () => {
             // from COURSE_LINK, or `gap-y-1` from the row of links → red.
             expect(link).toHaveClass('touch-target');
             expect(link.parentElement).toHaveClass('gap-y-1');
+            // Spec visual-theme « Action dessinée comme un lien ».
+            // Mutation: `press-dim` removed from COURSE_LINK → red.
+            expect(link).toHaveClass('press-dim');
         }
     });
 
@@ -816,7 +819,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
             expect(link.getAttribute('rel')).toBe('noreferrer');
             expect(link.className).toContain('text-link-13');
             expect(link.className).toContain('min-h-10');
-            expect(link).toHaveClass('touch-target');
+            expect(link).toHaveClass('touch-target', 'press-dim');
             expect(link.parentElement).toHaveClass('gap-y-1');
         }
         expect(

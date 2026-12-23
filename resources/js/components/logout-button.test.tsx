@@ -19,4 +19,13 @@ describe('LogoutButton', () => {
         expect(form?.getAttribute('action')).toBe('/logout');
         expect(form?.getAttribute('method')).toBe('post');
     });
+
+    // Spec visual-theme « Lien texte ». Mutation: `press-dim` removed → red.
+    it('dims while pressed', () => {
+        render(<LogoutButton />);
+
+        expect(
+            screen.getByRole('button', { name: 'Se déconnecter' }),
+        ).toHaveClass('press-dim');
+    });
 });

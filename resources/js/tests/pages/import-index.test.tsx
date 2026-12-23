@@ -356,6 +356,11 @@ describe('Sending a photo', () => {
                 .getByRole('link', { name: 'Saisie manuelle' })
                 .getAttribute('href'),
         ).toBe('/rounds/new');
+        // Spec visual-theme « Lien texte ».
+        // Mutation: `press-dim` removed from TITLE_LINK → red.
+        expect(
+            screen.getByRole('link', { name: 'Saisie manuelle' }),
+        ).toHaveClass('press-dim');
         expect(
             screen.getByText(
                 "Photo de l'écran de fin de round, prise au téléphone.",
@@ -559,6 +564,13 @@ describe('Sending a photo', () => {
                 .getByRole('link', { name: 'Saisie manuelle' })
                 .getAttribute('href'),
         ).toBe('/rounds/new');
+        // Spec visual-theme « Lien dans un texte ou un message ».
+        // Mutation: `press-dim` removed from ManualEntryLink → red.
+        expect(
+            within(screen.getByRole('alert')).getByRole('link', {
+                name: 'Saisie manuelle',
+            }),
+        ).toHaveClass('press-dim');
         expect(fetchMock).not.toHaveBeenCalled();
         expect(await list()).toEqual([]);
         expect(photoInput()).not.toBeDisabled();
@@ -609,11 +621,11 @@ describe('Sending a photo', () => {
                 'Lecture des photos désactivée : aucune clé d’IA n’est configurée.',
             ),
         ).toBeInTheDocument();
-        expect(
-            within(screen.getByRole('alert'))
-                .getByRole('link', { name: 'Saisie manuelle' })
-                .getAttribute('href'),
-        ).toBe('/rounds/new');
+        const manual = within(screen.getByRole('alert')).getByRole('link', {
+            name: 'Saisie manuelle',
+        });
+        expect(manual.getAttribute('href')).toBe('/rounds/new');
+        expect(manual).toHaveClass('press-dim');
         expect(screen.queryByLabelText('Prendre une photo')).toBeNull();
         expect(screen.queryByLabelText('Photo de la carte')).toBeNull();
         expect(screen.queryByText('Choisir une photo')).toBeNull();

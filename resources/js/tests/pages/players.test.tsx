@@ -247,6 +247,20 @@ describe('Players page', () => {
         expect(list.parentElement).toHaveClass('gap-x-1.5', 'gap-y-3');
     });
 
+    // Spec visual-theme « Action dessinée comme un lien ».
+    // Mutation: `press-dim` removed from the cross or from « Modifier » → red.
+    it('dims a cross and « Modifier » while pressed', () => {
+        render(<PlayersIndex players={players} />);
+
+        const manu = row('Manu');
+
+        for (const name of ['Retirer l’alias MANU de Manu', 'Modifier']) {
+            expect(within(manu).getByRole('button', { name })).toHaveClass(
+                'press-dim',
+            );
+        }
+    });
+
     // Spec app-shell « Saisie des noms sans correction automatique ».
     // Mutation: `NAME_FIELD` removed from InlineForm → red.
     it('asks the keyboard to correct neither the name of a player nor an alias', async () => {

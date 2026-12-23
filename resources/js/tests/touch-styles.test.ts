@@ -108,6 +108,24 @@ describe('touch-target utility in app.css', () => {
     });
 });
 
+// Spec visual-theme « Appui sur les boutons » (design D10): what has no
+// background answers like a list row.
+// Mutations: `--dur-swap` in place of `--dur-press` → red; `:not(:disabled)`
+// removed, so a disabled button answers → red.
+describe('press-dim utility in app.css', () => {
+    it('dims to 0,6 in 150 ms while pressed, unless disabled', () => {
+        const [, own, pressed] =
+            app.match(
+                /@utility press-dim\s*\{([^{}]*)&:active:not\(:disabled\)\s*\{([^}]*)\}\s*\}/,
+            ) ?? [];
+
+        expect(declarations(own ?? '')).toEqual({
+            transition: 'opacity var(--dur-press) ease',
+        });
+        expect(declarations(pressed ?? '')).toEqual({ opacity: '0.6' });
+    });
+});
+
 // Spec app-shell « Gestes du système sur les contrôles » (design D8). Only a
 // real phone shows the effect; these rules are what asks for it.
 // Mutations: `touch-action: none`, which also stops the scroll and the pinch →

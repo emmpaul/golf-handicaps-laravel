@@ -105,4 +105,20 @@ describe('DistancesBlock', () => {
         );
         expect(block().open).toBe(false);
     });
+
+    // Spec visual-theme « Appui sur les boutons ».
+    // Mutation: `press-dim` removed from the summary → red.
+    it('dims « Distances » while pressed', () => {
+        render(
+            <DistancesBlock
+                distances={distances}
+                invalid={new Set()}
+                onCell={() => {}}
+            />,
+        );
+
+        expect(screen.getByText('Distances').closest('summary')).toHaveClass(
+            'press-dim',
+        );
+    });
 });

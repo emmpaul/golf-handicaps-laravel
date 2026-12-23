@@ -54,7 +54,7 @@ export function DistancesBlock({
                 (openChanged || !open) && 'open:details-content:reveal',
             )}
         >
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-mono text-section text-ink-2 uppercase [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-mono text-section text-ink-2 uppercase press-dim [&::-webkit-details-marker]:hidden">
                 Distances
                 <ChevronDownIcon
                     aria-hidden="true"

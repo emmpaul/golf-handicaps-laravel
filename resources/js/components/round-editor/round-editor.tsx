@@ -407,7 +407,7 @@ export function RoundEditor({
                         <p>
                             <Link
                                 href={show(duplicateOf)}
-                                className="touch-target"
+                                className="touch-target press-dim"
                             >
                                 Voir le round existant
                             </Link>

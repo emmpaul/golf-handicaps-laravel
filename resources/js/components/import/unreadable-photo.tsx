@@ -4,7 +4,11 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 /** Lien vers la saisie entièrement manuelle, quand la photo ne peut pas être lue. */
 export function ManualEntryLink() {
-    return <Link href={create()}>Saisie manuelle</Link>;
+    return (
+        <Link href={create()} className="press-dim">
+            Saisie manuelle
+        </Link>
+    );
 }
 
 /** Fichier que le navigateur ne sait pas décoder (spec « Envoi d'une photo »). */

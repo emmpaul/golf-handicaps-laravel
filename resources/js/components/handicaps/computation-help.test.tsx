@@ -77,6 +77,14 @@ describe('ComputationLink', () => {
         );
     });
 
+    // Spec visual-theme « Appui sur les boutons ».
+    // Mutation: `press-dim` removed → red.
+    it('dims while pressed', () => {
+        render(<ComputationLink />);
+
+        expect(link()).toHaveClass('press-dim');
+    });
+
     // Scenario « Ouvert au clavier »: Tab reaches the link, Enter opens the
     // page through the Inertia router.
     it('opens the page with Tab then Enter', async () => {

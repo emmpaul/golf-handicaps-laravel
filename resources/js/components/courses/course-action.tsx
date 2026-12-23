@@ -18,7 +18,7 @@ export type CourseActionKind = keyof typeof COURSE_ACTION_PENDING;
  * ces liens porte `gap-y-1`.
  */
 export const COURSE_LINK =
-    'touch-target flex min-h-10 w-fit items-center text-link-13 text-ink-2 underline underline-offset-3 disabled:cursor-not-allowed disabled:text-ink-3';
+    'touch-target press-dim flex min-h-10 w-fit items-center text-link-13 text-ink-2 underline underline-offset-3 disabled:cursor-not-allowed disabled:text-ink-3';
 
 /**
  * État d'envoi d'une ligne de `/courses` : l'action en cours, ou `null`. Une

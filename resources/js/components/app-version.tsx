@@ -29,7 +29,7 @@ export function AppVersion({
             ) : (
                 <a
                     href={href}
-                    className="inline-flex min-h-11 items-center px-2 hover:underline"
+                    className="inline-flex min-h-11 items-center px-2 press-dim hover:underline"
                 >
                     {label}
                 </a>

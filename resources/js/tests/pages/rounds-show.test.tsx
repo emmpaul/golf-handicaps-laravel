@@ -146,6 +146,11 @@ describe('Round page', () => {
         // Mutations: `touch-target` removed → red; `inline-block` removed: cut
         // on two lines, the link would have no single centre → red.
         expect(rating).toHaveClass('touch-target', 'inline-block');
+        // Spec visual-theme « Lien dans un texte ou un message »: the link
+        // answers, not the line around it. Mutation: `press-dim` moved to the
+        // line → red.
+        expect(rating).toHaveClass('press-dim');
+        expect(screen.getByTestId('round-meta')).not.toHaveClass('press-dim');
     });
 
     it('ranks the leaderboard by net under « Classement net » and « Brut − hcp »', () => {
@@ -430,5 +435,18 @@ describe('Round page', () => {
         expect(
             within(topRow()).getByRole('button', { name: 'Supprimer' }),
         ).toBeInTheDocument();
+    });
+
+    // Spec visual-theme « Action dessinée comme un lien ».
+    // Mutation: `press-dim` removed from « Modifier » or « Supprimer » → red.
+    it('dims « Modifier » and « Supprimer » while pressed', () => {
+        render(<RoundsShow round={round} />);
+
+        expect(
+            within(topRow()).getByRole('link', { name: 'Modifier' }),
+        ).toHaveClass('press-dim');
+        expect(
+            within(topRow()).getByRole('button', { name: 'Supprimer' }),
+        ).toHaveClass('press-dim');
     });
 });

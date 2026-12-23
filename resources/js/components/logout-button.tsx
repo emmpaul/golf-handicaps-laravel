@@ -11,7 +11,7 @@ export function LogoutButton() {
         <Form action={logout()}>
             <button
                 type="submit"
-                className="-mr-2 flex min-h-11 items-center px-2 text-link-13 text-ink-2 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
+                className="-mr-2 flex min-h-11 items-center px-2 text-link-13 text-ink-2 press-dim focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
             >
                 Se déconnecter
             </button>

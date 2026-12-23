@@ -228,6 +228,11 @@ describe('Rounds page', () => {
                 .getByRole('link', { name: 'Saisie manuelle' })
                 .getAttribute('href'),
         ).toBe('/rounds/new');
+        // Spec visual-theme « Lien texte ».
+        // Mutation: `press-dim` removed from TITLE_LINK → red.
+        expect(
+            screen.getByRole('link', { name: 'Saisie manuelle' }),
+        ).toHaveClass('press-dim');
     });
 
     it('shows « Aucun round. Importez une carte pour commencer. » and « Saisie manuelle » without rounds', () => {

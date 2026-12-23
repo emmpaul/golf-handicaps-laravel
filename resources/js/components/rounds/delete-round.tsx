@@ -44,7 +44,7 @@ export function DeleteRound({
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
             {/* Lien d'action de la rangée du haut : Geist 500, 14 px, rouge, 44 px de toucher. */}
-            <AlertDialogTrigger className="flex min-h-11 items-center px-2 text-link text-signal">
+            <AlertDialogTrigger className="flex min-h-11 items-center px-2 text-link text-signal press-dim">
                 Supprimer
             </AlertDialogTrigger>
             <AlertDialogContent>

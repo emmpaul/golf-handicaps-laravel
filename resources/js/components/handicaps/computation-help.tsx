@@ -34,7 +34,7 @@ export function ComputationLink({ playerId }: { playerId?: string }) {
                     ? undefined
                     : { query: { joueur: playerId } },
             )}
-            className="flex min-h-11 w-fit items-center text-link-13 text-ink-2 underline-offset-3 hover:underline"
+            className="flex min-h-11 w-fit items-center text-link-13 text-ink-2 underline-offset-3 press-dim hover:underline"
         >
             Comment l’index est calculé
         </Link>
