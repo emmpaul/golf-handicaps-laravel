@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { index as handicapsIndex } from '@/actions/App/Http/Controllers/HandicapController';
 import { index as importIndex } from '@/actions/App/Http/Controllers/ImportController';
+import { index as playersIndex } from '@/actions/App/Http/Controllers/PlayerController';
 import { show as showRound } from '@/actions/App/Http/Controllers/RoundController';
 import { LogoutButton } from '@/components/logout-button';
 import { PageTopRow } from '@/components/page-top-row';
@@ -10,7 +11,7 @@ import { grossLabel, ranked } from '@/components/rounds/net-leaderboard';
 import { SectionLabel } from '@/components/section-label';
 import { formatDayMonthShort, formatTenths, NO_VALUE } from '@/lib/format';
 import { listLinkPrefetch } from '@/lib/prefetch';
-import { cn } from '@/lib/utils';
+import { ACTION_LINK, cn } from '@/lib/utils';
 
 /** A player's current index and trend (PlayerStandings::ranked), in tenths. */
 export type PlayerStanding = {
@@ -116,58 +117,74 @@ function PendingImportsRow() {
 
 /**
  * The « INDEX » board (spec « Index des joueurs »): the players in the order
- * of the server, numbered while they have an index, « – » without.
+ * of the server, numbered while they have an index, « – » without. An empty
+ * group reads « Aucun joueur. » and a link to the page where players are added
+ * (spec « Accueil sans joueur »).
  */
 function IndexBoard({ players }: { players: PlayerStanding[] }) {
     return (
         <section aria-labelledby="index-title">
             <SectionLabel id="index-title">Index</SectionLabel>
-            <ul aria-labelledby="index-title">
-                {players.map((player, position) => (
-                    <li key={player.id} className="border-b border-rule">
-                        <Link
-                            href={handicapsIndex({
-                                query: { joueur: player.id },
-                            })}
-                            className="flex min-h-19 items-center gap-3 transition-opacity duration-(--dur-press) active:opacity-60"
-                        >
-                            <span
-                                data-part="rank"
-                                className="w-4 flex-none font-mono text-meta text-ink-2"
+            {players.length === 0 ? (
+                <>
+                    <p className="mt-5 text-body text-ink-2">Aucun joueur.</p>
+                    <Link
+                        href={playersIndex()}
+                        className={cn(ACTION_LINK, 'mt-1 text-link')}
+                    >
+                        Ajouter un joueur
+                    </Link>
+                </>
+            ) : (
+                <ul aria-labelledby="index-title">
+                    {players.map((player, position) => (
+                        <li key={player.id} className="border-b border-rule">
+                            <Link
+                                href={handicapsIndex({
+                                    query: { joueur: player.id },
+                                })}
+                                className="flex min-h-19 items-center gap-3 transition-opacity duration-(--dur-press) active:opacity-60"
                             >
-                                {player.indexT === null ? '–' : position + 1}
-                            </span>
-                            <span className="flex min-w-0 flex-col gap-[7px]">
-                                <span className="flex min-w-0 items-center gap-2">
-                                    <PlayerSwatch
-                                        colorSlot={player.colorSlot}
-                                    />
+                                <span
+                                    data-part="rank"
+                                    className="w-4 flex-none font-mono text-meta text-ink-2"
+                                >
+                                    {player.indexT === null
+                                        ? '–'
+                                        : position + 1}
+                                </span>
+                                <span className="flex min-w-0 flex-col gap-[7px]">
+                                    <span className="flex min-w-0 items-center gap-2">
+                                        <PlayerSwatch
+                                            colorSlot={player.colorSlot}
+                                        />
+                                        <span
+                                            data-part="name"
+                                            className="truncate text-name-m-17"
+                                        >
+                                            {player.name}
+                                        </span>
+                                    </span>
                                     <span
-                                        data-part="name"
-                                        className="truncate text-name-m-17"
+                                        data-part="state"
+                                        className="font-mono text-section tracking-normal whitespace-nowrap text-ink-2"
                                     >
-                                        {player.name}
+                                        {stateLine(player)}
                                     </span>
                                 </span>
                                 <span
-                                    data-part="state"
-                                    className="font-mono text-section tracking-normal whitespace-nowrap text-ink-2"
+                                    data-part="index"
+                                    className="ml-auto flex-none font-mono text-display"
                                 >
-                                    {stateLine(player)}
+                                    {player.indexT === null
+                                        ? NO_VALUE
+                                        : formatTenths(player.indexT)}
                                 </span>
-                            </span>
-                            <span
-                                data-part="index"
-                                className="ml-auto flex-none font-mono text-display"
-                            >
-                                {player.indexT === null
-                                    ? NO_VALUE
-                                    : formatTenths(player.indexT)}
-                            </span>
-                        </Link>
-                    </li>
-                ))}
-            </ul>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </section>
     );
 }

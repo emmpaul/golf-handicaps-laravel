@@ -34,7 +34,8 @@ import PlayersIndex from '@/pages/players/index';
 // open » test finds Sean still open and goes red; the line closed on an error
 // (`setOpen(null)` on submit) → the error test goes red; the swatch at the
 // slot + 1 → the line test goes red; ComputationLink removed from the page →
-// the link test goes red.
+// the link test goes red; the empty state shown without condition → the empty
+// group test goes red once Alex is added.
 // Spec players « Index sur la page Joueurs »: Gab 10,0, Manu 14,5 provisional,
 // Sean without round.
 
@@ -139,6 +140,30 @@ describe('Players page', () => {
                         item.querySelector('[data-slot="alias"]')?.textContent,
                 ),
         ).toEqual(['EMMA', 'MANU']);
+    });
+
+    // Spec « Page Joueurs sans joueur ».
+    it('shows « Aucun joueur. » under the add form of an empty group, until Alex is added', () => {
+        const { rerender } = render(<PlayersIndex players={[]} />);
+
+        expect(
+            within(addSection()).getByLabelText('Nouveau joueur'),
+        ).toBeInTheDocument();
+        expect(
+            within(addSection()).getByRole('button', { name: 'Ajouter' }),
+        ).toBeInTheDocument();
+        expect(screen.getByText('Aucun joueur.')).toBeInTheDocument();
+        expect(screen.queryByRole('list', { name: 'Joueurs' })).toBeNull();
+
+        rerender(<PlayersIndex players={[{ ...players[2], name: 'Alex' }]} />);
+
+        expect(
+            within(screen.getByRole('list', { name: 'Joueurs' })).getByRole(
+                'heading',
+                { level: 2, name: 'Alex' },
+            ),
+        ).toBeInTheDocument();
+        expect(screen.queryByText('Aucun joueur.')).toBeNull();
     });
 
     it("shows the index over its state: « 10,0 » « INDEX », « 14,5 » « PROVISOIRE », « — » « PAS D'INDEX »", () => {

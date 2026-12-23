@@ -165,7 +165,8 @@ function PlayerLine({
  * ses alias et, repliés derrière « Modifier », le renommage et l'ajout
  * d'alias (spec `players`) ; un seul joueur ouvert à la fois. Puis
  * l'explication du calcul. La liste arrive triée par nom sans tenir compte de
- * la casse, chaque joueur avec ses alias par ordre alphabétique.
+ * la casse, chaque joueur avec ses alias par ordre alphabétique ; vide, elle
+ * laisse place à « Aucun joueur. ».
  */
 export default function PlayersIndex({
     players,
@@ -189,18 +190,26 @@ export default function PlayersIndex({
                     filled
                 />
             </section>
-            <ul aria-label="Joueurs" className="mt-6 border-t border-rule">
-                {players.map((player) => (
-                    <PlayerLine
-                        key={player.id}
-                        player={player}
-                        open={openId === player.id}
-                        onToggle={() =>
-                            setOpenId(openId === player.id ? null : player.id)
-                        }
-                    />
-                ))}
-            </ul>
+            {players.length === 0 ? (
+                <p className="mt-6 border-t border-rule pt-5 text-body text-ink-2">
+                    Aucun joueur.
+                </p>
+            ) : (
+                <ul aria-label="Joueurs" className="mt-6 border-t border-rule">
+                    {players.map((player) => (
+                        <PlayerLine
+                            key={player.id}
+                            player={player}
+                            open={openId === player.id}
+                            onToggle={() =>
+                                setOpenId(
+                                    openId === player.id ? null : player.id,
+                                )
+                            }
+                        />
+                    ))}
+                </ul>
+            )}
             <div className="mt-7">
                 <ComputationLink />
             </div>
