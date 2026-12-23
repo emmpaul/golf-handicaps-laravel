@@ -135,6 +135,20 @@ describe('StrokeHoleGrid', () => {
         );
     });
 
+    // Spec visual-theme « Sélecteur de mode ». Mutation: `ease-[ease]` removed,
+    // which leaves the default curve of Tailwind → red.
+    it('changes the background of a cell in 300 ms (`ease`)', () => {
+        render(<StrokeHoleGrid perHole={SIXTEEN} colorSlot={1} />);
+
+        screen.getAllByRole('img').forEach((cell) => {
+            expect(cell).toHaveClass(
+                'transition-[background-color]',
+                'duration-(--dur-swap)',
+                'ease-[ease]',
+            );
+        });
+    });
+
     it('lays the 18 holes in two rows of 9', () => {
         render(<StrokeHoleGrid perHole={SIXTEEN} colorSlot={1} />);
 

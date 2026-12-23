@@ -47,10 +47,10 @@ const unassigned = { message: 'Ligne sans joueur', cells: ['player0:player'] };
 
 describe('EditorSaveBar', () => {
     // Spec visual-theme « Animations du design », « Bouton d'enregistrement »
-    // and « Appui »: fill and text change in 300 ms (`ease`), the press scales
-    // to 0,98. Mutation: the 150 ms of the other buttons kept
-    // (`duration-(--dur-press)`) → this test goes red.
-    it('turns « Enregistrer » on in 300 ms and presses it to 0,98', () => {
+    // and « Appui » (design D9 of polish-mobile-feel): fill and text change in
+    // 300 ms (`ease`), the press scales to 0,98 in 150 ms. Mutation: one
+    // duration for every property (`duration-(--dur-swap)`) → red.
+    it('turns « Enregistrer » on in 300 ms and presses it to 0,98 in 150 ms', () => {
         render(
             <EditorSaveBar problems={[]} saving={false} onSave={() => {}} />,
         );
@@ -58,11 +58,10 @@ describe('EditorSaveBar', () => {
         const button = screen.getByRole('button', { name: 'Enregistrer' });
 
         expect(button).toHaveClass(
-            'duration-(--dur-swap)',
-            'ease-[ease]',
+            '[transition:background-color_var(--dur-swap)_ease,color_var(--dur-swap)_ease,border-color_var(--dur-swap)_ease,scale_var(--dur-press)_ease-out]',
             'active:not-disabled:scale-[0.98]',
         );
-        expect(button).not.toHaveClass('duration-(--dur-press)');
+        expect(button).not.toHaveClass('duration-(--dur-swap)');
     });
 
     it('shows the message of the line without player in amber and the blocked « 1 problème à corriger »', () => {

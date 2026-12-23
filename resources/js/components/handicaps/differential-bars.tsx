@@ -123,7 +123,7 @@ export function DifferentialBars({
                                     <span
                                         data-part="bar"
                                         className={cn(
-                                            'w-full max-w-9 rounded-t-4 transition-[height,background-color] duration-(--dur-bar) ease-(--ease-design)',
+                                            'w-full max-w-9 rounded-t-4 [transition:height_var(--dur-bar)_var(--ease-design),background-color_var(--dur-swap)_ease]',
                                             round.countsInCurrent
                                                 ? PLAYER_BG[colorSlot]
                                                 : 'bg-bar',

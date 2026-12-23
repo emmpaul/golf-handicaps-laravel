@@ -29,7 +29,7 @@ function groupedMessages(problems: readonly Problem[]): string[] {
  * est incohérente (fond `surface-3`, texte `ink-3`) ou pendant
  * l'enregistrement. `children` : ce qui accompagne l'attente (indicateur de
  * sauvegarde d'un import). Le bouton change de fond et de texte en 300 ms et
- * s'enfonce à 0,98 à l'appui (D8).
+ * s'enfonce à 0,98 en 150 ms (D8).
  * Hors ligne, la pilule « Hors ligne » est posée sur le bord haut de la barre.
  */
 export function EditorSaveBar({
@@ -77,7 +77,7 @@ export function EditorSaveBar({
             </div>
             <Button
                 size="xl"
-                className="w-full duration-(--dur-swap) ease-[ease] active:not-disabled:scale-[0.98]"
+                className="w-full [transition:background-color_var(--dur-swap)_ease,color_var(--dur-swap)_ease,border-color_var(--dur-swap)_ease,scale_var(--dur-press)_ease-out] active:not-disabled:scale-[0.98]"
                 disabled={problems.length > 0 || saving}
                 onClick={onSave}
             >

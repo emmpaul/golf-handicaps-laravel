@@ -288,6 +288,22 @@ describe('Handicaps page', () => {
         expect(barHeights()).toEqual(['20px', '55px', '110px']);
     });
 
+    // Spec « Changement de joueur sur la page Handicaps ». Mutation: one
+    // duration for both properties (`duration-(--dur-bar)`), the colour in
+    // 600 ms → red.
+    it('grows a bar in 600 ms and changes its colour in 300 ms', () => {
+        render(<DifferentialBars history={history} colorSlot={0} />);
+
+        document
+            .querySelectorAll<HTMLElement>('[data-part="bar"]')
+            .forEach((bar) => {
+                expect(bar).toHaveClass(
+                    '[transition:height_var(--dur-bar)_var(--ease-design),background-color_var(--dur-swap)_ease]',
+                );
+                expect(bar.className).not.toMatch(/(?:^|\s)duration-/);
+            });
+    });
+
     it('starts the segments of the distribution at a null width, over 700 ms', () => {
         render(<ScoringStats stats={stats} />);
 
