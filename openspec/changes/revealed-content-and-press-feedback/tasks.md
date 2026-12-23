@@ -2,7 +2,7 @@
 
 ## 1. Préalables
 
-- [ ] 1.1 Relire proposal, design et le delta `visual-theme`. Dans `ROADMAP.md`, sous « Usage quotidien », ajouter l'entrée 26 `revealed-content-and-press-feedback` (dépend de la refonte visuelle, archivée ; en cours ; une phrase de résumé). Vérifier que le numéro 25 reste à `virtual-match`, que son entrée soit déjà là ou non.
+- [x] 1.1 Relire proposal, design et le delta `visual-theme`. Dans `ROADMAP.md`, sous « Usage quotidien », ajouter l'entrée 26 `revealed-content-and-press-feedback` (dépend de la refonte visuelle, archivée ; en cours ; une phrase de résumé). Vérifier que le numéro 25 reste à `virtual-match`, que son entrée soit déjà là ou non.
 
 ## 2. Appui des boutons (design D4)
 
