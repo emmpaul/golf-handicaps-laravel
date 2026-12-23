@@ -15,6 +15,11 @@ Un lien ou un bouton dessiné à moins de 44 px de haut SHALL répondre au touch
 - **WHEN** l'utilisateur touche entre deux croix placées l'une sous l'autre
 - **THEN** seule la croix la plus proche répond
 
+#### Scenario: « Modifier » sous les alias
+- **GIVEN** un joueur dont les alias prennent toute la largeur à 320 px, « Modifier » passé à la ligne sous une croix
+- **WHEN** l'utilisateur touche entre cette croix et « Modifier »
+- **THEN** seul l'élément le plus proche répond
+
 #### Scenario: Liens d'un parcours
 - **WHEN** la page Parcours s'affiche à 390 px
 - **THEN** « Relancer la recherche », « Retirer la rating » et « Carte SGT » restent dessinés sur 40 px et répondent sur 44 px
