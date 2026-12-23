@@ -235,6 +235,35 @@ describe('Home page', () => {
         expect(within(gab).getByRole('link')).toHaveClass('min-h-19');
     });
 
+    // Spec visual-theme « Filets »: `rule` (0.27) under the label of the
+    // section, `rule-soft` (0.21) between two lines, 1 px each. Mutation: the
+    // lines of a list at `border-rule` → red.
+    it('draws a `rule` under « INDEX » and a `rule-soft` between the lines of both lists (Filets)', () => {
+        render(<Home players={players} latestRound={latestRound} />);
+
+        const board = screen.getByRole('list', { name: 'Index' });
+        const latest = within(
+            screen.getByRole('region', { name: 'Dernier round' }),
+        ).getByRole('list');
+
+        expect(screen.getByText('Index').parentElement).toHaveClass(
+            'border-b',
+            'border-rule',
+        );
+        expect(latest).toHaveClass('border-t', 'border-rule');
+
+        const lines = [board, latest].flatMap((list) =>
+            within(list).getAllByRole('listitem'),
+        );
+
+        expect(lines).toHaveLength(6);
+
+        for (const line of lines) {
+            expect(line).toHaveClass('border-b', 'border-rule-soft');
+            expect(line).not.toHaveClass('border-rule');
+        }
+    });
+
     it('leads each player to /handicaps?joueur=<id>', () => {
         render(<Home players={players} latestRound={latestRound} />);
 
