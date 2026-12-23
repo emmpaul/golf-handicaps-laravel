@@ -138,7 +138,10 @@ function IndexBoard({ players }: { players: PlayerStanding[] }) {
             ) : (
                 <ul aria-labelledby="index-title">
                     {players.map((player, position) => (
-                        <li key={player.id} className="border-b border-rule">
+                        <li
+                            key={player.id}
+                            className="border-b border-rule-soft"
+                        >
                             <Link
                                 href={handicapsIndex({
                                     query: { joueur: player.id },
