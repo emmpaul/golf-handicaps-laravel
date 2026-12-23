@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
 @import './tokens.css';
 @import './base.css' layer(base);
 
@@ -28,21 +27,6 @@
     descent-override: 21.7%;
     line-gap-override: 0%;
     size-adjust: 135.93%;
-}
-
-/* The two variants of shadcn/tailwind.css that the base-ui primitives use. */
-@custom-variant data-open {
-    &:where([data-state='open']),
-    &:where([data-open]:not([data-open='false'])) {
-        @slot;
-    }
-}
-
-@custom-variant data-closed {
-    &:where([data-state='closed']),
-    &:where([data-closed]:not([data-closed='false'])) {
-        @slot;
-    }
 }
 
 /* Survol réservé à la souris et au pavé tactile (design D8 du changement
