@@ -1,7 +1,7 @@
 import { CameraIcon, ImageIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { Pending } from '@/components/ui/pending';
+import { FormStatus } from '@/components/form-status';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { showFlashToast } from '@/lib/flash-toast';
 import { KEPT_MESSAGE, uploadPhoto } from '@/lib/photo-sync';
@@ -11,7 +11,7 @@ import { UnreadablePhoto } from './unreadable-photo';
 
 type Step = 'pick' | 'preparing' | 'sending' | 'unreadable';
 
-/** Attentes affichées dans la région `Pending`, rien aux autres étapes. */
+/** Attentes affichées dans la place réservée, rien aux autres étapes. */
 const PENDING_LABEL: Partial<Record<Step, string>> = {
     preparing: 'Préparation de la photo…',
     sending: 'Envoi de la photo…',
@@ -31,6 +31,8 @@ const PENDING_LABEL: Partial<Record<Step, string>> = {
  * aussitôt. Sur écran tactile, « Prendre une photo » (appareil photo arrière)
  * et « Choisir une photo » sont deux tuiles côte à côte, séparées d'un filet ;
  * sans écran tactile, « Choisir une photo » seule prend toute la largeur.
+ * L'attente a sa place réservée sous les tuiles, prise dans les 30 px avant la
+ * section suivante : ses marges négatives lui rendent sa hauteur.
  */
 export function ImportUpload() {
     const touch = useMediaQuery('(pointer: coarse)');
@@ -109,9 +111,10 @@ export function ImportUpload() {
                     onChange={pickFrom}
                 />
             </div>
-            <Pending
+            <FormStatus
                 label={PENDING_LABEL[step] ?? null}
                 orb={step === 'sending' ? 'send' : 'prepare'}
+                className="-mt-1 -mb-7"
             />
             {step === 'unreadable' ? <UnreadablePhoto /> : null}
         </div>

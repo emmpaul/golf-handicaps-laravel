@@ -1,8 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { FormStatus } from '@/components/form-status';
 import { SectionLabel } from '@/components/section-label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Pending } from '@/components/ui/pending';
 import { formatClockTime } from '@/lib/format';
 import { list, remove, sendingKey, subscribe } from '@/lib/photo-queue';
 import { clearRefusals, subscribeSync, syncSnapshot } from '@/lib/photo-sync';
@@ -125,14 +125,12 @@ export function PendingPhotos() {
                             </li>
                         ))}
                     </ul>
-                    <span className={sendingShown ? 'mt-3' : undefined}>
-                        <Pending
-                            label={
-                                sendingShown ? sendingLabel(shown.length) : null
-                            }
-                            orb="send"
-                        />
-                    </span>
+                    {/* Prise dans les 30 px avant « IMPORTS » : la marge rend les 24 px du bloc. */}
+                    <FormStatus
+                        label={sendingShown ? sendingLabel(shown.length) : null}
+                        orb="send"
+                        className="-mb-6"
+                    />
                 </section>
             ) : null}
             {messages.map((message) => (

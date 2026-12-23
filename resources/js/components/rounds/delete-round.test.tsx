@@ -13,6 +13,7 @@ import {
 
 import { DeleteRound } from '@/components/rounds/delete-round';
 import { ROUND } from '@/tests/reference-round';
+import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 import { LLANFAIR_COURSE } from '@/tests/worst-case';
 
 // Spec rounds « Suppression d'un round » (« Texte de la feuille »,
@@ -121,6 +122,24 @@ describe('DeleteRound', () => {
         expect(
             within(dialog).getByRole('button', { name: 'Supprimer' }),
         ).toBeDisabled();
+    });
+
+    // Spec loading-feedback « Attente et refus sans décalage », « Feuilles de
+    // suppression ». Mutation: the wait put back after the buttons → red.
+    it('reserves the wait between the text and « Supprimer », « Annuler »', async () => {
+        sheet();
+
+        const dialog = await openSheet();
+        const text = within(dialog).getByText(/^BETHPAGE BLACK · 17 oct/);
+
+        expectInOrder(
+            text,
+            reservedBlock(within(dialog).getByRole('status')),
+            within(dialog).getByRole('button', { name: 'Supprimer' }),
+            within(dialog).getByRole('button', { name: 'Annuler' }),
+        );
+        // The block takes the place of the margin of the text.
+        expect(text).not.toHaveClass('mb-2');
     });
 
     // B3, DO33: « Supprimer » then Enter must not delete the round.

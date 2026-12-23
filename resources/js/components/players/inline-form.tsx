@@ -1,9 +1,9 @@
 import { Form } from '@inertiajs/react';
 import type { RouteDefinition } from '@/wayfinder';
 import { useId } from 'react';
+import { FormStatus } from '@/components/form-status';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Pending } from '@/components/ui/pending';
 
 /**
  * Un champ et un bouton, avec le refus du serveur sous le champ (« Ce joueur
@@ -11,7 +11,8 @@ import { Pending } from '@/components/ui/pending';
  * `aria-describedby`. Chaque formulaire a son sac d'erreurs : une erreur
  * `name` de l'ajout ne s'affiche pas sous les champs de renommage. Champ et
  * bouton de 48 px côte à côte (design, page Joueurs) : le bouton plein pour
- * l'ajout d'un joueur, à contour et de 130 px dans un joueur ouvert.
+ * l'ajout d'un joueur, à contour et de 130 px dans un joueur ouvert. Le bloc
+ * réservé sous le champ (`FormStatus`) tient lieu de marge avec la suite.
  */
 export function InlineForm({
     action,
@@ -39,7 +40,7 @@ export function InlineForm({
             errorBag={errorBag}
             resetOnSuccess
             options={{ preserveScroll: true }}
-            className="flex flex-col gap-1.5"
+            className="flex flex-col"
         >
             {({ errors, processing }) => (
                 <>
@@ -67,19 +68,11 @@ export function InlineForm({
                             {submit}
                         </Button>
                     </div>
-                    <Pending
+                    <FormStatus
                         label={processing ? 'Enregistrement du joueur…' : null}
                         orb="save"
+                        refusals={[{ id: errorId, message: errors[field] }]}
                     />
-                    {errors[field] ? (
-                        <p
-                            id={errorId}
-                            role="alert"
-                            className="text-body-12 text-signal"
-                        >
-                            {errors[field]}
-                        </p>
-                    ) : null}
                 </>
             )}
         </Form>

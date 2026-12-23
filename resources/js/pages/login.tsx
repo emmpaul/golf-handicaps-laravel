@@ -1,10 +1,10 @@
 import { Form, Head } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { store } from '@/actions/App/Http/Controllers/LoginController';
+import { FormStatus } from '@/components/form-status';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Pending } from '@/components/ui/pending';
 import BareLayout from '@/layouts/bare-layout';
 
 /**
@@ -12,7 +12,8 @@ import BareLayout from '@/layouts/bare-layout';
  * recomposée avec les éléments du design, décision Q9, DO12) : la rangée
  * « Golf », le titre, le champ de 48 px et le bouton plein. Un code faux
  * revient en erreur `passcode` (« Code incorrect » ou le message du
- * limiteur), lue sous le champ ; le champ est vidé à chaque erreur.
+ * limiteur), lue sous le champ ; le champ est vidé à chaque erreur. L'attente
+ * et l'erreur ont leur place réservée au-dessus d'« Entrer » (`FormStatus`).
  */
 export default function Login() {
     return (
@@ -23,11 +24,7 @@ export default function Login() {
             </p>
             <h1 className="mt-[22px] text-title">Handicaps golf</h1>
             <div className="mt-6">
-                <Form
-                    action={store()}
-                    resetOnError
-                    className="flex flex-col gap-2"
-                >
+                <Form action={store()} resetOnError className="flex flex-col">
                     {({ errors, processing }) => (
                         <>
                             <Label htmlFor="passcode">Code d'accès</Label>
@@ -37,6 +34,7 @@ export default function Login() {
                                 type="password"
                                 autoComplete="current-password"
                                 required
+                                className="mt-2"
                                 aria-invalid={
                                     errors.passcode ? true : undefined
                                 }
@@ -46,26 +44,23 @@ export default function Login() {
                                         : undefined
                                 }
                             />
-                            {errors.passcode ? (
-                                <p
-                                    id="passcode-error"
-                                    role="alert"
-                                    className="text-body-12 text-signal"
-                                >
-                                    {errors.passcode}
-                                </p>
-                            ) : null}
+                            <FormStatus
+                                label={processing ? 'Connexion…' : null}
+                                orb="send"
+                                refusals={[
+                                    {
+                                        id: 'passcode-error',
+                                        message: errors.passcode,
+                                    },
+                                ]}
+                            />
                             <Button
                                 type="submit"
                                 disabled={processing}
-                                className="mt-2 w-full"
+                                className="w-full"
                             >
                                 Entrer
                             </Button>
-                            <Pending
-                                label={processing ? 'Connexion…' : null}
-                                orb="send"
-                            />
                         </>
                     )}
                 </Form>

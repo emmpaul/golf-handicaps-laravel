@@ -141,7 +141,7 @@ function PlayerLine({
                 </button>
             </div>
             {open ? (
-                <div id={panelId} className="mt-3.5 flex reveal flex-col gap-2">
+                <div id={panelId} className="mt-3.5 flex reveal flex-col">
                     <InlineForm
                         key={`name-${player.name}`}
                         action={updatePlayer(player.id)}
@@ -199,11 +199,11 @@ export default function PlayersIndex({
                 />
             </section>
             {players.length === 0 ? (
-                <p className="mt-6 border-t border-rule pt-5 text-body text-ink-2">
+                <p className="border-t border-rule pt-5 text-body text-ink-2">
                     Aucun joueur.
                 </p>
             ) : (
-                <ul aria-label="Joueurs" className="mt-6 border-t border-rule">
+                <ul aria-label="Joueurs" className="border-t border-rule">
                     {players.map((player) => (
                         <PlayerLine
                             key={player.id}

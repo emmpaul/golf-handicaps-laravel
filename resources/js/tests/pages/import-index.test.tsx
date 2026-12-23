@@ -32,6 +32,7 @@ import {
 } from '@/tests/poll';
 import type { PollReload } from '@/tests/poll';
 import { ROUND } from '@/tests/reference-round';
+import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 import { expectPrefetchedOnTouchAndHover } from '@/tests/list-link-prefetch';
 
 // Spec scorecard-import « Envoi d'une photo », « Prise de photo depuis
@@ -406,6 +407,26 @@ describe('Sending a photo', () => {
 
     // Spec scorecard-import « Photo gardée hors ligne », loading-feedback
     // « Photo gardée hors ligne ».
+    // Spec loading-feedback « Attente et refus sans décalage », « Envoi d'une
+    // photo ». Mutation: the block mounted only while waiting → red.
+    it('keeps the wait of a photo in a block reserved between the tiles and the imports', async () => {
+        render(<ImportIndex imports={[ready]} readingEnabled />);
+        const block = reservedBlock(screen.getAllByRole('status')[0]);
+
+        expectInOrder(
+            photoInput(),
+            block,
+            screen.getByRole('heading', { name: 'Imports' }),
+        );
+
+        await userEvent.upload(
+            photoInput(),
+            new File(['photo'], 'IMG_3064.HEIC', { type: 'image/heic' }),
+        );
+
+        expect(block.textContent).toBe('Préparation de la photo…');
+    });
+
     it('offline, keeps the photo on the device with « Photo gardée sur le téléphone… », without « Envoi de la photo… »', async () => {
         coarse = true;
         online = false;
@@ -972,11 +993,13 @@ describe('List of imports', () => {
             method: 'post',
         });
 
+        // « Relance d'une lecture » (« Attente et refus sans décalage »): the
+        // block is there at rest. Mutation: `Pending` alone again → red.
+        const block = reservedBlock(within(retried).getByRole('status'));
+
         act(() => post.mock.calls[0][2]?.onStart?.({} as never));
 
-        expect(within(retried).getByRole('status').textContent).toBe(
-            'Relance de la lecture…',
-        );
+        expect(block.textContent).toBe('Relance de la lecture…');
         expect(
             within(retried).getByRole('button', {
                 name: 'Relancer la lecture',
@@ -1066,10 +1089,24 @@ describe('List of imports', () => {
             'Supprimer cet import ?',
         );
         expect(remove).not.toHaveBeenCalled();
+        // Spec « Feuilles de suppression »: text, wait, « Supprimer »,
+        // « Annuler ». Mutations: the wait put back after the buttons, or
+        // « Annuler » first → red.
+        const block = reservedBlock(within(dialog).getByRole('status'));
+        expectInOrder(
+            within(dialog).getByText(
+                'La photo et la correction en cours seront effacées.',
+            ),
+            block,
+            confirm,
+            within(dialog).getByRole('button', { name: 'Annuler' }),
+        );
 
         await act(async () => {
             await userEvent.click(confirm);
         });
+
+        expect(block.textContent).toBe('Suppression de l’import…');
 
         expect(remove).toHaveBeenCalledTimes(1);
         expect(remove.mock.calls[0][0]).toBe(`/imports/${READY}`);
@@ -1084,10 +1121,10 @@ describe('List of imports', () => {
         ).toBeDisabled();
     });
 
-    // B3, DO33: the sheet of an import opens on « Annuler » too (here
-    // « Annuler » also comes first). Mutation: the initial focus of
-    // AlertDialogContent aimed at the action
-    // (`[data-slot="alert-dialog-action"]`) → this test goes red.
+    // B3, DO33: the sheet of an import opens on « Annuler » too,
+    // after « Supprimer ». Mutation: the initial focus of AlertDialogContent
+    // aimed at the action (`[data-slot="alert-dialog-action"]`) → this test
+    // goes red.
     it('opens the deletion sheet with the focus on « Annuler »', async () => {
         render(<ImportIndex imports={[ready]} readingEnabled />);
 

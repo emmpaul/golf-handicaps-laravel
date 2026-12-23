@@ -271,30 +271,30 @@ export function RoundEditor({
                             className="aspect-[16/10] w-full rounded-12 bg-surface-2 object-cover"
                         />
                     </a>
-                    <div className="mt-3 flex min-h-5 items-center justify-between gap-3">
-                        {importContext.readByAi ? (
+                    {importContext.readByAi ? (
+                        <div className="mt-3 flex min-h-5 items-center">
                             <p className="text-body-13 text-info">
                                 Carte lue par l’IA, vérifie chaque case
                             </p>
-                        ) : (
-                            <span />
+                        </div>
+                    ) : null}
+                    {/* Sa propre ligne, vide au repos : sans réseau, l'état change à chaque essai, pendant la saisie. */}
+                    <p
+                        role="status"
+                        data-testid="autosave-status"
+                        className={cn(
+                            'flex min-h-5 items-center gap-2 font-mono text-section tracking-normal',
+                            importContext.readByAi ? 'mt-1' : 'mt-3',
+                            autosave.status.error
+                                ? 'text-signal'
+                                : 'text-ink-2',
                         )}
-                        <p
-                            role="status"
-                            data-testid="autosave-status"
-                            className={cn(
-                                'inline-flex flex-none items-center gap-2 font-mono text-section tracking-normal',
-                                autosave.status.error
-                                    ? 'text-signal'
-                                    : 'text-ink-2',
-                            )}
-                        >
-                            {autosave.status.message === SAVING ? (
-                                <PendingOrb state={ORB_FOR.save} />
-                            ) : null}
-                            {autosave.status.message}
-                        </p>
-                    </div>
+                    >
+                        {autosave.status.message === SAVING ? (
+                            <PendingOrb state={ORB_FOR.save} />
+                        ) : null}
+                        {autosave.status.message}
+                    </p>
                     {importContext.failure ? (
                         <Alert variant="destructive" className="mt-3">
                             <AlertTitle>{importContext.failure}</AlertTitle>

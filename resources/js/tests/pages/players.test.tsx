@@ -12,6 +12,7 @@ import {
 } from 'vite-plus/test';
 
 import PlayersIndex from '@/pages/players/index';
+import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 import { LONG_ALIAS } from '@/tests/worst-case';
 
 // Spec players « Liste des joueurs », « Index sur la page Joueurs », « Ajout
@@ -91,6 +92,7 @@ const players = [
 type VisitOptions = {
     onStart?: (visit: unknown) => void;
     onError?: (errors: Record<string, string>) => void;
+    onFinish?: (visit: unknown) => void;
 };
 
 let post: MockInstance<typeof router.post>;
@@ -468,6 +470,62 @@ describe('Players page', () => {
         expect(
             within(addSection()).getByRole('button', { name: 'Ajouter' }),
         ).toBeDisabled();
+    });
+
+    // Spec loading-feedback « Attente et refus sans décalage », « Ajout d'un
+    // joueur ». The block takes the place of the 24 px above the list.
+    // Mutations: the refusal outside the block, or the margin of the list
+    // kept → red.
+    it('keeps the wait then the refusal of « Ajouter » in one reserved block above the list', async () => {
+        render(<PlayersIndex players={players} />);
+        const block = reservedBlock(within(addSection()).getByRole('status'));
+        const list = screen.getByRole('list', { name: 'Joueurs' });
+
+        expectInOrder(
+            within(addSection()).getByRole('button', { name: 'Ajouter' }),
+            block,
+            list,
+        );
+        expect(list).not.toHaveClass('mt-6');
+
+        await userEvent.type(
+            within(addSection()).getByLabelText('Nouveau joueur'),
+            'gab',
+        );
+        await userEvent.click(
+            within(addSection()).getByRole('button', { name: 'Ajouter' }),
+        );
+        const visit = post.mock.calls[0][2] as VisitOptions;
+        act(() => visit.onStart?.({}));
+
+        expect(block.textContent).toBe('Enregistrement du joueur…');
+
+        act(() => {
+            visit.onError?.({ name: 'Ce joueur existe déjà' });
+            visit.onFinish?.({});
+        });
+
+        expect(block).toContainElement(screen.getByRole('alert'));
+        expect(block.textContent).toBe('Ce joueur existe déjà');
+    });
+
+    it('reserves a block under each field of an open player, in place of the gaps', async () => {
+        render(<PlayersIndex players={players} />);
+        await openRow('Manu');
+
+        const manu = row('Manu');
+        const [rename, alias] = within(manu)
+            .getAllByRole('status')
+            .map(reservedBlock);
+
+        expectInOrder(
+            within(manu).getByLabelText('Nom de Manu'),
+            rename,
+            within(manu).getByLabelText('Nouvel alias de Manu'),
+            alias,
+            within(manu).getByText(/^Les alias servent/),
+        );
+        expect(alias.closest('.reveal')).not.toHaveClass('gap-2');
     });
 
     it('keeps every status region empty at rest', () => {

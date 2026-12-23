@@ -19,6 +19,7 @@ import {
 
 import { Toaster } from '@/components/ui/toaster';
 import { resetIndexedDb } from '@/tests/indexeddb';
+import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 
 // Spec scorecard-import « Liste des photos en attente d'envoi », « Envoi au
 // retour du réseau », « Photo refusée à l'envoi »; loading-feedback « Envoi
@@ -282,6 +283,44 @@ describe('section « EN ATTENTE D’ENVOI »', () => {
         expect(
             await screen.findByText('2 photos envoyées.'),
         ).toBeInTheDocument();
+    });
+
+    // Spec loading-feedback « Attente et refus sans décalage », « Envoi des
+    // photos en attente »: the block is there as long as the section, its
+    // 24 px taken back from the 30 px above « IMPORTS ». Mutation: `mt-3` put
+    // back once sending → red.
+    it('keeps « Envoi de 2 photos… » in a block reserved under the list, unchanged once sending', async () => {
+        const { queue, sync } = await load();
+        await enqueueAt(queue, T1, 'first');
+        await enqueueAt(queue, T2, 'second');
+        await show();
+        await waitFor(() => expect(times()).toHaveLength(2));
+        const block = reservedBlock(
+            within(section()!.closest('section')!).getByRole('status'),
+        );
+        const atRest = block.className;
+
+        expectInOrder(items()[1], block);
+        expect(block).toHaveClass('-mb-6');
+        expect(block.parentElement).toBe(section()!.closest('section'));
+
+        const response = deferred<Response>();
+        fetchMock.mockImplementation(() => response.promise);
+        let sending: Promise<unknown> = Promise.resolve();
+        act(() => {
+            sending = sync.sendPendingPhotos();
+        });
+        await waitFor(() =>
+            expect(block.textContent).toBe('Envoi de 2 photos…'),
+        );
+
+        expect(block.className).toBe(atRest);
+        expect(within(block).getByRole('status').parentElement).toBe(block);
+
+        await act(async () => {
+            response.resolve(json(201, { id: 'a' }));
+            await sending;
+        });
     });
 
     it('says « Envoi d’1 photo… » for a single photo', async () => {

@@ -35,6 +35,7 @@ import {
     STROKE_INDEXES,
 } from '@/tests/reference-round';
 import { holeCells } from '@/tests/grid-cells';
+import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 
 // Spec rounds « Saisie manuelle neuve sans alerte », « Contrôles de
 // cohérence », « Totaux calculés », « Pré-remplissage depuis un parcours
@@ -509,6 +510,37 @@ describe('RoundEditor, lines of players', () => {
                 name: 'Créer le joueur de la ligne 1',
             }),
         ).toBeDisabled();
+    });
+
+    // Spec loading-feedback « Attente et refus sans décalage », « Joueur créé
+    // depuis une ligne ». Mutation: the wait or the refusal outside the
+    // block → red.
+    it('keeps the wait then the refusal of « Créer » in one block reserved under the field', async () => {
+        render(editor());
+        await userEvent.selectOptions(
+            screen.getByRole('combobox', { name: 'Joueur de la ligne 1' }),
+            'Nouveau joueur…',
+        );
+        const line = screen.getByRole('group', { name: 'Ligne 1' });
+        const field = within(line).getByRole('textbox');
+        const block = reservedBlock(within(line).getByRole('status'));
+        expectInOrder(field, block);
+
+        await userEvent.type(field, 'gab');
+        await userEvent.click(
+            within(line).getByRole('button', {
+                name: 'Créer le joueur de la ligne 1',
+            }),
+        );
+        expect(block.textContent).toBe('Création du joueur…');
+
+        await act(async () => {
+            visitOptions(post).onError?.({ name: 'Ce joueur existe déjà' });
+            visitOptions(post).onFinish?.({} as never);
+        });
+
+        expect(block.textContent).toBe('Ce joueur existe déjà');
+        expect(block).toContainElement(within(line).getByRole('alert'));
     });
 
     it('shows « Ce joueur existe déjà » beside the line, without losing a cell', async () => {

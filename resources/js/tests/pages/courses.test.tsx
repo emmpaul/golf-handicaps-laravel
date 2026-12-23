@@ -18,6 +18,7 @@ import {
 } from '@/tests/poll';
 import type { PollReload } from '@/tests/poll';
 import { STROKE_INDEXES } from '@/tests/reference-round';
+import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 import { LLANFAIR_PLACE, LONG_TEE } from '@/tests/worst-case';
 import CoursesIndex from '@/pages/courses/index';
 import type { CourseWithLookup } from '@/pages/courses/index';
@@ -373,6 +374,45 @@ describe('Courses page', () => {
         expect(slope.getAttribute('aria-describedby')).toBe(alert.id);
         expect(slope.getAttribute('aria-invalid')).toBe('true');
         expect(within(row(PAYNES)).queryByRole('alert')).toBeNull();
+    });
+
+    // Spec loading-feedback « Attente et refus sans décalage », « Rating
+    // refusée ». Mutations: the wait or a refusal outside the block, or the
+    // block after « Retirer la rating » → red.
+    it('keeps the wait then the refusals in one reserved block, above « Retirer la rating »', async () => {
+        render(<CoursesIndex courses={courses} lookupPending={false} />);
+        const bethpage = row(BETHPAGE);
+        const block = reservedBlock(within(bethpage).getByRole('status'));
+
+        expectInOrder(
+            screen.getByLabelText(`Slope de ${BETHPAGE}`),
+            block,
+            within(bethpage).getByRole('button', {
+                name: `Retirer la rating de ${BETHPAGE}`,
+            }),
+        );
+
+        await userEvent.click(
+            within(bethpage).getByRole('button', { name: 'Enregistrer' }),
+        );
+        const visit = put.mock.calls[0][2] as VisitOptions;
+        act(() => visit.onStart?.({}));
+
+        expect(block.textContent).toBe('Enregistrement de la rating…');
+
+        act(() => {
+            visit.onError?.({
+                rating: 'Rating entre 40,0 et 90,0',
+                slope: 'Slope entre 55 et 155',
+            });
+            visit.onFinish?.({});
+        });
+
+        expect(
+            within(block)
+                .getAllByRole('alert')
+                .map((alert) => alert.textContent),
+        ).toEqual(['Rating entre 40,0 et 90,0', 'Slope entre 55 et 155']);
     });
 
     // Mutation: form.clearErrors() removed from save() → « Slope entre 55 et
