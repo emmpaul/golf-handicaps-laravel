@@ -12,6 +12,7 @@ import {
 } from 'vite-plus/test';
 
 import PlayersIndex from '@/pages/players/index';
+import { LONG_ALIAS } from '@/tests/worst-case';
 
 // Spec players « Liste des joueurs », « Index sur la page Joueurs », « Ajout
 // d'un joueur », « Retrait d'un alias », « Mise en page de la page Joueurs »,
@@ -35,7 +36,8 @@ import PlayersIndex from '@/pages/players/index';
 // (`setOpen(null)` on submit) → the error test goes red; the swatch at the
 // slot + 1 → the line test goes red; ComputationLink removed from the page →
 // the link test goes red; the empty state shown without condition → the empty
-// group test goes red once Alex is added.
+// group test goes red once Alex is added; `h-8` kept on the alias pill → the
+// long alias test goes red.
 // Spec players « Index sur la page Joueurs »: Gab 10,0, Manu 14,5 provisional,
 // Sean without round.
 
@@ -209,13 +211,36 @@ describe('Players page', () => {
         expect(within(manu).getByText('Alias').className).toContain(
             'uppercase',
         );
-        expect(pill.className).toContain('h-8');
+        expect(pill).toHaveClass('min-h-8');
         expect(pill.className).toContain('bg-surface-2');
         expect(
             within(pill).getByRole('button', {
                 name: 'Retirer l’alias MANU de Manu',
             }),
         ).toBeInTheDocument();
+    });
+
+    // Spec « Alias long »: the pill grows with its alias, which wraps instead
+    // of being cut, and keeps its remove button.
+    it('wraps an alias of 47 letters in its pill, beside its remove button', () => {
+        render(
+            <PlayersIndex
+                players={[
+                    {
+                        ...players[1],
+                        aliases: [{ id: MANU_ALIAS, alias: LONG_ALIAS }],
+                    },
+                ]}
+            />,
+        );
+
+        const text = screen.getByText(LONG_ALIAS);
+        const pill = text.closest('li') as HTMLElement;
+
+        expect(pill).toHaveClass('min-h-8', 'max-w-full');
+        expect(pill).not.toHaveClass('h-8');
+        expect(text).toHaveClass('[overflow-wrap:anywhere]');
+        expect(within(pill).getByRole('button')).toHaveClass('flex-none');
     });
 
     // Spec « Modification repliée d'un joueur ».

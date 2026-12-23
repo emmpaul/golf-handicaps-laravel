@@ -35,7 +35,10 @@ function indexState({ indexT, provisional }: PlayerOverview): string {
     return provisional ? 'PROVISOIRE' : 'INDEX';
 }
 
-/** Pastille d'un alias (32 px) et son bouton de retrait, sans confirmation (spec `players`). */
+/**
+ * Pastille d'un alias (32 px) et son bouton de retrait, sans confirmation (spec `players`). Un
+ * alias long passe à la ligne dans sa pastille, qui grandit : il ne se lit qu'ici (« Alias long »).
+ */
 function AliasPill({
     player,
     alias,
@@ -44,8 +47,13 @@ function AliasPill({
     alias: PlayerOverview['aliases'][number];
 }) {
     return (
-        <li className="flex h-8 items-center gap-1 rounded-pill bg-surface-2 pr-1 pl-2.5 font-mono text-meta-12">
-            <span data-slot="alias">{alias.alias}</span>
+        <li className="flex min-h-8 max-w-full items-center gap-1 rounded-pill bg-surface-2 py-1 pr-1 pl-2.5 font-mono text-meta-12">
+            <span
+                data-slot="alias"
+                className="min-w-0 [overflow-wrap:anywhere]"
+            >
+                {alias.alias}
+            </span>
             <Form
                 action={removeAlias({ player: player.id, alias: alias.id })}
                 options={{ preserveScroll: true }}
@@ -55,7 +63,7 @@ function AliasPill({
                         type="submit"
                         disabled={processing}
                         aria-label={`Retirer l’alias ${alias.alias} de ${player.name}`}
-                        className="flex size-6 items-center justify-center rounded-full text-ink-2 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:text-ink-3"
+                        className="flex size-6 flex-none items-center justify-center rounded-full text-ink-2 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:text-ink-3"
                     >
                         <XIcon aria-hidden="true" className="size-3" />
                     </button>

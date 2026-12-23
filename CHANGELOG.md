@@ -26,6 +26,7 @@ All notable changes to this application, version by version. The format follows 
 - Rounds page: long or tied winners no longer cover the course nor leave the screen; the « 1ER NET » column is at most 100 px wide, a long name is cut with « … » and never its gross, and a course without spaces wraps.
 - Negative playing handicap written with the typographic minus sign, « 70 − −2 », in the net leaderboard of a round and on the home page.
 - Latest round of the home page: « 104 − 33 » stays on one line, and « pas encore d'index » wraps before a short name is cut.
+- Players page: a long alias wraps inside its pill, and its remove button no longer leaves the screen.
 - Demonstration rounds drawn from a generator of their own: a Faker generator freed during the seeding no longer changes them, which made `make test-backend` fail from time to time.
 
 ## [0.4.0] - 2026-10-31
