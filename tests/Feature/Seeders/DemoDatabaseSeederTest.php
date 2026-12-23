@@ -2,8 +2,8 @@
 
 /*
  * Mutations that turn these tests red:
- * - fake()->seed(2026) removed from DemoRoundsSeeder: the generated scores change from one run
- *   to the next and the signatures of the first five rounds differ from the literal list;
+ * - the seed 2026 of DemoRoundsSeeder removed: the generated scores change from one run to the
+ *   next and the signatures of the first five rounds differ from the literal list;
  * - the guard of DemoDatabaseSeeder against a filled base removed: on a base with Gab the
  *   seeder does not fail with its message (it writes rounds or fails elsewhere);
  * - the reference photo not copied, or copied under another path: the photo is missing from
@@ -38,6 +38,7 @@ use App\Models\PlayerRoundStat;
 use App\Models\Round;
 use App\Models\RoundPlayer;
 use Database\Seeders\DemoDatabaseSeeder;
+use Faker\Generator;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
@@ -139,6 +140,20 @@ test('two runs on an emptied base write the same rounds', function () {
     expect($firstSignatures)->toBe(DEMO_FIRST_FIVE)
         ->and(demoRoundSignatures(5))->toBe(DEMO_FIRST_FIVE)
         ->and(demoRoundCards())->toBe($firstCards);
+});
+
+// The destructor of a Faker generator calls mt_srand(): the garbage collector may free the one of
+// an earlier test in the middle of the seeding. Mutation: the draws of DemoRoundsSeeder taken
+// from fake()->seed(2026), thus from the state shared by the process.
+test('a Faker generator freed during the seeding does not change the rounds', function () {
+    Round::created(function (): void {
+        // Without providers, nothing refers back to it: freed at once.
+        new Generator;
+    });
+
+    $this->seed(DemoDatabaseSeeder::class);
+
+    expect(demoRoundSignatures(5))->toBe(DEMO_FIRST_FIVE);
 });
 
 test('the demonstration refuses a base that already has a player and writes nothing', function () {

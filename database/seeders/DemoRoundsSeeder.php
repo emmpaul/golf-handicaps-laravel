@@ -7,14 +7,20 @@ use App\Domain\Rounds\RoundCard;
 use App\Models\Player;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Storage;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 /**
  * The rounds of the demonstration base, written through CreateRound so that each one passes the
  * coherence checks: the reference round IMG_3064 with its photo, then 24 rounds generated on
- * three courses from 2026-04-01 to 2026-10-15. Faker is seeded: two runs write the same rounds.
+ * three courses from 2026-04-01 to 2026-10-15. The draws come from a seeded generator of its own:
+ * two runs write the same rounds. Not from fake(): Faker draws from the state shared by the
+ * process, which the destructor of any other Faker generator seeds again.
  */
 class DemoRoundsSeeder extends DemoSeeder
 {
+    private const int SEED = 2026;
+
     private const int GENERATED_ROUNDS = 24;
 
     private const string FIRST_DAY = '2026-04-01';
@@ -79,7 +85,7 @@ class DemoRoundsSeeder extends DemoSeeder
 
     public function run(CreateRound $createRound): void
     {
-        fake()->seed(2026);
+        $randomizer = new Randomizer(new Mt19937(self::SEED));
 
         $photos = Storage::disk('photos');
         $photos->deleteDirectory('rounds');
@@ -92,7 +98,7 @@ class DemoRoundsSeeder extends DemoSeeder
 
         for ($i = 0; $i < self::GENERATED_ROUNDS; $i++) {
             $course = self::COURSES[$i % count(self::COURSES)];
-            $players = fake()->randomElements(array_keys(self::OVER_PAR), fake()->numberBetween(1, 3));
+            $players = $this->drawPlayers($randomizer);
 
             $createRound->handle($this->card(
                 $course,
@@ -100,10 +106,10 @@ class DemoRoundsSeeder extends DemoSeeder
                 array_map(fn (string $player): array => [
                     'playerId' => $playerIds[$player],
                     'strokes' => $this->withCappedHole($i, $player, array_map(
-                        fn (int $par): int => $par + (int) fake()->randomElement(self::OVER_PAR[$player]),
+                        fn (int $par): int => $par + self::OVER_PAR[$player][$randomizer->getInt(0, count(self::OVER_PAR[$player]) - 1)],
                         $course['pars'],
                     )),
-                ], array_values($players)),
+                ], $players),
             ));
         }
 
@@ -115,6 +121,27 @@ class DemoRoundsSeeder extends DemoSeeder
         $path = "rounds/{$reference->id}.webp";
         $photos->put($path, (string) file_get_contents(database_path('data/img3064.webp')));
         $reference->update(['photo_path' => $path]);
+    }
+
+    /**
+     * From one to three players, in the order drawn.
+     *
+     * @return list<string>
+     */
+    private function drawPlayers(Randomizer $randomizer): array
+    {
+        $names = array_keys(self::OVER_PAR);
+        $count = $randomizer->getInt(1, count($names));
+
+        $players = [];
+        while (count($players) < $count) {
+            $name = $names[$randomizer->getInt(0, count($names) - 1)];
+            if (! in_array($name, $players, true)) {
+                $players[] = $name;
+            }
+        }
+
+        return $players;
     }
 
     /**
