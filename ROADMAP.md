@@ -87,7 +87,7 @@ Reste au mainteneur, sur un vrai iPhone : l'appui des boutons, et l'entrée du b
 
 ### 28. `withstand-worst-case-data`
 
-**Statut** : proposée. Sans dépendance.
+**Statut** : code terminé et vérifié dans Chrome à 390 et 320 px. Sans dépendance.
 
 L'interface tient avec les pires données réelles : noms et parcours longs, prénoms composés semblables sur une même carte, handicap de jeu négatif, groupe encore vide. Aucune information ne sort de l'écran ni ne se perd sans un mot.
 
