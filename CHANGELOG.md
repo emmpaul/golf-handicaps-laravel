@@ -18,6 +18,7 @@ All notable changes to this application, version by version. The format follows 
 - A change taken through `make pipeline` gives one pull request, from proposal to archive; a change made by hand keeps two (agent guidelines, `ROADMAP.md`, ADR 0017).
 - Scorecard of a round: players whose first five letters match are told apart as « JEA…F » and « JEA…P », and announced by their full name.
 - Buttons shrink slightly while pressed, and the « imports à vérifier » row of the home page dims like the other list rows.
+- Text links, buttons drawn as links (« Modifier », « Supprimer » of a round, « Se déconnecter », « Retirer la rating »), the cross of an alias, the « Distances » row, the rows of the players and the « Écart » / « Complet » control of the Strokes page dim while pressed, like the list rows; a disabled row does not.
 - `make browser` hides the scrollbars and the `verify-golf-handicaps` driver emulates a phone below 768 px, so a phone page has the exact width asked for.
 - Handicaps page: the STATS block comes with the page instead of after it, so the list of the rounds no longer drops by its height while it is read; the page makes one HTTP request less, and its offline copy keeps the statistics.
 - « Hors ligne » is a floating pill above the tab bar, or above the save bar of the round editor, instead of a banner that pushed the page down by 51 px.
