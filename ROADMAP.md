@@ -85,9 +85,9 @@ Les boutons répondent à l'appui, et le contenu ajouté après l'ouverture d'un
 
 Reste au mainteneur, sur un vrai iPhone : l'appui des boutons, et l'entrée du bloc « Distances » à chaque ouverture. Si Safari ne sait pas l'animer, ses cases s'affichent d'un coup.
 
-### 28. `withstand-worst-case-data`
+### 28. `withstand-worst-case-data` (terminée le 2026-12-23)
 
-**Statut** : code terminé et vérifié dans Chrome à 390 et 320 px. Sans dépendance.
+**Statut** : archivée, vérifiée dans Chrome à 390 et 320 px. Sans dépendance.
 
 L'interface tient avec les pires données réelles : noms et parcours longs, prénoms composés semblables sur une même carte, handicap de jeu négatif, groupe encore vide. Aucune information ne sort de l'écran ni ne se perd sans un mot.
 
