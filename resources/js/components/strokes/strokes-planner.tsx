@@ -202,7 +202,7 @@ export function StrokesPlanner({
                     {chosen.map((player, i) => (
                         <li
                             key={player.id}
-                            className="mt-6 border-t border-rule pt-[18px]"
+                            className="mt-6 reveal border-t border-rule pt-[18px]"
                         >
                             <div className="flex items-end justify-between gap-3">
                                 <div className="flex min-w-0 flex-col gap-2">
