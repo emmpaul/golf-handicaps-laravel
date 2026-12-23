@@ -9,6 +9,7 @@ import { SectionLabel } from '@/components/section-label';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ORB_FOR, Pending, PendingOrb } from '@/components/ui/pending';
 import { formatShortPlayedOn } from '@/lib/format';
+import { useChangedSinceMount } from '@/lib/motion';
 import { listLinkPrefetch } from '@/lib/prefetch';
 import { cn } from '@/lib/utils';
 import type { RouteDefinition } from '@/wayfinder';
@@ -113,11 +114,15 @@ function ActionLink({
 /**
  * Une ligne de la liste : date d'envoi, état (avec l'orbe tant que la lecture
  * attend), raison de l'échec et actions de son état, données par le serveur.
+ * Les actions entrent quand la lecture se termine page ouverte (spec « Contenu
+ * révélé ») ; le bloc garde son nœud, dont dépend la feuille de suppression.
  */
 function ImportLine({ item }: { item: ImportListItem }) {
     const [retrying, setRetrying] = useState(false);
     const has = (action: ImportAction) => item.actions.includes(action);
     const heading = createdLabel(item.createdAt);
+    const waiting = isWaiting(item);
+    const revealed = useChangedSinceMount(waiting) && !waiting;
 
     function retry() {
         router.post(
@@ -166,7 +171,12 @@ function ImportLine({ item }: { item: ImportListItem }) {
                 <p className="mt-2 text-body-13 text-ink-2">{item.failure}</p>
             ) : null}
             {item.actions.length > 0 ? (
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div
+                    className={cn(
+                        'mt-3 flex flex-wrap gap-2',
+                        revealed && 'reveal',
+                    )}
+                >
                     {has('viewRound') && item.roundId !== null ? (
                         <ActionLink
                             href={showRound(item.roundId)}
