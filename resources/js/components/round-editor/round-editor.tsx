@@ -114,6 +114,9 @@ const TEXT_FIELDS = [
     { field: 'tees', label: 'Tees' },
 ] as const;
 
+/** Longueur maximale du parcours et des tees, celle du serveur (`RoundCardShape`). */
+const TEXT_MAX_LENGTH = 100;
+
 /**
  * Éditeur de round, partagé par la saisie manuelle et la correction d'un round
  * enregistré (design D9). L'état reste local ; les contrôles de cohérence se
@@ -343,6 +346,7 @@ export function RoundEditor({
                             <Input
                                 id={field}
                                 value={state[field] ?? ''}
+                                maxLength={TEXT_MAX_LENGTH}
                                 aria-invalid={invalid.has(field) || undefined}
                                 onChange={(event) =>
                                     setField(field, event.currentTarget.value)
