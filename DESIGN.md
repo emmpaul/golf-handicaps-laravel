@@ -162,6 +162,7 @@ Les animations du design sont toutes reprises. Courbes `--ease-design` (`cubic-b
 ## Règles d'écran
 
 - Composer à 390 px, vérifier à 320 px. Dès 320 px, rien ne défile de côté, ni la page ni un cadre, feuille et calendrier ouverts compris ; un nom de joueur trop long se coupe par « … » et reste lisible ailleurs ou dans son nom accessible. Un alias, un parcours et un lieu passent à la ligne au lieu de se couper, à l'intérieur d'un mot s'il le faut (`[overflow-wrap:anywhere]`). Un nombre ne se coupe jamais : « 77,1 / 155 » et « 104 − 33 » tiennent sur une ligne. À 320 px, les colonnes de joueur d'une carte passent de 52 à 44 px.
+- Tout nom coupé porte `truncate-x`, jamais `truncate`, qui rogne aussi les accents et les cédilles en hauteur ; dans une rangée flex, il porte aussi `min-w-0`. En haut d'un cadre qui défile, laisser 4 px au-dessus d'un tel nom, repris par la marge (`-mt-1 pt-1`).
 - Au-delà de 390 px, la même colonne centrée ; aucune navigation en haut.
 - Thème sombre quel que soit le réglage de l'appareil, sans réglage ni cookie `appearance`. `app.blade.php` déclare `color-scheme: dark`, une seule `theme-color` `#060709` et la barre d'état `black` de l'application installée.
 - La zone sous la barre d'état reste opaque, couleur `bg`, en haut de page comme après défilement.
