@@ -18,6 +18,8 @@ import { GAB, MANU, SEAN } from '@/tests/reference-round';
 //   test reads Sean first;
 // - the « 1ER » pill given to rank 2 → the rating test goes red;
 // - the gross line written with an ASCII « - » → the rating test goes red;
+// - a negative playing handicap written raw, « 70 − -2 » → the plus player
+//   test goes red;
 // - the swatch of a player at the slot + 1 → the swatch test reads
 //   `bg-player-2` for Gab.
 
@@ -159,6 +161,26 @@ describe('NetLeaderboard', () => {
         expect(lines()).toEqual([
             ['1', 'Gab', '1ER', '72 − 1', '71'],
             ['', 'Sean', '', "95 · pas encore d'index", '—'],
+        ]);
+    });
+
+    // Spec rounds « Handicap de jeu négatif au classement net ».
+    it('writes « 70 − −2 » with two U+2212 and « 72 » for a plus player', () => {
+        render(
+            <NetLeaderboard
+                entries={[
+                    entry(GAB, 'Gab', 0, {
+                        gross: 70,
+                        playingHandicap: -2,
+                        net: 72,
+                        rank: 1,
+                    }),
+                ]}
+            />,
+        );
+
+        expect(lines()).toEqual([
+            ['1', 'Gab', '1ER', '70 \u2212 \u22122', '72'],
         ]);
     });
 

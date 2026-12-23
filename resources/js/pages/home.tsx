@@ -6,15 +6,11 @@ import { LogoutButton } from '@/components/logout-button';
 import { PageTopRow } from '@/components/page-top-row';
 import { PlayerSwatch } from '@/components/player-swatch';
 import type { LeaderboardEntry } from '@/components/rounds/net-leaderboard';
-import { ranked } from '@/components/rounds/net-leaderboard';
+import { grossLabel, ranked } from '@/components/rounds/net-leaderboard';
 import { SectionLabel } from '@/components/section-label';
-import {
-    formatDayMonthShort,
-    formatTenths,
-    NO_INDEX,
-    NO_VALUE,
-} from '@/lib/format';
+import { formatDayMonthShort, formatTenths, NO_VALUE } from '@/lib/format';
 import { listLinkPrefetch } from '@/lib/prefetch';
+import { cn } from '@/lib/utils';
 
 /** A player's current index and trend (PlayerStandings::ranked), in tenths. */
 export type PlayerStanding = {
@@ -179,7 +175,9 @@ function IndexBoard({ players }: { players: PlayerStanding[] }) {
 /**
  * The latest round (spec « Dernier round »): date, course « · » tees, the
  * players by net as on the page of the round, then « Net · » and the result;
- * the block leads to the round.
+ * the block leads to the round. « 104 − 33 » stays on one line; « 131 · pas
+ * encore d'index » wraps before a name is cut (spec « Lignes lisibles du
+ * dernier round »).
  */
 function LatestRoundBlock({ round }: { round: LatestRound }) {
     const result = resultOf(round.leaderboard);
@@ -230,11 +228,14 @@ function LatestRoundBlock({ round }: { round: LatestRound }) {
                             </span>
                             <span
                                 data-part="gross"
-                                className="ml-auto text-right font-mono text-meta-12 text-ink-2"
+                                className={cn(
+                                    'ml-auto text-right font-mono text-meta-12 text-ink-2',
+                                    line.playingHandicap === null
+                                        ? 'shrink-999'
+                                        : 'flex-none whitespace-nowrap',
+                                )}
                             >
-                                {line.playingHandicap === null
-                                    ? `${line.gross} · ${NO_INDEX}`
-                                    : `${line.gross} − ${line.playingHandicap}`}
+                                {grossLabel(line)}
                             </span>
                             <span
                                 data-part="net"

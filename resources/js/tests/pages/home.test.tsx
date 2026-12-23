@@ -5,6 +5,7 @@ import Home from '@/pages/home';
 import type { LatestRound, PlayerStanding } from '@/pages/home';
 import { GAB, MANU, ROUND, SEAN } from '@/tests/reference-round';
 import { expectPrefetchedOnTouchAndHover } from '@/tests/list-link-prefetch';
+import { JO, PAPADIMITRAKOPOULOS } from '@/tests/worst-case';
 
 // Spec home-dashboard « Action d'import en tête », « Index des joueurs »,
 // « Dernier round », « Imports à vérifier » (MODIFIED by visual-redesign) and
@@ -28,7 +29,9 @@ import { expectPrefetchedOnTouchAndHover } from '@/tests/list-link-prefetch';
 // - the result line kept when nobody is ranked → the « nobody has an index »
 //   test goes red;
 // - the latest round block kept without round (« Aucun round enregistré ») →
-//   the « no round » test goes red.
+//   the « no round » test goes red;
+// - a negative playing handicap written raw, « 70 − -2 » → the plus player
+//   test goes red.
 
 const page = vi.hoisted(() => ({ props: {} as Record<string, unknown> }));
 
@@ -310,6 +313,50 @@ describe('Home page', () => {
             ['', 'Manu', "88 · pas encore d'index", '—'],
         ]);
         expect(within(latestBlock()).queryByTestId('latest-result')).toBeNull();
+    });
+
+    // Spec home-dashboard « Lignes lisibles du dernier round » (design D4).
+    it('writes « 70 − −2 » with two U+2212 and « 72 » for a plus player', () => {
+        render(
+            <Home
+                players={players}
+                latestRound={{
+                    ...latestRound,
+                    leaderboard: [entry('Gab', 70, -2, 72, 1)],
+                }}
+            />,
+        );
+
+        expect(latestLines()).toEqual([
+            ['1', 'Gab', '70 \u2212 \u22122', '72'],
+        ]);
+    });
+
+    it('keeps « 104 − 33 » on one line, and wraps « 131 · pas encore d’index » before a name is cut', () => {
+        render(
+            <Home
+                players={players}
+                latestRound={{
+                    ...latestRound,
+                    leaderboard: [
+                        entry(PAPADIMITRAKOPOULOS, 104, 33, 71, 1),
+                        entry(JO, 131, null, null, null, 1),
+                    ],
+                }}
+            />,
+        );
+
+        const block = within(latestBlock());
+
+        expect(block.getByText('104 − 33')).toHaveClass(
+            'flex-none',
+            'whitespace-nowrap',
+        );
+
+        const unranked = block.getByText("131 · pas encore d'index");
+
+        expect(unranked).toHaveClass('shrink-999');
+        expect(unranked).not.toHaveClass('whitespace-nowrap');
     });
 
     it('shows no « DERNIER ROUND » block without round', () => {
