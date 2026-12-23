@@ -15,8 +15,8 @@ Une section de `tasks.md` par skill, chacune vérifiée et commitée avant la su
     - une photo d'import introuvable, qui montre l'icône d'image brisée du navigateur.
 2. **`fix-layout-shift`**.
     - Le bloc STATS arrive avec la page Handicaps, plus après elle.
-    - Une attente ou un refus d'une ligne s'affiche dans une place réservée : ni bouton, ni champ, ni ligne ne bouge. Concerne la connexion, les joueurs, les ratings, l'éditeur, les imports et les deux feuilles de suppression.
-    - Le bandeau « Hors ligne » devient une pilule flottante au-dessus de la barre d'onglets (décision du mainteneur).
+    - Une attente ou un refus d'une ligne s'affiche dans une place réservée : ni bouton, ni champ, ni ligne ne bouge. Concerne la connexion, les joueurs, les ratings, l'éditeur, les imports, les photos en attente d'envoi et les deux feuilles de suppression.
+    - Le bandeau « Hors ligne » devient une pilule flottante au-dessus de la barre d'onglets (décision du mainteneur), ou de la barre d'enregistrement dans l'éditeur.
     - Sur ordinateur, la colonne garde sa place quand la barre de défilement apparaît.
 3. **`mobile-native`**.
     - Chaque lien et bouton trop petit reçoit une zone de toucher de 44 px, sans changer de dessin.
@@ -49,7 +49,7 @@ Aucune.
 - `visual-theme` : noms accentués entiers, fermeture de la feuille et du calendrier, appui sur les liens et les contrôles restants.
 - `scorecard-import` : miniature d'une photo introuvable.
 - `handicap-index` : bloc STATS présent à l'ouverture de la page.
-- `loading-feedback` : attente et refus sans décalage.
+- `loading-feedback` : attente et refus sans décalage ; à la fin de l'attente, la place réservée reste.
 - `offline-mode` : place du bandeau « Hors ligne ».
 - `app-shell` : zones de toucher, gestes du système, saisie des noms, largeur stable sur ordinateur.
 
@@ -61,5 +61,5 @@ Aucune.
 - Accès et confidentialité : rien ne change. Aucune page nouvelle ; la copie hors ligne de la page Handicaps contient désormais les statistiques déjà visibles sur cette page.
 - `virtual-match`, en cours, touche `round-scorecard`, `net-leaderboard` et `strokes-planner` : voir les risques de `design.md`.
 - Le pipeline ne charge aucun skill personnel : ce changement s'applique à la main, donc en deux pull requests (code, puis archivage).
-- Documentation : `DESIGN.md`, `ROADMAP.md`, `CHANGELOG.md` et la carte du skill `verify-golf-handicaps`.
+- Documentation : `DESIGN.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md` et la carte du skill `verify-golf-handicaps`.
 - Retour arrière : annuler les commits, section par section au besoin. Aucune donnée n'est écrite.

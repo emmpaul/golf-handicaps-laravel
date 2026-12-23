@@ -20,8 +20,9 @@ L'indicateur d'attente d'un envoi et le refus d'une ligne qui lui répond SHALL 
 - **THEN** « Retirer la rating » et le parcours suivant restent à la même place pendant l'attente et à l'arrivée du refus
 
 #### Scenario: Enregistrement d'un round
-- **WHEN** l'utilisateur touche « Enregistrer » dans l'éditeur et que « Enregistrement du round… » s'affiche
-- **THEN** l'indicateur est au-dessus du bouton, et le bouton reste à la même place
+- **GIVEN** l'éditeur d'un round sans problème, défilé au milieu de la page, puis jusqu'en bas
+- **WHEN** l'utilisateur touche « Enregistrer » et que « Enregistrement du round… » s'affiche
+- **THEN** dans les deux positions, l'indicateur est au-dessus du bouton, et le bouton reste à la même place
 
 #### Scenario: Feuilles de suppression
 - **WHEN** l'utilisateur confirme la suppression d'un round, ou celle d'un import, et que l'attente s'affiche
@@ -32,6 +33,11 @@ L'indicateur d'attente d'un envoi et le refus d'une ligne qui lui répond SHALL 
 - **WHEN** l'utilisateur choisit une photo et que « Préparation de la photo… » s'affiche
 - **THEN** la liste des imports reste à la même place jusqu'à ce que le nouvel import s'y ajoute
 
+#### Scenario: Envoi des photos en attente
+- **GIVEN** la page Importer avec deux photos en attente d'envoi et un import dans la liste
+- **WHEN** le réseau revient et que « Envoi de 2 photos… » s'affiche
+- **THEN** les deux photos et la liste des imports restent à la même place jusqu'à ce qu'une photo quitte la section
+
 #### Scenario: Relance d'une lecture
 - **GIVEN** un import en « Échec » suivi d'un autre import
 - **WHEN** l'utilisateur touche « Relancer la lecture » et que « Relance de la lecture… » s'affiche
@@ -40,3 +46,20 @@ L'indicateur d'attente d'un envoi et le refus d'une ligne qui lui répond SHALL 
 #### Scenario: Joueur créé depuis une ligne
 - **WHEN** l'utilisateur crée depuis la ligne 1 de l'éditeur un joueur dont le nom existe déjà
 - **THEN** la ligne 2 reste à la même place pendant l'attente et à l'arrivée du refus
+
+## MODIFIED Requirements
+
+### Requirement: Indicateur d'attente
+Pendant toute attente déclenchée par l'utilisateur ou suivie à l'écran, le système SHALL afficher un indicateur composé d'un motif animé et d'un texte court qui dit ce qui se passe et finit par « … ». Le texte MUST être annoncé aux lecteurs d'écran sans interrompre la saisie ; le motif MUST être ignoré par eux. L'indicateur SHALL disparaître dès la fin de l'attente.
+
+#### Scenario: Attente en cours
+- **WHEN** une action affiche l'attente « Enregistrement du joueur… »
+- **THEN** l'écran montre le motif animé et le texte « Enregistrement du joueur… », et le lecteur d'écran annonce ce texte une fois, poliment, sans lire le motif
+
+#### Scenario: Fin de l'attente
+- **WHEN** l'attente se termine
+- **THEN** le motif et le texte disparaissent, et leur départ ne déplace rien dans la page : la place réservée à l'attente et au refus reste
+
+#### Scenario: Attente annoncée dès son début
+- **WHEN** une attente commence dans une zone de la page qui n'affichait rien
+- **THEN** le lecteur d'écran annonce le texte, parce que la région annoncée existait déjà avant l'attente

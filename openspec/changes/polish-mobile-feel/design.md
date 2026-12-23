@@ -16,7 +16,9 @@ Au chargement, en Slow 4G, cache coupé, à 390 et 1440 px, douze pages n'ont au
 | Parcours, « Enregistrer » | liens et parcours suivants | 26 px, puis 24 | idem |
 | Connexion | « Entrer » | 26 px | refus inséré entre le champ et le bouton |
 
-Lus dans le code, non mesurés : la feuille de suppression d'un import, qui met « Annuler » avant « Supprimer » contre la spec ; l'envoi d'une photo ; la relance d'une lecture ; la création d'un joueur depuis une ligne ; la barre de défilement d'ordinateur, que le Chrome d'essai masque.
+Lus dans le code, non mesurés : la feuille de suppression d'un import, qui met « Annuler » avant « Supprimer » contre la spec ; l'envoi d'une photo ; la relance d'une lecture ; la création d'un joueur depuis une ligne ; « Envoi de N photos… », inséré sous les photos en attente, qui descend « IMPORTS » d'environ 32 px au retour du réseau ; la barre de défilement d'ordinateur, que le Chrome d'essai masque.
+
+La barre d'enregistrement de l'éditeur est `sticky`, pas fixe. Page défilée jusqu'en bas sur téléphone, elle remonte à sa place dans le flux, 152 px au-dessus du bas de l'écran : 108 px de marge de `main` et 44 px de ligne de version. Ce qui la concerne se juge donc dans les deux positions.
 
 Autres constats :
 
@@ -52,6 +54,8 @@ Utilitaire d'`app.css` : `overflow-x: clip; overflow-y: visible; text-overflow: 
 
 `base.css` emploie déjà `overflow-x: clip` : la prise en charge des navigateurs ne change pas. `clip` et non `hidden`, parce que `hidden` sur un axe transforme `visible` en `auto` sur l'autre.
 
+`clip` ne crée pas de conteneur de défilement, donc ne remet pas à zéro la largeur minimale d'un enfant flex. Mesuré dans Chromium, rangée de 200 px : 184 px avec `hidden`, 344,75 px avec `clip`, 184 px avec `clip` et `min-width: 0`. Chaque `truncate-x` enfant d'une rangée flex porte donc aussi `min-w-0`. Il manque à cinq endroits : les deux noms de `home.tsx`, celui de `net-leaderboard.tsx` et les deux de `strokes-planner.tsx`. Les cinq autres l'ont déjà, ou tiennent leur largeur d'une colonne, d'une cellule ou de `max-w-full`.
+
 Écarté : redéfinir `truncate`, dont Tailwind émettrait aussi sa version ; un interlignage plus grand, qui changerait l'échelle de la maquette.
 
 ### D3. STATS avec la page
@@ -70,28 +74,37 @@ Ceci remplace la partie « différée » de D13 de `visual-redesign`, prise sans
 | --- | --- | --- |
 | Ajout d'un joueur | remplace les 24 px avant la liste | aucun |
 | Envoi d'une photo | pris dans les 30 px avant la section suivante | aucun |
+| Photos en attente d'envoi | sous leur liste, pris dans les 30 px avant la section suivante | aucun |
 | Feuilles | entre le texte et les boutons, remplace `mb-2` | feuille un peu plus haute |
 | Connexion | entre le champ et « Entrer » (16 px aujourd'hui) | + 8 px |
 | Formulaires d'un joueur ouvert | sous chaque champ | + 16 px chacun |
 | Ligne de l'éditeur, « Créer » | sous le champ | + 20 px |
 | Rating d'un parcours | entre la saisie et les liens | + 18 px par parcours |
 | Import en échec | bas de la ligne | + 8 px |
+| Barre d'enregistrement de l'éditeur | au-dessus du bouton, rangée partagée avec les problèmes | + 34 px sans problème, + 7 px avec une ligne |
 
 `InlineForm` porte le bloc, et ses appelants perdent leur marge. Deux refus de rating à la fois prennent deux lignes : la place grandit, comme la spec le permet.
 
 Dans la feuille d'un import, « Supprimer » passe avant « Annuler », comme la spec « Feuille de confirmation » le demande déjà. Le focus initial reste sur « Annuler ».
 
-`EditorSaveBar` n'a pas besoin de place réservée : `Pending` passe au-dessus du bouton, là où s'affichent les problèmes, absents pendant un envoi. La barre est ancrée en bas, donc elle grandit vers le haut et le bouton ne bouge pas.
+Sous les photos en attente, le bloc est là tant que la section est affichée, avec une marge basse de −24 px : l'écart de 30 px avant « IMPORTS » ne change pas. Il remplace le `mt-3` posé au moment de l'envoi. La liste ne bouge que lorsqu'une photo quitte la section.
+
+`EditorSaveBar` garde au-dessus du bouton une rangée `min-h-6` toujours présente. Elle montre les problèmes ou `Pending`, jamais les deux : un problème bloque le bouton, donc l'envoi. Sans cette place, le bouton ne tiendrait que barre collée ; en bas de page, `Pending` le pousserait de 30 px vers le bas. `Pending` y est monté en permanence, comme dans `FormStatus`.
 
 Écarté : l'attente dans le bouton, trop étroit pour « Enregistrement du joueur… » ; un bloc en position absolue, qui recouvrirait la suite dès qu'un refus fait deux lignes.
 
 ### D5. Bandeau hors ligne flottant
 
-`OfflineBanner` reste monté dans `main`, avec sa région `role="status"`. Visible, il devient `fixed`, centré dans la colonne, marges de `--gutter`, `pointer-events-none`, `z-(--z-sticky-nav)`, avec les couleurs actuelles et `shadow-float`. Son bas est à `calc(100px + var(--safe-bottom))` avec la barre d'onglets (elle finit à 88 px), et à `calc(168px + var(--safe-bottom))` dans l'éditeur, au-dessus d'une barre d'enregistrement de trois lignes de problèmes. Le layout lui passe `chrome`. `-order-1` de la rangée du haut disparaît, puisqu'il ne servait qu'au bandeau.
+Chaque page monte `OfflineBanner` une seule fois, en ligne comme hors ligne. C'est un seul élément `role="status"`, `sr-only` et vide en ligne, rempli et visible hors ligne : seuls son contenu et ses classes changent, jamais son parent. Une région insérée déjà remplie ne serait pas toujours annoncée par VoiceOver. Visible, c'est une pilule centrée dans la colonne, marges de `--gutter`, `pointer-events-none`, avec les couleurs actuelles et `shadow-float`. La prop `chrome` choisit son ancrage :
 
-`main` porte un `transform` pendant et après l'entrée de page (`translateY(0)`), ce qui en fait le bloc conteneur d'un descendant `fixed`. Le bandeau visible se monte donc hors de `main`, à côté d'`AppNav`.
+- `nav` : monté par le layout hors de `main`, à côté d'`AppNav`. `fixed`, `z-(--z-sticky-nav)`, bas à `calc(100px + var(--safe-bottom))` ; la barre d'onglets finit à 88 px.
+- `editor` : monté par `EditorSaveBar`, et pas par le layout. `absolute bottom-full` : la pilule est posée sur le bord haut de la barre, hors flux, et la suit collée ou non, quel que soit le nombre de lignes de problèmes. Les trois pages en `chrome="editor"` (nouveau round, modification, vérification d'un import) affichent toujours cette barre.
 
-Écarté : en haut de l'écran, où il recouvrirait le lien de retour et le toast.
+`main` porte un `transform` pendant et après l'entrée de page (`translateY(0)`), ce qui en fait le bloc conteneur d'un descendant `fixed` : d'où la place hors de `main` avec la barre d'onglets. Dans l'éditeur, le bloc conteneur est la barre, `sticky`, et ce `transform` ne change rien.
+
+`-order-1` de la rangée du haut disparaît, puisqu'il ne servait qu'au bandeau.
+
+Écarté : en haut de l'écran, où il recouvrirait le lien de retour et le toast ; dans l'éditeur, une hauteur fixe depuis le bas de l'écran, qui tombe sur le bouton quand la page est défilée jusqu'en bas.
 
 ### D6. Barre de défilement
 
@@ -101,7 +114,7 @@ Dans la feuille d'un import, « Supprimer » passe avant « Annuler », comme la
 
 Utilitaire `touch-target` d'`app.css` : `position: relative` et un `::after` transparent, centré, haut de 44 px au moins et large de 44 px au moins. Il va sur la croix d'un alias, « Modifier », les deux liens de rating et `COURSE_LINK`. Les radios du sélecteur de mode débordent de 1 px en haut et en bas, sans utilitaire.
 
-Pour que deux zones ne se recouvrent pas, l'écart vertical entre rangées passe à 12 px pour les alias (32 + 12 = 44) et à 4 px pour les liens d'un parcours (40 + 4 = 44). Il ne se voit que si les rangées passent à la ligne.
+Pour que deux zones ne se recouvrent pas, l'écart vertical entre rangées passe à 12 px pour les alias (32 + 12 = 44) et à 4 px pour les liens d'un parcours (40 + 4 = 44). Pour les alias, `gap-y-3` va à la fois sur leur liste et sur la rangée qui contient « Alias », la liste et « Modifier » : quand les alias prennent toute la largeur, « Modifier » passe sous la dernière croix, à 6 px aujourd'hui. Cet écart ne se voit que si les rangées passent à la ligne.
 
 Écarté : des alias de 44 px de haut, contraires à la spec `players` (32 px).
 
@@ -126,6 +139,8 @@ Les champs de nom reçoivent `autoCorrect="off"` et `spellCheck={false}`, par un
 
 Utilitaire `press-dim` : `transition: opacity var(--dur-press) ease`, et opacité 0,6 sur `:active` hors désactivé. Il entre dans `ACTION_LINK`, `TITLE_LINK` et `COURSE_LINK`, puis sur les liens et contrôles que la spec cite. La valeur est celle des lignes de liste : un seul langage pour ce qui n'a pas de fond.
 
+`press-dim` ne va que sur un élément sans autre transition. Tailwind 4.3.3 émet `transition-[…]` après lui : `transition-property` perd `opacity`, et l'opacité saute. Un seul élément visé est dans ce cas, le `label` d'une position du sélecteur de mode. Il porte à la place, comme `AppNav`, une transition par propriété : `[transition:color_var(--dur-swap)_var(--ease-design),opacity_var(--dur-press)_ease] active:opacity-60`.
+
 Une ligne de la page Coups se désactive par sa case : `has-disabled:opacity-*` ne suffit pas, donc `press-dim` ne se pose que si la case est active.
 
 ### D11. Preuves
@@ -138,7 +153,7 @@ Les tests vérifient les classes, l'ordre des nœuds, les attributs et le texte 
 
 - [`virtual-match` touche `round-scorecard`, `net-leaderboard` et `strokes-planner`] → conflits d'une ligne (`truncate` devenu `truncate-x`). Ses nouveaux noms coupés devront prendre `truncate-x`.
 - [La page Parcours s'allonge de 18 px par parcours, soit 450 px pour 25] → accepté : une rating retirée par erreur coûte plus cher, « Retirer la rating » n'a pas de confirmation.
-- [La pilule hors ligne recouvre 35 px de contenu au-dessus de la barre d'onglets] → accepté : elle laisse passer les touchers, et la page défile dessous.
-- [Quatre lignes de problèmes à 320 px passeraient sous la pilule] → accepté : hors ligne et quatre lignes à la fois, et le bouton reste lisible.
+- [La pilule hors ligne recouvre 35 px de contenu au-dessus de la barre d'onglets ou de la barre d'enregistrement] → accepté : elle laisse passer les touchers, et la page défile dessous. Page défilée jusqu'en bas, elle couvre la ligne de version, hors ligne seulement.
+- [La barre d'enregistrement prend 34 px de plus sans problème] → accepté : c'est le prix d'un bouton immobile, collé ou en bas de page.
 - [Double toucher, appui long, correction du clavier, survol collé : Chrome sans interface ne les reproduit pas] → les tests prouvent les règles, un vrai iPhone prouve l'effet. À la charge du mainteneur, noté dans `ROADMAP.md`.
 - [`scrollbar-gutter` invisible avec `make browser`, qui masque les barres] → le mesurer dans un Chrome lancé à part, sans `--hide-scrollbars`.
