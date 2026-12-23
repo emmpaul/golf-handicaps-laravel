@@ -38,6 +38,10 @@ Sous 768 px de large, un lien ou un bouton dessiné à moins de 44 px de haut SH
 - **WHEN** l'utilisateur touche juste au-dessus de la position « Complet », à moins de 1 px de son bord
 - **THEN** le mode « Complet » est choisi
 
+#### Scenario: Flèches du calendrier à 320 px
+- **WHEN** le calendrier de l'éditeur s'ouvre à 320 px
+- **THEN** « Aller au mois précédent » et « Aller au mois suivant » restent dessinés sur 40 px et répondent sur 44 px, en hauteur comme en largeur
+
 ### Requirement: Gestes du système sur les contrôles
 Un double toucher sur un lien, un bouton, un champ ou une case MUST NOT zoomer la page. Un appui long sur un bouton, un onglet de la barre ou une case MUST NOT sélectionner son texte. Le zoom à deux doigts et la sélection du contenu (noms, parcours, scores, messages d'erreur) restent possibles. Les effets de survol MUST NOT s'appliquer à un écran tactile.
 
