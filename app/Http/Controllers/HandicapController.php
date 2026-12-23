@@ -15,7 +15,7 @@ class HandicapController extends Controller
     /**
      * The Handicaps page, one player at a time: the one named by ?joueur=, or the first by name
      * when the identifier names no player (spec handicap-index, « Joueur inconnu »). The STATS
-     * block of that player comes after the page (design D13 of visual-redesign).
+     * block of that player comes with the page (design D3 of polish-mobile-feel).
      */
     public function index(Request $request, PlayerStandings $standings, PlayerHandicapHistory $history, PlayerScoringStats $scoringStats): Response
     {
@@ -25,9 +25,9 @@ class HandicapController extends Controller
         return Inertia::render('handicaps/index', [
             'players' => $players,
             'selectedPlayerId' => $selectedId,
-            // A closure: the deferred load of the stats does not read the history again (DO39).
+            // Closures: a partial visit reads only the props it asks for (DO39).
             'history' => fn (): array => $selectedId === null ? [] : $history->get($selectedId),
-            'scoringStats' => Inertia::defer(fn (): ?array => $selectedId === null ? null : $scoringStats->get($selectedId)),
+            'scoringStats' => fn (): ?array => $selectedId === null ? null : $scoringStats->get($selectedId),
         ]);
     }
 

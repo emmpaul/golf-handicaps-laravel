@@ -89,23 +89,22 @@ describe('with a session', function () {
             'malformed' => ['12'],
         ]);
 
-        test('the stats of the selected player come after the page', function () {
-            // Spec handicap-index, « Statistiques de jeu d'un joueur »; design D13: a deferred
-            // prop, null without round.
-            // Mutations that turn this test red: scoringStats passed as a plain prop (present on
-            // the first answer); the stats of the first player by name instead of the selected
-            // one (Gab's 72 instead of Manu's 88).
+        test('the stats of the selected player come with the page', function () {
+            // Spec handicap-index, « Bloc STATS présent à l'ouverture »; design D3 of
+            // polish-mobile-feel: null without round.
+            // Mutations that turn this test red: Inertia::defer put back (absent from the first
+            // answer); the stats of the first player by name instead of the selected one (Gab's
+            // 72 instead of Manu's 88).
             $this->get('/handicaps?joueur='.$this->manu->id)
                 ->assertInertia(fn (Assert $page) => $page
-                    ->missing('scoringStats')
-                    ->loadDeferredProps(fn (Assert $reload) => $reload
-                        ->where('scoringStats.holes', 18)
-                        ->where('scoringStats.bestGross', 88)
-                        ->where('scoringStats.pars.1.tint', 'bad')));
+                    ->where('scoringStats.holes', 18)
+                    ->where('scoringStats.bestGross', 88)
+                    ->where('scoringStats.pars.1.tint', 'bad'));
 
             $this->get('/handicaps?joueur='.$this->sean->id)
                 ->assertInertia(fn (Assert $page) => $page
-                    ->loadDeferredProps(fn (Assert $reload) => $reload->where('scoringStats', null)));
+                    ->where('selectedPlayerId', $this->sean->id)
+                    ->where('scoringStats', null));
         });
     });
 
@@ -141,26 +140,28 @@ describe('with a session', function () {
             ->assertInertia(fn (Assert $page) => $page->has('history', $count)));
 
         // The players and their current statistics (2), the history of the selected player (1),
-        // the count of the imports to check shared with every page (1, DO35).
-        expect($queries)->toBe(4);
+        // the one aggregate query of PlayerScoringStats (1), the count of the imports to check
+        // shared with every page (1, DO35). Mutations: Inertia::defer put back → 4; the stats
+        // read per round → grows with the rounds.
+        expect($queries)->toBe(5);
     })->with([10, 30]);
 
-    test('loading the deferred stats makes the same number of queries whatever the number of rounds', function (int $count) {
+    test('reloading one prop of the player leaves the other one unread', function (string $prop) {
         createPlayersOnTest('Gab', 'Manu', 'Sean');
-        createDailyRoundsOfThree($count);
+        createDailyRoundsOfThree(10);
         $queries = null;
 
         $this->get('/handicaps?joueur='.$this->manu->id)
             ->assertOk()
-            ->assertInertia(function (Assert $page) use (&$queries, $count): void {
-                $queries = queriesDuring(fn () => $page->loadDeferredProps(
-                    fn (Assert $reload) => $reload->where('scoringStats.rounds', $count)));
+            ->assertInertia(function (Assert $page) use (&$queries, $prop): void {
+                $queries = queriesDuring(fn () => $page->reloadOnly(
+                    $prop, fn (Assert $reload) => $reload->has($prop)));
             });
 
         // M9, DO39: the players and their current statistics, to choose the player (2), and the
-        // one aggregate query of PlayerScoringStats (1); the history is not read again.
-        // Mutations: the history computed eagerly again (not a closure) → 4; the stats read per
-        // round → grows with the rounds.
+        // query of the prop asked for (1).
+        // Mutations: scoringStats computed without a closure → 4 when history is reloaded;
+        // history computed without a closure → 4 when scoringStats is reloaded.
         expect($queries)->toBe(3);
-    })->with([10, 30]);
+    })->with(['scoringStats', 'history']);
 });
