@@ -27,6 +27,8 @@ All notable changes to this application, version by version. The format follows 
 - Hover effects apply to a mouse or a trackpad only, no longer to a touch screen that claims to hover.
 - A double tap on a link, a button, a field or a box no longer zooms the page, and a long press no longer selects the text of a button, a box or a tab; pinch zoom and the selection of names, courses and scores stay.
 - The fields of a player name, an alias, a course and its tees ask the keyboard of the phone neither to correct nor to underline the text.
+- The confirmation sheet and its scrim close in 250 ms instead of 400 and 300, and the calendar of the round editor in 150 ms instead of 250; the calendar opens by its scale and opacity only, without the 8 px slide.
+- Import tile: the background changes in 200 ms under the pointer, instead of 150.
 - `make lint`, `make test-frontend` and `make duplicates` also cover `.sandcastle/`, and `make lint` the scripts of `.ai/skills/`.
 
 ### Fixed
@@ -47,6 +49,15 @@ All notable changes to this application, version by version. The format follows 
 - Review of an import: the state of the automatic saving has its own line, so the editor no longer goes down and up while typing.
 - On a computer, the column keeps its place when the scrollbar comes and goes.
 - Small links and buttons answer on 44 px without changing their drawing: the cross of an alias, « Modifier » of a player, the rating links, the links of a course, « Voir le round existant », the « Écart » / « Complet » control and the calendar arrows; the rows of aliases are 12 px apart so that two crosses never overlap.
+- A player tab and « Enregistrer » of the round editor answer a press in 150 ms instead of 300; their colours still change in 300 ms.
+- Calendar of the round editor: closed while it opens, it fades from its current state instead of jumping to full opacity first.
+- Reduced motion: the confirmation sheet and its scrim are in place from the first image instead of the third.
+- Handicaps page: the bars change colour in 300 ms with the player, instead of 600.
+- Strokes page: the background of the cells changes on the `ease` curve of the design.
+
+### Removed
+
+- `tw-animate-css` dependency, which only the calendar used, and the `data-open` and `data-closed` variants of `app.css`.
 
 ## [0.4.0] - 2026-10-31
 
