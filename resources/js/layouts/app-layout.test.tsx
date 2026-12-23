@@ -11,6 +11,7 @@ import {
 
 import { PageTopRow } from '@/components/page-top-row';
 import AppLayout from '@/layouts/app-layout';
+import { installOfflineHandling } from '@/lib/offline';
 
 // Spec app-shell « Rangée du haut des pages », « Colonne unique à toute
 // largeur », « En-tête net sous la barre d'état », « Navigation masquée
@@ -145,24 +146,89 @@ describe('AppLayout', () => {
         expect(screen.queryByRole('link', { name: 'Importer' })).toBeNull();
     });
 
-    // Spec offline-mode « Bandeau hors ligne », design D5: the banner sits in
-    // main, and the top row of the page is ordered before it, so it shows
-    // under the row on every page. Mutations: banner not mounted → red; the
-    // `-order-1` of the top row dropped (banner above the row) → red.
-    it('mounts the offline banner in main, shown under the top row of the page', () => {
-        render(
-            <AppLayout>
-                <PageTopRow />
-                <p>Contenu</p>
-            </AppLayout>,
-        );
+    // Spec offline-mode « Bandeau hors ligne », « Passage par l'éditeur hors
+    // ligne »; design D5 of polish-mobile-feel. Inertia keeps the layout
+    // mounted from one page to the next: rerendering it stands for a visit.
+    // Mutations: the region in main, or mounted only offline, or by the save
+    // bar in the editor → the region test goes red; the pill in main, or
+    // mounted by the layout in the editor too → the pill test goes red.
+    describe('offline', () => {
+        let uninstall: () => void = () => {};
+        const pills = () =>
+            document.querySelectorAll<HTMLElement>(
+                '[data-slot="offline-pill"]',
+            );
+        const region = () =>
+            document.querySelector<HTMLElement>(
+                '[data-slot="offline-status"]',
+            )!;
+        const network = (event: 'online' | 'offline') =>
+            act(() => {
+                window.dispatchEvent(new Event(event));
+            });
 
-        const main = screen.getByRole('main');
-        const banner = main.querySelector('[data-slot="offline-banner"]');
+        beforeEach(() => {
+            uninstall = installOfflineHandling();
+        });
 
-        expect(banner?.parentElement).toBe(main);
-        expect(banner?.getAttribute('role')).toBe('status');
-        expect(main).toHaveClass('*:data-[slot=page-top-row]:-order-1');
+        afterEach(() => {
+            network('online');
+            uninstall();
+        });
+
+        it('announces in one region out of main, the same from Rounds to the editor and back', () => {
+            const { rerender } = render(<AppLayout>Contenu</AppLayout>);
+            const announced = region();
+
+            expect(announced).toHaveAttribute('role', 'status');
+            expect(announced).toHaveClass('sr-only');
+            expect(announced).toBeEmptyDOMElement();
+            expect(screen.getByRole('main')).not.toContainElement(announced);
+
+            network('offline');
+
+            expect(region()).toBe(announced);
+            expect(announced.textContent).toBe('Hors ligne');
+
+            rerender(<AppLayout chrome="editor">Contenu</AppLayout>);
+
+            expect(region()).toBe(announced);
+            expect(announced.textContent).toBe('Hors ligne');
+
+            rerender(<AppLayout chrome="nav">Contenu</AppLayout>);
+
+            expect(region()).toBe(announced);
+            expect(
+                document.querySelectorAll('[data-slot="offline-status"]'),
+            ).toHaveLength(1);
+        });
+
+        it('floats the pill above the tab bar, out of main, and leaves it to the save bar in the editor', () => {
+            const { rerender } = render(<AppLayout>Contenu</AppLayout>);
+
+            expect(pills()).toHaveLength(0);
+
+            network('offline');
+
+            expect(pills()).toHaveLength(1);
+            expect(pills()[0]).toHaveClass('fixed');
+            expect(screen.getByRole('main')).not.toContainElement(pills()[0]);
+
+            rerender(<AppLayout chrome="editor">Contenu</AppLayout>);
+
+            expect(pills()).toHaveLength(0);
+        });
+
+        it('puts the top row first in main without reordering it', () => {
+            render(
+                <AppLayout>
+                    <PageTopRow />
+                </AppLayout>,
+            );
+
+            expect(screen.getByRole('main').firstElementChild).toBe(topRow());
+            expect(screen.getByRole('main').className).not.toContain('order');
+        });
     });
 
     it('keeps the version line as the last element of main', () => {

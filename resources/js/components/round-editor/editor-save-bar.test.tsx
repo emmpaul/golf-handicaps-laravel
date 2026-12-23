@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { EditorSaveBar } from '@/components/round-editor/editor-save-bar';
+import { installOfflineHandling } from '@/lib/offline';
 import { expectInOrder } from '@/tests/reserved-status';
 
 // Spec rounds « Barre d'enregistrement de l'éditeur » (« Problèmes restants »,
@@ -28,6 +29,10 @@ import { expectInOrder } from '@/tests/reserved-status';
 vi.mock('thinking-orbs', () => ({
     ThinkingOrb: () => <canvas data-testid="orb" />,
 }));
+
+vi.mock('@inertiajs/react', async (importOriginal) =>
+    (await import('@/tests/page-address')).inertiaAtNewRound(importOriginal),
+);
 
 vi.stubGlobal('matchMedia', () => ({
     matches: false,
@@ -206,5 +211,41 @@ describe('EditorSaveBar', () => {
         );
 
         expect(statusRow().textContent).toBe('Case vide');
+    });
+
+    // Spec offline-mode « Éditeur de round » (design D5 of
+    // polish-mobile-feel). Mutations: the pill `fixed` → red; the pill in the
+    // row of the problems, which it would push → red.
+    it('puts the offline pill on its top edge, out of the flow', () => {
+        const uninstall = installOfflineHandling();
+        render(
+            <EditorSaveBar
+                problems={[unassigned]}
+                saving={false}
+                onSave={() => {}}
+            />,
+        );
+        const pill = () =>
+            document.querySelector<HTMLElement>('[data-slot="offline-pill"]');
+
+        expect(pill()).toBeNull();
+
+        act(() => {
+            window.dispatchEvent(new Event('offline'));
+        });
+
+        expect(pill()?.textContent).toBe('Hors ligne');
+        expect(pill()).toHaveClass('absolute', 'bottom-full');
+        expect(pill()).toHaveAttribute('aria-hidden', 'true');
+        expect(pill()?.parentElement).toHaveClass('sticky');
+        expect(pill()?.parentElement).toContainElement(
+            screen.getByRole('button'),
+        );
+        expect(screen.getAllByRole('status')).toHaveLength(1);
+
+        act(() => {
+            window.dispatchEvent(new Event('online'));
+        });
+        uninstall();
     });
 });

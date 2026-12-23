@@ -82,6 +82,10 @@ vi.mock('thinking-orbs', () => ({
     ThinkingOrb: () => <canvas data-testid="orb" />,
 }));
 
+vi.mock('@inertiajs/react', async (importOriginal) =>
+    (await import('@/tests/page-address')).inertiaAtNewRound(importOriginal),
+);
+
 const JULIEN = {
     id: '0190a6b2-7c3e-7000-8000-000000000009',
     name: 'Julien',

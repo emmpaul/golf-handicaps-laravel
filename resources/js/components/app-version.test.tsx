@@ -7,6 +7,10 @@ import { AppVersion } from '@/components/app-version';
 // Mutations: the full sha shown instead of its first 7 characters → the
 // « v0.6.0 · 4794e1b » test goes red; the link kept at 0.0.0 → the
 // « v0.0.0 » test goes red.
+// Spec app-shell « Bas de page avec le bandeau, écran large » (design D5 of
+// polish-mobile-feel): the line is 44 px high at any width, so the offline
+// pill covers it alone. Mutation: `max-md:min-h-11` back → the height test
+// goes red.
 
 describe('AppVersion', () => {
     it('shows the version and the short commit, linked to the release', () => {
@@ -42,6 +46,18 @@ describe('AppVersion', () => {
         expect(screen.getByText('v0.0.0').tagName).toBe('SPAN');
         expect(screen.queryByRole('link')).toBeNull();
     });
+
+    it.each(['0.6.0', '0.0.0'])(
+        'is 44 px high at any width (v%s)',
+        (version) => {
+            render(<AppVersion version={version} commit={null} />);
+
+            const line = screen.getByText(`v${version}`);
+
+            expect(line).toHaveClass('min-h-11');
+            expect(line.className).not.toContain('max-md:');
+        },
+    );
 
     // V3, DO45: the closed scale of the theme has no `text-xs` (it gave no
     // style): the line is in Geist Mono 500, 11 px (`text-section`), grey.
