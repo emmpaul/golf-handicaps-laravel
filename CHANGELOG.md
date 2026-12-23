@@ -15,6 +15,7 @@ All notable changes to this application, version by version. The format follows 
 ### Changed
 
 - A change taken through `make pipeline` gives one pull request, from proposal to archive; a change made by hand keeps two (agent guidelines, `ROADMAP.md`, ADR 0017).
+- Scorecard of a round: players whose first five letters match are told apart as « JEA…F » and « JEA…P », and announced by their full name.
 - Buttons shrink slightly while pressed, and the « imports à vérifier » row of the home page dims like the other list rows.
 - `make browser` hides the scrollbars, so a page has the exact width asked for.
 - `make lint`, `make test-frontend` and `make duplicates` also cover `.sandcastle/`, and `make lint` the scripts of `.ai/skills/`.

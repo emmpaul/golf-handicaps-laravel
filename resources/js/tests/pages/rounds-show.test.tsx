@@ -10,7 +10,9 @@ import {
     MANU,
     MANU_STROKES,
     ROUND,
+    SEAN,
 } from '@/tests/reference-round';
+import { JEAN_FRANCOIS, JEAN_PHILIPPE } from '@/tests/worst-case';
 
 // Spec rounds « En-tête d'un round », « Rating affichée sur le round »,
 // « Carte de score d'un round », « Mise en page de la page d'un round »,
@@ -219,6 +221,44 @@ describe('Round page', () => {
             'RETOUR · PAR 35',
             'TOTAL · PAR 71',
         ]);
+    });
+
+    // Spec « Noms distincts sur la carte ». Mutation: `aria-label` removed from
+    // the header → no column is named « Jean-François » and the test goes red.
+    it('heads look-alike names « JEA…F » and « JEA…P », announced by their full name', () => {
+        const lines = [
+            { playerId: GAB, name: JEAN_FRANCOIS },
+            { playerId: MANU, name: JEAN_PHILIPPE },
+            { playerId: SEAN, name: 'Manu' },
+        ].map((player, colorSlot) => ({
+            ...player,
+            colorSlot,
+            strokes: GAB_STROKES,
+        }));
+
+        render(
+            <RoundsShow round={{ ...round, card: { holes: HOLES, lines } }} />,
+        );
+
+        const table = screen.getByRole('table', { name: 'Carte de score' });
+        const headers = within(table).getAllByRole('columnheader');
+
+        expect(headers.map((header) => header.textContent)).toEqual([
+            'Trou',
+            'Par · idx',
+            'JEA…F',
+            'JEA…P',
+            'MANU',
+        ]);
+        expect(
+            within(table).getByRole('columnheader', { name: 'Jean-François' }),
+        ).toBe(headers[2]);
+        expect(
+            within(table).getByRole('columnheader', { name: 'Jean-Philippe' }),
+        ).toBe(headers[3]);
+        expect(within(table).getByRole('columnheader', { name: 'MANU' })).toBe(
+            headers[4],
+        );
     });
 
     // V2, DO47: at 320 px with four players, « RETOUR · PAR 35 » widens the

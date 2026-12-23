@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { ScoreLegend, ScoreMark } from '@/components/scores/score-mark';
+import { scorecardNames } from '@/lib/scorecard-names';
 import { cn } from '@/lib/utils';
 
 /** The card of a saved round, as RoundDetail sends it. */
@@ -57,13 +58,16 @@ function SubtotalRow({ label, totals }: { label: string; totals: number[] }) {
  * « Mise en page de la page d'un round ») : une rangée de 44 px par trou,
  * numéro, « P4 · 8 », puis le score de chaque joueur dans l'ordre de la carte
  * avec sa marque ; « ALLER » après le trou 9, « RETOUR » et « TOTAL » après le
- * 18. L'en-tête donne les cinq premières lettres de chaque nom, coupées par
- * « … » si la colonne est trop étroite. À 320 px avec quatre joueurs, les
- * colonnes de score gardent 44 px et la carte défile dans son cadre (DO47).
- * La légende suit la carte.
+ * 18. L'en-tête donne les cinq premières lettres de chaque nom, ou « JEA…F » et
+ * « JEA…P » quand elles sont les mêmes (« Noms distincts sur la carte ») : la
+ * colonne est alors annoncée par le nom complet. Un en-tête trop large pour sa
+ * colonne est coupé par « … ». À 320 px avec quatre joueurs, les colonnes de
+ * score gardent 44 px et la carte défile dans son cadre (DO47). La légende suit
+ * la carte.
  */
 export function RoundScorecard({ card }: { card: SavedCard }) {
     const pars = card.holes.map((hole) => hole.par);
+    const headers = scorecardNames(card.lines.map((line) => line.name));
 
     return (
         <section aria-label="Carte de score du round" className="flex flex-col">
@@ -90,18 +94,21 @@ export function RoundScorecard({ card }: { card: SavedCard }) {
                             >
                                 Par · idx
                             </th>
-                            {card.lines.map((line) => (
+                            {card.lines.map((line, i) => (
                                 <th
                                     key={line.playerId}
                                     scope="col"
+                                    aria-label={
+                                        headers[i].includes('…')
+                                            ? line.name
+                                            : undefined
+                                    }
                                     className={cn(
                                         SCORE_CELL,
                                         'truncate border-b border-rule pb-2.5 font-medium',
                                     )}
                                 >
-                                    {line.name
-                                        .slice(0, 5)
-                                        .toLocaleUpperCase('fr')}
+                                    {headers[i]}
                                 </th>
                             ))}
                         </tr>
