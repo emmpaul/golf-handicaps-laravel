@@ -1,0 +1,9 @@
+{
+    "include": [
+        "tests/**/*.php",
+        "**/*.test.{ts,tsx}",
+        ".ai/**/*.md",
+        ".sandcastle/prompts/*.md"
+    ],
+    "exclude": ["openspec/**"]
+}

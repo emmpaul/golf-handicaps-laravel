@@ -48,7 +48,7 @@ Non-objectifs :
 ## Impact
 
 - **Code** : nouveau dossier `.sandcastle/` (script TypeScript et prompts), nouveau skill sous `.ai/skills/`, cibles `pipeline`, `data-save` et `data-restore` du Makefile, réglages de lint, de types, de tests et de duplication. Aucun effet sur les domaines PHP, les routes, la base ou l'image de production.
-- **Dépendances de développement** : `@ai-hero/sandcastle` 0.20.0, `@alibaba-group/open-code-review` 1.15.1, `zod` 4.6.7 et `playwright-core` 1.66.1, versions exactes. Sur l'hôte : Node 22.18 ou plus récent, `claude`, `gh` et Chrome ou Chromium.
+- **Dépendances de développement** : `@ai-hero/sandcastle` 0.20.0, `@alibaba-group/open-code-review` 1.15.0, `zod` 4.6.7 et `playwright-core` 1.66.1, versions exactes. Sur l'hôte : Node 22.18 ou plus récent, `claude`, `gh` et Chrome ou Chromium.
 - **Sécurité** : l'agent tourne sur l'hôte sans isolation, avec le mode de permission `auto` de Claude Code. Il peut lire et écrire tout ce que l'utilisateur peut lire et écrire. Accepté par le mainteneur : Sail a besoin du socket Docker, qui annulerait toute isolation.
 - **Confidentialité** : les sauvegardes, journaux et captures peuvent contenir des noms et des scores. Ils restent sous `reports/`, ignoré par git. Rien de tel n'entre dans un commit ni dans une pull request. L'accès à l'application par le code partagé ne change pas.
 - **Envoi à des tiers** : en mode délégation, Open Code Review travaille en local et n'appelle aucun modèle. Le code n'est lu que par les sessions Claude.

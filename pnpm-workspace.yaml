@@ -10,3 +10,5 @@ overrides:
 # Le hook commit-msg vient du script prepare, pas du postinstall du paquet.
 allowBuilds:
     simple-git-hooks: false
+    # Son binaire vient d'une dépendance facultative par plateforme ; le script ne sert qu'à défaut.
+    '@alibaba-group/open-code-review': false

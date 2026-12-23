@@ -4,6 +4,19 @@ All notable changes to this application, version by version. The format follows 
 
 ## [Unreleased]
 
+### Added
+
+- `make pipeline IDEA="…"` or `CHANGE=<name>`: takes an OpenSpec change to a single pull request with a fresh Claude Code session per step (intake, proposal, unanimous council of three, one session per task section, conformity, code review, archive), bounded retries, resume after a stop, and local data restored at the end; see ADR 0017.
+- `verify-golf-handicaps` agent skill, which replaces `browser-use` for the browser pass: launch, read-only diagnosis, driving by accessible role and name over CDP, evidence in `reports/captures/`, cleanup, and a feature map that a test compares with the pages of the application.
+- `make data-save` and `make data-restore`: copy the development database and the photos under `reports/data-backup/`, then put them back, schema included, in a single transaction.
+- Development dependencies `@ai-hero/sandcastle` (agent sessions), `@alibaba-group/open-code-review` (files and rules of the code review), `zod` (validation of their outputs) and `playwright-core` (driving the browser of `make browser`).
+
+### Changed
+
+- A change taken through `make pipeline` gives one pull request, from proposal to archive; a change made by hand keeps two (agent guidelines, `ROADMAP.md`, ADR 0017).
+- `make browser` hides the scrollbars, so a page has the exact width asked for.
+- `make lint`, `make test-frontend` and `make duplicates` also cover `.sandcastle/`, and `make lint` the scripts of `.ai/skills/`.
+
 ## [0.4.0] - 2026-10-31
 
 ### Added

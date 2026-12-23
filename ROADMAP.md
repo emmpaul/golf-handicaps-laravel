@@ -2,7 +2,7 @@
 
 Ordre des prochains changements OpenSpec, de haut en bas. Le port depuis Next est terminé : sa feuille de route, entrées 0 à 16, est dans `docs/archive/ROADMAP-port-laravel.md`. Les numéros continuent à partir de 17, parce que les documents archivés citent les anciens. Le numéro d'une entrée l'identifie et ne donne pas son rang.
 
-Chaque changement donne deux pull requests : le code, puis l'archivage. Les entrées 17 et suivantes sont des propositions. Leur périmètre se tranche dans la proposition OpenSpec de chacune.
+Un changement fait à la main donne deux pull requests : le code, puis l'archivage. Un changement mené par `make pipeline` n'en donne qu'une, archivage compris (ADR 0017). Les entrées 17 et suivantes sont des propositions. Leur périmètre se tranche dans la proposition OpenSpec de chacune.
 
 ## Reste du port
 
@@ -76,6 +76,14 @@ Une image de résumé d'un round ou d'un tournoi (parcours, classement net, gagn
 **Dépend de** : 20.
 
 Sur la page Handicaps, ce que le joueur peut travailler : aller contre retour, coups perdus selon l'index de trou, écarts de score d'un parcours à l'autre. Ne garder que ce qui reste lisible avec peu de rounds.
+
+## Outillage
+
+### 27. `ai-pipeline`
+
+**Statut** : en cours. Sans dépendance.
+
+Une seule commande, `make pipeline`, mène un changement OpenSpec de l'idée à la pull request, avec une session d'agent neuve par étape.
 
 ## Plus tard
 

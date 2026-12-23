@@ -16,6 +16,7 @@
         "wayfinder-development",
         "inertia-react-development",
         "tailwindcss-development",
-        "release"
+        "release",
+        "verify-golf-handicaps"
     ]
 }

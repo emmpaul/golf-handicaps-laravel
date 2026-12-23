@@ -59,7 +59,10 @@ export default defineConfig({
     },
     test: {
         environment: 'jsdom',
-        include: ['resources/js/**/*.test.{ts,tsx}'],
+        include: [
+            'resources/js/**/*.test.{ts,tsx}',
+            '.sandcastle/**/*.test.ts',
+        ],
         setupFiles: ['resources/js/tests/setup.ts'],
         env: {
             TZ: 'America/Montreal',

@@ -6,9 +6,9 @@ Une ADR par décision d'architecture, numérotée, écrite dans le même lot que
 | ------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------- |
 | [0001](0001-monolithe-modulaire.md)                           | Monolithe modulaire                                    | Acceptée                     |
 | [0002](0002-postgresql-et-uuid.md)                            | PostgreSQL et UUID                                     | Acceptée                     |
-| [0003](0003-openspec-tdd-makefile.md)                         | OpenSpec, TDD et Makefile                              | Acceptée                     |
+| [0003](0003-openspec-tdd-makefile.md)                         | OpenSpec, TDD et Makefile                              | Remplacée en partie par 0017 |
 | [0004](0004-utc-et-fuseau-affichage.md)                       | Stockage en UTC et fuseau d'affichage                  | Acceptée                     |
-| [0005](0005-ecarts-au-squelette.md)                           | Écarts au squelette                                    | Acceptée                     |
+| [0005](0005-ecarts-au-squelette.md)                           | Écarts au squelette                                    | Remplacée en partie par 0017 |
 | [0006](0006-systeme-de-design.md)                             | Système de design                                      | Remplacée en partie par 0013 |
 | [0007](0007-acces-par-code-partage.md)                        | Accès par code partagé                                 | Acceptée                     |
 | [0008](0008-deploiement-image-unique-dokploy.md)              | Déploiement par image unique et stack Dokploy          | Remplacée en partie par 0015 |
@@ -20,3 +20,4 @@ Une ADR par décision d'architecture, numérotée, écrite dans le même lot que
 | [0014](0014-import-unique-de-la-base-sqlite-de-next.md)       | Import unique de la base SQLite de Next                | Acceptée, modifiée           |
 | [0015](0015-mode-worker-octane-frankenphp.md)                 | Mode worker par Laravel Octane et FrankenPHP           | Acceptée                     |
 | [0016](0016-mode-hors-ligne-par-service-worker.md)            | Mode hors ligne par service worker écrit à la main     | Acceptée                     |
+| [0017](0017-pipeline-de-travail-ia.md)                        | Pipeline de travail IA                                 | Acceptée                     |

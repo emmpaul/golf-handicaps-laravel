@@ -2,7 +2,7 @@
 
 ## Statut
 
-Acceptée, 2026-10-27 (changement OpenSpec `project-skeleton-and-quality-gates`).
+Acceptée, 2026-10-27 (changement OpenSpec `project-skeleton-and-quality-gates`). Remplacée en partie par 0017 : le skill `verify-golf-handicaps` prend la place de la passe `browser-use`.
 
 ## Contexte
 

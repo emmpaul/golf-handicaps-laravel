@@ -1,0 +1,234 @@
+import { describe, expect, it } from 'vite-plus/test';
+import {
+    blockingObjections,
+    conformityGaps,
+    hasAiAttribution,
+    intakeReport,
+    pullRequestReport,
+    readScenarios,
+} from './reports.ts';
+import type { ConformityReport, CouncilReport } from './reports.ts';
+
+// Spec ai-pipeline « Council à l'unanimité », « Contrôle de conformité » et « Questions d'intake ».
+// Mutation nommée : la majorité au lieu de l'unanimité (deux relectures sans bloquante suffisent).
+
+const objections = (
+    ...severities: ('blocking' | 'minor')[]
+): CouncilReport => ({
+    objections: severities.map((severity) => ({
+        severity,
+        file: 'design.md',
+        problem: 'La borne manque',
+        fix: 'Écrire la borne',
+    })),
+});
+
+describe('blockingObjections', () => {
+    it('approuve trois relectures qui ne rendent que des objections mineures', () => {
+        expect(
+            blockingObjections([
+                objections('minor'),
+                objections(),
+                objections('minor', 'minor'),
+            ]),
+        ).toEqual([]);
+    });
+
+    it('refuse pour une seule objection bloquante sur trois relectures', () => {
+        expect(
+            blockingObjections([
+                objections(),
+                objections('minor'),
+                objections('blocking'),
+            ]),
+        ).toEqual([
+            {
+                severity: 'blocking',
+                file: 'design.md',
+                problem: 'La borne manque',
+                fix: 'Écrire la borne',
+            },
+        ]);
+    });
+});
+
+describe('conformityGaps', () => {
+    const scenarios = Array.from({ length: 12 }, (_, index) => ({
+        spec: 'rounds',
+        title: `Cas ${index + 1}`,
+    }));
+    const report = (
+        count: number,
+        status: 'proven' | 'gap' | 'unverified' = 'proven',
+    ): ConformityReport => ({
+        scenarios: scenarios
+            .slice(0, count)
+            .map((scenario) => ({ ...scenario, status, evidence: 'test' })),
+        tasks: [{ task: '1.1', status: 'proven', evidence: 'commit' }],
+    });
+
+    it('nomme le douzième scénario quand le rapport en cite onze', () => {
+        expect(
+            conformityGaps(report(11), {
+                scenarios,
+                checkedTasks: ['1.1'],
+                hasOpenTask: false,
+            }),
+        ).toEqual([
+            { subject: 'rounds : Cas 12', evidence: 'absent du rapport' },
+        ]);
+    });
+
+    it('compte deux scénarios du même titre comme deux preuves attendues', () => {
+        const twice = [
+            { spec: 'rounds', title: 'Sans session' },
+            { spec: 'rounds', title: 'Sans session' },
+        ];
+
+        expect(
+            conformityGaps(
+                {
+                    scenarios: [
+                        { ...twice[0], status: 'proven', evidence: 'test' },
+                    ],
+                    tasks: [],
+                },
+                { scenarios: twice, checkedTasks: [], hasOpenTask: false },
+            ),
+        ).toEqual([
+            {
+                subject: 'rounds : Sans session',
+                evidence: 'absent du rapport',
+            },
+        ]);
+    });
+
+    it("tient « unverified » pour un écart seulement si aucune tâche n'est ouverte", () => {
+        const expected = {
+            scenarios: scenarios.slice(0, 1),
+            checkedTasks: ['1.1'],
+        };
+
+        expect(
+            conformityGaps(report(1, 'unverified'), {
+                ...expected,
+                hasOpenTask: false,
+            }),
+        ).toEqual([
+            {
+                subject: 'rounds : Cas 1',
+                evidence: 'non vérifié sans tâche ouverte : test',
+            },
+        ]);
+        expect(
+            conformityGaps(report(1, 'unverified'), {
+                ...expected,
+                hasOpenTask: true,
+            }),
+        ).toEqual([]);
+    });
+
+    it('rend un écart annoncé et une tâche cochée absente du rapport', () => {
+        expect(
+            conformityGaps(report(1, 'gap'), {
+                scenarios: scenarios.slice(0, 1),
+                checkedTasks: ['1.1', '2.1'],
+                hasOpenTask: false,
+            }),
+        ).toEqual([
+            { subject: 'rounds : Cas 1', evidence: 'test' },
+            { subject: 'tâche 2.1', evidence: 'absent du rapport' },
+        ]);
+    });
+});
+
+describe('hasAiAttribution', () => {
+    it.each([
+        'Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>',
+        'Co-authored-by: Claude <x@example.com>',
+        '🤖 Generated with [Claude Code](https://claude.com/claude-code)',
+        '🤖 Généré avec [Claude Code](https://claude.com/claude-code)',
+    ])('reconnaît « %s »', (line) => {
+        expect(hasAiAttribution(`feat: x\n\n${line}`)).toBe(true);
+    });
+
+    it.each([
+        'AGENTS.md is generated by boost:update and read by Claude Code',
+        'rows generated by the cursor paginator',
+        'Co-authored-by: Claude Tremblay <ct@example.com>',
+    ])('laisse passer « %s »', (line) => {
+        expect(hasAiAttribution(line)).toBe(false);
+    });
+});
+
+describe('readScenarios', () => {
+    it('relève les titres des scénarios avec leur spec', () => {
+        expect(
+            readScenarios([
+                {
+                    path: 'specs/rounds/spec.md',
+                    content:
+                        '### Requirement: Liste\n\n#### Scenario: Aucun round \n- **WHEN** x\n\n#### Scenario: Deux rounds\n',
+                },
+                { path: 'design.md', content: '#### Scenario: Pas une spec\n' },
+            ]),
+        ).toEqual([
+            { spec: 'rounds', title: 'Aucun round' },
+            { spec: 'rounds', title: 'Deux rounds' },
+        ]);
+    });
+});
+
+describe('intakeReport', () => {
+    const intake = (count: number, name = 'remembered-player') => ({
+        name,
+        type: 'feat',
+        summary: 'Retenir le joueur',
+        questions: Array.from({ length: count }, (_, index) => ({
+            question: `Question ${index + 1} ?`,
+            recommended: 'Oui',
+        })),
+    });
+
+    it('accepte cinq questions et en refuse six', () => {
+        expect(intakeReport.safeParse(intake(5)).success).toBe(true);
+        expect(intakeReport.safeParse(intake(6)).success).toBe(false);
+    });
+
+    it('refuse un nom qui ne peut pas être un dossier et une branche', () => {
+        expect(intakeReport.safeParse(intake(0, '../main')).success).toBe(
+            false,
+        );
+    });
+});
+
+describe('pullRequestReport', () => {
+    const schema = pullRequestReport(['5.2', 'app/Round.php']);
+    const body = 'Reste 5.2 et app/Round.php.';
+
+    it('exige que le texte nomme chaque point ouvert', () => {
+        expect(schema.safeParse({ title: 'feat: x', body }).success).toBe(true);
+        expect(
+            schema.safeParse({ title: 'feat: x', body: 'Reste 5.2.' }).success,
+        ).toBe(false);
+    });
+
+    it('ne prend pas la tâche 11.1 ni une version pour la tâche 1.1', () => {
+        const only = pullRequestReport(['1.1']);
+        const parses = (text: string) =>
+            only.safeParse({ title: 'feat: x', body: text }).success;
+
+        expect(parses('Reste la tâche 11.1.')).toBe(false);
+        expect(parses('Reste zod 1.1.4.')).toBe(false);
+        expect(parses('Reste 1.1.')).toBe(true);
+    });
+
+    it('refuse une attribution à une IA', () => {
+        expect(
+            schema.safeParse({
+                title: 'feat: x',
+                body: `${body}\n\nGenerated with [Claude Code](https://claude.com)`,
+            }).success,
+        ).toBe(false);
+    });
+});

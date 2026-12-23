@@ -1,0 +1,35 @@
+# Accès et accueil
+
+## Sub-features
+
+- Code d'accès partagé, demandé sur `/login` à toute visite sans session.
+- Accueil `/` : joueurs classés par index, dernier round et son classement net, import à vérifier.
+- Barre d'onglets : Rounds, Handicaps, Parcours, Joueurs, et le bouton Importer.
+- Déconnexion depuis l'accueil.
+
+## How to get to it (user POV)
+
+Le joueur ouvre l'application, tape le code du groupe et arrive sur l'accueil. Le lien « Golf », en haut des pages d'onglet, y ramène.
+
+## Driving it
+
+```bash
+drive login
+drive open /
+drive click link "Rounds" --in navigation --named "Sections"
+drive click link "Golf"
+drive click button "Se déconnecter"
+drive login
+```
+
+État qui prouve :
+
+- après `login`, l'adresse est `/` et la zone « Index » liste Gab, Sean et Manu, dans cet ordre ;
+- après « Se déconnecter », l'adresse est `/login`, et `drive open /rounds` y ramène aussi.
+
+## Gotchas
+
+- `drive login` lit le code dans `.env`. Ne pas remplir « Code d'accès » avec `fill` : le code se retrouverait dans les arguments de la commande.
+- Un mauvais code répété déclenche le limiteur de tentatives ; attendre le délai affiché.
+- « Se déconnecter » n'existe que sur l'accueil.
+- Échec connu : le mode hors ligne ne se pilote pas, `drive` n'a pas de commande qui coupe le réseau.

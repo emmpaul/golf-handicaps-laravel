@@ -1,0 +1,39 @@
+# Handicaps et coups à donner
+
+## Sub-features
+
+- Page `/handicaps` : index d'un joueur, ses différentiels, ses statistiques, ses rounds.
+- Page `/handicaps/calcul` : les cinq étapes du calcul avec les rounds du joueur choisi.
+- Page `/strokes` : coups reçus par chaque joueur sur un parcours, en mode « Écart » ou « Complet ».
+
+## How to get to it (user POV)
+
+Onglet « Handicaps », puis le nom d'un joueur. « Coups à donner » est en haut de cette page. « Comment l'index est calculé » est en bas des pages Joueurs, Parcours et d'un round.
+
+## Driving it
+
+```bash
+drive open /handicaps
+drive click link "Manu" --in navigation --named "Choisir un joueur"
+drive open /handicaps/calcul
+drive click link "Manu" --in navigation --named "Choisir un joueur"
+```
+
+État qui prouve : l'adresse gagne `?joueur=`, l'index de Manu est 18,7, et l'étape « 01 Score ajusté » de Manu montre le trou 2 plafonné, 8 ramené à 7.
+
+```bash
+drive open /strokes
+drive click checkbox "Gab Index −0,5"
+drive click checkbox "Manu Index 18,7"
+drive select "Parcours" "CALA NOVA / White"
+drive click radio "Complet"
+```
+
+État qui prouve : la liste « Coups reçus » apparaît dès le deuxième joueur, et ses nombres changent avec le parcours. Sur BETHPAGE BLACK / Red, Manu reçoit 24 coups et Gab aucun.
+
+## Gotchas
+
+- Le signe des index est le vrai moins « − », pas le tiret. Copier le nom d'un `snapshot`.
+- Tout round ajouté, modifié ou supprimé change les index : ceux cités valent juste après `make demo`.
+- Sans deux joueurs cochés, `/strokes` demande d'en choisir et n'affiche aucun coup.
+- Échec connu : aucun joueur de démonstration n'a d'index provisoire (1 ou 2 rounds). La page de calcul en donne seulement la règle.

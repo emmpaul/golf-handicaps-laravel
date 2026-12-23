@@ -18,6 +18,7 @@ export default {
                 'adr',
                 'docs',
                 'release',
+                'pipeline',
             ],
         ],
     },

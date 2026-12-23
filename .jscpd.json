@@ -1,5 +1,13 @@
 {
-    "path": ["app", "database", "routes", "config", "tests", "resources/js"],
+    "path": [
+        "app",
+        "database",
+        "routes",
+        "config",
+        "tests",
+        "resources/js",
+        ".sandcastle"
+    ],
     "format": ["php", "typescript", "tsx"],
     "mode": "weak",
     "ignore": [

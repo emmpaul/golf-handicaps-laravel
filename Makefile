@@ -18,9 +18,10 @@ PNPM := $(if $(RUN),$(RUN) pnpm,pnpm)
 # Pas d'image laravelsail/php85-composer : l'image 8.4 installe vendor avec --ignore-platform-reqs.
 COMPOSER_BOOTSTRAP_IMAGE := laravelsail/php84-composer:latest
 
-.PHONY: help setup passcode-check up down dev dev-stop browser build migrate fresh demo openspec \
+.PHONY: help setup passcode-check up down dev dev-stop browser build migrate fresh demo data-save data-restore \
+	openspec \
 	lint format analyse duplicates arch-test test-backend test-frontend test update-shards check \
-	commitlint changed-code wayfinder image image-smoke image-tags perf-probe
+	pipeline commitlint changed-code wayfinder image image-smoke image-tags perf-probe
 
 help: ## Affiche cette aide
 	@echo "Usage : make <cible>"
@@ -64,6 +65,50 @@ demo: ## Recrée la base de développement et y écrit le jeu de démonstration 
 	$(ARTISAN) migrate:fresh --ansi
 	$(ARTISAN) db:seed --class=DemoDatabaseSeeder --ansi
 
+# Copie de la base de développement et des photos (design D8 d'ai-pipeline). La copie s'écrit dans tmp/
+# puis devient pending/ par un renommage : une copie interrompue n'est jamais prise pour une sauvegarde.
+DATA_BACKUP := reports/data-backup
+PHOTOS_PARENT := storage/app
+define SCHEMA_RESET
+set lock_timeout = '30s';
+set client_min_messages = warning;
+drop schema public cascade;
+create schema public;
+alter schema public owner to pg_database_owner;
+grant usage on schema public to public;
+comment on schema public is 'standard public schema';
+endef
+export SCHEMA_RESET
+# begin et commit sont dans le flux : --single-transaction validerait un flux coupé en route.
+
+data-save: ## Met la base de développement et les photos à l'abri dans reports/data-backup/
+	@set -eo pipefail; umask 077; \
+	if [ -e $(DATA_BACKUP)/pending ]; then \
+		echo "Une sauvegarde attend déjà dans $(DATA_BACKUP)/pending : lancer make data-restore d'abord." >&2; exit 1; fi; \
+	mkdir -p $(DATA_BACKUP) $(PHOTOS_PARENT)/photos; \
+	rm -rf $(DATA_BACKUP)/tmp; mkdir $(DATA_BACKUP)/tmp; \
+	trap 'rm -rf $(DATA_BACKUP)/tmp' EXIT; \
+	$(SAIL) exec -T pgsql sh -c 'pg_dump --no-password -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' > $(DATA_BACKUP)/tmp/database.sql; \
+	tar -cf $(DATA_BACKUP)/tmp/photos.tar -C $(PHOTOS_PARENT) photos; \
+	mv $(DATA_BACKUP)/tmp $(DATA_BACKUP)/pending; \
+	echo "Base et photos sauvegardées dans $(DATA_BACKUP)/pending. Pour les remettre : make data-restore"
+
+data-restore: ## Remet la base et les photos de make data-save, schéma compris
+	@set -eo pipefail; umask 077; \
+	backup=$(DATA_BACKUP)/pending; side=$(PHOTOS_PARENT)/photos-restoring; \
+	if [ ! -d "$$backup" ]; then echo "Aucune sauvegarde n'attend dans $$backup : rien n'est changé." >&2; exit 1; fi; \
+	trap 'code=$$?; rm -rf '"$$side"'; if [ $$code -ne 0 ]; then \
+		echo "Restauration échouée : la sauvegarde reste dans '"$$backup"'." >&2; fi' EXIT; \
+	if ! tail -n 20 "$$backup/database.sql" | grep -q '^-- PostgreSQL database dump complete'; then \
+		echo "$$backup/database.sql est incomplet : rien n'est changé." >&2; exit 1; fi; \
+	rm -rf "$$side"; mkdir "$$side"; tar -xpf "$$backup/photos.tar" -C "$$side"; \
+	{ printf 'begin;\n%s\n' "$$SCHEMA_RESET"; cat "$$backup/database.sql"; printf '\ncommit;\n'; } | $(SAIL) exec -T pgsql sh -c \
+		'psql -q --no-password -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -f -' > /dev/null; \
+	if [ -d $(PHOTOS_PARENT)/photos ]; then mv $(PHOTOS_PARENT)/photos "$$side/replaced"; fi; \
+	mv "$$side/photos" $(PHOTOS_PARENT)/photos; \
+	rm -rf $(DATA_BACKUP)/restored; mv "$$backup" $(DATA_BACKUP)/restored; \
+	echo "Base et photos restaurées. Le schéma est celui de la sauvegarde : make migrate applique les migrations plus récentes."
+
 openspec: ## Lance la CLI OpenSpec épinglée ; ARGS="list", ARGS="validate --all"…
 	$(PNPM) exec openspec $(ARGS)
 
@@ -97,7 +142,7 @@ browser: ## Lance un Chrome headless jetable sur l'hôte ; affiche BU_CDP_URL (C
 	if [ -z "$$bin" ]; then echo "Chrome ou Chromium introuvable : régler CHROME=<chemin du binaire>" >&2; exit 1; fi; \
 	mkdir -p reports/browser; \
 	nohup "$$bin" --headless=new --remote-debugging-port=$(CDP_PORT) --user-data-dir=reports/browser/profile \
-		--no-first-run --window-size=1280,900 about:blank > reports/browser/chrome.log 2>&1 & \
+		--no-first-run --hide-scrollbars --window-size=1280,900 about:blank > reports/browser/chrome.log 2>&1 & \
 	echo $$! > reports/browser/chrome.pid; \
 	for _ in $$(seq 1 30); do \
 		if curl -fs --max-time 1 -o /dev/null "$$url/json/version"; then echo "BU_CDP_URL=$$url"; exit 0; fi; \
@@ -225,6 +270,20 @@ PERF_PROBE := $(if $(RUN),$(SAIL) exec $$([ -t 0 ] || echo -T) -u sail -e PERF_P
 perf-probe: ## Mesure une adresse en lecture seule (URL=https://…, RUNS=20) ; code lu dans PERF_PASSCODE ou demandé
 	@if [ -z "$(URL)" ]; then echo "URL manquante : make perf-probe URL=https://golf.emmanuelpaul.com" >&2; exit 2; fi
 	$(PERF_PROBE) golf:perf-probe '$(URL)' --runs=$(RUNS)
+
+##@ Pipeline de travail
+
+# Sur l'hôte, sans Sail : le script pilote Docker, claude et gh (design D2 d'ai-pipeline).
+# $(value …) garde le texte tel quel : sans lui, make développerait un « $(date) » de l'idée.
+# unexport : make développe aussi, et exécuterait, les variables reçues en ligne de commande.
+unexport IDEA CHANGE TYPE
+pipeline: export PIPELINE_IDEA = $(value IDEA)
+pipeline: export PIPELINE_CHANGE = $(value CHANGE)
+pipeline: export PIPELINE_TYPE = $(value TYPE)
+pipeline: ## Mène un changement jusqu'à sa pull request ; IDEA="texte", ou CHANGE=nom (TYPE=feat), qui reprend aussi
+	@node -e 'process.exit(process.features.typescript ? 0 : 1)' \
+		|| { echo "Node 22.18 ou plus récent est requis sur l'hôte, trouvé : $$(node -v)" >&2; exit 1; }
+	@node .sandcastle/main.ts
 
 ##@ Git et CI
 

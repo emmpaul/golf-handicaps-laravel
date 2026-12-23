@@ -31,6 +31,8 @@ bootstrap/cache/*
 .junie
 .kiro
 .pi
+.opencodereview
+.sandcastle
 .fleet
 .idea
 .nova
