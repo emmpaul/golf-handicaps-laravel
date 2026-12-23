@@ -100,6 +100,14 @@
     }
 }
 
+/* Le mouvement d'un toast est celui de sa pilule (`ui/toaster.tsx`) : sonner
+ * n'ajoute pas sa propre entrée, 40 px plus haut et transparente. Hors couche,
+ * comme la feuille de sonner, qu'une règle en couche ne peut pas corriger. */
+[data-sonner-toaster] [data-sonner-toast][data-mounted='false'] {
+    --y: translateY(0);
+    opacity: 1;
+}
+
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
