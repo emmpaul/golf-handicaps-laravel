@@ -79,9 +79,11 @@ Sur la page Handicaps, ce que le joueur peut travailler : aller contre retour, c
 
 ### 26. `revealed-content-and-press-feedback`
 
-**Statut** : en cours. **Dépend de** : la refonte visuelle (`visual-redesign`, archivée).
+**Statut** : code terminé et vérifié dans Chrome à 390 et 320 px. **Dépend de** : la refonte visuelle (`visual-redesign`, archivée).
 
 Les boutons répondent à l'appui, et le contenu ajouté après l'ouverture d'une page entre en douceur au lieu de surgir d'un coup.
+
+Reste au mainteneur, sur un vrai iPhone : l'appui des boutons, et l'entrée du bloc « Distances » à chaque ouverture. Si Safari ne sait pas l'animer, ses cases s'affichent d'un coup.
 
 ## Outillage
 
