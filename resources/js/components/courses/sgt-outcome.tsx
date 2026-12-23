@@ -86,8 +86,14 @@ function Outcome({
                     revealed && 'reveal',
                 )}
             >
-                <p data-testid="course-proposal" className="text-body-13">
-                    Proposition : tee {name}, {ratingText(ratingT, slope)}
+                <p
+                    data-testid="course-proposal"
+                    className="min-w-0 text-body-13 [overflow-wrap:anywhere]"
+                >
+                    Proposition : tee {name},{' '}
+                    <span className="whitespace-nowrap">
+                        {ratingText(ratingT, slope)}
+                    </span>
                 </p>
                 <CourseAction
                     action={confirm(id)}
@@ -107,9 +113,11 @@ function Outcome({
             >
                 {course.teesRead.map((tee) => (
                     <li key={tee.name} className={CHOICE_LINE}>
-                        <span className="flex gap-x-3 text-body-13">
-                            <span className="font-medium">{tee.name}</span>
-                            <span className="font-mono text-meta tabular-nums">
+                        <span className="flex min-w-0 gap-x-3 text-body-13">
+                            <span className="min-w-0 font-medium [overflow-wrap:anywhere]">
+                                {tee.name}
+                            </span>
+                            <span className="flex-none font-mono text-meta whitespace-nowrap tabular-nums">
                                 {ratingText(tee.ratingT, tee.slope)}
                             </span>
                         </span>
@@ -139,7 +147,9 @@ function Outcome({
                                 {candidate.name}
                             </span>
                             <span className="flex flex-wrap gap-x-3 text-ink-2">
-                                <span>{candidate.location}</span>
+                                <span className="min-w-0 [overflow-wrap:anywhere]">
+                                    {candidate.location}
+                                </span>
                                 <span>Par {candidate.par}</span>
                             </span>
                         </span>

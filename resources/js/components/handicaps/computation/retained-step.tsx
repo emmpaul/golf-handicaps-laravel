@@ -182,7 +182,7 @@ function RoundList({
                         <li
                             key={round.roundId}
                             className={cn(
-                                'flex min-h-14 items-center gap-3.5 border-b border-rule-soft transition-colors duration-(--dur-swap)',
+                                'flex min-h-14 items-center gap-3.5 border-b border-rule-soft py-2 transition-colors duration-(--dur-swap)',
                                 slot !== null ? 'text-ink' : 'text-ink-2',
                             )}
                         >
