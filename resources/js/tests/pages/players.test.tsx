@@ -235,6 +235,28 @@ describe('Players page', () => {
         expect(screen.queryByLabelText('Nouvel alias de Sean')).toBeNull();
     });
 
+    // Spec visual-theme « Contenu révélé », scenario « Modifier un joueur ».
+    // Mutations: `reveal` dropped from the panel → red; the panel kept mounted
+    // on « Fermer », to animate its exit → red.
+    it('reveals the panel of Sean on « Modifier » and removes it at once on « Fermer »', async () => {
+        render(<PlayersIndex players={players} />);
+
+        await openRow('Sean');
+
+        const close = within(row('Sean')).getByRole('button', {
+            name: 'Fermer',
+        });
+        const panel = document.getElementById(
+            close.getAttribute('aria-controls') as string,
+        ) as HTMLElement;
+        expect(panel).toHaveClass('reveal');
+        expect(within(panel).getByLabelText('Nom de Sean')).toBeInTheDocument();
+
+        await userEvent.click(close);
+
+        expect(panel).not.toBeInTheDocument();
+    });
+
     it('keeps one player open at a time', async () => {
         render(<PlayersIndex players={players} />);
 
