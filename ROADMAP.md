@@ -97,6 +97,13 @@ L'interface tient avec les pires données réelles : noms et parcours longs, pr�
 
 Cinq passes de finition sur téléphone : noms accentués entiers, rien qui bouge pendant une attente, zones de toucher de 44 px, fermetures plus vives, et tout ce qui se touche répond à l'appui.
 
+Reste au mainteneur, sur un vrai iPhone, ce que Chrome ne reproduit pas :
+
+- deux touchers rapides sur la flèche du mois précédent du calendrier : deux mois en arrière, sans zoom ;
+- appui long sur « Modifier » d'un joueur : rien n'est sélectionné ; sur le titre d'un round : le nom du parcours se copie ;
+- « Manu » puis une espace dans « Nouveau joueur » : le clavier ne corrige pas ;
+- « Choisir une photo » touchée, puis retour sans choisir : la tuile a son fond de repos.
+
 ## Outillage
 
 ### 27. `ai-pipeline`
