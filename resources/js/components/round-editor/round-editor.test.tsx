@@ -251,6 +251,22 @@ describe('RoundEditor, fresh manual entry', () => {
         expect(cell('Ligne 1 OUT').readOnly).toBe(true);
         expect(cell('Ligne 1 TOT').value).toBe('');
     });
+
+    // Spec rounds « Longueur du parcours et des tees dans l'éditeur » (design
+    // D7): the server refuses more than 100 characters.
+    // Mutation: `maxLength` on « Parcours » alone, or on « Tees » alone → the
+    // other field keeps 120 characters and its case goes red.
+    it.each(['Parcours', 'Tees'])(
+        'keeps the first 100 of 120 characters pasted in « %s »',
+        async (field) => {
+            render(editor());
+
+            await userEvent.click(cell(field));
+            await userEvent.paste('A'.repeat(100) + 'B'.repeat(20));
+
+            expect(cell(field).value).toBe('A'.repeat(100));
+        },
+    );
 });
 
 describe('RoundEditor, known course', () => {

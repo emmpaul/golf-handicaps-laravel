@@ -34,7 +34,9 @@
  *   DO21 of visual-redesign): the gross of the list and the players of the editor lose
  *   `colorSlot`;
  * - the players of the editor ordered by creation instead of by name: alex, created third with
- *   the slot 2, comes after Manu.
+ *   the slot 2, comes after Manu;
+ * - the tees limited to 99 characters in RoundCardShape: the card with tees of 100 characters,
+ *   the most the editor accepts, is refused.
  */
 
 use App\Domain\Rounds\Actions\CreateRound;
@@ -344,6 +346,17 @@ describe('with a session', function () {
         expect($round->course_name)->toBe('BETHPAGE BLACK')
             ->and($round->played_on->toDateString())->toBe('2026-10-17')
             ->and(Score::query()->where('player_id', $this->manu->id)->sum('strokes'))->toBe(88);
+    });
+
+    test('a card with tees of 100 characters is saved with them', function () {
+        $card = [...referenceCardData($this->gab->id, $this->manu->id), 'tees' => str_repeat('a', 100)];
+
+        $this->from('/rounds/new')
+            ->post('/rounds', $card)
+            ->assertRedirect('/rounds')
+            ->assertSessionHasNoErrors();
+
+        expect(Round::query()->sole()->tees)->toBe(str_repeat('a', 100));
     });
 
     test('an incoherent card goes back with the problem count and writes nothing', function () {
