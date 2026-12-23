@@ -56,8 +56,8 @@ Une section par skill, dans l'ordre demandé (design D1). Chaque section finit p
 
 ## 6. Vérification d'ensemble
 
-- [ ] 6.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, `make data-save` avant `make demo` : les treize pages à 390 puis 320 px, console lue, captures sous `reports/captures/polish-mobile-feel/`. Relancer `reports/polish-mobile-feel/layout-shift.mjs` : les sections 3 à 5 n'ont ramené aucun décalage.
-- [ ] 6.2 Relire chaque scénario des six deltas et noter dans le compte rendu le test, la mesure ou la capture qui le prouve, ou « vrai iPhone » pour les gestes du système. Mettre à jour le statut de l'entrée 29 de `ROADMAP.md`. Preuve : aucun scénario sans preuve ni renvoi, `make check` vert.
+- [x] 6.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, `make data-save` avant `make demo` : les treize pages à 390 puis 320 px, console lue, captures sous `reports/captures/polish-mobile-feel/`. Relancer `reports/polish-mobile-feel/layout-shift.mjs` : les sections 3 à 5 n'ont ramené aucun décalage.
+- [x] 6.2 Relire chaque scénario des six deltas et noter dans le compte rendu le test, la mesure ou la capture qui le prouve, ou « vrai iPhone » pour les gestes du système. Mettre à jour le statut de l'entrée 29 de `ROADMAP.md`. Preuve : aucun scénario sans preuve ni renvoi, `make check` vert.
 
 ## Workflow follow-up
 

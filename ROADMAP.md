@@ -93,7 +93,7 @@ L'interface tient avec les pires données réelles : noms et parcours longs, pr�
 
 ### 29. `polish-mobile-feel`
 
-**Statut** : en cours. **Dépend de** : 26 et 28 (archivées).
+**Statut** : codée, vérifiée dans Chrome à 390 et 320 px ; à archiver. **Dépend de** : 26 et 28 (archivées).
 
 Cinq passes de finition sur téléphone : noms accentués entiers, rien qui bouge pendant une attente, zones de toucher de 44 px, fermetures plus vives, et tout ce qui se touche répond à l'appui.
 
