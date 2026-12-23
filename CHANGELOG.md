@@ -24,6 +24,9 @@ All notable changes to this application, version by version. The format follows 
 - The version line is 44 px high at every width, not only on phones.
 - « Supprimer cet import ? » sheet: « Supprimer » comes before « Annuler », as in the sheet of a round.
 - Round editor: the progress of « Enregistrer » shows above the button, in the row of the remaining problems, which come back once the saving is over.
+- Hover effects apply to a mouse or a trackpad only, no longer to a touch screen that claims to hover.
+- A double tap on a link, a button, a field or a box no longer zooms the page, and a long press no longer selects the text of a button, a box or a tab; pinch zoom and the selection of names, courses and scores stay.
+- The fields of a player name, an alias, a course and its tees ask the keyboard of the phone neither to correct nor to underline the text.
 - `make lint`, `make test-frontend` and `make duplicates` also cover `.sandcastle/`, and `make lint` the scripts of `.ai/skills/`.
 
 ### Fixed
@@ -43,6 +46,7 @@ All notable changes to this application, version by version. The format follows 
 - Waiting messages and refusals appear in a place kept for them: adding, renaming or giving an alias to a player, entering a rating or the access code, sending or retrying a photo, deleting a round or an import, and saving a round no longer move the buttons, fields and rows around them.
 - Review of an import: the state of the automatic saving has its own line, so the editor no longer goes down and up while typing.
 - On a computer, the column keeps its place when the scrollbar comes and goes.
+- Small links and buttons answer on 44 px without changing their drawing: the cross of an alias, « Modifier » of a player, the rating links, the links of a course, « Voir le round existant », the « Écart » / « Complet » control and the calendar arrows; the rows of aliases are 12 px apart so that two crosses never overlap.
 
 ## [0.4.0] - 2026-10-31
 
