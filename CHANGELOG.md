@@ -10,6 +10,7 @@ All notable changes to this application, version by version. The format follows 
 - `verify-golf-handicaps` agent skill, which replaces `browser-use` for the browser pass: launch, read-only diagnosis, driving by accessible role and name over CDP, evidence in `reports/captures/`, cleanup, and a feature map that a test compares with the pages of the application.
 - `make data-save` and `make data-restore`: copy the development database and the photos under `reports/data-backup/`, then put them back, schema included, in a single transaction.
 - Development dependencies `@ai-hero/sandcastle` (agent sessions), `@alibaba-group/open-code-review` (files and rules of the code review), `zod` (validation of their outputs) and `playwright-core` (driving the browser of `make browser`).
+- Content added to an open page fades in from 6 px above in 250 ms: actions of an import once read, SGT lookup result, strokes blocks, player edit forms and the « Distances » block; status pills change colour in 300 ms.
 
 ### Changed
 

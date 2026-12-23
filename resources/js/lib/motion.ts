@@ -60,6 +60,23 @@ export function useEntered(key: unknown = null): boolean {
     return reduced || Object.is(enteredKey, key);
 }
 
+/**
+ * False while `value` keeps the value of the first render, then true for good
+ * once it has changed (spec « Contenu présent à l'ouverture de la page »):
+ * content already there when the page opens takes no `reveal`. The state is
+ * adjusted during render, so the class is there when the content mounts.
+ */
+export function useChangedSinceMount(value: unknown): boolean {
+    const [first] = useState(() => value);
+    const [changed, setChanged] = useState(false);
+
+    if (!changed && !Object.is(value, first)) {
+        setChanged(true);
+    }
+
+    return changed;
+}
+
 /** Entrance of a page (spec « Entrée d'une page »): 10 px lower and transparent, then in place. */
 export function pageEnterStyle(
     entered: boolean,

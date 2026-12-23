@@ -17,10 +17,10 @@
 
 ## 4. Utilitaire et hook du contenu révélé (design D1, D2)
 
-- [ ] 4.1 RED : `resources/js/tests/reveal.test.ts` lit `resources/css/app.css` et attend, en littéraux, le départ à `opacity: 0` et `translate: 0 -6px`, l'animation en `var(--dur-fade)` et `var(--ease-design)`, et sa place dans `@media (prefers-reduced-motion: no-preference)`. Mutations nommées : la requête média retirée ; 10 px au lieu de 6.
-- [ ] 4.2 RED : dans `resources/js/tests/motion.test.tsx`, `useChangedSinceMount` rend `false` au premier rendu et tant que la valeur ne change pas, `true` dès le rendu où elle change, et reste `true` quand elle revient à sa première valeur. Mutation nommée : comparer à la valeur du premier rendu à chaque fois, sans retenir le changement.
-- [ ] 4.3 GREEN : écrire l'utilitaire dans `app.css` et le hook dans `lib/motion.ts`. Les tests de 4.1 et 4.2 passent.
-- [ ] 4.4 `DESIGN.md`, « Ajouts au design » : le contenu révélé (valeurs, hauteur jamais animée, entrée seulement, rien à l'ouverture de la page). `CHANGELOG.md`, `### Added` : « Content added to an open page fades in from 6 px above in 250 ms: actions of an import once read, SGT lookup result, strokes blocks, player edit forms and the « Distances » block; status pills change colour in 300 ms. »
+- [x] 4.1 RED : `resources/js/tests/reveal.test.ts` lit `resources/css/app.css` et attend, en littéraux, le départ à `opacity: 0` et `translate: 0 -6px`, l'animation en `var(--dur-fade)` et `var(--ease-design)`, et sa place dans `@media (prefers-reduced-motion: no-preference)`. Mutations nommées : la requête média retirée ; 10 px au lieu de 6.
+- [x] 4.2 RED : dans `resources/js/tests/motion.test.tsx`, `useChangedSinceMount` rend `false` au premier rendu et tant que la valeur ne change pas, `true` dès le rendu où elle change, et reste `true` quand elle revient à sa première valeur. Mutation nommée : comparer à la valeur du premier rendu à chaque fois, sans retenir le changement.
+- [x] 4.3 GREEN : écrire l'utilitaire dans `app.css` et le hook dans `lib/motion.ts`. Les tests de 4.1 et 4.2 passent.
+- [x] 4.4 `DESIGN.md`, « Ajouts au design » : le contenu révélé (valeurs, hauteur jamais animée, entrée seulement, rien à l'ouverture de la page). `CHANGELOG.md`, `### Added` : « Content added to an open page fades in from 6 px above in 250 ms: actions of an import once read, SGT lookup result, strokes blocks, player edit forms and the « Distances » block; status pills change colour in 300 ms. »
 
 ## 5. Imports et parcours (design D2)
 

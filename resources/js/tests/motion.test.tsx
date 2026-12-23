@@ -1,4 +1,12 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+    act,
+    fireEvent,
+    render,
+    renderHook,
+    screen,
+    within,
+} from '@testing-library/react';
+import { useLayoutEffect } from 'react';
 import {
     afterEach,
     beforeEach,
@@ -13,6 +21,7 @@ import { DifferentialBars } from '@/components/handicaps/differential-bars';
 import { ScoringStats } from '@/components/handicaps/scoring-stats';
 import { Checkbox } from '@/components/ui/checkbox';
 import AppLayout from '@/layouts/app-layout';
+import { useChangedSinceMount } from '@/lib/motion';
 import HandicapsIndex from '@/pages/handicaps/index';
 import { GAB, MANU, SEAN } from '@/tests/reference-round';
 
@@ -450,6 +459,37 @@ describe('cancellation on unmount', () => {
         expect(setTimer.mock.calls.at(-1)?.[1]).toBe(140);
         expect(clearTimer).toHaveBeenCalledWith(swap);
         expect(vi.getTimerCount()).toBe(0);
+    });
+});
+
+describe('change since the page opened', () => {
+    // Spec « Contenu présent à l'ouverture de la page », design D2: what each
+    // committed image shows, so that revealed content mounts with its class.
+    // Mutations: the value compared with the first one at each render, the
+    // change not kept → back to « ready », the last image says false; the
+    // change noted in an effect → an extra image says false on « reading ».
+    it('is false until the value changes, then true for good, from the very image of the change', () => {
+        const images: boolean[] = [];
+        const { rerender } = renderHook(
+            ({ value }) => {
+                const changed = useChangedSinceMount(value);
+
+                useLayoutEffect(() => {
+                    images.push(changed);
+                });
+            },
+            { initialProps: { value: 'ready' } },
+        );
+        expect(images).toEqual([false]);
+
+        rerender({ value: 'ready' });
+        expect(images).toEqual([false, false]);
+
+        rerender({ value: 'reading' });
+        expect(images).toEqual([false, false, true]);
+
+        rerender({ value: 'ready' });
+        expect(images).toEqual([false, false, true, true]);
     });
 });
 
