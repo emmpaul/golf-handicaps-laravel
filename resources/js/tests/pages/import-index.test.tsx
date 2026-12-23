@@ -705,6 +705,119 @@ describe('List of imports', () => {
         );
     });
 
+    // Spec visual-theme « Contenu révélé », « Textes d'un résultat affichés
+    // d'un coup », « Contenu présent à l'ouverture de la page ».
+    // Mutations: `reveal` set without condition → the imports already ready,
+    // failed or queued when the page opens go red; the value followed being
+    // « the import has actions » → from « En attente », which has its trash,
+    // no change is seen: red; a `key` of the block taken from the waiting →
+    // the block is another node: red; `reveal` kept while waiting → the
+    // reading asked for again goes red.
+    describe('entrance of the actions', () => {
+        const show = (...imports: ImportListItem[]) => (
+            <ImportIndex imports={imports} readingEnabled />
+        );
+        /** The block of the actions of a line, found by its trash. */
+        const block = (heading: string) =>
+            within(line(heading)).getByRole('button', { name: 'Supprimer' })
+                .parentElement as HTMLElement;
+
+        it('reveals the actions of the import whose reading ends, and of no other', () => {
+            const { rerender } = render(show(reading, failed));
+            expect(actions(line('17 oct. 2026 · 21:02'))).toEqual([]);
+
+            const read = {
+                ...ready,
+                id: READING,
+                createdAt: '2026-10-17 21:02',
+            };
+            rerender(show(read, failed));
+
+            const revealed = block('17 oct. 2026 · 21:02');
+            expect(revealed).toHaveClass('reveal');
+            expect(actions(revealed)).toEqual(['Vérifier', 'Supprimer']);
+            expect(block('17 oct. 2026 · 21:04')).not.toHaveClass('reveal');
+
+            // The next reload brings the same import: nothing plays again.
+            rerender(show({ ...read }, { ...failed }));
+
+            expect(block('17 oct. 2026 · 21:02')).toBe(revealed);
+        });
+
+        it('leaves the actions of an import ready when the page opens without entrance, reload included', () => {
+            const { rerender } = render(show(ready));
+            const present = block('17 oct. 2026 · 21:05');
+            expect(present).not.toHaveClass('reveal');
+
+            rerender(show({ ...ready }));
+
+            expect(block('17 oct. 2026 · 21:05')).toBe(present);
+            expect(present).not.toHaveClass('reveal');
+        });
+
+        it.each([
+            {
+                outcome: failed,
+                names: [
+                    "Ouvrir l'écran de correction vide",
+                    'Relancer la lecture',
+                    'Supprimer',
+                ],
+            },
+            { outcome: ready, names: ['Vérifier', 'Supprimer'] },
+        ])(
+            'reveals the block of a queued import, trash included, once it is $outcome.status without « LECTURE… » seen',
+            ({ outcome, names }) => {
+                const { rerender } = render(show(queued));
+                const waiting = block('17 oct. 2026 · 21:03');
+                expect(waiting).not.toHaveClass('reveal');
+
+                rerender(
+                    show({
+                        ...outcome,
+                        id: QUEUED,
+                        createdAt: queued.createdAt,
+                    }),
+                );
+
+                expect(block('17 oct. 2026 · 21:03')).toBe(waiting);
+                expect(waiting).toHaveClass('reveal');
+                expect(actions(waiting)).toEqual(names);
+            },
+        );
+
+        it('shows « Budget IA du mois atteint » at once, outside what enters', () => {
+            const { rerender } = render(show(queued));
+
+            rerender(
+                show({ ...failed, id: QUEUED, createdAt: queued.createdAt }),
+            );
+
+            expect(block('17 oct. 2026 · 21:03')).toHaveClass('reveal');
+            expect(
+                screen
+                    .getByText('Budget IA du mois atteint')
+                    .closest('.reveal'),
+            ).toBeNull();
+        });
+
+        it('leaves the trash in place while a reading asked for again waits, then reveals the actions of its failure', () => {
+            const { rerender } = render(show(failed));
+            expect(block('17 oct. 2026 · 21:04')).not.toHaveClass('reveal');
+
+            rerender(
+                show({ ...queued, id: FAILED, createdAt: failed.createdAt }),
+            );
+            expect(actions(line('17 oct. 2026 · 21:04'))).toEqual([
+                'Supprimer',
+            ]);
+            expect(block('17 oct. 2026 · 21:04')).not.toHaveClass('reveal');
+
+            rerender(show(failed));
+            expect(block('17 oct. 2026 · 21:04')).toHaveClass('reveal');
+        });
+    });
+
     // Mutations: the date written « 23 octobre 2026 à 16:58 » (the former
     // heading) → red; the thumbnail dropped → red.
     it('titles a line with the instant of sending, « 23 oct. 2026 · 16:58 », beside the thumbnail of its photo', () => {
