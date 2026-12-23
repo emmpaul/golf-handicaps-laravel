@@ -3,19 +3,7 @@ import { WifiOff } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { formatStoredAt } from '@/lib/format';
 import { offlineSnapshot, subscribeOffline } from '@/lib/offline';
-import type { StoredCopy } from '@/lib/offline';
 import { cn } from '@/lib/utils';
-
-/** La copie servie est celle de la page affichée : même chemin, même requête. */
-function isCurrentPage(copy: StoredCopy | null, pageUrl: string): boolean {
-    if (copy === null) {
-        return false;
-    }
-
-    const url = new URL(copy.url);
-
-    return `${url.pathname}${url.search}` === pageUrl.split('#')[0];
-}
 
 /**
  * Texte du bandeau (spec offline-mode « Bandeau hors ligne ») : « Hors ligne »
@@ -24,19 +12,20 @@ function isCurrentPage(copy: StoredCopy | null, pageUrl: string): boolean {
  */
 function useOfflineText(): string | null {
     const { url } = usePage();
-    const { online, copy } = useSyncExternalStore(
+    const { online, copies } = useSyncExternalStore(
         subscribeOffline,
         offlineSnapshot,
     );
 
-    const fromCopy = isCurrentPage(copy, url);
+    // `null` : une copie sans instant ; `undefined` : pas une copie.
+    const storedAt = copies[url.split('#')[0]];
 
-    if (online && !fromCopy) {
+    if (online && storedAt === undefined) {
         return null;
     }
 
-    return fromCopy && copy?.storedAt
-        ? `Hors ligne · page du ${formatStoredAt(copy.storedAt)}`
+    return storedAt
+        ? `Hors ligne · page du ${formatStoredAt(storedAt)}`
         : 'Hors ligne';
 }
 

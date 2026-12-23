@@ -23,6 +23,7 @@ import { installOfflineHandling } from '@/lib/offline';
 //   goes red;
 // - the copy shown whatever its page (url not compared) → the « other page »
 //   test goes red;
+// - the last copy served kept alone → the « prefetched » test goes red;
 // - the text given while online without copy → the « online » test goes red;
 // - the status region mounted only once offline → the « online » and « same
 //   region » tests go red;
@@ -48,14 +49,14 @@ function browser(event: 'online' | 'offline') {
     });
 }
 
-function servedFromCache(url: string) {
+function servedFromCache(url: string, storedAt = '2026-10-31T01:04:00.000Z') {
     act(() => {
         worker.dispatchEvent(
             new MessageEvent('message', {
                 data: {
                     type: 'served-from-cache',
                     url,
-                    storedAt: '2026-10-31T01:04:00.000Z',
+                    storedAt,
                 },
             }),
         );
@@ -136,6 +137,28 @@ describe('OfflineStatus and OfflinePill', () => {
         expect(status.textContent).toBe('Hors ligne · page du 30 oct. à 21:04');
         expect(pill()?.textContent).toBe(
             'Hors ligne · page du 30 oct. à 21:04',
+        );
+    });
+
+    it('keep the copy of the current page while the tabs are prefetched from theirs, then say the one of the tab opened', () => {
+        const { rerender } = render(<OfflinePill chrome="nav" />);
+        browser('offline');
+        servedFromCache('http://localhost/rounds');
+        servedFromCache(
+            'http://localhost/handicaps',
+            '2026-10-30T14:30:00.000Z',
+        );
+        servedFromCache('http://localhost/import', '2026-10-29T16:00:00.000Z');
+
+        expect(pill()?.textContent).toBe(
+            'Hors ligne · page du 30 oct. à 21:04',
+        );
+
+        page.url = '/handicaps';
+        rerender(<OfflinePill chrome="nav" />);
+
+        expect(pill()?.textContent).toBe(
+            'Hors ligne · page du 30 oct. à 10:30',
         );
     });
 

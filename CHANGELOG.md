@@ -55,6 +55,7 @@ All notable changes to this application, version by version. The format follows 
 - Reduced motion: the confirmation sheet and its scrim are in place from the first image instead of the third.
 - Handicaps page: the bars change colour in 300 ms with the player, instead of 600.
 - Strokes page: the background of the cells changes on the `ease` curve of the design.
+- Offline, the « Hors ligne » pill gives the instant of the copy shown again, « · page du 30 oct. à 21:04 »: the copies of the tabs read in advance no longer erase it.
 
 ### Removed
 

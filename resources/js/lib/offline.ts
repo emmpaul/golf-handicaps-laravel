@@ -13,21 +13,23 @@ import { ToastPill } from '@/components/ui/toaster';
  * - une écriture (visite qui n'est pas un `GET`) qui finit en erreur réseau
  *   affiche « Hors ligne : rien n'a été envoyé. ». Inertia ne touche pas au
  *   formulaire : la saisie reste à l'écran ;
- * - l'état lu par le bandeau « Hors ligne » : `navigator.onLine` et la copie
- *   que le service worker vient de servir (message `served-from-cache`).
- *   Le client Inertia ne donne pas les en-têtes d'une réponse réussie : le
- *   message du service worker est la seule trace d'une copie. Une nouvelle
- *   visite oublie la copie (la réponse suivante dira si elle en vient), le
- *   retour du réseau aussi.
+ * - l'état lu par le bandeau « Hors ligne » : `navigator.onLine` et les copies
+ *   que le service worker a servies (message `served-from-cache`), une par
+ *   page. Le client Inertia ne donne pas les en-têtes d'une réponse réussie :
+ *   le message du service worker est la seule trace d'une copie. La page
+ *   affichée précharge les onglets, chacun depuis sa copie, et une page
+ *   préchargée s'ouvre sans nouveau message : une demande n'oublie donc que la
+ *   copie de sa page (la réponse dira si elle en vient). Le retour du réseau
+ *   les oublie toutes.
  */
 
 export const PAGE_UNAVAILABLE = 'Page indisponible hors ligne.';
 export const NOTHING_SENT = "Hors ligne : rien n'a été envoyé.";
 
-/** Copie d'une page servie par le service worker : adresse absolue et instant de la copie. */
-export type StoredCopy = { url: string; storedAt: string | null };
+/** Instant de la copie servie, par page : chemin et requête, comme `page.url` d'Inertia. */
+export type StoredCopies = Readonly<Record<string, string | null>>;
 
-export type OfflineState = { online: boolean; copy: StoredCopy | null };
+export type OfflineState = { online: boolean; copies: StoredCopies };
 
 type ServiceWorkerMessage = {
     type?: unknown;
@@ -36,12 +38,13 @@ type ServiceWorkerMessage = {
 };
 
 const listeners = new Set<() => void>();
-let state: OfflineState = { online: true, copy: null };
+const NO_COPY: StoredCopies = {};
+let state: OfflineState = { online: true, copies: NO_COPY };
 /** Écritures parties et pas encore finies : une erreur réseau leur revient. */
 let pendingWrites = 0;
 
 function update(next: OfflineState): void {
-    if (next.online === state.online && next.copy === state.copy) {
+    if (next.online === state.online && next.copies === state.copies) {
         return;
     }
 
@@ -57,6 +60,16 @@ function showError(message: string): void {
     );
 }
 
+const pageKey = ({ pathname, search }: URL) => `${pathname}${search}`;
+
+function forgetCopy(url: URL): void {
+    const { [pageKey(url)]: forgotten, ...copies } = state.copies;
+
+    if (forgotten !== undefined) {
+        update({ online: state.online, copies });
+    }
+}
+
 const isWrite = (method: string) => method.toLowerCase() !== 'get';
 
 /**
@@ -65,11 +78,11 @@ const isWrite = (method: string) => method.toLowerCase() !== 'get';
  * fonction qui les retire.
  */
 export function installOfflineHandling(): () => void {
-    state = { online: navigator.onLine, copy: null };
+    state = { online: navigator.onLine, copies: NO_COPY };
     pendingWrites = 0;
 
-    const goOnline = () => update({ online: true, copy: null });
-    const goOffline = () => update({ online: false, copy: state.copy });
+    const goOnline = () => update({ online: true, copies: NO_COPY });
+    const goOffline = () => update({ online: false, copies: state.copies });
     const onWorkerMessage = (event: Event) => {
         const data = (event as MessageEvent<ServiceWorkerMessage>).data;
 
@@ -82,9 +95,9 @@ export function installOfflineHandling(): () => void {
 
         update({
             online: state.online,
-            copy: {
-                url: data.url,
-                storedAt:
+            copies: {
+                ...state.copies,
+                [pageKey(new URL(data.url))]:
                     typeof data.storedAt === 'string' ? data.storedAt : null,
             },
         });
@@ -100,7 +113,7 @@ export function installOfflineHandling(): () => void {
                 pendingWrites += 1;
             }
 
-            update({ online: state.online, copy: null });
+            forgetCopy(event.detail.visit.url);
         }),
         router.on('finish', (event) => {
             if (isWrite(event.detail.visit.method)) {

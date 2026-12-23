@@ -24,7 +24,8 @@ import { Toaster } from '@/components/ui/toaster';
 //   « other 503 » test goes red;
 // - the httpException not cancelled (no `return false`) → the error dialog of
 //   Inertia would open: the « stays on the page » test goes red;
-// - the copy kept when a new visit starts → the « new visit » test goes red;
+// - the copy kept when its page is asked again → the « asked again » test goes
+//   red; every copy forgotten then → the same test goes red;
 // - `online` not listened → the « back online » test goes red.
 
 type Offline = typeof import('@/lib/offline');
@@ -165,7 +166,7 @@ describe('offline state', () => {
     it('is online, without copy, while the device has network', async () => {
         const offline = await install();
 
-        expect(offline.offlineSnapshot()).toEqual({ online: true, copy: null });
+        expect(offline.offlineSnapshot()).toEqual({ online: true, copies: {} });
     });
 
     it('follows the offline and online events', async () => {
@@ -176,11 +177,11 @@ describe('offline state', () => {
         browser('offline');
         expect(offline.offlineSnapshot()).toEqual({
             online: false,
-            copy: null,
+            copies: {},
         });
 
         browser('online');
-        expect(offline.offlineSnapshot()).toEqual({ online: true, copy: null });
+        expect(offline.offlineSnapshot()).toEqual({ online: true, copies: {} });
         expect(listener).toHaveBeenCalledTimes(2);
     });
 
@@ -194,10 +195,7 @@ describe('offline state', () => {
 
         expect(offline.offlineSnapshot()).toEqual({
             online: true,
-            copy: {
-                url: 'http://localhost/rounds?page=2',
-                storedAt: '2026-10-31T01:04:00.000Z',
-            },
+            copies: { '/rounds?page=2': '2026-10-31T01:04:00.000Z' },
         });
     });
 
@@ -210,26 +208,35 @@ describe('offline state', () => {
             );
         });
 
-        expect(offline.offlineSnapshot().copy).toBeNull();
+        expect(offline.offlineSnapshot().copies).toEqual({});
     });
 
-    it('forgets the copy when a new visit starts', async () => {
+    // Inertia fires `start` for a prefetch too: the tabs of the page shown.
+    it('forgets the copy of the page asked again, and keeps the others', async () => {
         const offline = await install();
         servedFromCache('http://localhost/rounds', '2026-10-31T01:04:00.000Z');
+        servedFromCache(
+            'http://localhost/handicaps?joueur=2',
+            '2026-10-30T14:30:00.000Z',
+        );
 
-        startVisit('get');
+        fire('start', {
+            visit: { method: 'get', url: new URL('http://localhost/rounds') },
+        });
 
-        expect(offline.offlineSnapshot().copy).toBeNull();
+        expect(offline.offlineSnapshot().copies).toEqual({
+            '/handicaps?joueur=2': '2026-10-30T14:30:00.000Z',
+        });
     });
 
-    it('forgets the copy when the network comes back', async () => {
+    it('forgets every copy when the network comes back', async () => {
         const offline = await install();
         browser('offline');
         servedFromCache('http://localhost/rounds', '2026-10-31T01:04:00.000Z');
 
         browser('online');
 
-        expect(offline.offlineSnapshot()).toEqual({ online: true, copy: null });
+        expect(offline.offlineSnapshot()).toEqual({ online: true, copies: {} });
     });
 
     it('stops listening once uninstalled', async () => {
@@ -239,6 +246,6 @@ describe('offline state', () => {
         browser('offline');
         servedFromCache('http://localhost/rounds', '2026-10-31T01:04:00.000Z');
 
-        expect(offline.offlineSnapshot()).toEqual({ online: true, copy: null });
+        expect(offline.offlineSnapshot()).toEqual({ online: true, copies: {} });
     });
 });
