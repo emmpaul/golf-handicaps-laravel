@@ -142,6 +142,10 @@ describe('Round page', () => {
         );
         expect(rating.textContent).toBe('71,4 / 144');
         expect(rating.getAttribute('href')).toBe('/courses');
+        // Spec app-shell « Liens de rating et « Modifier » » (design D7).
+        // Mutations: `touch-target` removed → red; `inline-block` removed: cut
+        // on two lines, the link would have no single centre → red.
+        expect(rating).toHaveClass('touch-target', 'inline-block');
     });
 
     it('ranks the leaderboard by net under « Classement net » and « Brut − hcp »', () => {

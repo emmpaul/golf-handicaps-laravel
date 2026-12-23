@@ -243,6 +243,11 @@ describe('Courses page', () => {
             expect(link.className).toContain('text-link-13');
             expect(link.className).toContain('text-ink-2');
             expect(link.className).toContain('min-h-10');
+            // Spec app-shell « Liens d'un parcours » (design D7): 40 px drawn
+            // and 4 px between rows make 44. Mutations: `touch-target` removed
+            // from COURSE_LINK, or `gap-y-1` from the row of links → red.
+            expect(link).toHaveClass('touch-target');
+            expect(link.parentElement).toHaveClass('gap-y-1');
         }
     });
 
@@ -811,6 +816,8 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
             expect(link.getAttribute('rel')).toBe('noreferrer');
             expect(link.className).toContain('text-link-13');
             expect(link.className).toContain('min-h-10');
+            expect(link).toHaveClass('touch-target');
+            expect(link.parentElement).toHaveClass('gap-y-1');
         }
         expect(
             within(line).getByText('SGT : Bethpage Black').className,

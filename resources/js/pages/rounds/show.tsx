@@ -68,7 +68,10 @@ export default function RoundsShow({ round }: { round: RoundDetail }) {
                     {formatDottedPlayedOn(round.playedOn)}
                 </time>{' '}
                 · PAR {round.par} ·{' '}
-                <Link href={coursesIndex()} className="underline">
+                <Link
+                    href={coursesIndex()}
+                    className="touch-target inline-block underline"
+                >
                     {round.rating.rated
                         ? `${formatTenths(round.rating.ratingT)} / ${round.rating.slope}`
                         : 'SANS RATING'}

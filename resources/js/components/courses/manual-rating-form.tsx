@@ -159,7 +159,7 @@ export function ManualRatingForm({
                 ]}
             />
             {links || rated ? (
-                <div className="flex flex-wrap gap-x-5">
+                <div className="flex flex-wrap gap-x-5 gap-y-1">
                     {links}
                     {rated ? (
                         <button

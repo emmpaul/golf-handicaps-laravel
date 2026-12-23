@@ -36,7 +36,8 @@ function indexState({ indexT, provisional }: PlayerOverview): string {
 }
 
 /**
- * Pastille d'un alias (32 px) et son bouton de retrait, sans confirmation (spec `players`). Un
+ * Pastille d'un alias (32 px) et son bouton de retrait, sans confirmation (spec `players`). La
+ * croix répond sur 44 px : les rangées, « Modifier » compris, gardent 12 px entre elles. Un
  * alias long passe à la ligne dans sa pastille, qui grandit : il ne se lit qu'ici (« Alias long »).
  */
 function AliasPill({
@@ -63,7 +64,7 @@ function AliasPill({
                         type="submit"
                         disabled={processing}
                         aria-label={`Retirer l’alias ${alias.alias} de ${player.name}`}
-                        className="flex size-6 flex-none items-center justify-center rounded-full text-ink-2 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:text-ink-3"
+                        className="touch-target flex size-6 flex-none items-center justify-center rounded-full text-ink-2 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:text-ink-3"
                     >
                         <XIcon aria-hidden="true" className="size-3" />
                     </button>
@@ -110,14 +111,14 @@ function PlayerLine({
                     </span>
                 </span>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-3">
                 <span className="mr-1 font-mono text-section text-ink-2 uppercase">
                     Alias
                 </span>
                 {player.aliases.length > 0 ? (
                     <ul
                         aria-label={`Alias de ${player.name}`}
-                        className="flex flex-wrap gap-1.5"
+                        className="flex flex-wrap gap-x-1.5 gap-y-3"
                     >
                         {player.aliases.map((alias) => (
                             <AliasPill
@@ -135,7 +136,7 @@ function PlayerLine({
                     aria-expanded={open}
                     aria-controls={open ? panelId : undefined}
                     onClick={onToggle}
-                    className="ml-auto flex min-h-8 items-center text-link-13 text-ink-2"
+                    className="touch-target ml-auto flex min-h-8 min-w-11 items-center justify-end text-link-13 text-ink-2"
                 >
                     {open ? 'Fermer' : 'Modifier'}
                 </button>

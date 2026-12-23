@@ -307,6 +307,9 @@ describe('Strokes page', () => {
         expect(link.className).toContain('underline');
         expect(link.className).toContain('text-meta-12');
         expect(link.className).toContain('text-ink-2');
+        // Spec app-shell « Liens de rating et « Modifier » » (design D7).
+        // Mutation: `touch-target` removed → red.
+        expect(link).toHaveClass('touch-target', 'min-h-8');
     });
 
     it('writes « sans rating (slope 113) » for PAYNES VALLEY, in a link to /courses', async () => {
@@ -349,6 +352,21 @@ describe('Strokes page', () => {
                 'Le meilleur joueur joue scratch, les autres reçoivent la différence.',
             ),
         ).toBeNull();
+    });
+
+    // Spec app-shell « Sélecteur de mode » (design D7): a position is drawn on
+    // 42 px, its radio answers on 44, inside the padding of the frame.
+    // Mutation: `inset-0` put back on the radios → red.
+    it('lets each radio of the mode overflow its position by 1 px above and below', () => {
+        render(<StrokesIndex players={players} courses={courses} />);
+
+        for (const name of ['Écart', 'Complet']) {
+            const radio = screen.getByRole('radio', { name });
+
+            expect(radio).toHaveClass('inset-x-0', '-inset-y-px');
+            expect(radio).not.toHaveClass('inset-0');
+            expect(radio.closest('label')).toHaveClass('h-[42px]');
+        }
     });
 
     it('shows Manu « reçoit 16 coups », « 16 » at 48 px and 18 cells, holes 3 and 14 at « · » read « aucun coup »', async () => {

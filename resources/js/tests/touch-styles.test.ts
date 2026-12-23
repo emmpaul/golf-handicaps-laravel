@@ -54,3 +54,37 @@ describe('html in base.css', () => {
         expect(html).toMatch(/(?:^|[\s;])scrollbar-gutter:\s*stable;/);
     });
 });
+
+/** The declarations of `block`, its comments and nested rules left out. */
+function declarations(block: string): Record<string, string> {
+    return Object.fromEntries(
+        [
+            ...block
+                .replace(/\/\*[\s\S]*?\*\//g, '')
+                .matchAll(/([\w-]+):\s*([^;{}]+);/g),
+        ].map(([, property, value]) => [property, value.trim()]),
+    );
+}
+
+// Spec app-shell « Zone de toucher plus grande que le dessin » (design D7).
+// Mutations: 40px in place of a 44px → red; `position: relative` removed, so
+// the zone leaves its element → red.
+describe('touch-target utility in app.css', () => {
+    it('answers on 44 px in both directions, centred on the drawing', () => {
+        const [, own, after] =
+            app.match(
+                /@utility touch-target\s*\{([^{}]*)&::after\s*\{([^}]*)\}\s*\}/,
+            ) ?? [];
+
+        expect(declarations(own ?? '')).toEqual({ position: 'relative' });
+        expect(declarations(after ?? '')).toEqual({
+            content: "''",
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            width: 'max(100%, 44px)',
+            height: 'max(100%, 44px)',
+            translate: '-50% -50%',
+        });
+    });
+});

@@ -604,6 +604,11 @@ describe('RoundEditor, saving', () => {
                 .getByRole('link', { name: 'Voir le round existant' })
                 .getAttribute('href'),
         ).toBe(`/rounds/${ROUND}`);
+        // Spec app-shell « Lien vers le round existant » (design D7).
+        // Mutation: `touch-target` removed → red.
+        expect(
+            within(alert).getByRole('link', { name: 'Voir le round existant' }),
+        ).toHaveClass('touch-target');
         expect(saveButton()).toBeEnabled();
 
         await userEvent.click(

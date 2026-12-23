@@ -55,15 +55,16 @@ function Calendar({
           defaultClassNames.nav
         ),
         // Sans taille de bouton : les flèches suivent `--cell-size`, comme les jours.
-        // À icône seule, elles prennent l'appui des boutons `icon`.
+        // À icône seule, elles prennent l'appui des boutons `icon`. Sous 348 px de large,
+        // `touch-target` leur garde 44 px de toucher.
         button_previous: cn(
           buttonVariants({ variant: buttonVariant, size: null }),
-          "size-(--cell-size) rounded-(--cell-radius) p-0 select-none active:not-disabled:not-aria-disabled:scale-92 aria-disabled:text-ink-3",
+          "touch-target size-(--cell-size) rounded-(--cell-radius) p-0 select-none active:not-disabled:not-aria-disabled:scale-92 aria-disabled:text-ink-3",
           defaultClassNames.button_previous
         ),
         button_next: cn(
           buttonVariants({ variant: buttonVariant, size: null }),
-          "size-(--cell-size) rounded-(--cell-radius) p-0 select-none active:not-disabled:not-aria-disabled:scale-92 aria-disabled:text-ink-3",
+          "touch-target size-(--cell-size) rounded-(--cell-radius) p-0 select-none active:not-disabled:not-aria-disabled:scale-92 aria-disabled:text-ink-3",
           defaultClassNames.button_next
         ),
         month_caption: cn(

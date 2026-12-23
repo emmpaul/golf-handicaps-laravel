@@ -222,6 +222,31 @@ describe('Players page', () => {
         ).toBeInTheDocument();
     });
 
+    // Spec app-shell « Retrait d'un alias », « Alias sur deux rangées »,
+    // « « Modifier » sous les alias » (design D7): 32 px of pill and 12 px
+    // between rows leave 44 px to each cross.
+    // Mutations: `gap-y-3` on the list alone → « Modifier » under a cross goes
+    // red; `touch-target` removed from the cross or from « Modifier » → red.
+    // « Fermer », 43 px of text, takes `min-w-11`: its zone would otherwise
+    // reach the cross on its left.
+    it('gives 44 px of touch to a cross and to « Modifier », their rows 12 px apart', () => {
+        render(<PlayersIndex players={players} />);
+
+        const manu = row('Manu');
+        const list = within(manu).getByRole('list', { name: 'Alias de Manu' });
+        const cross = within(manu).getByRole('button', {
+            name: 'Retirer l’alias MANU de Manu',
+        });
+
+        expect(cross).toHaveClass('touch-target', 'size-6');
+        expect(cross.closest('li')).toHaveClass('min-h-8');
+        expect(
+            within(manu).getByRole('button', { name: 'Modifier' }),
+        ).toHaveClass('touch-target', 'min-h-8', 'min-w-11');
+        expect(list).toHaveClass('gap-x-1.5', 'gap-y-3');
+        expect(list.parentElement).toHaveClass('gap-x-1.5', 'gap-y-3');
+    });
+
     // Spec « Alias long »: the pill grows with its alias, which wraps instead
     // of being cut, and keeps its remove button.
     it('wraps an alias of 47 letters in its pill, beside its remove button', () => {

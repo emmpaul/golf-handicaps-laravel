@@ -184,7 +184,7 @@ export function StrokesPlanner({
                     <Link
                         href={coursesIndex()}
                         data-testid="course-rating"
-                        className="mt-2 flex min-h-8 w-fit items-center font-mono text-meta-12 text-ink-2 underline underline-offset-3"
+                        className="touch-target mt-2 flex min-h-8 w-fit items-center font-mono text-meta-12 text-ink-2 underline underline-offset-3"
                     >
                         {ratingText(course)}
                     </Link>
