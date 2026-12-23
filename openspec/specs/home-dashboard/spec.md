@@ -79,7 +79,6 @@ Sur l'accueil, la ligne d'état de chaque joueur SHALL joindre par « · » la t
 - **WHEN** l'utilisateur ouvre l'accueil
 - **THEN** la ligne de Sean affiche « 17,0 » et « PROVISOIRE », sans tendance
 
-
 ### Requirement: Dernier round
 La page d'accueil SHALL afficher le round le plus récent par date de jeu, puis par date d'enregistrement, sous « DERNIER ROUND » et sa date abrégée (« 17 OCT. ») : le parcours suivi de « · » et des tees, puis une ligne par joueur rangée par rang net croissant, des ex æquo dans l'ordre de la carte (rang, pastille et nom, « {brut} − {handicap de jeu} », net), puis « Net · » et le résultat. Le bloc mène à la page du round. Sans round, le bloc « DERNIER ROUND » n'apparaît pas.
 
@@ -126,7 +125,6 @@ Dans le bloc « DERNIER ROUND », un joueur sans index SHALL venir après les jo
 - **WHEN** l'utilisateur ouvre l'accueil
 - **THEN** le bloc affiche « 72 · pas encore d'index » et « 88 · pas encore d'index », « — » comme nets, et aucune ligne « Net · »
 
-
 ### Requirement: Imports à vérifier
 Quand des imports lus attendent une vérification (« Prêt à vérifier », sans round enregistré), la page d'accueil SHALL l'indiquer par une rangée qui donne leur nombre et ouvre l'écran d'import `/import`. Sans import à vérifier, cette rangée MUST NOT s'afficher. Les imports « En attente », « Lecture en cours » ou « Échec » ne comptent pas.
 
@@ -165,3 +163,34 @@ Quand des imports lus attendent une vérification (« Prêt à vérifier », san
 #### Scenario: Ligne du dernier round
 - **WHEN** le bloc « DERNIER ROUND » s'affiche à 390 px
 - **THEN** le parcours est en Geist 600, 22 px, interlignage 1,1, les tees en graisse 400 grise ; chaque ligne de joueur fait 52 px : rang en Geist Mono 500, 13 px, gris, nom en Geist 600, 15 px, « 72 − 1 » en Geist Mono 500, 12 px, gris, net en Geist Mono 500, 24 px
+
+### Requirement: Accueil sans joueur
+Quand le groupe n'a aucun joueur, la page d'accueil SHALL afficher « Aucun joueur. » sous « INDEX », puis un lien « Ajouter un joueur » qui ouvre la page Joueurs, où le champ d'ajout est déjà affiché. Dès le premier joueur, ni ce texte ni ce lien ne s'affichent.
+
+#### Scenario: Groupe vide
+- **GIVEN** une base sans joueur ni round
+- **WHEN** l'utilisateur ouvre l'accueil
+- **THEN** sous « INDEX », la page montre « Aucun joueur. » et le lien « Ajouter un joueur », d'une zone de toucher de 44 px de haut au moins
+
+#### Scenario: Vers la page Joueurs
+- **GIVEN** une base sans joueur
+- **WHEN** l'utilisateur touche « Ajouter un joueur » sur l'accueil
+- **THEN** la page Joueurs s'ouvre, avec le champ « Nouveau joueur » et le bouton « Ajouter »
+
+#### Scenario: Premier joueur ajouté
+- **GIVEN** le seul joueur Gab, sans round
+- **WHEN** l'utilisateur ouvre l'accueil
+- **THEN** la ligne de Gab s'affiche, sans « Aucun joueur. » ni « Ajouter un joueur »
+
+### Requirement: Lignes lisibles du dernier round
+Dès 320 px, dans le bloc « DERNIER ROUND », « {brut} − {handicap de jeu} » SHALL tenir sur une ligne, un handicap négatif écrit avec le signe moins typographique. « {brut} · pas encore d'index » passe à la ligne avant qu'un nom soit coupé. Un nom trop long se coupe par « … », et le net reste entier.
+
+#### Scenario: Nom long et nom court
+- **GIVEN** le dernier round, avec Papadimitrakopoulos-Konstantinidis à 104 brut et un handicap de jeu de 33, et Jo, sans index, à 131 brut
+- **WHEN** l'utilisateur ouvre l'accueil à 320 px
+- **THEN** le premier nom finit par « … » à gauche de « 104 − 33 » sur une seule ligne, et « Jo » est entier à gauche de « 131 · pas encore d'index »
+
+#### Scenario: Joueur plus
+- **GIVEN** le dernier round, où un joueur au handicap de jeu de −2 joue 70
+- **WHEN** l'utilisateur ouvre l'accueil
+- **THEN** sa ligne montre « 70 − −2 » et « 72 »
