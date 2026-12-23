@@ -14,6 +14,7 @@ import {
 import ImportShow from '@/pages/imports/show';
 import type { ImportEditor, ImportSummary } from '@/pages/imports/show';
 import { holeCells } from '@/tests/grid-cells';
+import { expectInOrder } from '@/tests/reserved-status';
 import {
     GAB,
     GAB_STROKES,
@@ -208,6 +209,42 @@ describe('Correction screen of an import read by the AI', () => {
         await act(async () => {});
 
         expect(status.textContent).toBe('Enregistré');
+    });
+
+    // Spec loading-feedback « Sauvegarde automatique d'une correction »
+    // (design D4 of polish-mobile-feel). Mutations: the status put back in the
+    // row of the mark → red; `min-h-5` removed from its line → red.
+    it('keeps the autosave on its own reserved line under the mark, in one region', async () => {
+        fetchMock
+            .mockResolvedValueOnce(new Response(null, { status: 204 }))
+            .mockRejectedValueOnce(new TypeError('offline'));
+        render(page(readyImport, fromReading));
+        const status = screen.getByTestId('autosave-status');
+        const mark = screen.getByText(
+            'Carte lue par l’IA, vérifie chaque case',
+        );
+        const leave = () =>
+            act(() => {
+                window.dispatchEvent(new Event('pagehide'));
+            });
+
+        expect(status).toBeEmptyDOMElement();
+        expect(status).toHaveClass('min-h-5');
+        expectInOrder(mark, status, cell('Parcours'));
+        expect(mark.parentElement).not.toContainElement(status);
+
+        await userEvent.type(cell('Ligne 1 trou 9'), '3');
+        leave();
+        expect(status.textContent).toBe('Enregistrement…');
+        await act(async () => {});
+        expect(status.textContent).toBe('Enregistré');
+
+        await userEvent.clear(cell('Ligne 1 trou 9'));
+        leave();
+        await act(async () => {});
+        expect(status.textContent).toBe('Modifications non enregistrées');
+        expect(screen.getByTestId('autosave-status')).toBe(status);
+        expect(status).toHaveClass('min-h-5', 'text-signal');
     });
 
     it('saves the round through POST /imports/{id}/round with the names and totals read', async () => {

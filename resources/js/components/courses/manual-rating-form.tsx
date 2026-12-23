@@ -10,10 +10,10 @@ import {
     COURSE_LINK,
     useCourseActionSending,
 } from '@/components/courses/course-action';
+import { FormStatus } from '@/components/form-status';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Pending } from '@/components/ui/pending';
 import { formatTenths } from '@/lib/format';
 
 /** Libellés d'attente de la ligne (spec `loading-feedback`). */
@@ -33,7 +33,8 @@ const PENDING_LABEL = {
  * d'attente est celle de la ligne : elle dit aussi l'attente d'une action de
  * la recherche (`CourseAction`), qui désactive ses boutons. Mise en page du
  * design : « RATING », « SLOPE » et « Enregistrer » sur une rangée de 48 px,
- * puis les liens d'action soulignés (`links`, puis « Retirer la rating »).
+ * la place réservée à l'attente et aux refus (`FormStatus`), puis les liens
+ * d'action soulignés (`links`, puis « Retirer la rating »).
  */
 export function ManualRatingForm({
     courseName,
@@ -93,7 +94,7 @@ export function ManualRatingForm({
     }
 
     return (
-        <form onSubmit={save} className="mt-3.5 flex flex-col gap-1.5">
+        <form onSubmit={save} className="mt-3.5 flex flex-col">
             <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
                 <Field
                     className="min-w-0 gap-1.5"
@@ -149,25 +150,14 @@ export function ManualRatingForm({
                     Enregistrer
                 </Button>
             </div>
-            <Pending label={pendingLabel} orb="save" />
-            {form.errors.rating ? (
-                <p
-                    id={ratingErrorId}
-                    role="alert"
-                    className="text-body-12 text-signal"
-                >
-                    {form.errors.rating}
-                </p>
-            ) : null}
-            {form.errors.slope ? (
-                <p
-                    id={slopeErrorId}
-                    role="alert"
-                    className="text-body-12 text-signal"
-                >
-                    {form.errors.slope}
-                </p>
-            ) : null}
+            <FormStatus
+                label={pendingLabel}
+                orb="save"
+                refusals={[
+                    { id: ratingErrorId, message: form.errors.rating },
+                    { id: slopeErrorId, message: form.errors.slope },
+                ]}
+            />
             {links || rated ? (
                 <div className="flex flex-wrap gap-x-5">
                     {links}

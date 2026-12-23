@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { destroy } from '@/actions/App/Http/Controllers/ImportController';
+import { FormStatus } from '@/components/form-status';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -14,7 +15,6 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Pending } from '@/components/ui/pending';
 
 /**
  * Suppression d'un import pas encore enregistré en round, après confirmation
@@ -59,14 +59,11 @@ export function DeleteImport({
                         La photo et la correction en cours seront effacées.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
+                <FormStatus
+                    label={deleting ? 'Suppression de l’import…' : null}
+                    orb="send"
+                />
                 <AlertDialogFooter>
-                    <Pending
-                        label={deleting ? 'Suppression de l’import…' : null}
-                        orb="send"
-                    />
-                    <AlertDialogCancel disabled={deleting}>
-                        Annuler
-                    </AlertDialogCancel>
                     <AlertDialogAction
                         variant="destructive"
                         disabled={deleting}
@@ -74,6 +71,9 @@ export function DeleteImport({
                     >
                         Supprimer
                     </AlertDialogAction>
+                    <AlertDialogCancel disabled={deleting}>
+                        Annuler
+                    </AlertDialogCancel>
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>

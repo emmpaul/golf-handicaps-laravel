@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import Login from '@/pages/login';
+import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 
 // Spec app-access « Page de saisie du code », « Ouverture de session » (code
 // faux) and loading-feedback « Attente de l'ouverture de session ». The real
@@ -181,6 +182,39 @@ describe('Login page', () => {
         expect(screen.getByRole('status').textContent).toBe('Connexion…');
         expect(screen.getByRole('button', { name: 'Entrer' })).toBeDisabled();
     });
+
+    // Spec loading-feedback « Attente et refus sans décalage », « Code
+    // incorrect ». Mutations: the wait put back after « Entrer », or the
+    // refusal outside the block → red.
+    it.each([
+        { state: 'rest', processing: false, errors: {}, text: '' },
+        {
+            state: 'wait',
+            processing: true,
+            errors: { passcode: 'Code incorrect' },
+            text: 'Connexion…',
+        },
+        {
+            state: 'refusal',
+            processing: false,
+            errors: { passcode: 'Code incorrect' },
+            text: 'Code incorrect',
+        },
+    ])(
+        'reserves one block above « Entrer », at $state too',
+        ({ processing, errors, text }) => {
+            formState.processing = processing;
+            formState.errors = errors as Record<string, string>;
+            renderPage();
+
+            const block = reservedBlock(screen.getByRole('status'));
+            const enter = screen.getByRole('button', { name: 'Entrer' });
+
+            expectInOrder(screen.getByLabelText("Code d'accès"), block, enter);
+            expect(block.textContent).toBe(text);
+            expect(enter).not.toHaveClass('mt-2');
+        },
+    );
 
     it('keeps the status region empty at rest', () => {
         renderPage();

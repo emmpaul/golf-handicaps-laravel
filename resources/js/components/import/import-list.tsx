@@ -5,9 +5,10 @@ import ImportPhotoController from '@/actions/App/Http/Controllers/ImportPhotoCon
 import ImportReadingController from '@/actions/App/Http/Controllers/ImportReadingController';
 import { show as showRound } from '@/actions/App/Http/Controllers/RoundController';
 import { Badge } from '@/components/ui/badge';
+import { FormStatus } from '@/components/form-status';
 import { SectionLabel } from '@/components/section-label';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { ORB_FOR, Pending, PendingOrb } from '@/components/ui/pending';
+import { ORB_FOR, PendingOrb } from '@/components/ui/pending';
 import { formatShortPlayedOn } from '@/lib/format';
 import { useChangedSinceMount } from '@/lib/motion';
 import { listLinkPrefetch } from '@/lib/prefetch';
@@ -207,9 +208,11 @@ function ImportLine({ item }: { item: ImportListItem }) {
                 </div>
             ) : null}
             {has('retry') ? (
-                <Pending
+                // Prise dans les 16 px du bas de la ligne.
+                <FormStatus
                     label={retrying ? 'Relance de la lecture…' : null}
                     orb="send"
+                    className="-mb-4"
                 />
             ) : null}
         </li>

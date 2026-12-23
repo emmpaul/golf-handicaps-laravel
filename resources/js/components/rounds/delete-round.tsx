@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { destroy } from '@/actions/App/Http/Controllers/RoundController';
+import { FormStatus } from '@/components/form-status';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -12,7 +13,6 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Pending } from '@/components/ui/pending';
 import { formatShortPlayedOn } from '@/lib/format';
 
 /**
@@ -54,6 +54,10 @@ export function DeleteRound({
                         {`${courseName} · ${formatShortPlayedOn(playedOn)}. Les index de tous les joueurs seront recalculés.`}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
+                <FormStatus
+                    label={deleting ? 'Suppression du round…' : null}
+                    orb="send"
+                />
                 <AlertDialogFooter>
                     <AlertDialogAction
                         variant="destructive"
@@ -63,10 +67,6 @@ export function DeleteRound({
                         Supprimer
                     </AlertDialogAction>
                     <AlertDialogCancel>Annuler</AlertDialogCancel>
-                    <Pending
-                        label={deleting ? 'Suppression du round…' : null}
-                        orb="send"
-                    />
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>

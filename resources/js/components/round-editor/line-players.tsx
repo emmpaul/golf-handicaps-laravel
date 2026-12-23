@@ -1,13 +1,13 @@
 import { XIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
+import { FormStatus } from '@/components/form-status';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
     NativeSelect,
     NativeSelectOption,
 } from '@/components/ui/native-select';
-import { Pending } from '@/components/ui/pending';
 import { cn } from '@/lib/utils';
 import type { EditorLine, PlayerOption } from './form-state';
 
@@ -46,7 +46,7 @@ function NewPlayerForm({
     return (
         <form
             onSubmit={(event) => void submit(event)}
-            className="flex min-w-0 flex-col gap-1 pl-8"
+            className="flex min-w-0 flex-col pl-8"
         >
             <div className="flex gap-2">
                 <Input
@@ -67,19 +67,12 @@ function NewPlayerForm({
                     Créer
                 </Button>
             </div>
-            <Pending
+            <FormStatus
                 label={pending ? 'Création du joueur…' : null}
                 orb="save"
+                refusals={[{ id: errorId, message: error ?? undefined }]}
+                className="-mb-1"
             />
-            {error ? (
-                <p
-                    id={errorId}
-                    role="alert"
-                    className="text-body-12 text-signal"
-                >
-                    {error}
-                </p>
-            ) : null}
         </form>
     );
 }

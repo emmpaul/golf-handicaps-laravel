@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { EditorSaveBar } from '@/components/round-editor/editor-save-bar';
+import { expectInOrder } from '@/tests/reserved-status';
 
 // Spec rounds « Barre d'enregistrement de l'éditeur » (« Problèmes restants »,
 // « Carte cohérente ») and loading-feedback « Attentes de l'éditeur de
@@ -15,6 +16,14 @@ import { EditorSaveBar } from '@/components/round-editor/editor-save-bar';
 // - the messages painted `text-ink-2` instead of `text-accent` → the problems
 //   test goes red;
 // - « Enregistrer » enabled while saving → the saving test goes red.
+// Spec loading-feedback « Enregistrement d'un round », « Problème apparu
+// pendant l'enregistrement » (design D4 of polish-mobile-feel):
+// - the row above the button mounted only while saving, or with a problem →
+//   the row test goes red;
+// - `min-h-6` removed from the row → the row test goes red;
+// - the wait put back under the button → the row test goes red;
+// - the problems shown before the wait → the « problem while saving » test
+//   goes red.
 
 vi.mock('thinking-orbs', () => ({
     ThinkingOrb: () => <canvas data-testid="orb" />,
@@ -25,6 +34,9 @@ vi.stubGlobal('matchMedia', () => ({
     addEventListener: () => {},
     removeEventListener: () => {},
 }));
+
+/** The row reserved above the button: the wait or the problems. */
+const statusRow = () => screen.getByRole('status').parentElement!;
 
 const unassigned = { message: 'Ligne sans joueur', cells: ['player0:player'] };
 
@@ -148,5 +160,51 @@ describe('EditorSaveBar', () => {
         expect(
             screen.getByRole('button', { name: 'Enregistrer' }),
         ).toBeDisabled();
+    });
+
+    it('keeps one row of 24 px above the button, empty, with the problems, then with the wait', () => {
+        const bar = (problems: (typeof unassigned)[], saving: boolean) => (
+            <EditorSaveBar
+                problems={problems}
+                saving={saving}
+                onSave={() => {}}
+            />
+        );
+        const { rerender } = render(bar([], false));
+        const row = statusRow();
+
+        expect(row).toHaveClass('min-h-6');
+        expect(row.textContent).toBe('');
+        expectInOrder(row, screen.getByRole('button'));
+
+        rerender(bar([unassigned], false));
+
+        expect(row).toContainElement(screen.getByTestId('problem-messages'));
+        expect(row.textContent).toBe('Ligne sans joueur');
+
+        rerender(bar([], true));
+
+        expect(statusRow()).toBe(row);
+        expect(row.textContent).toBe('Enregistrement du round…');
+    });
+
+    it('shows the wait alone when a problem appears while saving, then the problem', () => {
+        const emptied = { message: 'Case vide', cells: ['player0:3'] };
+        const { rerender } = render(
+            <EditorSaveBar problems={[emptied]} saving onSave={() => {}} />,
+        );
+
+        expect(statusRow().textContent).toBe('Enregistrement du round…');
+        expect(screen.queryByRole('list', { name: 'Problèmes' })).toBeNull();
+
+        rerender(
+            <EditorSaveBar
+                problems={[emptied]}
+                saving={false}
+                onSave={() => {}}
+            />,
+        );
+
+        expect(statusRow().textContent).toBe('Case vide');
     });
 });
