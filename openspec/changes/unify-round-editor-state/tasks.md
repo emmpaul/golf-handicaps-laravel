@@ -33,9 +33,9 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Vérification
 
-- [ ] 3.1 Passe navigateur avec le skill `verify-golf-handicaps`, à 390 px, sur `/rounds/new` : ajouter une ligne, entrer dans « Ligne 1 trou 3 », retirer la ligne 1, et voir la ligne qui reste sans case ambre ; recharger, puis refaire le geste avec « Ligne 2 trou 3 » et voir le trou 3 de la ligne qui reste en ambre. Sur la modification du round du 17 octobre 2026, corriger « Ligne 1 trou 1 » de 5 à 4 et enregistrer : Gab passe de 72 à 71. Preuves : captures avant et après dans `reports/captures/unify-round-editor-state/`, relues, et la console de chaque étape au compte rendu.
-- [ ] 3.2 `.ai/skills/verify-golf-handicaps/features/rounds.md`, « Saisie manuelle » : ajouter les commandes `drive` de la première partie de 3.1 et l'état qui prouve, tels que vus. Preuve : les commandes écrites sont celles qui ont tourné en 3.1.
-- [ ] 3.3 Relire les quatre scénarios du delta et nommer, dans le compte rendu, le test ou la capture qui prouve chacun. `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: add the lines of the round editor to the verification map`. Preuve : `git status` est vide.
+- [x] 3.1 Passe navigateur avec le skill `verify-golf-handicaps`, à 390 px, sur `/rounds/new` : ajouter une ligne, entrer dans « Ligne 1 trou 3 », retirer la ligne 1, et voir la ligne qui reste sans case ambre ; recharger, puis refaire le geste avec « Ligne 2 trou 3 » et voir le trou 3 de la ligne qui reste en ambre. Sur la modification du round du 17 octobre 2026, corriger « Ligne 1 trou 1 » de 5 à 4 et enregistrer : Gab passe de 72 à 71. Preuves : captures avant et après dans `reports/captures/unify-round-editor-state/`, relues, et la console de chaque étape au compte rendu.
+- [x] 3.2 `.ai/skills/verify-golf-handicaps/features/rounds.md`, « Saisie manuelle » : ajouter les commandes `drive` de la première partie de 3.1 et l'état qui prouve, tels que vus. Preuve : les commandes écrites sont celles qui ont tourné en 3.1.
+- [x] 3.3 Relire les quatre scénarios du delta et nommer, dans le compte rendu, le test ou la capture qui prouve chacun. `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: add the lines of the round editor to the verification map`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 

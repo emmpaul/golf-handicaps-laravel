@@ -67,6 +67,28 @@ drive fill "Ligne 1 trou 1" "4"
 
 État qui prouve : les pars et les index du parcours se remplissent, et le bouton du bas passe de « 18 problèmes à corriger » à « 17 problèmes à corriger ». Il devient « Enregistrer » quand les 18 trous sont remplis.
 
+Retrait d'une ligne, dont les cases quittées partent avec elle :
+
+```bash
+drive open /rounds/new
+drive click button "Ajouter une ligne"
+drive click textbox "Ligne 1 trou 3"
+drive click button "Retirer la ligne 1"
+```
+
+État qui prouve : le bouton du bas passe de « 76 problèmes à corriger » à « 57 problèmes à corriger », et la ligne qui reste n'a aucune case ambre : aucun repère ne porte `[invalid]`. La bordure ambre de la liste « Choisir un joueur » est normale : la ligne n'a pas de joueur.
+
+Même geste depuis la ligne qui reste :
+
+```bash
+drive open /rounds/new
+drive click button "Ajouter une ligne"
+drive click textbox "Ligne 2 trou 3"
+drive click button "Retirer la ligne 1"
+```
+
+État qui prouve : le trou 3 de la ligne qui reste est en ambre, et c'est la seule case : `textbox "Ligne 1 trou 3" [invalid]`.
+
 ## Gotchas
 
 - Le nom accessible d'un round contient toute sa ligne. Le copier d'un `snapshot` : après une modification, les scores changent.
