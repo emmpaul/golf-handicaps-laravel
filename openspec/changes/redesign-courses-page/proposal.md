@@ -11,7 +11,7 @@ Le mainteneur a choisi le prototype B, « L'échelle », parmi trois, et demand�
 - **Slope moyen** du groupe en très grand en haut de page, avec le repère 113, la difficulté standard.
 - **Deux groupes** : « À régler » d'abord, en ambre, absent quand tout est confirmé ; puis « Confirmés ».
 - **Une ligne par parcours** au lieu d'un bloc : nom et tees, slope, barre de slope, rating, par et nombre de rounds. La pastille « · CONFIRMÉ » disparaît, le groupe le dit.
-- **Le détail s'ouvre sur place**, une ligne à la fois : parcours SGT, proposition ou choix, saisie, relance et retrait. Une ligne dont l'envoi attend ou vient d'être refusé reste ouverte en plus, avec sa saisie et son message.
+- **Le détail s'ouvre sur place**, une ligne à la fois : parcours SGT, proposition ou choix, saisie, relance et retrait. Une ligne dont l'envoi attend ou vient d'être refusé, sous un champ ou par un toast, reste ouverte en plus, avec sa saisie.
 - **Une écriture à la fois** : pendant un envoi, les autres lignes s'ouvrent et se remplissent, mais leurs boutons d'envoi attendent la réponse. Aujourd'hui ils restent actifs, et un second envoi interrompt le premier, dont le refus n'arrive jamais. C'est la seule action retirée, le temps d'une réponse.
 - **Recherche** par nom, tees ou lieu, sans tenir compte de la casse ni des accents.
 - **Tri** des parcours confirmés : « Difficulté » (par défaut), « Récents », « Nom ».

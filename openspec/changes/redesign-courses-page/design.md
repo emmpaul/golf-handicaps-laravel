@@ -52,19 +52,21 @@ Tenu par `CoursesIndex` :
 | `query`, `sort` | texte tapé, tri |
 | `page` | page affichée |
 | `open` | `{ key, group }` de la dernière ligne ouverte, ou `null` |
-| `held` | liste de `{ key, group }` : les lignes dont une écriture attend ou n'a pas réussi |
+| `held` | liste de `{ key, group }`, un élément au plus par parcours : les lignes dont une écriture attend ou n'a pas réussi |
 | `writing` | `{ key, group }` de la ligne dont l'écriture attend sa réponse, ou `null` |
 
 **Lignes ouvertes.** Une ligne est ouverte si `open` ou un élément de `held` donne sa clé **et** son groupe. Un parcours qui change de groupe se referme donc sans code dédié.
 
 - Une ligne entre dans `held` au départ de son écriture. Elle en sort à sa propre réussite, quand on la referme, ou par une recherche, un tri ou un changement de page. L'écriture d'une autre ligne n'y touche pas : la saisie et les erreurs vivent dans le `useForm` de chaque `ManualRatingForm`, et `held` les garde montées.
+- **Une réussite est un `onSuccess` sans toast d'erreur.** Un refus arrive de deux façons : une erreur de validation par `onError`, ou un refus métier (`DomainException` : « Aucune proposition à confirmer », « Tee absent de la carte SGT », « Parcours SGT absent des candidats », « Parcours déjà sans rating », « Parcours introuvable »). `bootstrap/app.php` rend ce dernier par un flash `toast` de type `error`, sans `errors` : Inertia appelle alors `onFlash`, puis `onSuccess`. Un `onFlash` dont `flash.toast?.type` vaut `error` marque donc l'écriture comme refusée, et l'`onSuccess` qui suit laisse la ligne dans `held`. La marque ne vaut que pour cette visite. `writing` repasse à `null` par `onFinish`, appelé dans tous les cas.
+- La réponse d'un refus relit aussi les parcours. Si le parcours a changé de groupe ailleurs, sa ligne se referme par la règle du groupe : « Parcours déjà sans rating » sur une ligne de « Confirmés » la fait passer dans « À régler », refermée. Après « Parcours introuvable », le parcours n'a plus de round : sa ligne quitte la liste. Si sa rating a changé sans changer de groupe, les champs repartent des valeurs du serveur : c'est la clé actuelle de `ManualRatingForm`, gardée. Le message sous le champ part alors avec la saisie qu'il visait.
 - Toucher une ligne ouverte la retire de `open` et de `held`, sauf si `writing` la désigne : le toucher est alors sans effet, sinon le formulaire se démonterait et le refus se perdrait.
 - Un `onFinish` sans `onSuccess` ni `onError` (réseau coupé, erreur 500) remet `writing` à `null` et laisse la ligne dans `held` : rien n'est enregistré, la saisie reste.
 - Recherche, tri et changement de page remettent `open` à `null` et vident `held`. Ils sont désactivés pendant `writing`.
 
 **Une écriture à la fois.** Les écritures sont des visites Inertia synchrones, et @inertiajs/core 3.9.1 n'en garde qu'une (`maxConcurrent: 1`, `interruptInFlight`) : une seconde interrompt la première, qui ne reçoit que `onFinish`. Tant que `writing` n'est pas `null`, « Enregistrer », « Retirer la rating », « Confirmer », « Retenir », « Choisir » et « Relancer la recherche » sont donc désactivés sur toutes les lignes. Entrée n'envoie rien non plus : un formulaire dont le bouton d'envoi est désactivé ne se soumet pas. Seule la ligne de `writing` montre l'indicateur. La relecture toutes les 2 s est une visite `async` : elle n'interrompt aucune écriture.
 
-Chaque `onStart`, `onSuccess` et `onFinish` de `CourseAction` et de `ManualRatingForm` passe par le contexte de la ligne, qui prévient la page. `useForm` les appelle même si la réponse a démonté la ligne.
+Chaque `onStart`, `onFlash`, `onSuccess` et `onFinish` de `CourseAction` et de `ManualRatingForm` passe par le contexte de la ligne, qui prévient la page. `useForm` les appelle même si la réponse a démonté la ligne.
 
 **Focus.** Après le rendu où une réponse referme sa ligne, ou où une ligne refermée quitte la page affichée, le titre « Parcours » (`tabIndex={-1}`) prend le focus avec `preventScroll` si `document.activeElement` est `body`. Ce seul test couvre l'élément démonté avec la ligne et le bouton touché, que sa désactivation prive du focus. Un champ d'une autre ligne garde le sien, donc le clavier du téléphone.
 
@@ -76,6 +78,7 @@ Une écriture Inertia garde l'état local (`preserveState` vaut `true` hors `GET
 
 Écarté :
 
+- rendre les refus métier en erreurs de validation : ils changeraient de place à l'écran, et le toast sert à toute l'application ;
 - laisser ouvertes toutes les lignes touchées, ce qui recrée la page longue ;
 - empêcher d'ouvrir ou de remplir les autres lignes pendant une écriture : seul l'envoi gêne ;
 - des écritures `async`, qui ne s'interrompent pas : deux réponses arrivées dans le désordre remettraient à l'écran une liste périmée ;
@@ -119,6 +122,7 @@ Le composant passe de `components/strokes/` à `components/`. Le type devient un
 - [Une réponse lente retient l'envoi des autres lignes] → accepté : elles se remplissent en attendant, et aucun refus ne se perd.
 - [29 n'est pas encore fusionnée] → relire `manual-rating-form.tsx` et `course-action.tsx` après sa fusion ; si `FormStatus` ou `press-dim` a changé de nom, corriger ce design avant l'apply.
 - [Le jeu de démonstration n'a que trois parcours, donc aucune pagination] → tests avec 25 parcours fabriqués, et passe navigateur en lecture seule sur la base locale avant `make demo`.
+- [Ni la démonstration ni la base locale n'ont de candidats, de tees lus ou de noms longs à régler, et jsdom ne mesure rien] → une passe à 390 et 320 px avec ces cas ajoutés aux props de la réponse, sans écriture en base. `base.css` pose `overflow-x: clip` : une page cassée ne défile pas de côté, donc la passe mesure les bords des éléments.
 
 ## Migration Plan
 
