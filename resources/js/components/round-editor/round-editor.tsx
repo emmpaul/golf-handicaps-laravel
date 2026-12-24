@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/native-select';
 import { PLAYER_TEXT } from '@/components/player-swatch';
 import { ORB_FOR, PendingOrb } from '@/components/ui/pending';
-import { checkRoundCard, withTotals } from '@/lib/round-checks';
+import { withTotals } from '@/lib/round-checks';
 import type { CellValue, HoleRow, ReadTotals } from '@/lib/round-checks';
 import { cn, NAME_FIELD } from '@/lib/utils';
 import type { RouteDefinition } from '@/wayfinder';
@@ -24,13 +24,12 @@ import { EditorSaveBar } from './editor-save-bar';
 import {
     courseLabel,
     createdPlayer,
-    editorReducer,
+    formReducer,
+    formView,
     MAX_LINES,
-    shownInvalidCells,
-    toRoundCard,
+    openForm,
 } from './form-state';
 import type {
-    EditorAction,
     EditorState,
     KnownCourse,
     PlayerOption,
@@ -119,12 +118,12 @@ const TEXT_MAX_LENGTH = 100;
 
 /**
  * Éditeur de round, partagé par la saisie manuelle et la correction d'un round
- * enregistré (design D9). L'état reste local ; les contrôles de cohérence se
- * recalculent à chaque frappe et le bouton compte les problèmes restants ; le
- * serveur les rejoue. `flagUntouchedEmpty` : round enregistré ou carte lue
- * d'un import, les cases vides sont marquées dès l'ouverture ; saisie
- * manuelle, seulement une fois quittées. `importContext` : écran de
- * correction d'un import.
+ * enregistré (design D9). L'état reste local, dans `form-state` ; les
+ * contrôles de cohérence se recalculent à chaque frappe et le bouton compte les
+ * problèmes restants ; le serveur les rejoue. `flagUntouchedEmpty` : round
+ * enregistré ou carte lue d'un import, les cases vides sont marquées dès
+ * l'ouverture ; saisie manuelle, seulement une fois quittées. `importContext` :
+ * écran de correction d'un import.
  */
 export function RoundEditor({
     initial,
@@ -141,43 +140,23 @@ export function RoundEditor({
     flagUntouchedEmpty?: boolean;
     importContext?: ImportContext;
 }) {
-    const [state, dispatch] = useReducer(editorReducer, initial);
-    const [duplicateOf, setDuplicateOf] = useState<string | null>(null);
+    const [state, dispatch] = useReducer(formReducer, initial, openForm);
+    const { card, duplicateOf } = state;
+    const { roundCard, problems, invalid } = useMemo(
+        () => formView(state, { flagUntouchedEmpty }),
+        [state, flagUntouchedEmpty],
+    );
     const [saving, setSaving] = useState(false);
-    const card = useMemo(() => toRoundCard(state), [state]);
-    const problems = useMemo(() => checkRoundCard(card), [card]);
-    // Cases quittées au moins une fois : une case vide n'est marquée qu'après (saisie manuelle).
-    const [touched, setTouched] = useState<ReadonlySet<string>>(
-        () => new Set(),
-    );
-    const invalid = useMemo(
-        () =>
-            shownInvalidCells(problems, {
-                lines: state.lines,
-                touched,
-                flagUntouchedEmpty,
-            }),
-        [problems, state.lines, touched, flagUntouchedEmpty],
-    );
     // Sauvegarde automatique : correction d'un import seulement.
     const autosave = useCorrectionAutosave(
         importContext?.importId ?? null,
-        state,
+        card,
     );
 
-    function leave(cell: string) {
-        setTouched((current) =>
-            current.has(cell) ? current : new Set(current).add(cell),
-        );
-    }
-
-    function change(next: EditorAction) {
-        dispatch(next);
-        setDuplicateOf(null);
-    }
+    const leave = (cell: string) => dispatch({ type: 'leave', cell });
 
     function setField(field: TextField, value: string) {
-        change({ type: 'field', field, value: value || null });
+        dispatch({ type: 'field', field, value: value || null });
     }
 
     /**
@@ -205,7 +184,7 @@ export function RoundEditor({
                         );
 
                         if (player) {
-                            change({
+                            dispatch({
                                 type: 'associate',
                                 key,
                                 playerId: player.id,
@@ -237,7 +216,10 @@ export function RoundEditor({
             onStart: () => setSaving(true),
             onFlash: (flash) => {
                 if (flash.duplicate) {
-                    setDuplicateOf(flash.duplicate.roundId);
+                    dispatch({
+                        type: 'duplicateFound',
+                        roundId: flash.duplicate.roundId,
+                    });
                 }
             },
             onSuccess: (page) => {
@@ -251,7 +233,7 @@ export function RoundEditor({
                 }
             },
         };
-        const data = { ...card, force };
+        const data = { ...roundCard, force };
 
         if (action.method === 'put') {
             router.put(action, data, options);
@@ -326,7 +308,7 @@ export function RoundEditor({
                                     event.currentTarget.value !== '' &&
                                     course
                                 ) {
-                                    change({ type: 'course', course });
+                                    dispatch({ type: 'course', course });
                                 }
                             }}
                         >
@@ -351,7 +333,7 @@ export function RoundEditor({
                             <Input
                                 {...NAME_FIELD}
                                 id={field}
-                                value={state[field] ?? ''}
+                                value={card[field] ?? ''}
                                 maxLength={TEXT_MAX_LENGTH}
                                 aria-invalid={invalid.has(field) || undefined}
                                 onChange={(event) =>
@@ -366,7 +348,7 @@ export function RoundEditor({
                     <FieldLabel htmlFor="playedOn">Date</FieldLabel>
                     <DateField
                         id="playedOn"
-                        value={state.playedOn}
+                        value={card.playedOn}
                         invalid={invalid.has('playedOn')}
                         onChange={(iso) => setField('playedOn', iso)}
                         onBlur={() => leave('playedOn')}
@@ -374,34 +356,34 @@ export function RoundEditor({
                 </Field>
             </FieldGroup>
             <LinePlayers
-                lines={state.lines}
+                lines={card.lines}
                 players={players}
                 invalid={invalid}
-                canAdd={state.lines.length < MAX_LINES}
+                canAdd={card.lines.length < MAX_LINES}
                 onAssociate={(key, playerId) =>
-                    change({ type: 'associate', key, playerId })
+                    dispatch({ type: 'associate', key, playerId })
                 }
                 onLeave={leave}
                 onCreate={createPlayer}
-                onRemove={(key) => change({ type: 'removeLine', key })}
-                onAdd={() => change({ type: 'addLine' })}
+                onRemove={(key) => dispatch({ type: 'removeLine', key })}
+                onAdd={() => dispatch({ type: 'addLine' })}
             />
             <ScoreGrid
-                rows={gridRows(state, players)}
+                rows={gridRows(card, players)}
                 invalid={invalid}
                 onCell={(row, hole, value: CellValue) =>
-                    change({ type: 'cell', row, hole, value })
+                    dispatch({ type: 'cell', row, hole, value })
                 }
                 onTotal={(row, column, value) =>
-                    change({ type: 'total', row, column, value })
+                    dispatch({ type: 'total', row, column, value })
                 }
                 onLeave={leave}
             />
             <DistancesBlock
-                distances={state.holes.map((hole) => hole.distance)}
+                distances={card.holes.map((hole) => hole.distance)}
                 invalid={invalid}
                 onCell={(row, hole, value) =>
-                    change({ type: 'cell', row, hole, value })
+                    dispatch({ type: 'cell', row, hole, value })
                 }
                 onLeave={leave}
             />
@@ -426,7 +408,9 @@ export function RoundEditor({
                             </Button>
                             <Button
                                 variant="outline"
-                                onClick={() => setDuplicateOf(null)}
+                                onClick={() =>
+                                    dispatch({ type: 'duplicateDismissed' })
+                                }
                             >
                                 Annuler
                             </Button>
