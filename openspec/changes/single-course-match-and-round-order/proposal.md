@@ -12,7 +12,7 @@ Les changements dont celui-ci dépend sont terminés : `players-and-rounds`, `ha
 
 - Un module du domaine détient la comparaison de deux parcours, y compris la jointure d'un round vers sa rating. Un autre détient l'ordre des rounds, dans les deux sens. Chaque lecture et chaque écriture qui portait une copie les emploie.
 - Page Partie virtuelle : le parcours de l'adresse est reconnu par la même règle que la liste des parcours connus.
-- Les cas de test « autre casse » et « même jour » se concentrent sur ces deux modules. Chaque lecture garde un cas qui prouve qu'elle les emploie.
+- Les cas de test « autre casse » et « même jour » se concentrent sur ces deux modules. Chaque lecture garde un cas qui prouve qu'elle les emploie ; deux jeux de test s'ajoutent là où ce cas manquait (D6).
 - Cinq tests partent, et un sixième est remplacé, comme l'issue le demande. Le design (D6) les nomme, avec ce qui les couvre.
 - Un test d'architecture refuse une nouvelle copie de l'une ou l'autre règle.
 

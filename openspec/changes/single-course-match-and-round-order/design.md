@@ -110,11 +110,18 @@ Un test de `tests/Arch/ArchitectureTest.php` lit les fichiers PHP d'`app/` :
 
 | Test qui part                                                                                      | Ce qui le couvre                                                                                                   |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `PlayerIndexComputationTest`, « the rating and slope returned recompute the differential… »         | plus de copie à surveiller ; la rating relancée passe dans `CourseMatchTest` ; câblage : « the rating and slope are those of the confirmed rating… » |
-| `VirtualMatchTest`, « the course and tees are matched without case… »                               | « a pick of a deleted round, of other tees… » et « Manu has the same playing handicap and net… »                     |
+| `PlayerIndexComputationTest`, « the rating and slope returned recompute the differential… »         | plus de copie à surveiller ; la rating relancée passe dans `CourseMatchTest` ; câblage : « the rating and slope are those of the confirmed rating… », avec un jeu de plus |
+| `VirtualMatchTest`, « the course and tees are matched without case… »                               | câblage de `playerRounds()` : « a pick of a deleted round, of other tees… » ; câblage de `rating()` : « Manu has the same playing handicap and net… », avec un jeu de plus |
 | `VirtualMatchTest`, « two rounds of the same day are listed by date of saving… »                    | « the add list holds every player round of the course, the latest round first… »                                    |
 | `VirtualMatchSuggestionTest`, « course and tees are compared without case… »                       | « a round on other tees or another course is not suggested »                                                       |
 | `VirtualMatchSuggestionTest`, « at an equal gap and on the same date the round saved last is kept » | « at an equal gap the latest round is kept »                                                                        |
+
+Les deux jeux de plus viennent du même manque : dans ces deux fichiers, une fois les tests partis, aucun cas n'aurait en base la seule rating d'autres tees, et une lecture qui prend n'importe quelle rating passerait au vert. Chaque jeu n'a donc qu'une rating, BETHPAGE BLACK / Blue à 775 / 155, pour des rounds sur BETHPAGE BLACK / Red :
+
+- `VirtualMatchTest` : sur le par 72, Manu garde 17 et 71 net, comme sans rating. Sans le filtre de `VirtualMatch::rating()`, il lirait 29 et 59 ;
+- `PlayerIndexComputationTest` : la rating et le slope rendus restent nuls. Avec une jointure qui prend toute rating, ils seraient 775 et 155.
+
+`VirtualMatch` appelle `CourseMatch` deux fois, et aucun des deux tests ne couvre l'autre appel : chacun se prouve séparément.
 
 `FindDuplicateRoundTest`, « course and tees are compared without case… », est remplacé : aucun test de ce fichier ne rougit aujourd'hui si le filtre du parcours disparaît. Le nouveau cas attend qu'un autre parcours ou d'autres tees ne donnent aucun doublon.
 
