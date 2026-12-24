@@ -30,7 +30,9 @@ import { resetIndexedDb } from '@/tests/indexeddb';
 // - refusals not kept → the 422 test goes red;
 // - the prefetched pages forgotten on /import only → the « sent from the home
 //   page » test goes red (spec app-shell « Photo gardée partie depuis
-//   l'accueil »).
+//   l'accueil »);
+// - the prefetched pages forgotten before the status is read → the « server
+//   fails to take the photo » test goes red.
 
 const inertia = vi.hoisted(() => ({
     visit: vi.fn(),
