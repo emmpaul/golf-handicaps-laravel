@@ -50,15 +50,15 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Vérification
 
-- [ ] 3.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, à 390 px, sur le jeu de démonstration. `drive` ne sait ni répondre à la place du serveur ni enchaîner deux gestes en moins d'une seconde : écrire un script `playwright-core` jetable sous `reports/`, branché sur le Chrome de `make browser`, service worker contourné comme le dit `features/access.md`. Chrome envoie `Sec-Fetch-Site`, donc le serveur ne rend jamais de 419 ici (design, Context) : `page.route` le rend à sa place. À voir :
+- [x] 3.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, à 390 px, sur le jeu de démonstration. `drive` ne sait ni répondre à la place du serveur ni enchaîner deux gestes en moins d'une seconde : écrire un script `playwright-core` jetable sous `reports/`, branché sur le Chrome de `make browser`, service worker contourné comme le dit `features/access.md`. Chrome envoie `Sec-Fetch-Site`, donc le serveur ne rend jamais de 419 ici (design, Context) : `page.route` le rend à sa place. À voir :
     - correction en quittant : ouvrir l'import « À VÉRIFIER » par « Vérifier », corriger une case, revenir par « Importer » en moins d'une seconde, attendre la réponse 204, rouvrir dans les 30 s : la case garde la correction ; en corriger une autre, attendre « Enregistré », recharger : les deux y sont ;
     - jeton périmé : témoin `XSRF-TOKEN` remplacé par `perime`, premier `PUT` répondu 419. Le script relève `PUT`, `GET`, `PUT`, le second avec un témoin neuf, et l'indicateur finit sur « Enregistré » sans montrer d'échec ;
     - deux 419 de suite : « Modifications non enregistrées », puis un nouvel essai environ 5 s plus tard et « Enregistré » ;
     - photo gardée : à l'accueil, une photo ajoutée par le script au magasin `photos` de la base `golf-offline`, `POST /imports` répondu 201 par `page.route`, puis l'événement `online`. « 1 photo envoyée. » s'affiche, et toucher « Importer » dans les 30 s envoie un nouveau `GET /import`.
 
   Ne pas envoyer de vraie photo : avec une clé d'API, sa lecture est facturée. Le nouvel import n'apparaît donc pas dans la liste, et le compte rendu le dit. Preuves : captures dans `reports/captures/single-fetch-write/`, relues, la liste des requêtes et la console de chaque étape. L'erreur de console de chaque 419 est attendue.
-- [ ] 3.2 Carte du skill, `.ai/skills/verify-golf-handicaps/features/scorecard-import.md`, « Gotchas » : une correction faite juste avant de quitter l'écran est envoyée quand même, et un 419 se simule par `page.route`, tel que vu en 3.1. Preuve : chaque ligne décrit un état capturé en 3.1.
-- [ ] 3.3 Relire chaque scénario des deux deltas et nommer, dans le compte rendu, le test ou la capture qui le prouve. `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: add the renewed correction to the verification map`. Preuve : `git status` est vide.
+- [x] 3.2 Carte du skill, `.ai/skills/verify-golf-handicaps/features/scorecard-import.md`, « Gotchas » : une correction faite juste avant de quitter l'écran est envoyée quand même, et un 419 se simule par `page.route`, tel que vu en 3.1. Preuve : chaque ligne décrit un état capturé en 3.1.
+- [x] 3.3 Relire chaque scénario des deux deltas et nommer, dans le compte rendu, le test ou la capture qui le prouve. `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: add the renewed correction to the verification map`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 
