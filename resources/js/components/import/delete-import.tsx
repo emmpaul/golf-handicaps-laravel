@@ -15,35 +15,46 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import type { ImportWrites } from './import-list';
 
 /**
  * Suppression d'un import pas encore enregistré en round, après confirmation
  * (spec « Suppression d'un import »). Le serveur revient sur la liste, sans
- * l'import, ou avec le refus (« Lecture en cours ») en message.
+ * l'import, ou avec le refus (« Lecture en cours ») en message : la feuille se
+ * ferme dans les deux cas, et ne reste ouverte que sans réponse. L'attente est
+ * tenue par la liste : elle continue si la feuille est refermée avant.
  */
 export function DeleteImport({
     importId,
-    disabled = false,
+    writes: { writing, track },
 }: {
     importId: string;
-    disabled?: boolean;
+    writes: ImportWrites;
 }) {
     const [open, setOpen] = useState(false);
-    const [deleting, setDeleting] = useState(false);
+    const deleting =
+        writing?.importId === importId && writing.kind === 'delete';
 
     function remove() {
         router.delete(destroy.url(importId), {
             preserveScroll: true,
-            onStart: () => setDeleting(true),
-            onSuccess: () => setOpen(false),
-            onFinish: () => setDeleting(false),
+            ...track(
+                { importId, kind: 'delete' },
+                {
+                    onSettled: ({ kind }) => {
+                        if (kind !== 'unanswered') {
+                            setOpen(false);
+                        }
+                    },
+                },
+            ),
         });
     }
 
     return (
         <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogTrigger
-                disabled={disabled}
+                disabled={writing !== null}
                 aria-label="Supprimer"
                 render={<Button variant="outline" size="icon" />}
             >
