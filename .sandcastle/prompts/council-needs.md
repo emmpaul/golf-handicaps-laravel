@@ -2,7 +2,7 @@
 
 Le changement est dans `{{PLAN}}/`. Tu en juges un seul aspect, le besoin et les specs, avant que le code soit écrit. Relecture seulement : le dépôt reste tel quel.
 
-1. Lire `proposal.md`, chaque delta de `specs/`, la spec principale que chacun modifie et l'entrée de `ROADMAP.md`. Puis lire le code qui porte aujourd'hui ce comportement.
+1. Lire `proposal.md`, chaque delta de `specs/` et la spec principale que chacun modifie. Puis lire le code qui porte aujourd'hui ce comportement.
 2. Pour chaque exigence, chercher le cas que ses scénarios laissent ouvert : aucune donnée, une seule, un ex æquo, une suppression, un échec, une date à la limite du fuseau. Terminé quand chaque exigence a été passée.
 3. Confronter les deltas entre eux, puis aux specs principales : deux scénarios qui se contredisent, un texte d'exigence modifiée qui perd un scénario existant, une règle du `PRD.md` enfreinte.
 4. Vérifier que les scénarios couvrent tout ce que `proposal.md` promet, et rien de plus.

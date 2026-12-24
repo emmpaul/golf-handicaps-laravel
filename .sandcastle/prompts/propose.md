@@ -14,9 +14,8 @@ Ses réponses, qui tranchent :
 2. Créer le changement avec `make openspec ARGS="new change {{CHANGE}}"`, s'il n'existe pas.
 3. Écrire chaque artefact dans l'ordre que donne `make openspec ARGS="status --change {{CHANGE}} --json"`, en suivant les règles et le gabarit de `make openspec ARGS="instructions <artefact> --change {{CHANGE}} --json"`. Terminé quand chaque réponse du mainteneur se retrouve dans un scénario.
 4. Découper `tasks.md` en sections numérotées `## N. Titre`. Chaque section tient dans une session neuve qui ne lit que le changement et le dépôt, laisse `make check` au vert et finit par un commit. Chaque tâche nomme sa preuve.
-5. Ajouter l'entrée du changement dans `ROADMAP.md`.
-6. Lancer `make openspec ARGS="validate --all --strict"` et corriger jusqu'au vert.
-7. Commiter sous `docs(openspec): propose {{CHANGE}}`. Terminé quand `git status` est vide.
+5. Lancer `make openspec ARGS="validate --all --strict"` et corriger jusqu'au vert.
+6. Commiter sous `docs(openspec): propose {{CHANGE}}`. Terminé quand `git status` est vide.
 
 Une règle métier que ni l'idée, ni les réponses, ni le dépôt ne tranchent appartient au mainteneur : rendre `blocked` avec la question.
 

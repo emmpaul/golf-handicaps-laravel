@@ -4,7 +4,7 @@ context: |
   Project: Golf Handicaps, une application auto-hébergée qui lit les photos de cartes de score
   GSPro, garde l'historique des rounds d'un groupe d'amis et calcule l'index de handicap de chacun
   et les coups rendus avant un match. C'est le port Laravel de l'application Next.js golf-handicaps.
-  Read PRD.md, ARCHITECTURE.md, DESIGN.md, ROADMAP.md and docs/PORT_TO_LARAVEL.md before planning
+  Read PRD.md, ARCHITECTURE.md, DESIGN.md and docs/PORT_TO_LARAVEL.md before planning
   changes. The OpenSpec specs of the Next.js repository are the functional reference; each change
   ports their requirements as deltas, except what docs/PORT_TO_LARAVEL.md removes.
 
@@ -35,7 +35,7 @@ context: |
 
 rules:
   proposal:
-    - Identify the matching ROADMAP.md entry and confirm its dependencies are complete.
+    - Identify the changes this one depends on and confirm they are complete.
     - Describe the user problem, intended outcome, in-scope work, and explicit non-goals.
     - State dependencies, affected domains, privacy implications, and rollback.
     - Keep the change small enough to implement and review independently.
@@ -61,7 +61,7 @@ rules:
 operations:
   apply:
     guidance:
-      - Verify ROADMAP.md prerequisites and review the current OpenSpec artifacts before coding.
+      - Verify the dependencies named in the proposal and review the current OpenSpec artifacts before coding.
       - Implement in RED-GREEN-REFACTOR order; test meaningful behavior.
       - Run make check at the end; address failures instead of suppressing rules.
       - Update ADRs and documentation when an architectural decision changes.
@@ -71,4 +71,3 @@ operations:
     guidance:
       - Archive only after acceptance criteria and quality checks pass or are documented as exceptions.
       - Summarize delivered behavior, tests, ADRs, and deferred work.
-      - Keep ROADMAP.md progress and dependencies accurate.

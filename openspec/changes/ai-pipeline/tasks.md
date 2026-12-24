@@ -67,4 +67,4 @@
 ## Workflow follow-up
 
 - Après la fusion, premier essai réel depuis `main` : `make pipeline CHANGE=revealed-content-and-press-feedback`. Vérifier une session par section, les données locales revenues, une seule pull request et le changement archivé dedans. Corriger dans un nouveau changement ce qui échoue.
-- Archiver `ai-pipeline` après cet essai, dans une pull request séparée, et mettre à jour l'entrée 27 de `ROADMAP.md`.
+- Archiver `ai-pipeline` après cet essai, dans une pull request séparée.

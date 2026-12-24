@@ -7,7 +7,7 @@ Ces règles priment sur les consignes génériques de Boost.
 
 ## Sources de vérité
 
-- Lire `PRD.md`, `ARCHITECTURE.md`, `DESIGN.md`, `ROADMAP.md` et `docs/PORT_TO_LARAVEL.md` avant de planifier un changement.
+- Lire `PRD.md`, `ARCHITECTURE.md`, `DESIGN.md` et `docs/PORT_TO_LARAVEL.md` avant de planifier un changement.
 - L'application est le port de l'application Next.js `golf-handicaps`. Ses specs OpenSpec sont la référence de comportement, sauf ce que `docs/PORT_TO_LARAVEL.md` retire.
 
 ## OpenSpec

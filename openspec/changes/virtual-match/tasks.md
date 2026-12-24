@@ -2,7 +2,7 @@
 
 ## 1. Préalables
 
-- [ ] 1.1 Relire proposal, design et les trois deltas. Dans `ROADMAP.md`, ajouter sous « Usage quotidien » l'entrée 25 `virtual-match` (dépend du classement net d'un round et des ratings, archivés ; statut « en cours » ; une phrase de résumé), et sous l'entrée 21 la ligne « Un tournoi pourrait accepter des rounds de jours différents, en partant de la partie virtuelle (25). ». Vérifier que l'entrée 25 s'affiche après la 24.
+- [ ] 1.1 Relire proposal, design et les trois deltas.
 
 ## 2. Rang de compétition (`NetRanking`, design D2)
 
@@ -105,7 +105,7 @@
     - aucun défilement horizontal de la page.
 
   Lire la console, ranger les captures dans `reports/captures/virtual-match/` et finir par `make dev-stop`.
-- [ ] 10.3 Relire chaque scénario des trois deltas et noter, dans le compte rendu, le test ou la capture qui le prouve. Mettre à jour le statut de l'entrée 25 de `ROADMAP.md`.
+- [ ] 10.3 Relire chaque scénario des trois deltas et noter, dans le compte rendu, le test ou la capture qui le prouve.
 
 ## Workflow follow-up
 

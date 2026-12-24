@@ -224,7 +224,7 @@ La liste des fichiers à relire et les règles de chacun SHALL venir d'un outil 
 - **THEN** le pipeline s'arrête avec son message, sans tenir la revue pour faite
 
 ### Requirement: Archivage dans la même branche
-Quand toutes les tâches sont cochées, le pipeline SHALL archiver le changement, mettre à jour les specs principales et `ROADMAP.md` dans un commit de la même branche, avant la pull request. Sinon, le changement MUST rester actif.
+Quand toutes les tâches sont cochées, le pipeline SHALL archiver le changement et mettre à jour les specs principales dans un commit de la même branche, avant la pull request. Sinon, le changement MUST rester actif.
 
 #### Scenario: Toutes les tâches cochées
 - **WHEN** la revue est finie et que toutes les tâches sont cochées
