@@ -6,7 +6,8 @@ import type { TotalColumn } from './form-state';
 
 /**
  * Une ligne de la carte dans la grille ; `key` est le préfixe des clés de case
- * des contrôles (`par`, `strokeIndex`, `player<n>`). `cellLabel` préfixe le
+ * à l'écran (`par`, `strokeIndex` ou la `key` stable de la ligne de joueur, là
+ * où les contrôles écrivent `player<n>`). `cellLabel` préfixe le
  * nom accessible des cases (`label` par défaut) : il reste stable quand le nom
  * affiché change, par exemple « Ligne 1 » pour la ligne de Gab. `headClass` :
  * la couleur du nom en tête de colonne. `totals` : OUT, IN et TOT calculés, en

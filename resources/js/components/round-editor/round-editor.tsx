@@ -96,7 +96,7 @@ function gridRows(
             const player = players.find(({ id }) => id === line.playerId);
 
             return {
-                key: `player${i}`,
+                key: line.key,
                 label: player?.name ?? line.readName ?? `L${i + 1}`,
                 headClass: player
                     ? PLAYER_TEXT[player.colorSlot]
@@ -151,8 +151,13 @@ export function RoundEditor({
         () => new Set(),
     );
     const invalid = useMemo(
-        () => shownInvalidCells(problems, { touched, flagUntouchedEmpty }),
-        [problems, touched, flagUntouchedEmpty],
+        () =>
+            shownInvalidCells(problems, {
+                lines: state.lines,
+                touched,
+                flagUntouchedEmpty,
+            }),
+        [problems, state.lines, touched, flagUntouchedEmpty],
     );
     // Sauvegarde automatique : correction d'un import seulement.
     const autosave = useCorrectionAutosave(

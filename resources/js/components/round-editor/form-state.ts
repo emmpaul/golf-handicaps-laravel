@@ -37,7 +37,7 @@ export type TextField = 'courseName' | 'tees' | 'playedOn';
 /** Total imprimé sur la carte : OUT, IN ou TOT. */
 export type TotalColumn = keyof ReadTotals;
 
-/** Ligne de la grille : `par`, `strokeIndex`, `distance` ou `player<n>`. */
+/** `row`, ligne de la grille : `par`, `strokeIndex`, `distance` ou la `key` d'une ligne de joueur. */
 export type EditorAction =
     | { type: 'field'; field: TextField; value: string | null }
     | { type: 'cell'; row: string; hole: number; value: CellValue }
@@ -46,6 +46,9 @@ export type EditorAction =
     | { type: 'addLine' }
     | { type: 'removeLine'; key: string }
     | { type: 'course'; course: KnownCourse };
+
+/** Case du joueur d'une ligne, nommée par la `key` de la ligne. */
+export const playerCell = (key: string) => `${key}:player`;
 
 const emptyValues = (): CellValue[] => Array<CellValue>(HOLES).fill(null);
 
@@ -141,12 +144,10 @@ function setCell(
         };
     }
 
-    const position = Number(row.replace('player', ''));
-
     return {
         ...state,
-        lines: state.lines.map((line, i) =>
-            i === position
+        lines: state.lines.map((line) =>
+            line.key === row
                 ? {
                       ...line,
                       strokes: line.strokes.map((strokes, h) =>
@@ -159,9 +160,9 @@ function setCell(
 }
 
 /**
- * Total lu `column` de la ligne `row` (`par` ou `player<n>`) remplacé par
- * `value` ; sans effet sur une ligne sans totaux lus, dont les totaux sont
- * calculés.
+ * Total lu `column` de la ligne `row` (`par` ou la `key` d'une ligne de joueur)
+ * remplacé par `value` ; sans effet sur une ligne sans totaux lus, dont les
+ * totaux sont calculés.
  */
 function setTotal(
     state: EditorState,
@@ -176,12 +177,10 @@ function setTotal(
         return { ...state, parTotals: replace(state.parTotals) };
     }
 
-    const position = Number(row.replace('player', ''));
-
     return {
         ...state,
-        lines: state.lines.map((line, i) =>
-            i === position ? { ...line, totals: replace(line.totals) } : line,
+        lines: state.lines.map((line) =>
+            line.key === row ? { ...line, totals: replace(line.totals) } : line,
         ),
     };
 }
@@ -270,25 +269,44 @@ export function createdPlayer(
 }
 
 /**
+ * Case d'un problème, `player<n>:…` par position (`checkRoundCard`), vers la
+ * case à l'écran, `<key>:…` ; les autres cases gardent leur nom.
+ */
+const shownCell = (cell: string, lines: readonly EditorLine[]) =>
+    cell.replace(
+        /^player(\d+):/,
+        (_, position: string) => `${lines[Number(position)].key}:`,
+    );
+
+/**
  * Cases à marquer en erreur (spec « Saisie manuelle neuve sans alerte »). Un
  * contrôle en défaut marque toujours ses cases. Une case obligatoire vide (ou
  * une ligne sans joueur) ne l'est qu'une fois quittée (`touched`), sauf si
  * `flagUntouchedEmpty` (round enregistré) : elle l'est alors dès l'ouverture.
- * Le compte des problèmes, lui, ne change pas.
+ * Le compte des problèmes, lui, ne change pas. Une case de joueur est nommée
+ * par la `key` de sa ligne, dans `touched` comme dans le résultat : retirer une
+ * ligne ne déplace aucune marque.
  */
 export function shownInvalidCells(
     problems: readonly Problem[],
     {
+        lines,
         touched,
         flagUntouchedEmpty,
-    }: { touched: ReadonlySet<string>; flagUntouchedEmpty: boolean },
+    }: {
+        lines: readonly EditorLine[];
+        touched: ReadonlySet<string>;
+        flagUntouchedEmpty: boolean;
+    },
 ): Set<string> {
     const shown = new Set<string>();
 
     for (const { message, cells } of problems) {
         const toFill = message === EMPTY || message === UNASSIGNED;
 
-        for (const cell of cells) {
+        for (const problemCell of cells) {
+            const cell = shownCell(problemCell, lines);
+
             if (!toFill || flagUntouchedEmpty || touched.has(cell)) {
                 shown.add(cell);
             }

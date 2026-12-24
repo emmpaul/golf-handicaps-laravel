@@ -39,7 +39,8 @@ import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 
 // Spec rounds « Saisie manuelle neuve sans alerte », « Contrôles de
 // cohérence », « Totaux calculés », « Pré-remplissage depuis un parcours
-// connu », « Lignes de joueur », « Lignes de joueur groupées sur téléphone »,
+// connu », « Lignes de joueur », « Cases quittées au retrait d'une ligne »,
+// « Lignes de joueur groupées sur téléphone »,
 // « Grille de saisie sur téléphone », « Mise en page de l'éditeur »,
 // « Détection de doublon », « Marques sur le champ de date » and
 // loading-feedback « Attentes de l'éditeur de round ». The router's verbs are
@@ -76,7 +77,9 @@ import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 // - « Création du joueur » without « … » → the pending creation test goes red;
 // - the known course resetting the lines → the course test loses the « 5 »;
 // - the added line put first (`[newLine(), ...state.lines]`) → line 3 is
-//   Manu's, the forgotten line test reads 3 lines in another order and goes red.
+//   Manu's, the forgotten line test reads 3 lines in another order and goes red;
+// - the cells left kept by the position of their line (`player<n>:3`) instead
+//   of its key → the four tests of the lines removed go red.
 
 vi.mock('thinking-orbs', () => ({
     ThinkingOrb: () => <canvas data-testid="orb" />,
@@ -571,6 +574,62 @@ describe('RoundEditor, lines of players', () => {
                 }) as HTMLSelectElement
             ).value,
         ).toBe('new');
+    });
+});
+
+describe('RoundEditor, cells left and lines removed', () => {
+    const click = (name: string) =>
+        userEvent.click(screen.getByRole('button', { name }));
+
+    /** The names of every cell and list announced in error, in page order. */
+    const namesInError = () =>
+        [...document.querySelectorAll('[aria-invalid="true"]')].map((element) =>
+            element.getAttribute('aria-label'),
+        );
+
+    // The remove button is clicked straight from the cell: a tab would enter
+    // the next cell, which would then be left in its turn.
+    it('marks nothing on the line that stays when the line left empty is removed', async () => {
+        render(editor());
+        await click('Ajouter une ligne');
+
+        await userEvent.click(cell('Ligne 1 trou 3'));
+        await click('Retirer la ligne 1');
+
+        expect(namesInError()).toEqual([]);
+    });
+
+    it('keeps the error of the line that stays when the line above is removed', async () => {
+        render(editor());
+        await click('Ajouter une ligne');
+
+        await userEvent.click(cell('Ligne 2 trou 3'));
+        await click('Retirer la ligne 1');
+
+        expect(namesInError()).toEqual(['Ligne 1 trou 3']);
+    });
+
+    it('marks nothing on a line added after the line left empty is removed', async () => {
+        render(editor());
+        await click('Ajouter une ligne');
+
+        await userEvent.click(cell('Ligne 2 trou 3'));
+        await click('Retirer la ligne 2');
+        await click('Ajouter une ligne');
+
+        expect(namesInError()).toEqual([]);
+    });
+
+    it('marks no player list on the line that stays when the line whose list was left is removed', async () => {
+        render(editor());
+        await click('Ajouter une ligne');
+
+        await userEvent.click(
+            screen.getByRole('combobox', { name: 'Joueur de la ligne 1' }),
+        );
+        await click('Retirer la ligne 1');
+
+        expect(namesInError()).toEqual([]);
     });
 });
 
