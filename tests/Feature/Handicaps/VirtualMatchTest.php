@@ -169,7 +169,7 @@ test('three players of two days are ranked on the index just before their own ro
 
     expect($match['courseName'])->toBe('BETHPAGE BLACK')
         ->and($match['tees'])->toBe('Red')
-        ->and($match['rating'])->toBe(['rated' => true, 'ratingT' => 714, 'slope' => 144])
+        ->and($match['rating'])->toBe(['ratingT' => 714, 'slope' => 144])
         ->and($match['leaderboard'])->toBe([
             ['roundId' => $manuRound->id, 'playerId' => $this->manu->id, 'name' => 'Manu', 'colorSlot' => 1, 'playedOn' => '2026-11-19', 'gross' => 88, 'indexBeforeT' => 174, 'playingHandicap' => 23, 'net' => 65, 'rank' => 1],
             ['roundId' => $manuRound->id, 'playerId' => $this->sean->id, 'name' => 'Sean', 'colorSlot' => 2, 'playedOn' => '2026-11-19', 'gross' => 84, 'indexBeforeT' => 125, 'playingHandicap' => 16, 'net' => 68, 'rank' => 2],
@@ -213,7 +213,7 @@ test('Manu has the same playing handicap and net as on the page of his round', f
         [$gabRound, $this->gab],
         [$manuRound, $this->manu],
     ])['leaderboard'], fn (array $line): bool => $line['name'] === 'Manu');
-    $roundPage = array_find(app(RoundLeaderboard::class)->for($manuRound), fn (array $line): bool => $line['name'] === 'Manu');
+    $roundPage = array_find(app(RoundLeaderboard::class)->for($manuRound)['lines'], fn (array $line): bool => $line['name'] === 'Manu');
 
     expect([$virtual['playingHandicap'], $virtual['net']])->toBe($expected)
         ->and([$roundPage['playingHandicap'], $roundPage['net']])->toBe($expected);

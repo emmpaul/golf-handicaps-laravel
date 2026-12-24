@@ -3,12 +3,12 @@
 namespace App\Domain\Handicaps\Queries;
 
 use App\Domain\CourseMatch;
+use App\Domain\Handicaps\CourseRating;
 use App\Domain\Handicaps\NetRanking;
 use App\Domain\Handicaps\Pick;
 use App\Domain\Handicaps\RatedCourse;
 use App\Domain\Handicaps\Whs;
 use App\Domain\RoundOrder;
-use App\Models\CourseRating;
 use App\Models\RoundHole;
 use App\Models\RoundPlayer;
 use Illuminate\Database\Query\Builder;
@@ -26,12 +26,14 @@ use stdClass;
  */
 final class VirtualMatch
 {
+    public function __construct(private readonly ConfirmedRating $confirmedRating) {}
+
     /**
      * @param  list<Pick>  $picks  in the order of the choice
      * @return array{
      *     courseName: string,
      *     tees: string,
-     *     rating: array{rated: bool, ratingT: int|null, slope: int},
+     *     rating: array{ratingT: int, slope: int}|null,
      *     candidates: list<array{roundId: string, playerId: string, name: string, colorSlot: int, playedOn: string, partners: list<string>, gross: int}>,
      *     picks: list<array{roundId: string, playerId: string, name: string, colorSlot: int, playedOn: string, strokes: list<int>}>,
      *     leaderboard: list<array{roundId: string, playerId: string, name: string, colorSlot: int, playedOn: string, gross: int, indexBeforeT: int|null, playingHandicap: int|null, net: int|null, rank: int|null}>,
@@ -44,7 +46,7 @@ final class VirtualMatch
         $playerRounds = $this->playerRounds($courseName, $tees);
         $chosen = $this->chosen($playerRounds, $picks);
         [$holes, $strokes] = $this->holesAndStrokes($chosen);
-        $rating = $this->rating($courseName, $tees);
+        $rating = $this->confirmedRating->for($courseName, $tees);
 
         // The latest round picked by date of play then of saving: the first in the order of
         // the player rounds.
@@ -55,7 +57,7 @@ final class VirtualMatch
         return [
             'courseName' => $courseName,
             'tees' => $tees,
-            'rating' => $rating,
+            'rating' => $rating?->toArray(),
             'candidates' => array_map(fn (array $line): array => [
                 'roundId' => $line['roundId'],
                 'playerId' => $line['playerId'],
@@ -173,42 +175,21 @@ final class VirtualMatch
     }
 
     /**
-     * The confirmed rating of the course and tees; without it, each round is rated on its own par
-     * total and 113.
-     *
-     * @return array{rated: bool, ratingT: int|null, slope: int}
-     */
-    private function rating(string $courseName, string $tees): array
-    {
-        $confirmed = CourseRating::query()
-            ->tap(CourseMatch::on('course_ratings', $courseName, $tees))
-            ->first(['rating_t', 'slope']);
-
-        // The CHECKs of course_ratings set rating_t and slope together.
-        return $confirmed?->rating_t === null || $confirmed->slope === null
-            ? ['rated' => false, 'ratingT' => null, 'slope' => 113]
-            : ['rated' => true, 'ratingT' => $confirmed->rating_t, 'slope' => $confirmed->slope];
-    }
-
-    /**
      * The picks ranked by net, ties and lines without index in the order of the picks.
      *
      * @param  list<PlayerRound>  $chosen
      * @param  array<string, list<array{par: int, strokeIndex: int}>>  $holes
-     * @param  array{rated: bool, ratingT: int|null, slope: int}  $rating
      * @return list<array{roundId: string, playerId: string, name: string, colorSlot: int, playedOn: string, gross: int, indexBeforeT: int|null, playingHandicap: int|null, net: int|null, rank: int|null}>
      */
-    private function leaderboard(array $chosen, array $holes, array $rating): array
+    private function leaderboard(array $chosen, array $holes, ?CourseRating $rating): array
     {
         $lines = array_map(function (array $line) use ($holes, $rating): array {
             $par = array_sum(array_column($holes[$line['roundId']], 'par'));
             $indexBeforeT = $line['indexBeforeT'];
-            // Without a confirmed rating, par × 10 and 113 as on the page of the round.
-            $handicap = $indexBeforeT === null ? null : Whs::courseHandicap($indexBeforeT, new RatedCourse(
-                $rating['ratingT'] ?? $par * 10,
-                $rating['slope'],
-                $par,
-            ));
+            $applied = $rating ?? CourseRating::fallback($par);
+            $handicap = $indexBeforeT === null
+                ? null
+                : Whs::courseHandicap($indexBeforeT, new RatedCourse($applied->ratingT, $applied->slope, $par));
 
             return [
                 'roundId' => $line['roundId'],

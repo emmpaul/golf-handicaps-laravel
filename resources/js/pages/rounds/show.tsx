@@ -24,8 +24,8 @@ export type RoundDetail = {
     par: number;
     hasPhoto: boolean;
     leaderboard: LeaderboardEntry[];
-    /** Rating des différentiels ; sans rating, le par total × 10 et 113 (design D5). */
-    rating: { rated: boolean; ratingT: number; slope: number };
+    /** Rating confirmée du parcours et des tees, `null` sans elle. */
+    rating: { ratingT: number; slope: number } | null;
     card: SavedCard;
 };
 
@@ -89,9 +89,9 @@ export default function RoundsShow({
                     href={coursesIndex()}
                     className="touch-target inline-block underline press-dim"
                 >
-                    {round.rating.rated
-                        ? `${formatTenths(round.rating.ratingT)} / ${round.rating.slope}`
-                        : 'SANS RATING'}
+                    {round.rating === null
+                        ? 'SANS RATING'
+                        : `${formatTenths(round.rating.ratingT)} / ${round.rating.slope}`}
                 </Link>
             </p>
             <div className="mt-[30px]">

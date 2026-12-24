@@ -94,7 +94,7 @@ describe('with a session', function () {
                 ])
                 ->where('match.courseName', 'BETHPAGE BLACK')
                 ->where('match.tees', 'Red')
-                ->where('match.rating', ['rated' => false, 'ratingT' => null, 'slope' => 113])
+                ->where('match.rating', null)
                 ->where('match.picks', [])
                 ->where('match.leaderboard', [])
                 ->where('match.candidates.0.name', 'Gab'));

@@ -33,7 +33,7 @@ final class LatestRound
             'playedOn' => $round->played_on->toDateString(),
             'courseName' => $round->course_name,
             'tees' => $round->tees,
-            'leaderboard' => $this->leaderboard->for($round),
+            'leaderboard' => $this->leaderboard->for($round)['lines'],
         ];
     }
 }
