@@ -106,9 +106,11 @@ Reste au mainteneur, sur un vrai iPhone, ce que Chrome ne reproduit pas :
 
 ### 30. `redesign-courses-page`
 
-**Statut** : en cours. **Dépend de** : 29 (archivée).
+**Statut** : codée, vérifiée dans Chrome à 390 et 320 px ; à archiver. **Dépend de** : 29 (archivée).
 
 La page Parcours devient une échelle de difficulté : slope moyen du groupe, parcours à régler en tête, une ligne par parcours qui s'ouvre sur place, recherche, tri et pagination.
+
+Reste au mainteneur, sur un vrai iPhone : le clavier sur les champs d'une ligne ouverte en bas d'écran. Le champ touché et « Enregistrer » doivent rester visibles.
 
 ## Outillage
 
