@@ -66,6 +66,7 @@ All notable changes to this application, version by version. The format follows 
 
 ### Removed
 
+- `ROADMAP.md`: the agent guidelines, the OpenSpec configuration and the prompts of `make pipeline` no longer read nor update it; its last version stays in the git history.
 - `tw-animate-css` dependency, which only the calendar used, and the `data-open` and `data-closed` variants of `app.css`.
 
 ## [0.4.0] - 2026-10-31

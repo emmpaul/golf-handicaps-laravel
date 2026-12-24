@@ -1,6 +1,6 @@
 # Feuille de route
 
-Archivée le 2026-11-03 : feuille de route du port depuis Next. Les entrées 14, 15 et 16 sont closes le même jour sur la parole du mainteneur. La suite, dont les vérifications encore ouvertes des autres entrées, est dans `ROADMAP.md`.
+Archivée le 2026-11-03 : feuille de route du port depuis Next. Les entrées 14, 15 et 16 sont closes le même jour sur la parole du mainteneur. La suite, dont les vérifications encore ouvertes des autres entrées, était dans `ROADMAP.md`, retiré le 2026-12-24 et gardé dans l'historique git.
 
 Ordre des changements OpenSpec du port, de haut en bas. Le numéro d'une entrée l'identifie dans les autres documents et ne donne pas son rang : 8 passe avant 7, et 11 avant 10. Le détail de chacun et les décisions qui le cadrent sont dans `docs/PORT_TO_LARAVEL.md`. Chaque changement donne deux pull requests : le code, puis l'archivage.
 

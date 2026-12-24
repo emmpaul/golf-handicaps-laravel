@@ -4,7 +4,7 @@
 
 Le groupe ne joue pas toujours ensemble : un ami fait BETHPAGE BLACK seul un soir, deux autres le jouent le lendemain. Chaque round a son classement net, mais rien ne dit qui aurait gagné si les trois avaient joué la même partie. Les rounds sont déjà là, avec leur brut et l'index d'avant chaque round : il ne manque qu'une page qui les réunit.
 
-Aucune entrée de `ROADMAP.md` ne couvre ce besoin. Le plus proche est 21 (`monthly-tournament`), qui suppose « le même parcours le même jour ». Ce changement ajoute l'entrée 25 `virtual-match`. Ses dépendances, le classement net d'un round (spec `rounds`) et les ratings (spec `course-ratings`), sont archivées.
+Les dépendances de ce changement, le classement net d'un round (spec `rounds`) et les ratings (spec `course-ratings`), sont archivées.
 
 ## What Changes
 
@@ -16,7 +16,6 @@ Aucune entrée de `ROADMAP.md` ne couvre ce besoin. Le plus proche est 21 (`mont
 - Sur la page d'un round, une suggestion nomme les joueurs qui ont joué le même parcours et les mêmes tees à 7 jours ou moins d'écart, avec un lien vers la partie virtuelle déjà remplie. Sans suggestion, un lien « Comparer avec d'autres rounds » ouvre la page avec ce round.
 - La page Rounds gagne le lien « Comparer ».
 - La démonstration (`make demo`) gagne un cas de partie virtuelle : un joueur seul la veille, deux joueurs le lendemain, sur le même parcours.
-- `ROADMAP.md` gagne l'entrée 25 et une note sous l'entrée 21 : un tournoi pourrait reprendre des rounds de jours différents, en partant de la partie virtuelle.
 
 Non-objectifs :
 
