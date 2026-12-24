@@ -34,7 +34,7 @@ La page Parcours SHALL afficher sous son titre la moyenne, arrondie à l'entier,
 - **THEN** la page ne montre ni slope moyen ni « 113 est la difficulté standard. »
 
 ### Requirement: Barre de slope
-La ligne d'un parcours qui a une rating SHALL dessiner son slope sur une barre qui va de 55 à 155, avec une marque à 113. La barre est masquée aux lecteurs d'écran : le slope est écrit à côté. À l'ouverture de la page, les barres SHALL grandir depuis la gauche en 600 ms ; un tri, une recherche ou un changement de page MUST NOT rejouer cette entrée. Sous mouvement réduit, elles sont entières dès la première image.
+La ligne d'un parcours qui a une rating SHALL dessiner son slope sur une barre qui va de 55 à 155, avec une marque à 113. La barre est masquée aux lecteurs d'écran : le slope est écrit à côté. À l'ouverture de la page, les barres SHALL grandir depuis la gauche en 600 ms ; un tri, une recherche, un changement de page ou de groupe MUST NOT rejouer cette entrée. Sous mouvement réduit, elles sont entières dès la première image.
 
 #### Scenario: Longueur de la barre
 - **GIVEN** « BETHPAGE BLACK / Red » à 144 et « PALMILLA BEACH GOLF CLUB / Blue » à 108

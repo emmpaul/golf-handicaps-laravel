@@ -96,7 +96,7 @@ Le détail n'est monté qu'ouvert, et entre par l'utilitaire `reveal`. La hauteu
 
 `components/courses/slope-bar.tsx`, `aria-hidden` : rail `surface-3` de 6 px, remplissage `ink`, marque de 2 px à 58 % en `ink-3`, du décor doublé par le slope et le repère 113 écrits. L'échelle va de 55 à 155, les bornes de la saisie : `slope − 55` donne le pourcentage. Une échelle resserrée sur 108 à 144 grossirait des écarts faibles, et bougerait à chaque nouveau parcours.
 
-L'entrée passe par `scaleX`, origine à gauche, en `--dur-bar`. Un seul `useEntered()` dans la page, transmis aux lignes : une ligne montée plus tard par un tri ou une page est entière d'emblée.
+Le remplissage a pour largeur ce pourcentage. L'entrée le mène de `scaleX(0)` à `scaleX(1)`, origine à gauche, en `--dur-bar`. Un seul `useEntered()` dans la page, transmis par les lignes à la barre dans sa prop `entered` : une ligne montée plus tard par un tri, une recherche, une page ou un changement de groupe est entière d'emblée, et tout l'est dès la première image sous mouvement réduit. `SlopeBar` n'appelle pas le hook : son test couvre le dessin des deux états, ceux de la page couvrent le moment de l'entrée.
 
 ### D7. `SegmentedControl` à N positions
 
