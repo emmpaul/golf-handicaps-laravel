@@ -49,7 +49,7 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 4. Vérification
 
-- [ ] 4.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, sur le jeu de démonstration. À voir :
+- [x] 4.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, sur le jeu de démonstration. À voir :
     - `/rounds` : la liste commence par les rounds des 25, 24 et 17 octobre 2026 ;
     - la page du round du 24 octobre 2026, « Voir la partie virtuelle » : Manu 71, Sean 71, Gab 76, comme le dit `features/rounds.md` ;
     - `/rounds/compare?course=payNES%20valley&tees=BLUE` : la page s'ouvre sur « PAYNES VALLEY / Blue » ;
@@ -57,8 +57,8 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
     - `/courses`, `/handicaps` et `/handicaps/calcul` : BETHPAGE BLACK / Red garde 71,4 et 144, et les rounds de Manu vont du plus récent au plus ancien.
 
   Preuves : captures dans `reports/captures/single-course-match-and-round-order/`, relues, et la console de chaque page.
-- [ ] 4.2 Relire la carte `.ai/skills/verify-golf-handicaps/features/rounds.md`. Aucune page ne change d'aspect ni de geste : ne la modifier que si 4.1 l'a contredite. Preuve : le compte rendu dit ce qui a été comparé.
-- [ ] 4.3 Relire chaque scénario du delta et nommer, dans le compte rendu, le test ou la capture qui le prouve. `make openspec ARGS="validate --all --strict"` et `make check` au vert. S'il reste un fichier modifié, le commiter sous `docs: update the verification map`. Preuve : `git status` est vide.
+- [x] 4.2 Relire la carte `.ai/skills/verify-golf-handicaps/features/rounds.md`. Aucune page ne change d'aspect ni de geste : ne la modifier que si 4.1 l'a contredite. Preuve : le compte rendu dit ce qui a été comparé.
+- [x] 4.3 Relire chaque scénario du delta et nommer, dans le compte rendu, le test ou la capture qui le prouve. `make openspec ARGS="validate --all --strict"` et `make check` au vert. S'il reste un fichier modifié, le commiter sous `docs: update the verification map`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 
