@@ -3,6 +3,8 @@
 /*
  * Spec virtual-match, « Page Partie virtuelle protégée et sans écriture », « Choix du parcours
  * de la partie virtuelle », « Choix gardé dans l'adresse »; design D4.
+ * Spec rounds, « Parcours reconnu dans l'adresse de la partie virtuelle »; design D4 of
+ * single-course-match-and-round-order.
  *
  * Mutations that turn these tests red:
  * - the route rounds.compare declared after rounds/{round} without whereUuid, or declared with
@@ -15,6 +17,10 @@
  * - the picks sorted by player or by round: Sean, picked first, comes after Gab;
  * - the requested course kept as typed instead of the known one: « Bethpage Black / red » is
  *   sent to the page instead of « BETHPAGE BLACK / Red »;
+ * - the requested course compared in PHP (mb_strtolower): « istanbul » is not « İSTANBUL », and
+ *   the page opens on BETHPAGE BLACK without pick;
+ * - the UTF-8 guard taken out of CompareRoundsRequest: PostgreSQL refuses the byte (SQLSTATE
+ *   22021) and the page answers 500;
  * - the page that saves the choice (a row in any table, or an updated one): the snapshot of
  *   the tables differs.
  */
@@ -103,6 +109,33 @@ describe('with a session', function () {
                 ->where('match.tees', 'Red')
                 ->where('match.picks.0.name', 'Gab'));
     });
+
+    test('the link of a round saved under another writing opens the known course with its players', function () {
+        compareRoundCard('BETHPAGE BLACK', 'Red', '2026-10-01', [$this->sean->id]);
+        $gabRound = compareRoundCard('istanbul', 'Red', '2026-10-02', [$this->gab->id]);
+        compareRoundCard('İSTANBUL', 'Red', '2026-10-03', [$this->manu->id]);
+
+        $picks = $this->get("/rounds/{$gabRound->id}")->assertOk()->inertiaProps('virtualMatch.picks');
+        $response = $this->get('/rounds/compare?'.http_build_query(['course' => 'istanbul', 'tees' => 'Red', 'picks' => $picks]))->assertOk();
+
+        expect($response->inertiaProps('match.courseName'))->toBe('İSTANBUL')
+            ->and($response->inertiaProps('match.tees'))->toBe('Red')
+            ->and(array_column($response->inertiaProps('match.picks'), 'name'))->toBe(['Gab', 'Manu']);
+    });
+
+    test('a course or tees that are not UTF-8 are ignored without error', function (string $address) {
+        $gabRound = compareRoundCard('BETHPAGE BLACK', 'Red', '2026-11-18', [$this->gab->id]);
+
+        $this->get("/rounds/compare?{$address}&picks={$gabRound->id}.{$this->gab->id}")
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('match.courseName', 'BETHPAGE BLACK')
+                ->where('match.tees', 'Red')
+                ->where('match.picks', []));
+    })->with([
+        'course' => ['course=BETHPAGE%FF&tees=Red'],
+        'tees' => ['course=BETHPAGE%20BLACK&tees=Red%FF'],
+    ]);
 
     test('malformed picks and picks of another course are ignored without error', function () {
         $gabRound = compareRoundCard('BETHPAGE BLACK', 'Red', '2026-11-18', [$this->gab->id]);

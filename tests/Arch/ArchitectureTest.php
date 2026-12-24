@@ -46,8 +46,10 @@ arch('the rules shared by the domains depend on the framework only')
     ->expect(['App\Domain\CourseMatch', 'App\Domain\RoundOrder'])->toOnlyUse('Illuminate');
 
 // Design D5 of single-course-match-and-round-order: the test reads the text of the files, so it
-// catches a copy of the rule, not the same order written otherwise.
-// Mutation that turns this test red: `->orderByDesc('rounds.played_on')` back in PlayerStandings.
+// catches a copy of the rule, not the same rule written otherwise. A docblock may write
+// lower(trim(...)).
+// Mutations that turn this test red: `mb_strtolower(trim($value))` back in RoundController;
+// `->orderByDesc('rounds.played_on')` back in PlayerStandings.
 test('a rule shared by the domains is written in its class only', function (string $pattern, string $class) {
     $files = Finder::create()->files()->in(dirname(__DIR__, 2).'/app')->name('*.php')->contains($pattern);
 
@@ -55,6 +57,7 @@ test('a rule shared by the domains is written in its class only', function (stri
 
     expect($paths)->toBe([$class]);
 })->with([
+    'the comparison of two courses' => ['/lower\(trim\((?!\.\.\.)/', 'Domain/CourseMatch.php'],
     'the order of the rounds' => ["/orderBy(Desc)?\\('(rounds\\.)?played_on'/", 'Domain/RoundOrder.php'],
 ]);
 
