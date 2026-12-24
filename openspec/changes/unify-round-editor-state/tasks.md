@@ -4,16 +4,16 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 1. Cases quittées attachées à leur ligne (design D1)
 
-- [ ] 1.1 RED : dans `round-editor.test.tsx`, un `describe` « RoundEditor, cells left and lines removed » porte les quatre scénarios de « Cases quittées au retrait d'une ligne ». Chacun part de `editor()` et d'un clic sur « Ajouter une ligne », et compare la liste entière des `aria-label` des éléments `[aria-invalid="true"]` :
+- [x] 1.1 RED : dans `round-editor.test.tsx`, un `describe` « RoundEditor, cells left and lines removed » porte les quatre scénarios de « Cases quittées au retrait d'une ligne ». Chacun part de `editor()` et d'un clic sur « Ajouter une ligne », et compare la liste entière des `aria-label` des éléments `[aria-invalid="true"]` :
     - clic dans « Ligne 1 trou 3 », puis « Retirer la ligne 1 » : `[]` ;
     - clic dans « Ligne 2 trou 3 », puis « Retirer la ligne 1 » : `['Ligne 1 trou 3']` ;
     - clic dans « Ligne 2 trou 3 », « Retirer la ligne 2 », puis « Ajouter une ligne » : `[]` ;
     - clic dans la liste « Joueur de la ligne 1 », puis « Retirer la ligne 1 » : `[]`.
 
   Cliquer directement sur le bouton de retrait, sans `userEvent.tab()` : la tabulation entrerait dans la case voisine, qui serait quittée à son tour. Mutation nommée, dans le commentaire de tête : les cases quittées retenues par position. Preuve : `make test-frontend FILES=resources/js/components/round-editor/round-editor.test.tsx` échoue sur ces quatre tests et eux seuls, avec `['Ligne 1 trou 3']`, `[]`, `['Ligne 2 trou 3']` et `['Joueur de la ligne 1']`.
-- [ ] 1.2 GREEN : nommer les cases de joueur par la `key` de leur ligne, selon D1, dans `gridRows`, `line-players.tsx`, `setCell`, `setTotal` et `shownInvalidCells`, avec `playerCell` dans `form-state.ts`. Corriger les commentaires d'`EditorAction` et de `GridRow` qui citent `player<n>`. Preuves : les quatre tests de 1.1 et tous les tests existants du fichier passent sans modification de ces derniers ; `grep -rn 'player\${' resources/js/components/round-editor` ne rend plus rien ; `git diff --stat` ne montre ni `resources/js/lib/round-checks.ts` ni `tests/fixtures/round-checks.json`.
-- [ ] 1.3 `CHANGELOG.md`, sous `## [Unreleased]`, `### Fixed` : « Round editor: removing a line of players no longer moves the empty cells marked in error to another line, nor clears those of the lines that stay. » Preuve : la ligne est dans le diff.
-- [ ] 1.4 `make format`, puis `make check` au vert. Commiter sous `fix(ui): keep the cells left in error with their line of players`. Preuve : `git status` est vide.
+- [x] 1.2 GREEN : nommer les cases de joueur par la `key` de leur ligne, selon D1, dans `gridRows`, `line-players.tsx`, `setCell`, `setTotal` et `shownInvalidCells`, avec `playerCell` dans `form-state.ts`. Corriger les commentaires d'`EditorAction` et de `GridRow` qui citent `player<n>`. Preuves : les quatre tests de 1.1 et tous les tests existants du fichier passent sans modification de ces derniers ; `grep -rn 'player\${' resources/js/components/round-editor` ne rend plus rien ; `git diff --stat` ne montre ni `resources/js/lib/round-checks.ts` ni `tests/fixtures/round-checks.json`.
+- [x] 1.3 `CHANGELOG.md`, sous `## [Unreleased]`, `### Fixed` : « Round editor: removing a line of players no longer moves the empty cells marked in error to another line, nor clears those of the lines that stay. » Preuve : la ligne est dans le diff.
+- [x] 1.4 `make format`, puis `make check` au vert. Commiter sous `fix(ui): keep the cells left in error with their line of players`. Preuve : `git status` est vide.
 
 ## 2. Un seul module d'état (design D2, D4, D5)
 

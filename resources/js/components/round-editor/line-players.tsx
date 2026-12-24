@@ -9,6 +9,7 @@ import {
     NativeSelectOption,
 } from '@/components/ui/native-select';
 import { cn, NAME_FIELD } from '@/lib/utils';
+import { playerCell } from './form-state';
 import type { EditorLine, PlayerOption } from './form-state';
 
 /** Valeur de l'option « Nouveau joueur… » du choix du joueur. */
@@ -136,7 +137,7 @@ function LinePlayer({
                     )}
                     aria-label={`Joueur de la ligne ${number}`}
                     aria-invalid={invalid || undefined}
-                    onBlur={() => onLeave?.(`player${position}:player`)}
+                    onBlur={() => onLeave?.(playerCell(line.key))}
                     value={creating ? NEW_PLAYER : (line.playerId ?? '')}
                     onChange={(event) => {
                         const { value } = event.currentTarget;
@@ -220,7 +221,7 @@ export function LinePlayers({
                     line={line}
                     position={position}
                     players={players}
-                    invalid={invalid.has(`player${position}:player`)}
+                    invalid={invalid.has(playerCell(line.key))}
                     canRemove={lines.length > 1}
                     onAssociate={onAssociate}
                     onLeave={onLeave}

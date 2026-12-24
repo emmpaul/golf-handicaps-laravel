@@ -4,6 +4,10 @@ All notable changes to this application, version by version. The format follows 
 
 ## [Unreleased]
 
+### Fixed
+
+- Round editor: removing a line of players no longer moves the empty cells marked in error to another line, nor clears those of the lines that stay.
+
 ## [0.5.0] - 2026-12-24
 
 ### Added
