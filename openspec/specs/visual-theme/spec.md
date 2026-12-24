@@ -152,8 +152,8 @@ Les états courts (premier net, provisoire, à vérifier, lecture, confirmé, sa
 - **THEN** sa pastille « 1ER » a le texte `oklch(0.78 0.16 60)` sur le fond `oklch(0.78 0.16 60 / 0.15)`
 
 #### Scenario: Parcours sans rating
-- **WHEN** la page Parcours montre un parcours sans rating
-- **THEN** sa pastille « SANS RATING » a le texte `oklch(0.68 0.01 260)` sur le fond `oklch(0.22 0.006 260)`
+- **WHEN** la page Parcours montre un parcours sans rating, « Introuvable sur SGT »
+- **THEN** sa pastille a le texte `oklch(0.68 0.01 260)` sur le fond `oklch(0.22 0.006 260)`
 
 ### Requirement: Contraste sur le thème sombre
 Le texte courant et le texte secondaire MUST garder au moins 4,5:1 avec chacun de leurs fonds (page, surfaces 1 à 3, pastilles), et les marques non textuelles (contour de focus, marque « au-dessus du par ») au moins 3:1 contre le fond de la page. Trois cas exactement en sont exemptés et gardent la valeur du design (décision Q4 du mainteneur) : contour de champ, case à cocher décochée, texte du bouton rouge « Supprimer ». Aucune autre paire MUST NOT passer sous ces seuils.
@@ -342,7 +342,7 @@ Un lien texte, un bouton dessiné comme un lien, le retrait d'un alias, la ligne
 - **THEN** celle de Gab passe à l'opacité 0,6, et celle de Tom, désactivée, ne change pas
 
 ### Requirement: Contenu révélé
-Les actions d'un import dont la lecture se termine, le parcours SGT et la proposition ou les choix d'une recherche qui se termine, les blocs de la page Coups, les formulaires de « Modifier » d'un joueur et les cases du bloc « Distances » SHALL entrer de l'opacité 0 à 1 et de 6 px plus haut à leur place, en 250 ms (`cubic-bezier(0.2, 0.8, 0.2, 1)`), sans animer leur hauteur. Ils MUST répondre au toucher dès la première image. Ils disparaissent d'un coup.
+Les actions d'un import dont la lecture se termine, les blocs de la page Coups, les formulaires de « Modifier » d'un joueur et les cases du bloc « Distances » SHALL entrer de l'opacité 0 à 1 et de 6 px plus haut à leur place, en 250 ms (`cubic-bezier(0.2, 0.8, 0.2, 1)`), sans animer leur hauteur. Ils MUST répondre au toucher dès la première image. Ils disparaissent d'un coup.
 
 #### Scenario: Lecture terminée
 - **GIVEN** la page Importer ouverte, avec un import « LECTURE… » sans action
@@ -358,16 +358,6 @@ Les actions d'un import dont la lecture se termine, le parcours SGT et la propos
 - **GIVEN** la page Importer ouverte, avec un import en échec
 - **WHEN** l'utilisateur touche « Relancer la lecture », que l'import passe « En attente », puis que sa lecture échoue de nouveau
 - **THEN** la corbeille reste en place sans entrée pendant l'attente, puis les actions de l'échec entrent en 250 ms
-
-#### Scenario: Proposition trouvée
-- **GIVEN** la page Parcours ouverte, avec « BETHPAGE BLACK · Red » en « Recherche en cours »
-- **WHEN** la recherche trouve « Proposition : tee Red, 71,4 / 144 »
-- **THEN** le parcours SGT et la proposition entrent ensemble en 250 ms
-
-#### Scenario: Proposition confirmée
-- **GIVEN** la proposition de « BETHPAGE BLACK · Red » affichée sous son parcours SGT
-- **WHEN** l'utilisateur la confirme
-- **THEN** la proposition disparaît d'un coup et le parcours SGT reste en place, sans rejouer son entrée
 
 #### Scenario: Deuxième joueur coché
 - **GIVEN** la page Coups avec Gab coché et le message « Choisissez au moins 2 joueurs avec un index. »
@@ -391,6 +381,23 @@ Les actions d'un import dont la lecture se termine, le parcours SGT et la propos
 - **GIVEN** un navigateur qui ne sait pas animer le contenu d'un bloc repliable
 - **WHEN** l'utilisateur ouvre le bloc « Distances »
 - **THEN** ses cases s'affichent d'un coup, toutes visibles et utilisables
+
+### Requirement: Contenu révélé de la page Parcours
+Le détail de la ligne d'un parcours qu'on ouvre, ainsi que le parcours SGT et la proposition ou les choix d'une recherche qui se termine sur une ligne ouverte, SHALL entrer, répondre au toucher et disparaître comme le contenu révélé (« Contenu révélé »).
+
+#### Scenario: Proposition trouvée
+- **GIVEN** la page Parcours, avec la ligne ouverte de « BETHPAGE BLACK · Red » en « Recherche en cours »
+- **WHEN** la recherche trouve la proposition 71,4 / 144 du tee Red
+- **THEN** le parcours SGT et la proposition entrent ensemble en 250 ms
+
+#### Scenario: Proposition confirmée
+- **GIVEN** la ligne ouverte de « BETHPAGE BLACK · Red » avec sa proposition
+- **WHEN** l'utilisateur la confirme
+- **THEN** le détail disparaît d'un coup et la ligne passe dans « Confirmés », refermée, sans entrée
+
+#### Scenario: Ligne d'un parcours ouverte
+- **WHEN** l'utilisateur touche la ligne de « BETHPAGE BLACK · Red », puis la touche de nouveau
+- **THEN** son détail entre d'un bloc en 250 ms, puis disparaît d'un coup
 
 ### Requirement: Textes d'un résultat affichés d'un coup
 La raison de l'échec d'un import et la note d'une recherche MUST s'afficher d'un coup, sans l'entrée du contenu révélé.
