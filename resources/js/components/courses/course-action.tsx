@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { createContext, useContext } from 'react';
 import { Button } from '@/components/ui/button';
-import type { FlashToast } from '@/lib/flash-toast';
+import { writeCallbacks } from '@/lib/single-write';
 import type { RouteDefinition } from '@/wayfinder';
 
 /** Libellé d'attente de chaque écriture de `/courses` (spec `loading-feedback`). */
@@ -24,59 +24,30 @@ export const COURSE_LINK =
     'touch-target press-dim flex min-h-10 w-fit items-center text-link-13 text-ink-2 underline underline-offset-3 disabled:cursor-not-allowed disabled:text-ink-3';
 
 /**
- * Les écritures vues d'une ligne de `/courses` (design D4). La page n'en laisse
- * partir qu'une à la fois : `busy` désactive les boutons d'envoi de toutes les
- * lignes, et `sending` ne nomme l'attente que sur la ligne qui a envoyé.
+ * Les écritures vues d'une ligne de `/courses`. La page n'en laisse partir
+ * qu'une à la fois (`useSingleWrite`) : `busy` désactive les boutons d'envoi de
+ * toutes les lignes, et `sending` ne nomme l'attente que sur la ligne qui a
+ * envoyé. `visitOptions(kind)` donne les options de la visite, qui préviennent
+ * la page de son départ et de son issue.
  */
 export type CourseWrites = {
     sending: CourseWriteKind | null;
     busy: boolean;
-    onStart: (kind: CourseWriteKind) => void;
-    onAccepted: () => void;
-    onFinish: () => void;
+    visitOptions: (
+        kind: CourseWriteKind,
+    ) => ReturnType<typeof writeCallbacks> & { preserveScroll: true };
 };
 
 const CourseWritesContext = createContext<CourseWrites>({
     sending: null,
     busy: false,
-    onStart: () => {},
-    onAccepted: () => {},
-    onFinish: () => {},
+    visitOptions: () => ({ preserveScroll: true, ...writeCallbacks({}) }),
 });
 
 export const CourseWritesScope = CourseWritesContext.Provider;
 
-/**
- * L'attente de la ligne, et `visitOptions(kind)`, les options d'une visite qui
- * préviennent la page de son départ et de sa fin. Un refus métier (« Aucune
- * proposition à confirmer ») revient par un toast `error`, sans erreur de
- * champ : Inertia appelle `onFlash`, puis `onSuccess`. L'écriture n'est donc
- * acceptée que si `onSuccess` arrive sans ce toast.
- */
-export function useCourseWrites() {
-    const { sending, busy, onStart, onAccepted, onFinish } =
-        useContext(CourseWritesContext);
-
-    function visitOptions(kind: CourseWriteKind) {
-        let refused = false;
-
-        return {
-            preserveScroll: true,
-            onStart: () => onStart(kind),
-            onFlash: (flash: { toast?: FlashToast }) => {
-                refused = flash.toast?.type === 'error';
-            },
-            onSuccess: () => {
-                if (!refused) {
-                    onAccepted();
-                }
-            },
-            onFinish,
-        };
-    }
-
-    return { sending, busy, visitOptions };
-}
+/** Les écritures de la page, vues de la ligne qui contient l'appelant. */
+export const useCourseWrites = () => useContext(CourseWritesContext);
 
 /**
  * Bouton d'une action de la recherche (confirmer, retenir un tee, choisir un

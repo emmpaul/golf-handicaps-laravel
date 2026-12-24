@@ -37,11 +37,11 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 5. Parcours et suppression d'un round par le même module (design D3)
 
-- [ ] 5.1 Remplacer par l'adaptateur les rappels rejoués à la main dans `tests/pages/courses.test.tsx` (`holdWrites`, `answer`, `refuseSlope` et les appels directs) et `components/rounds/delete-round.test.tsx`, sans changer une assertion ni le code de production. Preuves : les deux fichiers passent sur l'ancien code ; `grep -rnE 'on(Start|Flash|Success|Error|Finish)\?\.' resources/js --include='*.test.tsx'` ne rend rien.
-- [ ] 5.2 RED : dans `delete-round.test.tsx`, « Suppression du round… » et « Supprimer » désactivé restent après `accept({ url: '/rounds' })`, et « Supprimer » redevient actif après `lose()`, feuille ouverte. Mutation : l'attente coupée par toute fin. Preuve : le premier test échoue.
-- [ ] 5.3 GREEN : `DeleteRound`, `CoursesIndex`, `useCourseWrites`, `CourseAction` et `ManualRatingForm` passent par `useSingleWrite` selon D3. Preuves : 5.2 et `courses.test.tsx` passent sans autre modification ; `grep -rnE 'on(Flash|Success|Error|Finish):' resources/js/components resources/js/pages --include='*.tsx' --exclude='*.test.tsx'` ne rend rien.
-- [ ] 5.4 `DESIGN.md`, « Parcours » : corriger la phrase « Une écriture à la fois » si un nom de module cité a changé. Pas de ligne au `CHANGELOG.md` : aucun effet visible. Preuve : le compte rendu cite la phrase relue.
-- [ ] 5.5 `make format`, puis `make check` au vert. Commiter sous `refactor(ui): send every write through one module`. Preuve : `git status` est vide.
+- [x] 5.1 Remplacer par l'adaptateur les rappels rejoués à la main dans `tests/pages/courses.test.tsx` (`holdWrites`, `answer`, `refuseSlope` et les appels directs) et `components/rounds/delete-round.test.tsx`, sans changer une assertion ni le code de production. Preuves : les deux fichiers passent sur l'ancien code ; `grep -rnE 'on(Start|Flash|Success|Error|Finish)\?\.' resources/js --include='*.test.tsx'` ne rend rien.
+- [x] 5.2 RED : dans `delete-round.test.tsx`, « Suppression du round… » et « Supprimer » désactivé restent après `accept({ url: '/rounds' })`, et « Supprimer » redevient actif après `lose()`, feuille ouverte. Mutation : l'attente coupée par toute fin. Preuve : le premier test échoue.
+- [x] 5.3 GREEN : `DeleteRound`, `CoursesIndex`, `useCourseWrites`, `CourseAction` et `ManualRatingForm` passent par `useSingleWrite` selon D3. Preuves : 5.2 et `courses.test.tsx` passent sans autre modification ; `grep -rnE 'on(Flash|Success|Error|Finish):' resources/js/components resources/js/pages --include='*.tsx' --exclude='*.test.tsx'` ne rend rien.
+- [x] 5.4 `DESIGN.md`, « Parcours » : corriger la phrase « Une écriture à la fois » si un nom de module cité a changé. Pas de ligne au `CHANGELOG.md` : aucun effet visible. Preuve : le compte rendu cite la phrase relue.
+- [x] 5.5 `make format`, puis `make check` au vert. Commiter sous `refactor(ui): send every write through one module`. Preuve : `git status` est vide.
 
 ## 6. Vérification
 
