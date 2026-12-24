@@ -120,7 +120,7 @@ Chaque coin arrondi SHALL prendre l'un des rayons du design et chaque élément 
 - **THEN** leurs rayons valent respectivement 999 px, 22 px (coins du haut), 14 px, 14 px (groupe de tuiles), 10 px, 8 px et 6 px
 
 #### Scenario: Ombre
-- **WHEN** la barre d'onglets, le bouton Importer et un toast s'affichent
+- **WHEN** la barre d'onglets, le bouton Importer, un toast, le calendrier de l'éditeur et la pilule « Hors ligne » s'affichent
 - **THEN** chacun porte l'ombre `0 10px 30px rgba(0, 0, 0, 0.5)` et aucun autre élément ne porte d'ombre
 
 #### Scenario: Filets
@@ -253,7 +253,7 @@ Le système SHALL animer, comme le design, l'entrée des pages, l'appui sur un �
 
 #### Scenario: Feuille
 - **WHEN** la feuille de confirmation s'ouvre puis se ferme
-- **THEN** le voile change d'opacité en 300 ms (`ease`) et la feuille monte depuis le bas de l'écran (translation de 100 % à 0) en 400 ms (courbe), puis redescend de même
+- **THEN** à l'ouverture, le voile change d'opacité en 300 ms (`ease`) et la feuille monte depuis le bas de l'écran (translation de 100 % à 0) en 400 ms (courbe) ; à la fermeture, la feuille redescend et le voile s'efface en 250 ms
 
 #### Scenario: Même onglet touché
 - **WHEN** l'utilisateur touche l'onglet de la section où il est déjà
@@ -282,7 +282,7 @@ Chaque graisse de Geist (400, 500, 600) et de Geist Mono (500, 600) SHALL être 
 - **THEN** le décalage de mise en page cumulé (CLS) mesuré par le navigateur reste sous 0,01
 
 ### Requirement: Appui sur les boutons
-Un bouton actif, plein, à contour ou carré à icône seule, SHALL passer à l'appui à l'échelle 0,98 en 150 ms (`ease-out`), ou à 0,92 s'il ne porte qu'une icône. Les jours du calendrier, qui portent un nombre, passent à 0,98. Un bouton désactivé MUST NOT bouger. Les liens texte et le retrait d'un alias ne sont pas visés. La rangée des imports à vérifier de l'accueil SHALL répondre comme une ligne de liste. Les contrôles dont « Animations du design » fixe l'appui gardent le leur.
+Un bouton actif, plein, à contour ou carré à icône seule, SHALL passer à l'appui à l'échelle 0,98 en 150 ms (`ease-out`), ou à 0,92 s'il ne porte qu'une icône. Les jours du calendrier, qui portent un nombre, passent à 0,98. Un bouton désactivé MUST NOT bouger. Les contrôles dont « Animations du design » fixe l'appui gardent le leur.
 
 #### Scenario: Bouton d'un formulaire
 - **WHEN** l'utilisateur appuie sur « Ajouter » de la page Joueurs
@@ -316,10 +316,30 @@ Un bouton actif, plein, à contour ou carré à icône seule, SHALL passer à l'
 - **WHEN** l'utilisateur appuie sur « Relancer la lecture » ou « Ouvrir l'écran de correction vide »
 - **THEN** le bouton touché garde l'échelle 1
 
+### Requirement: Appui sur les liens et les lignes
+Un lien texte, un bouton dessiné comme un lien, le retrait d'un alias, la ligne d'un joueur de la page Coups, une position du sélecteur de mode, « Distances » et la rangée des imports à vérifier de l'accueil SHALL répondre comme une ligne de liste : opacité 0,6 en 150 ms. Les contrôles dont « Animations du design » fixe l'appui gardent le leur.
+
 #### Scenario: Rangée des imports à vérifier
 - **GIVEN** deux imports prêts à vérifier
 - **WHEN** l'utilisateur appuie sur la rangée « 2 imports à vérifier » de l'accueil
 - **THEN** la rangée passe à l'opacité 0,6 en 150 ms
+
+#### Scenario: Lien texte
+- **WHEN** l'utilisateur appuie sur le lien de retour « Rounds », sur « Coups à donner » ou sur « Se déconnecter »
+- **THEN** le lien passe à l'opacité 0,6 en 150 ms, puis revient à 1 en 150 ms quand il relâche
+
+#### Scenario: Lien dans un texte ou un message
+- **WHEN** l'utilisateur appuie sur la rating de la page Coups, sur celle de la page d'un round, sur « Voir le round existant », sur « Saisie manuelle » d'un message d'import ou sur la ligne de version quand elle est un lien
+- **THEN** le lien passe à l'opacité 0,6 en 150 ms, et le texte qui l'entoure ne change pas
+
+#### Scenario: Action dessinée comme un lien
+- **WHEN** l'utilisateur appuie sur « Modifier » d'un joueur ou d'un round, sur la croix d'un alias, sur « Retirer la rating » ou sur « Supprimer » d'un round
+- **THEN** l'élément passe à l'opacité 0,6 en 150 ms
+
+#### Scenario: Ligne d'un joueur de la page Coups
+- **GIVEN** la page Coups avec Gab, qui a un index, et Tom, sans index
+- **WHEN** l'utilisateur appuie sur la ligne de Gab, puis sur celle de Tom
+- **THEN** celle de Gab passe à l'opacité 0,6, et celle de Tom, désactivée, ne change pas
 
 ### Requirement: Contenu révélé
 Les actions d'un import dont la lecture se termine, le parcours SGT et la proposition ou les choix d'une recherche qui se termine, les blocs de la page Coups, les formulaires de « Modifier » d'un joueur et les cases du bloc « Distances » SHALL entrer de l'opacité 0 à 1 et de 6 px plus haut à leur place, en 250 ms (`cubic-bezier(0.2, 0.8, 0.2, 1)`), sans animer leur hauteur. Ils MUST répondre au toucher dès la première image. Ils disparaissent d'un coup.
@@ -410,3 +430,32 @@ Quand l'état d'une ligne change sans quitter la page, sa pastille SHALL passer 
 - **GIVEN** la page Importer ouverte, avec un import « LECTURE… » en cyan
 - **WHEN** sa lecture se termine et que la liste se recharge
 - **THEN** la pastille dit aussitôt « À VÉRIFIER » et passe du cyan à l'ambre en 300 ms
+
+### Requirement: Noms accentués entiers
+Un nom de joueur ou de parcours coupé en largeur MUST NOT être rogné en hauteur : accents des capitales, cédilles, jambages et virgules s'affichent en entier, que le nom tienne dans sa colonne ou finisse par « … ».
+
+#### Scenario: Carte de score
+- **GIVEN** un round de deux joueurs, « Éloïse » et « Zoé »
+- **WHEN** l'utilisateur ouvre la page du round à 390 px
+- **THEN** les en-têtes de la carte se lisent « ÉLOÏS » et « ZOÉ », accents compris
+
+#### Scenario: Cédille et nom coupé
+- **GIVEN** un joueur nommé « Jean-François Beauchemin-Lévesque »
+- **WHEN** l'utilisateur ouvre l'accueil à 320 px
+- **THEN** le nom finit par « … » et la cédille s'affiche en entier
+
+#### Scenario: Gagnants ex æquo
+- **GIVEN** un round gagné par Gab et Manu ex æquo
+- **WHEN** l'utilisateur ouvre la page Rounds
+- **THEN** la virgule de « Gab, Manu » s'affiche en entier
+
+### Requirement: Ouverture et fermeture du calendrier
+Le calendrier de l'éditeur SHALL s'ouvrir depuis le champ « Date », de l'échelle 0,95 à 1 et de l'opacité 0 à 1, en 250 ms, et se fermer de même en 150 ms. Fermé pendant son ouverture, il MUST repartir de son état du moment, sans saut. Sous mouvement réduit, il apparaît et disparaît d'un coup.
+
+#### Scenario: Date choisie
+- **WHEN** l'utilisateur ouvre le calendrier puis touche le 13
+- **THEN** le calendrier se ferme en 150 ms et le champ montre la nouvelle date
+
+#### Scenario: Fermeture pendant l'ouverture
+- **WHEN** l'utilisateur ouvre le calendrier et appuie sur Échap 100 ms plus tard
+- **THEN** l'opacité du calendrier descend jusqu'à 0 depuis sa valeur du moment, sans passer par 1
