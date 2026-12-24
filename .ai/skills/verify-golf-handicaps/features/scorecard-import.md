@@ -19,7 +19,7 @@ drive select "Joueur de la ligne 2" "Sean"
 drive click button "Enregistrer"
 ```
 
-État qui prouve : la ligne 2 annonce « lu « JULIEN » » et n'a aucun joueur, parce qu'aucun joueur ne porte ce nom. Une fois Sean choisi et la carte enregistrée, la liste `/rounds` s'ouvre avec « Round enregistré. » et 26 rounds au lieu de 25.
+État qui prouve : la ligne 2 annonce « lu « JULIEN » » et n'a aucun joueur, parce qu'aucun joueur ne porte ce nom. Une fois Sean choisi et la carte enregistrée, la liste `/rounds` s'ouvre avec « Round enregistré. » et 28 rounds au lieu de 27.
 
 ## Gotchas
 
