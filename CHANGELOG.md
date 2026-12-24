@@ -15,6 +15,8 @@ All notable changes to this application, version by version. The format follows 
 
 ### Changed
 
+- Courses page: one folding row per course instead of a block, in two groups, « À régler » in amber then « Confirmés », under the average slope of the group. A row shows the slope, a bar from 55 to 155 with a mark at 113, the rating, the par and the number of rounds; its SGT course, proposal, fields and links open in place, one row at a time. The « · CONFIRMÉ » pill is gone.
+- Courses page: one write at a time. While a rating is saved, removed or confirmed, or a lookup relaunched, the other rows open and fill but send nothing until the answer, so that a refusal is no longer lost; a refused row stays open with what was typed.
 - A change taken through `make pipeline` gives one pull request, from proposal to archive; a change made by hand keeps two (agent guidelines, `ROADMAP.md`, ADR 0017).
 - Scorecard of a round: players whose first five letters match are told apart as « JEA…F » and « JEA…P », and announced by their full name.
 - Buttons shrink slightly while pressed, and the « imports à vérifier » row of the home page dims like the other list rows.

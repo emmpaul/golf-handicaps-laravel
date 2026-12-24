@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import type { MockInstance } from 'vite-plus/test';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
     afterEach,
@@ -11,6 +11,7 @@ import {
     vi,
 } from 'vite-plus/test';
 
+import { nextFrame, queueFrames, reduceMotion } from '@/tests/frames';
 import {
     advancePoll,
     expectReloadsEvery2s,
@@ -23,35 +24,35 @@ import { LLANFAIR_PLACE, LONG_TEE } from '@/tests/worst-case';
 import CoursesIndex from '@/pages/courses/index';
 import type { CourseWithLookup } from '@/pages/courses/index';
 
-// Spec course-ratings « Page Parcours », « Saisie et correction à la main »,
-// « Retrait d'une rating », « Champs nommés par parcours » and loading-feedback
-// « Attente de la saisie d'une rating », « Attente du retrait d'une rating ».
-// Each row submits through its own useForm, hence through the Inertia router;
-// only the router's verbs are stubbed (jsdom cannot run a visit), and the
-// visit callbacks they receive (onStart, onError) drive the row's own state.
-// Head needs the head manager of createInertiaApp and renders nothing here;
-// the orb paints on a canvas jsdom cannot draw.
-// Mutations: one sending state for the whole page → the « other row stays
-// usable » assertions go red; accessible names without the tees (« Rating de
-// BETHPAGE BLACK ») → the naming test goes red; « Retirer la rating » shown on
-// a row without rating → the removal presence test goes red; « Enregistrer »
-// left enabled during the removal → the removal pending test goes red;
-// `aria-describedby` dropped → the error test goes red; ComputationLink
-// removed → the link test goes red.
-// Spec course-ratings « Page Parcours » (MODIFIED by visual-redesign), « Mise
-// en page de la page Parcours » and « Recherche SGT dans le bloc d'un
-// parcours » (DO10):
-// - the confirmed pill written without « · CONFIRMÉ » → the confirmed test
-//   goes red;
-// - « · CONFIRMÉ » shown whatever the status (during a proposal) → the
-//   proposal test goes red;
-// - the SGT links dropped from the block (SgtCourse not rendered) → the
+// Spec course-ratings « Page Parcours », « Bloc d'un parcours », « Groupes de
+// la page Parcours », « Slope moyen des parcours », « Saisie et correction à
+// la main », « Retrait d'une rating », « Champs nommés par parcours » and
+// loading-feedback « Attente de la saisie d'une rating », « Attente du retrait
+// d'une rating ».
+// Each open row submits through its own useForm, hence through the Inertia
+// router; only the router's verbs are stubbed (jsdom cannot run a visit), and
+// the visit callbacks they receive (onStart, onFlash, onSuccess, onError,
+// onFinish) drive the page. Head needs the head manager of createInertiaApp
+// and renders nothing here; the orb paints on a canvas jsdom cannot draw.
+// Mutations: accessible names without the tees (« Rating de BETHPAGE BLACK »)
+// → the naming test goes red; « Retirer la rating » shown on a row without
+// rating → the removal presence test goes red; « Enregistrer » left enabled
+// during the removal → the removal pending test goes red; `aria-describedby`
+// dropped → the error test goes red; ComputationLink removed → the link test
+// goes red.
+// Spec course-ratings « Mise en page de la page Parcours » and « Recherche SGT
+// dans le bloc d'un parcours »:
+// - a relaunched course left in « Confirmés » (the rating alone looked at) →
+//   the relaunched proposal test goes red;
+// - a status pill on a confirmed row → the confirmed test goes red;
+// - the SGT links dropped from the detail (SgtCourse not rendered) → the
 //   proposal test finds no « Carte SGT » and goes red;
 // - every status pill neutral (one variant) → the colour test goes red;
 // - « 1 rounds » for one round → the count test goes red.
-// Capitals of the design: « PAR 71 », « SANS RATING », « · CONFIRMÉ » are
-// written as such (the design changes the word); the labels « Rating » and
-// « Slope » keep their case under `uppercase` (design D2).
+// Texts of the closed row, from the spec: the slope « 144 » on the right, then
+// « Rating 71,4 · Par 71 · 1 round » or « Sans rating · Par 71 · 3 rounds ».
+// The labels « Rating » and « Slope » of the fields and the names of the
+// groups keep their case under `uppercase` (design D2).
 
 vi.mock('@inertiajs/react', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@inertiajs/react')>()),
@@ -109,25 +110,118 @@ function course(
     };
 }
 
-const courses = [
-    course('BETHPAGE BLACK', 'Red', {
-        id: BETHPAGE_ID,
-        status: 'confirmed',
-        label: 'Confirmé',
-        ratingT: 714,
-        slope: 144,
-        source: 'manual',
-        roundCount: 3,
-    }),
-    course('PAYNES VALLEY', 'Blue', { par: 72 }),
-];
+/** BETHPAGE BLACK / Red, confirmed by hand at 71,4 / 144. */
+const bethpage = course('BETHPAGE BLACK', 'Red', {
+    id: BETHPAGE_ID,
+    status: 'confirmed',
+    label: 'Confirmé',
+    ratingT: 714,
+    slope: 144,
+    source: 'manual',
+    roundCount: 3,
+});
+const courses = [bethpage, course('PAYNES VALLEY', 'Blue', { par: 72 })];
+
+const pending = course('BETHPAGE BLACK', 'Red', {
+    id: BETHPAGE_ID,
+    status: 'pending',
+    label: 'Recherche en cours',
+});
+const confirmed = course('PAYNES VALLEY', 'Blue', {
+    id: PAYNES_ID,
+    par: 72,
+    status: 'confirmed',
+    label: 'Confirmé',
+    ratingT: 714,
+    slope: 144,
+    source: 'sgt',
+});
+const failed = course('PAYNES VALLEY', 'Blue', {
+    id: PAYNES_ID,
+    par: 72,
+    status: 'failed',
+    label: 'Recherche échouée',
+    note: 'SGT injoignable',
+});
+const proposed = course('BETHPAGE BLACK', 'Red', {
+    id: BETHPAGE_ID,
+    status: 'proposed',
+    label: 'Proposition à confirmer',
+    sgtCourseName: 'Bethpage Black',
+    sgtCourseLocation: 'Farmingdale, NY',
+    proposal: { name: 'Red', ratingT: 714, slope: 144 },
+    teesRead: TEES_30,
+    scorecardUrl:
+        'https://simulatorgolftour.com/public/assets/courseImages/scorecards/scorecard_30.jpg',
+    courseViewUrl: 'https://thecourseview.com/courses/bethpage-black',
+});
+const chooseTee = course('BETHPAGE BLACK', 'Gold', {
+    id: GOLD_ID,
+    status: 'choose_tee',
+    label: 'Tee à choisir',
+    sgtCourseName: 'Bethpage Black',
+    sgtCourseLocation: 'Farmingdale, NY',
+    teesRead: TEES_30,
+    scorecardUrl:
+        'https://simulatorgolftour.com/public/assets/courseImages/scorecards/scorecard_30.jpg',
+    courseViewUrl: 'https://thecourseview.com/courses/bethpage-black',
+});
+const chooseCourse = course('SANCTUARY COVE', 'Blue', {
+    id: SANCTUARY_ID,
+    par: 72,
+    status: 'choose_course',
+    label: 'Parcours SGT à choisir',
+    candidates: [
+        {
+            id: 477,
+            name: 'Sanctuary',
+            location: 'Sedalia, CO',
+            par: 72,
+            scorecardUrl:
+                'https://simulatorgolftour.com/public/assets/courseImages/scorecards/scorecard_477.jpg',
+        },
+        {
+            id: 1951,
+            name: 'The Pines Sanctuary Cove',
+            location: 'Hope Island, Queensland, Australia',
+            par: 72,
+            scorecardUrl:
+                'https://simulatorgolftour.com/public/assets/courseImages/scorecards/scorecard_1951.jpg',
+        },
+    ],
+});
+const notFound = course('CALA NOVA', 'White', {
+    id: CALA_ID,
+    par: 72,
+    status: 'not_found',
+    label: 'Introuvable sur SGT',
+});
+const withoutRow = course('PAYNES VALLEY', 'White', { par: 72 });
+
+/** PAYNES VALLEY / Blue with a proposal at 72,0 / 130, then once confirmed. */
+const paynesProposed: CourseWithLookup = {
+    ...failed,
+    status: 'proposed',
+    label: 'Proposition à confirmer',
+    note: null,
+    proposal: { name: 'Blue', ratingT: 720, slope: 130 },
+};
+const paynesConfirmed: CourseWithLookup = {
+    ...confirmed,
+    ratingT: 720,
+    slope: 130,
+};
 
 type VisitOptions = {
     data?: Record<string, string>;
     preserveScroll?: boolean;
-    onFinish?: (visit: unknown) => void;
     onStart?: (visit: unknown) => void;
+    onFlash?: (flash: {
+        toast?: { type: 'error' | 'success'; message: string };
+    }) => void;
+    onSuccess?: (page: unknown) => unknown;
     onError?: (errors: Record<string, string>) => void;
+    onFinish?: (visit: unknown) => void;
 };
 
 let put: MockInstance<typeof router.put>;
@@ -136,6 +230,7 @@ let post: MockInstance<typeof router.post>;
 let reload: PollReload;
 
 beforeEach(() => {
+    queueFrames();
     post = vi.spyOn(router, 'post').mockImplementation(() => {});
     reload = spyOnPollReload();
     put = vi.spyOn(router, 'put').mockImplementation(() => {});
@@ -145,94 +240,288 @@ beforeEach(() => {
 afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
 });
+
+const page = (shown: CourseWithLookup[]) => (
+    <CoursesIndex
+        courses={shown}
+        lookupPending={shown.some(({ status }) => status === 'pending')}
+    />
+);
+
+/** Renders the page; the function returned gives it the courses of an answer. */
+function show(shown: CourseWithLookup[]): (next: CourseWithLookup[]) => void {
+    const { rerender } = render(page(shown));
+
+    return (next) => rerender(page(next));
+}
 
 /** The row of a course, named by its course and tees. */
 function row(label: string): HTMLElement {
     return screen.getByRole('listitem', { name: label });
 }
 
+/** The button that opens and closes a row, « BETHPAGE BLACK · Red ». */
+function toggle(label: string): HTMLElement {
+    return within(row(label)).getByRole('button', {
+        name: label.replace(' / ', ' · '),
+    });
+}
+
+/** Touches a row; fireEvent, so that it also runs on fake timers. */
+function touch(label: string): void {
+    fireEvent.click(toggle(label));
+}
+
+/** The rows open now, in the order of the page. */
+function openRows(): (string | null)[] {
+    return screen
+        .queryAllByRole('button', { expanded: true })
+        .map((button) => button.textContent);
+}
+
+/** The rows of a group, in order; null when the group is not on the page. */
+function groupRows(name: 'À régler' | 'Confirmés'): (string | null)[] | null {
+    const list = screen.queryByRole('list', { name });
+
+    return (
+        list &&
+        [...list.children].map((item) => item.getAttribute('aria-label'))
+    );
+}
+
+/** What a closed row says under its bar. */
+function meta(label: string): string | null {
+    return within(row(label)).getByTestId('course-meta').textContent;
+}
+
+/** Every button of an open row that sends something: all but the one that opens it. */
+function sendButtons(label: string): HTMLElement[] {
+    return within(row(label))
+        .getAllByRole('button')
+        .filter((button) => !button.hasAttribute('aria-expanded'));
+}
+
 const BETHPAGE = 'BETHPAGE BLACK / Red';
+const GOLD = 'BETHPAGE BLACK / Gold';
 const PAYNES = 'PAYNES VALLEY / Blue';
+const SANCTUARY = 'SANCTUARY COVE / Blue';
+
+const rating = (label: string) => screen.getByLabelText(`Rating de ${label}`);
+const slope = (label: string) => screen.getByLabelText(`Slope de ${label}`);
+const saveButton = (label: string) =>
+    within(row(label)).getByRole('button', { name: 'Enregistrer' });
+
+/** Options of the write under way, set by holdWrites(). */
+let visit: VisitOptions;
+
+/** Every write starts, then waits for the test to play its answer. */
+function holdWrites(): void {
+    const start = (options: unknown) => {
+        visit = options as VisitOptions;
+        visit.onStart?.({});
+    };
+
+    put.mockImplementation((_url, _data, options) => start(options));
+    post.mockImplementation((_url, _data, options) => start(options));
+    remove.mockImplementation((_url, options) => start(options));
+}
+
+/**
+ * The answer of the server with its toast, in the order of Inertia: the new
+ * courses are rendered first, then onFlash, onSuccess and onFinish. A business
+ * refusal comes this way too, with an `error` toast and no onError.
+ */
+async function answer(
+    type: 'success' | 'error',
+    message: string,
+    update: () => void = () => {},
+): Promise<void> {
+    update();
+    await act(async () => {
+        visit.onFlash?.({ toast: { type, message } });
+        await visit.onSuccess?.({});
+        visit.onFinish?.({});
+    });
+}
+
+/** The answer to a refused field: onError, then onFinish. */
+function refuseSlope(update: () => void = () => {}): void {
+    update();
+    act(() => {
+        visit.onError?.({ slope: 'Slope entre 55 et 155' });
+        visit.onFinish?.({});
+    });
+}
+
+async function fill(field: HTMLElement, value: string): Promise<void> {
+    await userEvent.clear(field);
+    await userEvent.type(field, value);
+}
+
+const press = (name: string) =>
+    userEvent.click(screen.getByRole('button', { name }));
+
+const CONFIRM_PAYNES = 'Confirmer 72,0 / 130 pour PAYNES VALLEY / Blue';
+const REMOVE_BETHPAGE = 'Retirer la rating de BETHPAGE BLACK / Red';
+const BETHPAGE_ROW = 'BETHPAGE BLACK · Red';
+const PAYNES_ROW = 'PAYNES VALLEY · Blue';
+
+const title = () => screen.getByRole('heading', { level: 1 });
+
+/** The wait written in an open row, empty at rest. */
+const waitOf = (label: string) =>
+    within(row(label)).getByRole('status').textContent;
 
 describe('Courses page', () => {
-    it('shows « BETHPAGE BLACK · Red », « PAR 71 », « 71,4 / 144 · CONFIRMÉ », « 3 rounds » and the prefilled fields', () => {
+    it('shows « BETHPAGE BLACK · Red », its slope 144 and « Rating 71,4 · Par 71 · 3 rounds », without pill, then the prefilled fields', () => {
         render(<CoursesIndex courses={courses} lookupPending={false} />);
 
-        const bethpage = row(BETHPAGE);
-        const pill = within(bethpage).getByTestId('course-rating');
+        const line = row(BETHPAGE);
 
         expect(
-            within(bethpage).getByRole('heading', { level: 2 }).textContent,
+            within(line).getByRole('heading', { level: 3 }).textContent,
         ).toBe('BETHPAGE BLACK · Red');
-        expect(within(bethpage).getByText('· Red').className).toContain(
+        expect(within(line).getByText('· Red').className).toContain(
             'text-ink-2',
         );
-        expect(within(bethpage).getByText('PAR 71').className).toContain(
+        expect(within(line).getByText('144')).toHaveClass(
+            'font-mono',
+            'text-num-20',
+        );
+        // The slope says its name to a screen reader only.
+        expect(within(line).getByText('Slope')).toHaveClass('sr-only');
+        expect(meta(BETHPAGE)).toBe('Rating 71,4 · Par 71 · 3 rounds');
+        expect(within(line).getByTestId('course-meta')).toHaveClass(
+            'font-mono',
             'text-meta-12',
+            'text-ink-2',
         );
-        expect(pill.textContent).toBe('71,4 / 144 · CONFIRMÉ');
-        expect(pill.className).toContain('text-ok');
-        expect(pill.className).toContain('bg-ok/15');
-        expect(within(bethpage).getByText('3 rounds')).toBeInTheDocument();
-        expect(screen.getByLabelText(`Rating de ${BETHPAGE}`)).toHaveValue(
-            '71,4',
-        );
-        expect(screen.getByLabelText(`Slope de ${BETHPAGE}`)).toHaveValue(
-            '144',
+        expect(within(line).queryByTestId('course-status')).toBeNull();
+        expect(within(line).queryByText(/confirmé/i)).toBeNull();
+
+        touch(BETHPAGE);
+
+        expect(rating(BETHPAGE)).toHaveValue('71,4');
+        expect(slope(BETHPAGE)).toHaveValue('144');
+    });
+
+    it('shows « Sans rating · Par 72 · 1 round » without slope, bar nor status, then empty fields for PAYNES VALLEY', () => {
+        render(<CoursesIndex courses={courses} lookupPending={false} />);
+
+        const line = row(PAYNES);
+
+        expect(meta(PAYNES)).toBe('Sans rating · Par 72 · 1 round');
+        expect(within(line).queryByText('Slope')).toBeNull();
+        expect(line.querySelector('[data-slot="slope-bar"]')).toBeNull();
+        expect(within(line).queryByTestId('course-status')).toBeNull();
+        expect(groupRows('À régler')).toEqual([PAYNES]);
+
+        touch(PAYNES);
+
+        expect(rating(PAYNES)).toHaveValue('');
+        expect(slope(PAYNES)).toHaveValue('');
+    });
+
+    // Spec « Groupes de la page Parcours ».
+    it('lists « À régler », 2, in amber with its reminder, above « Confirmés », 1', () => {
+        render(page([bethpage, notFound, paynesProposed]));
+
+        const toSettle = screen.getByRole('heading', {
+            level: 2,
+            name: 'À régler',
+        });
+        const settled = screen.getByRole('heading', {
+            level: 2,
+            name: 'Confirmés',
+        });
+
+        expect(groupRows('À régler')).toEqual(['CALA NOVA / White', PAYNES]);
+        expect(groupRows('Confirmés')).toEqual([BETHPAGE]);
+        expect(toSettle.parentElement?.textContent).toBe('À régler2');
+        expect(toSettle.parentElement).toHaveClass('text-accent');
+        expect(settled.parentElement?.textContent).toBe('Confirmés1');
+        expect(settled.parentElement).toHaveClass('text-ink-2');
+        expectInOrder(
+            toSettle,
+            screen.getByText(
+                'Une valeur ne compte dans les index qu’une fois confirmée.',
+            ),
+            row(PAYNES),
+            settled,
+            row(BETHPAGE),
         );
     });
 
-    it('shows the neutral « SANS RATING », « 1 round » and empty fields for PAYNES VALLEY', () => {
-        render(<CoursesIndex courses={courses} lookupPending={false} />);
+    it('shows « Confirmés » alone, without the reminder, when every course is confirmed', () => {
+        render(page([bethpage, paynesConfirmed]));
 
-        const pill = within(row(PAYNES)).getByTestId('course-rating');
+        expect(groupRows('Confirmés')).toEqual([BETHPAGE, PAYNES]);
+        expect(groupRows('À régler')).toBeNull();
+        expect(screen.queryByText('À régler')).toBeNull();
+        expect(screen.queryByText(/Une valeur ne compte/)).toBeNull();
+    });
 
-        expect(pill.textContent).toBe('SANS RATING');
-        expect(pill.className).toContain('bg-surface-3');
-        expect(pill.className).toContain('text-ink-2');
-        expect(within(row(PAYNES)).getByText('1 round')).toBeInTheDocument();
-        expect(screen.getByLabelText(`Rating de ${PAYNES}`)).toHaveValue('');
-        expect(screen.getByLabelText(`Slope de ${PAYNES}`)).toHaveValue('');
+    // Spec « Slope moyen des parcours ». Mutation: the course without rating
+    // counted at 0 → « 99 » and this goes red.
+    it('shows the average slope « 132 » of 144, 131, 120 and a course without rating', () => {
+        render(
+            page([
+                bethpage,
+                { ...confirmed, slope: 131 },
+                course('THE SANCTUARY', 'White'),
+                course('TUALATIN COUNTRY CLUB', 'White', {
+                    status: 'confirmed',
+                    label: 'Confirmé',
+                    ratingT: 690,
+                    slope: 120,
+                }),
+            ]),
+        );
+
+        expect(screen.getByText('132')).toHaveClass(
+            'font-mono',
+            'text-display-xl',
+        );
+        expect(
+            screen.getByText(
+                'slope moyen de vos parcours. 113 est la difficulté standard.',
+            ),
+        ).toHaveClass('text-body-13');
+    });
+
+    it('shows neither average slope nor its text without any rating', () => {
+        const { container } = render(page([withoutRow]));
+
+        expect(container.querySelector('.text-display-xl')).toBeNull();
+        expect(screen.queryByText(/difficulté standard/)).toBeNull();
     });
 
     it('lays out « RATING », « SLOPE » and the filled « Enregistrer » on one row, with their hints', () => {
         render(<CoursesIndex courses={courses} lookupPending={false} />);
+        touch(PAYNES);
 
-        const rating = screen.getByLabelText(`Rating de ${PAYNES}`);
-        const slope = screen.getByLabelText(`Slope de ${PAYNES}`);
-        const save = within(row(PAYNES)).getByRole('button', {
-            name: 'Enregistrer',
-        });
+        const save = saveButton(PAYNES);
         const grid = save.parentElement as HTMLElement;
 
-        expect(rating.getAttribute('placeholder')).toBe('ex. 71,4');
-        expect(slope.getAttribute('placeholder')).toBe('ex. 144');
-        expect(rating.className).toContain('font-mono');
+        expect(rating(PAYNES).getAttribute('placeholder')).toBe('ex. 71,4');
+        expect(slope(PAYNES).getAttribute('placeholder')).toBe('ex. 144');
+        expect(rating(PAYNES).className).toContain('font-mono');
         expect(within(row(PAYNES)).getByText('Rating').className).toContain(
             'uppercase',
         );
         expect(within(row(PAYNES)).getByText('Slope')).toBeInTheDocument();
         expect(save.className).toContain('bg-ink');
         expect(grid.className).toContain('grid-cols-[1fr_1fr_auto]');
-        expect(grid.contains(rating) && grid.contains(slope)).toBe(true);
+        expect(
+            grid.contains(rating(PAYNES)) && grid.contains(slope(PAYNES)),
+        ).toBe(true);
     });
 
     it('writes « Relancer la recherche » and « Retirer la rating » as grey underlined links of 40 px under the fields', () => {
-        render(
-            <CoursesIndex
-                courses={[
-                    course('BETHPAGE BLACK', 'Red', {
-                        id: BETHPAGE_ID,
-                        status: 'confirmed',
-                        label: 'Confirmé',
-                        ratingT: 714,
-                        slope: 144,
-                    }),
-                ]}
-                lookupPending={false}
-            />,
-        );
+        render(page([bethpage]));
+        touch(BETHPAGE);
 
         for (const name of [
             'Relancer la recherche pour BETHPAGE BLACK / Red',
@@ -255,16 +544,23 @@ describe('Courses page', () => {
         }
     });
 
-    it('names each field after its course and tees', () => {
+    it('names each field of the open row after its course and tees', () => {
         render(<CoursesIndex courses={courses} lookupPending={false} />);
-
-        expect(
+        const fieldNames = () =>
             screen
-                .getAllByRole('textbox')
-                .map((field) => field.getAttribute('aria-label')),
-        ).toEqual([
+                .queryAllByRole('textbox')
+                .map((field) => field.getAttribute('aria-label'));
+
+        expect(fieldNames()).toEqual([]);
+
+        touch(BETHPAGE);
+        expect(fieldNames()).toEqual([
             'Rating de BETHPAGE BLACK / Red',
             'Slope de BETHPAGE BLACK / Red',
+        ]);
+
+        touch(PAYNES);
+        expect(fieldNames()).toEqual([
             'Rating de PAYNES VALLEY / Blue',
             'Slope de PAYNES VALLEY / Blue',
         ]);
@@ -273,8 +569,14 @@ describe('Courses page', () => {
     // Spec « Mise en page de la page Parcours », scenario « Rangée du haut »:
     // a section page, « Golf » to the home page, no back link « Rounds ».
     // Mutation: `back` to /rounds put back on the top row → red.
-    it('opens on « Golf » without back link « Rounds », the title « Parcours » and the text of the design', () => {
-        render(<CoursesIndex courses={courses} lookupPending={false} />);
+    it('opens on « Golf » and « 25 PARCOURS » without back link « Rounds », then the title « Parcours »', () => {
+        render(
+            page(
+                Array.from({ length: 25 }, (_, index) =>
+                    course(`COURSE ${index + 1}`, 'White'),
+                ),
+            ),
+        );
 
         const topRow = document.querySelector(
             '[data-slot="page-top-row"]',
@@ -285,15 +587,14 @@ describe('Courses page', () => {
                 .getByRole('link', { name: 'Golf' })
                 .getAttribute('href'),
         ).toBe('/');
+        expect(within(topRow).getByText('25 PARCOURS')).toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Rounds' })).toBeNull();
         expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
             'Parcours',
         );
         expect(
-            screen.getByText(
-                "Course rating et slope par parcours et tees. Une valeur ne compte dans les index qu'une fois confirmée.",
-            ),
-        ).toBeInTheDocument();
+            screen.queryByText(/Course rating et slope par parcours/),
+        ).toBeNull();
     });
 
     it("shows « Aucun parcours : enregistrez d'abord un round. » without course", () => {
@@ -303,23 +604,17 @@ describe('Courses page', () => {
             screen.getByText("Aucun parcours : enregistrez d'abord un round.")
                 .textContent,
         ).toBe("Aucun parcours : enregistrez d'abord un round.");
-        expect(screen.queryByRole('list', { name: 'Parcours' })).toBeNull();
+        expect(groupRows('À régler')).toBeNull();
+        expect(groupRows('Confirmés')).toBeNull();
     });
 
     it('puts the typed rating of its row to /courses/rating', async () => {
         render(<CoursesIndex courses={courses} lookupPending={false} />);
+        touch(PAYNES);
 
-        await userEvent.type(
-            screen.getByLabelText(`Rating de ${PAYNES}`),
-            '74,1',
-        );
-        await userEvent.type(
-            screen.getByLabelText(`Slope de ${PAYNES}`),
-            '140',
-        );
-        await userEvent.click(
-            within(row(PAYNES)).getByRole('button', { name: 'Enregistrer' }),
-        );
+        await userEvent.type(rating(PAYNES), '74,1');
+        await userEvent.type(slope(PAYNES), '140');
+        await userEvent.click(saveButton(PAYNES));
 
         expect(put).toHaveBeenCalledTimes(1);
         expect(put.mock.calls[0][0]).toBe('/courses/rating');
@@ -335,31 +630,15 @@ describe('Courses page', () => {
         ).toBe(true);
     });
 
-    it('shows « Enregistrement de la rating… » on the sent row only, its button disabled', async () => {
-        put.mockImplementation((_url, _data, options) => {
-            (options as VisitOptions).onStart?.({});
-        });
-
+    it('shows « Enregistrement de la rating… » on the sent row, its button disabled', async () => {
+        holdWrites();
         render(<CoursesIndex courses={courses} lookupPending={false} />);
+        touch(BETHPAGE);
 
-        await act(async () => {
-            await userEvent.click(
-                within(row(BETHPAGE)).getByRole('button', {
-                    name: 'Enregistrer',
-                }),
-            );
-        });
+        await userEvent.click(saveButton(BETHPAGE));
 
-        expect(within(row(BETHPAGE)).getByRole('status').textContent).toBe(
-            'Enregistrement de la rating…',
-        );
-        expect(
-            within(row(BETHPAGE)).getByRole('button', { name: 'Enregistrer' }),
-        ).toBeDisabled();
-        expect(
-            within(row(PAYNES)).getByRole('button', { name: 'Enregistrer' }),
-        ).toBeEnabled();
-        expect(within(row(PAYNES)).getByRole('status')).toBeEmptyDOMElement();
+        expect(waitOf(BETHPAGE)).toBe('Enregistrement de la rating…');
+        expect(saveButton(BETHPAGE)).toBeDisabled();
     });
 
     it('shows « Slope entre 55 et 155 » tied to the slope field of its row', async () => {
@@ -370,19 +649,17 @@ describe('Courses page', () => {
         });
 
         render(<CoursesIndex courses={courses} lookupPending={false} />);
+        touch(BETHPAGE);
 
-        await userEvent.click(
-            within(row(BETHPAGE)).getByRole('button', { name: 'Enregistrer' }),
-        );
+        await userEvent.click(saveButton(BETHPAGE));
 
-        const alert = within(row(BETHPAGE)).getByRole('alert');
-        const slope = screen.getByLabelText(`Slope de ${BETHPAGE}`);
+        const alert = screen.getByRole('alert');
 
+        expect(row(BETHPAGE)).toContainElement(alert);
         expect(alert.textContent).toBe('Slope entre 55 et 155');
         expect(alert.id).not.toBe('');
-        expect(slope.getAttribute('aria-describedby')).toBe(alert.id);
-        expect(slope.getAttribute('aria-invalid')).toBe('true');
-        expect(within(row(PAYNES)).queryByRole('alert')).toBeNull();
+        expect(slope(BETHPAGE).getAttribute('aria-describedby')).toBe(alert.id);
+        expect(slope(BETHPAGE).getAttribute('aria-invalid')).toBe('true');
     });
 
     // Spec loading-feedback « Attente et refus sans décalage », « Rating
@@ -390,20 +667,19 @@ describe('Courses page', () => {
     // block after « Retirer la rating » → red.
     it('keeps the wait then the refusals in one reserved block, above « Retirer la rating »', async () => {
         render(<CoursesIndex courses={courses} lookupPending={false} />);
-        const bethpage = row(BETHPAGE);
-        const block = reservedBlock(within(bethpage).getByRole('status'));
+        touch(BETHPAGE);
+        const line = row(BETHPAGE);
+        const block = reservedBlock(within(line).getByRole('status'));
 
         expectInOrder(
-            screen.getByLabelText(`Slope de ${BETHPAGE}`),
+            slope(BETHPAGE),
             block,
-            within(bethpage).getByRole('button', {
+            within(line).getByRole('button', {
                 name: `Retirer la rating de ${BETHPAGE}`,
             }),
         );
 
-        await userEvent.click(
-            within(bethpage).getByRole('button', { name: 'Enregistrer' }),
-        );
+        await userEvent.click(saveButton(BETHPAGE));
         const visit = put.mock.calls[0][2] as VisitOptions;
         act(() => visit.onStart?.({}));
 
@@ -424,85 +700,52 @@ describe('Courses page', () => {
         ).toEqual(['Rating entre 40,0 et 90,0', 'Slope entre 55 et 155']);
     });
 
-    // Mutation: form.clearErrors() removed from save() → « Slope entre 55 et
-    // 155 » stays next to « Enregistrement de la rating… » and this goes red.
-    it('clears the slope error of its row when a new save starts', async () => {
-        put.mockImplementationOnce((_url, _data, options) => {
-            (options as VisitOptions).onError?.({
-                slope: 'Slope entre 55 et 155',
-            });
-        }).mockImplementationOnce((_url, _data, options) => {
-            (options as VisitOptions).onStart?.({});
-        });
+    // Mutations: form.clearErrors() removed from save(), or from remove() → the
+    // slope field stays invalid during the new write and its case goes red.
+    it.each([
+        {
+            write: 'save',
+            button: 'Enregistrer',
+            wait: 'Enregistrement de la rating…',
+        },
+        {
+            write: 'removal',
+            button: REMOVE_BETHPAGE,
+            wait: 'Retrait de la rating…',
+        },
+    ])(
+        'clears the slope error of its row when a $write starts',
+        async ({ button, wait }) => {
+            holdWrites();
+            render(<CoursesIndex courses={courses} lookupPending={false} />);
+            touch(BETHPAGE);
 
-        render(<CoursesIndex courses={courses} lookupPending={false} />);
-        const save = within(row(BETHPAGE)).getByRole('button', {
-            name: 'Enregistrer',
-        });
-
-        await userEvent.click(save);
-        expect(within(row(BETHPAGE)).getByRole('alert').textContent).toBe(
-            'Slope entre 55 et 155',
-        );
-
-        await act(async () => {
-            await userEvent.click(save);
-        });
-
-        expect(within(row(BETHPAGE)).getByRole('status').textContent).toBe(
-            'Enregistrement de la rating…',
-        );
-        expect(within(row(BETHPAGE)).queryByRole('alert')).toBeNull();
-        expect(
-            screen
-                .getByLabelText(`Slope de ${BETHPAGE}`)
-                .getAttribute('aria-invalid'),
-        ).toBeNull();
-    });
-
-    // Mutation: form.clearErrors() removed from remove() → the slope error
-    // stays next to « Retrait de la rating… » and this goes red.
-    it('clears the slope error of its row when a removal starts', async () => {
-        put.mockImplementation((_url, _data, options) => {
-            (options as VisitOptions).onError?.({
-                slope: 'Slope entre 55 et 155',
-            });
-        });
-        remove.mockImplementation((_url, options) => {
-            (options as VisitOptions).onStart?.({});
-        });
-
-        render(<CoursesIndex courses={courses} lookupPending={false} />);
-
-        await userEvent.click(
-            within(row(BETHPAGE)).getByRole('button', { name: 'Enregistrer' }),
-        );
-        expect(within(row(BETHPAGE)).getByRole('alert').textContent).toBe(
-            'Slope entre 55 et 155',
-        );
-
-        await act(async () => {
-            await userEvent.click(
-                screen.getByRole('button', {
-                    name: `Retirer la rating de ${BETHPAGE}`,
-                }),
+            await userEvent.click(saveButton(BETHPAGE));
+            refuseSlope();
+            expect(screen.getByRole('alert').textContent).toBe(
+                'Slope entre 55 et 155',
             );
-        });
 
-        expect(within(row(BETHPAGE)).getByRole('status').textContent).toBe(
-            'Retrait de la rating…',
-        );
-        expect(within(row(BETHPAGE)).queryByRole('alert')).toBeNull();
-    });
+            await press(button);
+
+            expect(waitOf(BETHPAGE)).toBe(wait);
+            expect(screen.queryByRole('alert')).toBeNull();
+            expect(slope(BETHPAGE).getAttribute('aria-invalid')).toBeNull();
+        },
+    );
 
     it('offers « Retirer la rating de BETHPAGE BLACK / Red », and none on PAYNES VALLEY', () => {
         render(<CoursesIndex courses={courses} lookupPending={false} />);
 
+        touch(BETHPAGE);
         expect(
             within(row(BETHPAGE)).getByRole('button', {
                 name: 'Retirer la rating de BETHPAGE BLACK / Red',
             }).textContent,
         ).toBe('Retirer la rating');
+
+        touch(PAYNES);
+        expect(saveButton(PAYNES)).toBeInTheDocument();
         expect(
             within(row(PAYNES)).queryByRole('button', {
                 name: /Retirer la rating/,
@@ -512,6 +755,7 @@ describe('Courses page', () => {
 
     it('deletes the rating with the course and its tees, without confirmation', async () => {
         render(<CoursesIndex courses={courses} lookupPending={false} />);
+        touch(BETHPAGE);
 
         await userEvent.click(
             screen.getByRole('button', {
@@ -523,9 +767,7 @@ describe('Courses page', () => {
         expect(remove).toHaveBeenCalledTimes(1);
         expect(remove.mock.calls[0][0]).toBe('/courses/rating');
 
-        const options = remove.mock.calls[0][1] as VisitOptions & {
-            preserveScroll?: boolean;
-        };
+        const options = remove.mock.calls[0][1] as VisitOptions;
 
         expect(options.data).toEqual({
             courseName: 'BETHPAGE BLACK',
@@ -535,35 +777,17 @@ describe('Courses page', () => {
     });
 
     it('shows « Retrait de la rating… » and disables both buttons of the row while removing', async () => {
-        remove.mockImplementation((_url, options) => {
-            (options as VisitOptions).onStart?.({});
-        });
-
+        holdWrites();
         render(<CoursesIndex courses={courses} lookupPending={false} />);
+        touch(BETHPAGE);
 
-        await act(async () => {
-            await userEvent.click(
-                screen.getByRole('button', {
-                    name: 'Retirer la rating de BETHPAGE BLACK / Red',
-                }),
-            );
-        });
+        await press(REMOVE_BETHPAGE);
 
-        expect(within(row(BETHPAGE)).getByRole('status').textContent).toBe(
-            'Retrait de la rating…',
-        );
+        expect(waitOf(BETHPAGE)).toBe('Retrait de la rating…');
+        expect(saveButton(BETHPAGE)).toBeDisabled();
         expect(
-            within(row(BETHPAGE)).getByRole('button', { name: 'Enregistrer' }),
+            screen.getByRole('button', { name: REMOVE_BETHPAGE }),
         ).toBeDisabled();
-        expect(
-            within(row(BETHPAGE)).getByRole('button', {
-                name: 'Retirer la rating de BETHPAGE BLACK / Red',
-            }),
-        ).toBeDisabled();
-        expect(
-            within(row(PAYNES)).getByRole('button', { name: 'Enregistrer' }),
-        ).toBeEnabled();
-        expect(within(row(PAYNES)).getByRole('status')).toBeEmptyDOMElement();
     });
 
     // Spec handicap-index « Lien vers le calcul de l'index »: a link to the
@@ -603,91 +827,15 @@ describe('Courses page', () => {
 //   tee tests go red;
 // - « Relancer la recherche » hidden on a pending row (as in Next) → the
 //   relaunch presence test goes red;
-// - one sending state shared by the page → the « other rows stay usable »
-//   assertions of the confirmation and of the relaunch go red;
 // - the proposal shown only without tees read → the poll test, whose reload
 //   brings the proposal of BETHPAGE BLACK / Red, goes red;
-// - the manual form keyed on the status too → the reload keeps-typing test
-//   goes red.
+// - the manual form keyed on the status too → the reload keeps-typing tests
+//   go red.
 describe('Courses page, lookup on Simulator Golf Tour', () => {
-    const pending = course('BETHPAGE BLACK', 'Red', {
-        id: BETHPAGE_ID,
-        status: 'pending',
-        label: 'Recherche en cours',
-    });
-    const confirmed = course('PAYNES VALLEY', 'Blue', {
-        id: PAYNES_ID,
-        par: 72,
-        status: 'confirmed',
-        label: 'Confirmé',
-        ratingT: 714,
-        slope: 144,
-        source: 'sgt',
-    });
-    const failed = course('PAYNES VALLEY', 'Blue', {
-        id: PAYNES_ID,
-        par: 72,
-        status: 'failed',
-        label: 'Recherche échouée',
-        note: 'SGT injoignable',
-    });
-    const proposed = course('BETHPAGE BLACK', 'Red', {
-        id: BETHPAGE_ID,
-        status: 'proposed',
-        label: 'Proposition à confirmer',
-        sgtCourseName: 'Bethpage Black',
-        sgtCourseLocation: 'Farmingdale, NY',
-        proposal: { name: 'Red', ratingT: 714, slope: 144 },
-        teesRead: TEES_30,
-        scorecardUrl:
-            'https://simulatorgolftour.com/public/assets/courseImages/scorecards/scorecard_30.jpg',
-        courseViewUrl: 'https://thecourseview.com/courses/bethpage-black',
-    });
-    const chooseTee = course('BETHPAGE BLACK', 'Gold', {
-        id: GOLD_ID,
-        status: 'choose_tee',
-        label: 'Tee à choisir',
-        sgtCourseName: 'Bethpage Black',
-        sgtCourseLocation: 'Farmingdale, NY',
-        teesRead: TEES_30,
-        scorecardUrl:
-            'https://simulatorgolftour.com/public/assets/courseImages/scorecards/scorecard_30.jpg',
-        courseViewUrl: 'https://thecourseview.com/courses/bethpage-black',
-    });
-    const chooseCourse = course('SANCTUARY COVE', 'Blue', {
-        id: SANCTUARY_ID,
-        par: 72,
-        status: 'choose_course',
-        label: 'Parcours SGT à choisir',
-        candidates: [
-            {
-                id: 477,
-                name: 'Sanctuary',
-                location: 'Sedalia, CO',
-                par: 72,
-                scorecardUrl:
-                    'https://simulatorgolftour.com/public/assets/courseImages/scorecards/scorecard_477.jpg',
-            },
-            {
-                id: 1951,
-                name: 'The Pines Sanctuary Cove',
-                location: 'Hope Island, Queensland, Australia',
-                par: 72,
-                scorecardUrl:
-                    'https://simulatorgolftour.com/public/assets/courseImages/scorecards/scorecard_1951.jpg',
-            },
-        ],
-    });
-    const notFound = course('CALA NOVA', 'White', {
-        id: CALA_ID,
-        par: 72,
-        status: 'not_found',
-        label: 'Introuvable sur SGT',
-    });
-    const withoutRow = course('PAYNES VALLEY', 'White', { par: 72 });
-
-    it('shows « Recherche en cours » in cyan with the pending indicator, and « 71,4 / 144 · CONFIRMÉ » without status nor indicator', () => {
-        render(<CoursesIndex courses={[pending, confirmed]} lookupPending />);
+    it('shows « Recherche en cours » in cyan with the pending indicator, and a confirmed row without status, indicator nor note', () => {
+        render(
+            page([pending, { ...confirmed, note: 'Lecture IA impossible' }]),
+        );
 
         const searching = row('BETHPAGE BLACK / Red');
         const done = row('PAYNES VALLEY / Blue');
@@ -697,9 +845,9 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         expect(status.className).toContain('text-info');
         expect(status.className).toContain('bg-info/15');
         expect(within(searching).getAllByTestId('orb')).toHaveLength(1);
-        expect(within(done).getByTestId('course-rating').textContent).toBe(
-            '71,4 / 144 · CONFIRMÉ',
-        );
+        expect(groupRows('Confirmés')).toEqual([PAYNES]);
+        expect(within(done).getByText('144')).toBeInTheDocument();
+        expect(meta(PAYNES)).toBe('Rating 71,4 · Par 72 · 1 round');
         expect(within(done).queryByTestId('course-status')).toBeNull();
         expect(within(done).queryByTestId('orb')).toBeNull();
         expect(within(done).queryByTestId('course-note')).toBeNull();
@@ -740,14 +888,13 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         ).toContain('text-body-13');
     });
 
-    it('shows « SANS RATING », the red « Recherche échouée » and « SGT injoignable »', () => {
+    it('shows « Sans rating », the red « Recherche échouée » and « SGT injoignable » on the closed row', () => {
         render(<CoursesIndex courses={[failed]} lookupPending={false} />);
 
         const line = row('PAYNES VALLEY / Blue');
 
-        expect(within(line).getByTestId('course-rating').textContent).toBe(
-            'SANS RATING',
-        );
+        expect(openRows()).toEqual([]);
+        expect(meta(PAYNES)).toBe('Sans rating · Par 72 · 1 round');
         expect(within(line).getByTestId('course-status').textContent).toBe(
             'Recherche échouée',
         );
@@ -756,7 +903,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         );
     });
 
-    it('keeps « 71,4 / 144 » without « · CONFIRMÉ » beside « Proposition à confirmer » after a relaunch of a confirmed course', () => {
+    it('keeps the slope 144, its bar and « Rating 71,4 » in « À régler » beside « Proposition à confirmer » after a relaunch of a confirmed course', () => {
         render(
             <CoursesIndex
                 courses={[{ ...proposed, ratingT: 714, slope: 144 }]}
@@ -765,10 +912,12 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         );
 
         const line = row('BETHPAGE BLACK / Red');
-        const pill = within(line).getByTestId('course-rating');
 
-        expect(pill.textContent).toBe('71,4 / 144');
-        expect(pill.className).toContain('text-ink-2');
+        expect(groupRows('À régler')).toEqual([BETHPAGE]);
+        expect(groupRows('Confirmés')).toBeNull();
+        expect(within(line).getByText('144')).toBeInTheDocument();
+        expect(line.querySelector('[data-slot="slope-bar"]')).not.toBeNull();
+        expect(meta(BETHPAGE)).toBe('Rating 71,4 · Par 71 · 1 round');
         expect(within(line).getByTestId('course-status').textContent).toBe(
             'Proposition à confirmer',
         );
@@ -776,6 +925,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
 
     it('shows the SGT course, its proposal, « Confirmer » and the two links of a proposed row', () => {
         render(<CoursesIndex courses={[proposed]} lookupPending={false} />);
+        touch(BETHPAGE);
 
         const line = row('BETHPAGE BLACK / Red');
 
@@ -785,17 +935,21 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         expect(within(line).getByText('Farmingdale, NY').textContent).toBe(
             'Farmingdale, NY',
         );
-        expect(within(line).getByTestId('course-proposal').textContent).toBe(
-            'Proposition : tee Red, 71,4 / 144',
+        const proposal = within(line).getByTestId('course-proposal');
+        expect([...proposal.children].map((part) => part.textContent)).toEqual([
+            '71,4 / 144',
+            'Tee Red, lu sur la carte SGT',
+        ]);
+        expect(within(proposal).getByText('71,4 / 144')).toHaveClass(
+            'font-mono',
+            'text-num-m',
         );
-        expect(within(line).getByTestId('course-rating').textContent).toBe(
-            'SANS RATING',
-        );
+        expect(meta(BETHPAGE)).toBe('Sans rating · Par 71 · 1 round');
         const confirmButton = within(line).getByRole('button', {
             name: 'Confirmer 71,4 / 144 pour BETHPAGE BLACK / Red',
         });
         expect(confirmButton.textContent).toBe('Confirmer');
-        expect(confirmButton.className).toContain('border-rule');
+        expect(confirmButton).toHaveClass('bg-ink', 'text-bg');
         expect(confirmButton.className).toContain('h-11');
         // Above the fields of the block.
         expect(
@@ -830,17 +984,20 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
 
     it('shows no SGT link on a row « Introuvable sur SGT »', () => {
         render(<CoursesIndex courses={[notFound]} lookupPending={false} />);
+        touch('CALA NOVA / White');
 
         const line = row('CALA NOVA / White');
 
         expect(within(line).getByTestId('course-status').textContent).toBe(
             'Introuvable sur SGT',
         );
+        expect(saveButton('CALA NOVA / White')).toBeInTheDocument();
         expect(within(line).queryByRole('link')).toBeNull();
     });
 
     it('lists the five tees read, each with « Retenir », and posts the tee kept', async () => {
         render(<CoursesIndex courses={[chooseTee]} lookupPending={false} />);
+        touch(GOLD);
 
         const line = row('BETHPAGE BLACK / Gold');
         const tees = within(line).getByRole('list', {
@@ -879,6 +1036,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
 
     it('lists the SGT candidates with their place, « Par 72 », their card and « Choisir »', async () => {
         render(<CoursesIndex courses={[chooseCourse]} lookupPending={false} />);
+        touch(SANCTUARY);
 
         const line = row('SANCTUARY COVE / Blue');
         const candidates = within(line).getByRole('list', {
@@ -948,6 +1106,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
                     lookupPending={false}
                 />,
             );
+            touch(SANCTUARY);
 
             expect(
                 screen.getByText(
@@ -963,6 +1122,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
                     lookupPending={false}
                 />,
             );
+            touch(GOLD);
 
             expect(
                 screen.getByText(
@@ -981,13 +1141,15 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
                     lookupPending={false}
                 />,
             );
+            touch(BETHPAGE);
 
             const proposal = screen.getByTestId('course-proposal');
 
-            expect(proposal.textContent).toBe(
-                'Proposition : tee Championship/Tournament Men Combo Blue-White, 77,1 / 155',
-            );
-            expect(proposal).toHaveClass('[overflow-wrap:anywhere]');
+            expect(
+                within(proposal).getByText(
+                    'Tee Championship/Tournament Men Combo Blue-White, lu sur la carte SGT',
+                ),
+            ).toHaveClass('[overflow-wrap:anywhere]');
             expect(within(proposal).getByText('77,1 / 155')).toHaveClass(
                 'whitespace-nowrap',
             );
@@ -1002,27 +1164,37 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
             />,
         );
 
-        expect(
-            screen
-                .getAllByRole('button', { name: /^Relancer la recherche/ })
-                .map((button) => button.getAttribute('aria-label')),
-        ).toEqual([
-            'Relancer la recherche pour BETHPAGE BLACK / Red',
-            'Relancer la recherche pour PAYNES VALLEY / Blue',
-            'Relancer la recherche pour CALA NOVA / White',
+        const relaunchNames = [
+            BETHPAGE,
+            PAYNES,
+            'CALA NOVA / White',
+            'PAYNES VALLEY / White',
+        ].map((label) => {
+            touch(label);
+
+            return within(row(label))
+                .queryAllByRole('button', { name: /^Relancer la recherche/ })
+                .map((button) => button.getAttribute('aria-label'));
+        });
+
+        expect(relaunchNames).toEqual([
+            ['Relancer la recherche pour BETHPAGE BLACK / Red'],
+            ['Relancer la recherche pour PAYNES VALLEY / Blue'],
+            ['Relancer la recherche pour CALA NOVA / White'],
+            [],
         ]);
-        expect(
-            within(row('PAYNES VALLEY / White')).queryByRole('button', {
-                name: /Relancer/,
-            }),
-        ).toBeNull();
+        expect(saveButton('PAYNES VALLEY / White')).toBeInTheDocument();
     });
 
     /**
      * Renders BETHPAGE BLACK / Red proposed and PAYNES VALLEY / Blue failed,
-     * then clicks the button named `name`; the visit starts and never ends.
+     * opens the row `label`, then clicks its button named `name`; the visit
+     * starts and never ends.
      */
-    async function clickWhileSending(name: string): Promise<void> {
+    async function clickWhileSending(
+        label: string,
+        name: string,
+    ): Promise<void> {
         post.mockImplementation((_url, _data, options) => {
             (options as VisitOptions).onStart?.({});
         });
@@ -1030,14 +1202,14 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         render(
             <CoursesIndex courses={[proposed, failed]} lookupPending={false} />,
         );
+        touch(label);
 
-        await act(async () => {
-            await userEvent.click(screen.getByRole('button', { name }));
-        });
+        await userEvent.click(screen.getByRole('button', { name }));
     }
 
-    it('posts « Confirmer » on its Wayfinder action, « Confirmation de la rating… » on its row only, its buttons disabled', async () => {
+    it('posts « Confirmer » on its Wayfinder action, « Confirmation de la rating… » on its row, its send buttons disabled', async () => {
         await clickWhileSending(
+            BETHPAGE,
             'Confirmer 71,4 / 144 pour BETHPAGE BLACK / Red',
         );
 
@@ -1051,18 +1223,16 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         );
 
         const sent = row('BETHPAGE BLACK / Red');
-        const other = row('PAYNES VALLEY / Blue');
 
         expect(within(sent).getByRole('status').textContent).toBe(
             'Confirmation de la rating…',
         );
-        for (const button of within(sent).getAllByRole('button')) {
+        expect(sendButtons(BETHPAGE)).toHaveLength(3);
+        for (const button of sendButtons(BETHPAGE)) {
             expect(button).toBeDisabled();
         }
-        for (const button of within(other).getAllByRole('button')) {
-            expect(button).toBeEnabled();
-        }
-        expect(within(other).getByRole('status')).toBeEmptyDOMElement();
+        // The one that opens the row stays active.
+        expect(toggle(BETHPAGE)).toBeEnabled();
 
         act(() => (post.mock.calls[0][2] as VisitOptions).onFinish?.({}));
         expect(within(sent).getByRole('status')).toBeEmptyDOMElement();
@@ -1071,8 +1241,9 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         ).toBeEnabled();
     });
 
-    it('shows « Relance de la recherche… » while relaunching, the buttons of BETHPAGE BLACK / Red still enabled', async () => {
+    it('shows « Relance de la recherche… » while relaunching', async () => {
         await clickWhileSending(
+            PAYNES,
             'Relancer la recherche pour PAYNES VALLEY / Blue',
         );
 
@@ -1091,9 +1262,6 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
                 name: 'Relancer la recherche pour PAYNES VALLEY / Blue',
             }),
         ).toBeDisabled();
-        for (const button of within(row(BETHPAGE)).getAllByRole('button')) {
-            expect(button).toBeEnabled();
-        }
     });
 
     it('reloads the courses and lookupPending every 2 s while a lookup runs, and stops once none runs', async () => {
@@ -1102,10 +1270,11 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         const { rerender } = render(
             <CoursesIndex courses={[pending]} lookupPending />,
         );
+        touch(BETHPAGE);
 
         await expectReloadsEvery2s(reload, ['courses', 'lookupPending']);
 
-        // The reload brings the outcome of the lookup: the row shows the
+        // The reload brings the outcome of the lookup: the open row shows the
         // proposal without any action, and the poll stops.
         rerender(<CoursesIndex courses={[proposed]} lookupPending={false} />);
 
@@ -1114,9 +1283,9 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         expect(within(line).getByTestId('course-status').textContent).toBe(
             'Proposition à confirmer',
         );
-        expect(within(line).getByTestId('course-proposal').textContent).toBe(
-            'Proposition : tee Red, 71,4 / 144',
-        );
+        expect(
+            within(line).getByText('Tee Red, lu sur la carte SGT'),
+        ).toBeInTheDocument();
         await advancePoll(10_000);
         expect(reload).toHaveBeenCalledTimes(2);
     });
@@ -1139,11 +1308,10 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         const { rerender } = render(
             <CoursesIndex courses={[relaunched]} lookupPending />,
         );
+        touch(PAYNES);
 
-        const slope = screen.getByLabelText('Slope de PAYNES VALLEY / Blue');
-
-        await userEvent.clear(slope);
-        await userEvent.type(slope, '150');
+        await userEvent.clear(slope(PAYNES));
+        await userEvent.type(slope(PAYNES), '150');
 
         rerender(
             <CoursesIndex
@@ -1158,25 +1326,33 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
             />,
         );
 
+        expect(slope(PAYNES)).toHaveValue('150');
+    });
+
+    it('keeps the row open, « 71 » typed in « Rating », when the lookup finds a proposal', async () => {
+        const update = show([pending]);
+        touch(BETHPAGE);
+        await userEvent.type(rating(BETHPAGE), '71');
+
+        update([proposed]);
+
+        expect(openRows()).toEqual(['BETHPAGE BLACK · Red']);
         expect(
-            screen.getByLabelText('Slope de PAYNES VALLEY / Blue'),
-        ).toHaveValue('150');
+            screen.getByText('Tee Red, lu sur la carte SGT'),
+        ).toBeInTheDocument();
+        expect(rating(BETHPAGE)).toHaveValue('71');
     });
 
     // Spec visual-theme « Contenu révélé », « Textes d'un résultat affichés
-    // d'un coup », « Contenu présent à l'ouverture de la page ».
+    // d'un coup », « Contenu présent à l'ouverture de la page ». The detail of
+    // a row enters as one block when it opens; what a lookup brings to a row
+    // already open enters for itself.
     // Mutations: the change looked for in SgtOutcome, mounted with the result
-    // only → it sees none, the three outcomes go red; one followed value for
-    // both blocks → the SGT course enters when the proposal is confirmed: red;
-    // `reveal` set without condition → the rows with an outcome when the page
-    // opens go red; `reveal` on the note → « SGT injoignable » goes red.
+    // only → it sees none, the outcomes go red; `reveal` set without condition
+    // on the outcome → the rows opened with an outcome go red; `reveal`
+    // dropped from the detail → the same rows go red; `reveal` on the note →
+    // « SGT injoignable » goes red.
     describe('entrance of the outcome', () => {
-        const show = (shown: CourseWithLookup) => (
-            <CoursesIndex
-                courses={[shown]}
-                lookupPending={shown.status === 'pending'}
-            />
-        );
         /** The same row while its lookup runs, without SGT course. */
         const searching = ({ courseName, tees, id, par }: CourseWithLookup) =>
             course(courseName, tees, {
@@ -1185,23 +1361,20 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
                 status: 'pending',
                 label: 'Recherche en cours',
             });
-        const accepted: CourseWithLookup = {
-            ...proposed,
-            status: 'confirmed',
-            label: 'Confirmé',
-            ratingT: 714,
-            slope: 144,
-            source: 'sgt',
-            proposal: null,
-        };
         /** The element that enters and holds `content`, or null. */
         const entering = (content: HTMLElement) =>
             content.closest<HTMLElement>('.reveal');
+        /** The detail of an open row, which its button controls. */
+        const detail = (label: string) =>
+            document.getElementById(
+                toggle(label).getAttribute('aria-controls') as string,
+            );
 
-        it('reveals the SGT course and its proposal apart, then keeps the SGT course in place once confirmed', () => {
-            const { rerender } = render(show(pending));
+        it('reveals the SGT course and its proposal in an open row, and leaves nothing open once confirmed', () => {
+            const update = show([pending]);
+            touch(BETHPAGE);
 
-            rerender(show(proposed));
+            update([proposed]);
 
             const sgtCourse = entering(
                 screen.getByText('SGT : Bethpage Black'),
@@ -1209,54 +1382,71 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
             const proposal = entering(screen.getByTestId('course-proposal'));
             expect(sgtCourse).not.toBeNull();
             expect(proposal).not.toBeNull();
+            expect(sgtCourse).not.toBe(detail(BETHPAGE));
+            expect(proposal).not.toBe(detail(BETHPAGE));
             expect(sgtCourse).not.toContainElement(proposal);
             expect(proposal).not.toContainElement(sgtCourse);
 
-            rerender(show(accepted));
+            update([
+                {
+                    ...proposed,
+                    status: 'confirmed',
+                    label: 'Confirmé',
+                    ratingT: 714,
+                    slope: 144,
+                    source: 'sgt',
+                    proposal: null,
+                },
+            ]);
 
-            expect(screen.queryByTestId('course-proposal')).toBeNull();
-            expect(entering(screen.getByText('SGT : Bethpage Black'))).toBe(
-                sgtCourse,
-            );
+            expect(groupRows('Confirmés')).toEqual([BETHPAGE]);
+            expect(openRows()).toEqual([]);
+            expect(screen.queryByText('SGT : Bethpage Black')).toBeNull();
+            expect(row(BETHPAGE).querySelector('.reveal')).toBeNull();
         });
 
-        it('leaves a proposal there when the page opens without entrance, and its SGT course too once confirmed', () => {
-            const { rerender } = render(show(proposed));
+        it('reveals the detail as one block when the row of a proposal opens', () => {
+            render(page([proposed]));
+            touch(BETHPAGE);
 
-            expect(
-                entering(screen.getByText('SGT : Bethpage Black')),
-            ).toBeNull();
-            expect(entering(screen.getByTestId('course-proposal'))).toBeNull();
-
-            rerender(show(accepted));
-
-            expect(
-                entering(screen.getByText('SGT : Bethpage Black')),
-            ).toBeNull();
+            expect(detail(BETHPAGE)).toHaveClass('reveal');
+            expect(entering(screen.getByText('SGT : Bethpage Black'))).toBe(
+                detail(BETHPAGE),
+            );
+            expect(entering(screen.getByTestId('course-proposal'))).toBe(
+                detail(BETHPAGE),
+            );
+            expect(entering(rating(BETHPAGE))).toBe(detail(BETHPAGE));
         });
 
         it.each([
             {
                 outcome: chooseTee,
+                label: GOLD,
                 list: 'Tees lus pour BETHPAGE BLACK / Gold',
             },
             {
                 outcome: chooseCourse,
+                label: SANCTUARY,
                 list: 'Parcours SGT possibles pour SANCTUARY COVE / Blue',
             },
         ])(
-            'reveals the list « $list » when the lookup ends, not when the page opens with it',
-            ({ outcome, list }) => {
-                const { rerender, unmount } = render(show(searching(outcome)));
+            'reveals the list « $list » when the lookup ends, not when the row opens with it',
+            ({ outcome, label, list }) => {
+                const { rerender, unmount } = render(
+                    page([searching(outcome)]),
+                );
+                touch(label);
                 expect(screen.queryByRole('list', { name: list })).toBeNull();
 
-                rerender(show(outcome));
+                rerender(page([outcome]));
                 expect(screen.getByRole('list', { name: list })).toHaveClass(
                     'reveal',
                 );
                 unmount();
 
-                render(show(outcome));
+                render(page([outcome]));
+                touch(label);
                 expect(
                     screen.getByRole('list', { name: list }),
                 ).not.toHaveClass('reveal');
@@ -1264,11 +1454,453 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         );
 
         it('shows « SGT injoignable » at once when the lookup fails', () => {
-            const { rerender } = render(show(searching(failed)));
+            const update = show([searching(failed)]);
 
-            rerender(show(failed));
+            update([failed]);
 
             expect(entering(screen.getByText('SGT injoignable'))).toBeNull();
         });
     });
+});
+
+// Spec course-ratings « Ouverture de la ligne d'un parcours », « Focus d'une
+// ligne refermée », « Barre de slope » (design D4 to D6).
+// Mutations:
+// - the open row known by its course alone, without its group → a confirmed
+//   course stays open in « Confirmés »: the confirmation test goes red;
+// - the title focused whatever holds the focus → the typing test goes red;
+// - the open row not forgotten once its course has left the group → it opens
+//   by itself when it comes back: the last opening test goes red;
+// - `useEntered` called in each row → the bar of PAYNES VALLEY starts at
+//   scaleX(0) in « Confirmés »: its test goes red;
+// - `entered` always true → the bars at arrival go red.
+describe('Courses page, opening a row', () => {
+    beforeEach(holdWrites);
+
+    it('opens one row at a time, none when the page opens, each with its own fields', () => {
+        render(<CoursesIndex courses={courses} lookupPending={false} />);
+
+        expect(openRows()).toEqual([]);
+        expect(toggle(BETHPAGE)).toHaveAttribute('aria-expanded', 'false');
+
+        touch(BETHPAGE);
+        expect(openRows()).toEqual([BETHPAGE_ROW]);
+        expect(rating(BETHPAGE)).toHaveValue('71,4');
+        expect(slope(BETHPAGE)).toHaveValue('144');
+
+        touch(PAYNES);
+        expect(openRows()).toEqual([PAYNES_ROW]);
+        expect(rating(PAYNES)).toHaveValue('');
+        expect(slope(PAYNES)).toHaveValue('');
+        expect(screen.queryByLabelText(`Rating de ${BETHPAGE}`)).toBeNull();
+    });
+
+    it('opens on Enter, and drops what was typed when closed', async () => {
+        render(<CoursesIndex courses={courses} lookupPending={false} />);
+
+        toggle(BETHPAGE).focus();
+        await userEvent.keyboard('{Enter}');
+        expect(toggle(BETHPAGE)).toHaveAttribute('aria-expanded', 'true');
+
+        await fill(slope(BETHPAGE), '150');
+        touch(BETHPAGE);
+        expect(openRows()).toEqual([]);
+
+        touch(BETHPAGE);
+        expect(slope(BETHPAGE)).toHaveValue('144');
+    });
+
+    it('moves a confirmed proposal to « Confirmés », closed, and focuses « Parcours » without scrolling', async () => {
+        const update = show([paynesProposed, bethpage]);
+        const focus = vi.spyOn(title(), 'focus');
+        touch(PAYNES);
+
+        await press(CONFIRM_PAYNES);
+        expect(title()).not.toHaveFocus();
+        await answer('success', 'Rating confirmée.', () =>
+            update([bethpage, paynesConfirmed]),
+        );
+
+        expect(groupRows('À régler')).toBeNull();
+        expect(groupRows('Confirmés')).toEqual([BETHPAGE, PAYNES]);
+        expect(openRows()).toEqual([]);
+        expect(title()).toHaveFocus();
+        expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    });
+
+    it('leaves « 70 » and the focus in « Rating » of BETHPAGE BLACK when the confirmation of PAYNES VALLEY arrives', async () => {
+        const update = show([paynesProposed, bethpage]);
+        touch(PAYNES);
+        await press(CONFIRM_PAYNES);
+        await userEvent.click(toggle(BETHPAGE));
+        await fill(rating(BETHPAGE), '70');
+
+        await answer('success', 'Rating confirmée.', () =>
+            update([bethpage, paynesConfirmed]),
+        );
+
+        expect(groupRows('Confirmés')).toEqual([BETHPAGE, PAYNES]);
+        expect(openRows()).toEqual([BETHPAGE_ROW]);
+        expect(rating(BETHPAGE)).toHaveValue('70');
+        expect(rating(BETHPAGE)).toHaveFocus();
+    });
+
+    it('keeps the row open after a correction, on the slope 130 and « Rating 70,0 »', async () => {
+        const update = show([bethpage]);
+        touch(BETHPAGE);
+        await fill(rating(BETHPAGE), '70,0');
+        await fill(slope(BETHPAGE), '130');
+
+        await userEvent.click(saveButton(BETHPAGE));
+        await answer('success', 'Rating enregistrée.', () =>
+            update([{ ...bethpage, ratingT: 700, slope: 130 }]),
+        );
+
+        expect(openRows()).toEqual([BETHPAGE_ROW]);
+        expect(within(row(BETHPAGE)).getByText('130')).toBeInTheDocument();
+        expect(meta(BETHPAGE)).toBe('Rating 70,0 · Par 71 · 3 rounds');
+        expect(rating(BETHPAGE)).toHaveValue('70,0');
+        expect(title()).not.toHaveFocus();
+    });
+
+    it('keeps the row and its field when the page reloads every 2 s', () => {
+        const searching: CourseWithLookup = { ...failed, status: 'pending' };
+        const update = show([bethpage, searching]);
+        touch(BETHPAGE);
+        fireEvent.change(rating(BETHPAGE), { target: { value: '70' } });
+
+        update([{ ...bethpage }, { ...searching }]);
+        update([{ ...bethpage }, failed]);
+
+        expect(openRows()).toEqual([BETHPAGE_ROW]);
+        expect(rating(BETHPAGE)).toHaveValue('70');
+    });
+
+    it('does not open by itself a row whose course left the group and came back', () => {
+        const update = show([bethpage]);
+        touch(BETHPAGE);
+
+        update([proposed]);
+        expect(openRows()).toEqual([]);
+
+        update([bethpage]);
+        expect(openRows()).toEqual([]);
+    });
+
+    describe('bars', () => {
+        /** The scale of each bar, in the order of the page. */
+        const bars = () =>
+            Array.from(
+                document.querySelectorAll<HTMLElement>('[data-part="fill"]'),
+            ).map((bar) => bar.style.transform);
+
+        it('grow from the left when the page opens', () => {
+            render(page([bethpage, paynesConfirmed]));
+
+            expect(bars()).toEqual(['scaleX(0)', 'scaleX(0)']);
+
+            nextFrame();
+            nextFrame();
+            expect(bars()).toEqual(['scaleX(1)', 'scaleX(1)']);
+        });
+
+        it('are whole from the first image under reduced motion', () => {
+            reduceMotion();
+            render(page([bethpage, paynesConfirmed]));
+
+            expect(bars()).toEqual(['scaleX(1)', 'scaleX(1)']);
+        });
+
+        it('are whole at once in a row that joins « Confirmés » later', () => {
+            const update = show([paynesProposed, bethpage]);
+            nextFrame();
+            nextFrame();
+
+            update([bethpage, paynesConfirmed]);
+
+            expect(groupRows('Confirmés')).toEqual([BETHPAGE, PAYNES]);
+            expect(bars()).toEqual(['scaleX(1)', 'scaleX(1)']);
+        });
+    });
+});
+
+// Spec course-ratings « Ligne en attente de réponse », « Parcours modifié
+// ailleurs pendant une saisie », « Une écriture à la fois » and
+// loading-feedback, the three « Attente… » of the page (design D4).
+// Mutations:
+// - the detail unmounted when another row opens during the write → the tests
+//   of a refusal after another row opened go red;
+// - `held` replaced by the last write → the test of PAYNES VALLEY saved after
+//   a refusal goes red;
+// - a waiting row closed when touched → its test goes red;
+// - `writing` read by its own row only → the four « one write at a time »
+//   tests go red;
+// - every onSuccess taken for a success, the toast not read → the refused
+//   confirmation (CourseAction) and the refused removal of a proposed course
+//   (ManualRatingForm) go red;
+// - every toast taken for a refusal → the correction accepted after another
+//   row opened goes red.
+describe('Courses page, writes', () => {
+    beforeEach(holdWrites);
+
+    /** Opens BETHPAGE BLACK, types the slope 160 and sends it. */
+    async function send160(): Promise<void> {
+        await userEvent.click(toggle(BETHPAGE));
+        await fill(slope(BETHPAGE), '160');
+        await userEvent.click(saveButton(BETHPAGE));
+    }
+
+    function expectRefused160(): void {
+        expect(slope(BETHPAGE)).toHaveValue('160');
+        expect(within(row(BETHPAGE)).getByRole('alert').textContent).toBe(
+            'Slope entre 55 et 155',
+        );
+    }
+
+    it('keeps both rows open when a refusal arrives after another row opened', async () => {
+        render(page([paynesProposed, bethpage]));
+        await send160();
+        await userEvent.click(toggle(PAYNES));
+        expect(openRows()).toEqual([PAYNES_ROW, BETHPAGE_ROW]);
+
+        refuseSlope();
+
+        expect(openRows()).toEqual([PAYNES_ROW, BETHPAGE_ROW]);
+        expectRefused160();
+    });
+
+    it('stays open when touched while it waits, then shows the refusal', async () => {
+        render(page([bethpage]));
+        await send160();
+
+        await userEvent.click(toggle(BETHPAGE));
+        expect(openRows()).toEqual([BETHPAGE_ROW]);
+
+        refuseSlope();
+
+        expect(openRows()).toEqual([BETHPAGE_ROW]);
+        expectRefused160();
+    });
+
+    it('closes when touched after the refusal, and opens again on 71,4 and 144 without message', async () => {
+        render(page([bethpage]));
+        await send160();
+        refuseSlope();
+
+        await userEvent.click(toggle(BETHPAGE));
+        expect(openRows()).toEqual([]);
+
+        await userEvent.click(toggle(BETHPAGE));
+        expect(rating(BETHPAGE)).toHaveValue('71,4');
+        expect(slope(BETHPAGE)).toHaveValue('144');
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('keeps « 160 » and its message while PAYNES VALLEY is saved', async () => {
+        const update = show([paynesProposed, bethpage]);
+        await send160();
+        refuseSlope();
+        await userEvent.click(toggle(PAYNES));
+        await fill(rating(PAYNES), '72,0');
+        await fill(slope(PAYNES), '130');
+
+        await userEvent.click(saveButton(PAYNES));
+        await answer('success', 'Rating enregistrée.', () =>
+            update([bethpage, paynesConfirmed]),
+        );
+
+        expect(groupRows('Confirmés')).toEqual([BETHPAGE, PAYNES]);
+        expect(openRows()).toEqual([BETHPAGE_ROW]);
+        expectRefused160();
+    });
+
+    it('closes once its correction is accepted, when PAYNES VALLEY was opened meanwhile', async () => {
+        const update = show([paynesProposed, bethpage]);
+        await userEvent.click(toggle(BETHPAGE));
+        await fill(rating(BETHPAGE), '70,0');
+        await fill(slope(BETHPAGE), '130');
+        await userEvent.click(saveButton(BETHPAGE));
+        await userEvent.click(toggle(PAYNES));
+
+        await answer('success', 'Rating enregistrée.', () =>
+            update([paynesProposed, { ...bethpage, ratingT: 700, slope: 130 }]),
+        );
+
+        expect(openRows()).toEqual([PAYNES_ROW]);
+        expect(meta(BETHPAGE)).toBe('Rating 70,0 · Par 71 · 3 rounds');
+    });
+
+    it('keeps the row and its fields when the server never answers', async () => {
+        render(page([paynesProposed, bethpage]));
+        await userEvent.click(toggle(BETHPAGE));
+        await fill(rating(BETHPAGE), '70,0');
+        await fill(slope(BETHPAGE), '130');
+        await userEvent.click(saveButton(BETHPAGE));
+        await userEvent.click(toggle(PAYNES));
+
+        act(() => visit.onFinish?.({}));
+
+        expect(openRows()).toEqual([PAYNES_ROW, BETHPAGE_ROW]);
+        expect(rating(BETHPAGE)).toHaveValue('70,0');
+        expect(slope(BETHPAGE)).toHaveValue('130');
+        expect(saveButton(BETHPAGE)).toBeEnabled();
+    });
+
+    it('keeps both rows and « 70 » when « Aucune proposition à confirmer » refuses the confirmation', async () => {
+        const update = show([paynesProposed, bethpage]);
+        await userEvent.click(toggle(PAYNES));
+        await fill(rating(PAYNES), '70');
+        await press(CONFIRM_PAYNES);
+        await userEvent.click(toggle(BETHPAGE));
+
+        // Its lookup was relaunched from another phone.
+        await answer('error', 'Aucune proposition à confirmer', () =>
+            update([
+                {
+                    ...paynesProposed,
+                    status: 'pending',
+                    label: 'Recherche en cours',
+                    proposal: null,
+                },
+                bethpage,
+            ]),
+        );
+
+        expect(openRows()).toEqual([PAYNES_ROW, BETHPAGE_ROW]);
+        expect(rating(PAYNES)).toHaveValue('70');
+        for (const button of [
+            ...sendButtons(PAYNES),
+            ...sendButtons(BETHPAGE),
+        ]) {
+            expect(button).toBeEnabled();
+        }
+    });
+
+    it('closes in « À régler » when « Parcours déjà sans rating » refuses the removal of a confirmed course', async () => {
+        const update = show([bethpage]);
+        await userEvent.click(toggle(BETHPAGE));
+        await press(REMOVE_BETHPAGE);
+
+        await answer('error', 'Parcours déjà sans rating', () =>
+            update([
+                {
+                    ...bethpage,
+                    status: 'manual',
+                    label: 'Saisie manuelle',
+                    ratingT: null,
+                    slope: null,
+                },
+            ]),
+        );
+
+        expect(groupRows('À régler')).toEqual([BETHPAGE]);
+        expect(openRows()).toEqual([]);
+        expect(meta(BETHPAGE)).toBe('Sans rating · Par 71 · 3 rounds');
+        expect(title()).toHaveFocus();
+    });
+
+    it('stays open on empty fields when the same refusal keeps the course in « À régler »', async () => {
+        const update = show([
+            { ...proposed, ratingT: 714, slope: 144 },
+            paynesProposed,
+        ]);
+        await userEvent.click(toggle(BETHPAGE));
+        await press(REMOVE_BETHPAGE);
+        await userEvent.click(toggle(PAYNES));
+
+        await answer('error', 'Parcours déjà sans rating', () =>
+            update([proposed, paynesProposed]),
+        );
+
+        expect(openRows()).toEqual([BETHPAGE_ROW, PAYNES_ROW]);
+        expect(rating(BETHPAGE)).toHaveValue('');
+        expect(slope(BETHPAGE)).toHaveValue('');
+    });
+
+    it('starts again from 70,0 and 130, corrected elsewhere, when 160 is refused', async () => {
+        const update = show([bethpage]);
+        await send160();
+
+        refuseSlope(() => update([{ ...bethpage, ratingT: 700, slope: 130 }]));
+
+        expect(openRows()).toEqual([BETHPAGE_ROW]);
+        expect(within(row(BETHPAGE)).getByText('130')).toBeInTheDocument();
+        expect(rating(BETHPAGE)).toHaveValue('70,0');
+        expect(slope(BETHPAGE)).toHaveValue('130');
+    });
+
+    it.each([
+        {
+            write: 'a save',
+            sender: BETHPAGE,
+            button: 'Enregistrer',
+            wait: 'Enregistrement de la rating…',
+            other: PAYNES,
+            sends: 3,
+        },
+        {
+            write: 'a removal',
+            sender: BETHPAGE,
+            button: REMOVE_BETHPAGE,
+            wait: 'Retrait de la rating…',
+            other: GOLD,
+            sends: 7,
+        },
+        {
+            write: 'a confirmation',
+            sender: PAYNES,
+            button: CONFIRM_PAYNES,
+            wait: 'Confirmation de la rating…',
+            other: SANCTUARY,
+            sends: 4,
+        },
+        {
+            write: 'a relaunch',
+            sender: PAYNES,
+            button: 'Relancer la recherche pour PAYNES VALLEY / Blue',
+            wait: 'Relance de la recherche…',
+            other: BETHPAGE,
+            sends: 3,
+        },
+    ])(
+        'lets $other open and fill during $write, but sends nothing until the answer',
+        async ({ sender, button, wait, other, sends }) => {
+            render(page([bethpage, chooseTee, paynesProposed, chooseCourse]));
+            await userEvent.click(toggle(sender));
+            await press(button);
+
+            await userEvent.click(toggle(other));
+            await fill(rating(other), '72,0');
+            await fill(slope(other), '130');
+            await userEvent.keyboard('{Enter}');
+
+            expect(
+                put.mock.calls.length +
+                    post.mock.calls.length +
+                    remove.mock.calls.length,
+            ).toBe(1);
+            expect(sendButtons(other)).toHaveLength(sends);
+            for (const send of [
+                ...sendButtons(sender),
+                ...sendButtons(other),
+            ]) {
+                expect(send).toBeDisabled();
+            }
+            expect(toggle(other)).toBeEnabled();
+            expect(waitOf(sender)).toBe(wait);
+            expect(waitOf(other)).toBe('');
+
+            act(() => visit.onFinish?.({}));
+
+            for (const send of [
+                ...sendButtons(sender),
+                ...sendButtons(other),
+            ]) {
+                expect(send).toBeEnabled();
+            }
+            expect(waitOf(sender)).toBe('');
+            expect(rating(other)).toHaveValue('72,0');
+            expect(slope(other)).toHaveValue('130');
+        },
+    );
 });

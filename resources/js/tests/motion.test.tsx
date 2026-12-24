@@ -23,6 +23,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import AppLayout from '@/layouts/app-layout';
 import { useChangedSinceMount } from '@/lib/motion';
 import HandicapsIndex from '@/pages/handicaps/index';
+import { nextFrame, queueFrames, reduceMotion } from '@/tests/frames';
 import { GAB, MANU, SEAN } from '@/tests/reference-round';
 
 // Spec visual-theme « Animations du design » (« Changement d'onglet »,
@@ -56,38 +57,9 @@ vi.mock('@inertiajs/react', async (importOriginal) => {
     };
 });
 
-let frames: FrameRequestCallback[] = [];
-let frameIds = 0;
-
-/** Plays the frames queued so far, as the browser paints one image. */
-function nextFrame() {
-    const queued = frames;
-    frames = [];
-    act(() => {
-        queued.forEach((callback) => callback(0));
-    });
-}
-
-function reduceMotion() {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-        matches: query === '(prefers-reduced-motion: reduce)',
-        media: query,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-    }));
-}
-
 beforeEach(() => {
     page.url = '/rounds';
-    frames = [];
-    frameIds = 0;
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-        frames.push(callback);
-        frameIds += 1;
-
-        return frameIds;
-    });
-    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    queueFrames();
 });
 
 afterEach(() => {

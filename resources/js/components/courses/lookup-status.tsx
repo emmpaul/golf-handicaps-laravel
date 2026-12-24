@@ -19,14 +19,11 @@ const STATUS_VARIANT: Record<
     not_found: 'secondary',
 };
 
-/** Pastille du bloc d'un parcours : Geist Mono 500, 12 px, rayon 999 px. */
-export const COURSE_PILL = 'h-auto py-[5px] text-meta-12 tracking-normal';
-
 /**
  * État de la recherche d'un parcours (spec `course-ratings`, « Statuts de la
  * recherche ») : son libellé en pastille d'état, cyan en recherche, ambre pour
- * un choix à faire, rouge en échec, neutre sinon. Une ligne confirmée n'en a
- * pas : sa pastille de rating porte « · CONFIRMÉ » (DO10). L'orbe tourne sur
+ * un choix à faire, rouge en échec, neutre sinon, en Geist Mono 500, 12 px.
+ * Une ligne confirmée n'en a pas : son groupe le dit. L'orbe tourne sur
  * une ligne en recherche seulement, sans `role="status"` : la pastille change
  * déjà à chaque rafraîchissement. Rien pour une paire sans ligne.
  */
@@ -44,11 +41,11 @@ export function LookupStatus({
     }
 
     return (
-        <span className="inline-flex items-center gap-2">
+        <span className="mt-2.5 flex items-center gap-2">
             <Badge
                 data-testid="course-status"
                 variant={STATUS_VARIANT[course.status]}
-                className={COURSE_PILL}
+                className="h-auto py-[5px] text-meta-12 tracking-normal"
             >
                 {course.label}
             </Badge>

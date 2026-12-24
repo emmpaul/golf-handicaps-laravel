@@ -1,14 +1,14 @@
 import { useForm } from '@inertiajs/react';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import {
     destroy,
     update,
 } from '@/actions/App/Http/Controllers/CourseRatingController';
 import {
-    COURSE_ACTION_PENDING,
     COURSE_LINK,
-    useCourseActionSending,
+    COURSE_WRITE_PENDING,
+    useCourseWrites,
 } from '@/components/courses/course-action';
 import { FormStatus } from '@/components/form-status';
 import { Button } from '@/components/ui/button';
@@ -16,25 +16,20 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { formatTenths } from '@/lib/format';
 
-/** Libellés d'attente de la ligne (spec `loading-feedback`). */
-const PENDING_LABEL = {
-    save: 'Enregistrement de la rating…',
-    remove: 'Retrait de la rating…',
-} as const;
-
 /**
  * Saisie, correction ou retrait de la rating d'un parcours et de ses tees
- * (spec `course-ratings`). Un `useForm` par ligne : son attente et ses erreurs
- * ne touchent qu'elle (design D7), et un nouvel envoi efface les erreurs du
- * précédent. Le serveur contrôle les bornes et renvoie
- * « Rating entre 40,0 et 90,0 » ou « Slope entre 55 et 155 » sous le champ en
- * cause. « Retirer la rating » n'apparaît que sur une ligne qui a une rating,
- * sans confirmation : une nouvelle saisie défait le retrait. Sa région
- * d'attente est celle de la ligne : elle dit aussi l'attente d'une action de
- * la recherche (`CourseAction`), qui désactive ses boutons. Mise en page du
- * design : « RATING », « SLOPE » et « Enregistrer » sur une rangée de 48 px,
- * la place réservée à l'attente et aux refus (`FormStatus`), puis les liens
- * d'action soulignés (`links`, puis « Retirer la rating »).
+ * (spec `course-ratings`). Un `useForm` par ligne ouverte : sa saisie et ses
+ * erreurs ne touchent qu'elle, et un nouvel envoi efface les erreurs du
+ * précédent. Pendant une écriture de la page, d'où qu'elle vienne, ses boutons
+ * d'envoi sont désactivés, donc Entrée n'envoie rien (design D4). Le serveur
+ * contrôle les bornes et renvoie « Rating entre 40,0 et 90,0 » ou « Slope entre
+ * 55 et 155 » sous le champ en cause. « Retirer la rating » n'apparaît que sur
+ * une ligne qui a une rating, sans confirmation : une nouvelle saisie défait le
+ * retrait. Sa région d'attente est celle de la ligne : elle dit aussi l'attente
+ * d'une action de la recherche (`CourseAction`). Mise en page du design :
+ * « RATING », « SLOPE » et « Enregistrer » sur une rangée de 48 px, la place
+ * réservée à l'attente et aux refus (`FormStatus`), puis les liens d'action
+ * soulignés (`links`, puis « Retirer la rating »).
  */
 export function ManualRatingForm({
     courseName,
@@ -62,35 +57,24 @@ export function ManualRatingForm({
         rating: ratingT === null ? '' : formatTenths(ratingT),
         slope: slope === null ? '' : String(slope),
     });
-    const [sending, setSending] = useState<keyof typeof PENDING_LABEL>('save');
     const rated = ratingT !== null && slope !== null;
-    const actionSending = useCourseActionSending();
-    const busy = form.processing || actionSending !== null;
-    let pendingLabel: string | null = null;
-
-    if (form.processing) {
-        pendingLabel = PENDING_LABEL[sending];
-    } else if (actionSending !== null) {
-        pendingLabel = COURSE_ACTION_PENDING[actionSending];
-    }
+    const { sending, busy, visitOptions } = useCourseWrites();
 
     function save(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        setSending('save');
         // Une ancienne erreur ne reste pas à côté de l'attente du nouvel envoi.
         form.clearErrors();
         form.transform((data) => data);
-        form.submit(update(), { preserveScroll: true });
+        form.submit(update(), visitOptions('save'));
     }
 
     function remove() {
-        setSending('remove');
         form.clearErrors();
         form.transform((data) => ({
             courseName: data.courseName,
             tees: data.tees,
         }));
-        form.submit(destroy(), { preserveScroll: true });
+        form.submit(destroy(), visitOptions('remove'));
     }
 
     return (
@@ -151,7 +135,7 @@ export function ManualRatingForm({
                 </Button>
             </div>
             <FormStatus
-                label={pendingLabel}
+                label={sending === null ? null : COURSE_WRITE_PENDING[sending]}
                 orb="save"
                 refusals={[
                     { id: ratingErrorId, message: form.errors.rating },
