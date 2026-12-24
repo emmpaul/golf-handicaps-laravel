@@ -7,6 +7,7 @@ All notable changes to this application, version by version. The format follows 
 ### Fixed
 
 - Round editor: removing a line of players no longer moves the empty cells marked in error to another line, nor clears those of the lines that stay.
+- Round editor: the name of a new player stays in its field when « Créer » gets no answer, offline for example.
 
 ## [0.5.0] - 2026-12-24
 

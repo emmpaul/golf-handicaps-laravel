@@ -15,6 +15,8 @@ import { PLAYER_TEXT } from '@/components/player-swatch';
 import { ORB_FOR, PendingOrb } from '@/components/ui/pending';
 import { withTotals } from '@/lib/round-checks';
 import type { CellValue, HoleRow, ReadTotals } from '@/lib/round-checks';
+import { writeCallbacks } from '@/lib/single-write';
+import type { WriteOutcome } from '@/lib/single-write';
 import { cn, NAME_FIELD } from '@/lib/utils';
 import type { RouteDefinition } from '@/wayfinder';
 import { SAVING, useCorrectionAutosave } from './autosave';
@@ -165,10 +167,8 @@ export function RoundEditor({
      * (« Ce joueur existe déjà ») revient sous la ligne ; l'état de l'éditeur
      * est gardé.
      */
-    function createPlayer(key: string, name: string): Promise<string | null> {
+    function createPlayer(key: string, name: string): Promise<WriteOutcome> {
         return new Promise((resolve) => {
-            let error: string | null = null;
-
             router.post(
                 storePlayer(),
                 { name },
@@ -177,24 +177,27 @@ export function RoundEditor({
                     preserveScroll: true,
                     only: ['players'],
                     errorBag: 'linePlayer',
-                    onSuccess: (page) => {
-                        const player = createdPlayer(
-                            page.props.players as PlayerOption[],
-                            name,
-                        );
+                    ...writeCallbacks({
+                        onSettled: (outcome) => {
+                            if (outcome.kind === 'accepted') {
+                                const player = createdPlayer(
+                                    outcome.page.props
+                                        .players as PlayerOption[],
+                                    name,
+                                );
 
-                        if (player) {
-                            dispatch({
-                                type: 'associate',
-                                key,
-                                playerId: player.id,
-                            });
-                        }
-                    },
-                    onError: (errors) => {
-                        error = errors.name ?? null;
-                    },
-                    onFinish: () => resolve(error),
+                                if (player) {
+                                    dispatch({
+                                        type: 'associate',
+                                        key,
+                                        playerId: player.id,
+                                    });
+                                }
+                            }
+
+                            resolve(outcome);
+                        },
+                    }),
                 },
             );
         });
