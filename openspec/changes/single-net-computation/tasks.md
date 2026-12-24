@@ -23,19 +23,19 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 2. Un seul calcul du net (design D2, D5)
 
-- [ ] 2.1 RED : dans `tests/Unit/Handicaps/NetRankingTest.php`, donner à chaque `NetEntry` son par et sa rating, et appeler `rank()` sans deuxième paramètre. Les attendus des quatre tests de `rank()` ne changent pas ; les entrées sans rating prennent le par 71. Ajouter un test à deux jeux, « each line plays on the par of its own round », avec les valeurs du tableau de D5. Mutations : celles du même tableau. Preuve : le fichier échoue sur la signature.
-- [ ] 2.2 GREEN : appliquer D2 à `NetEntry`, `NetRanking`, `RoundLeaderboard`, `RoundList` et `VirtualMatch`. `competitionRanks()` devient privée ; ses trois tests partent avec leur commentaire de mutation, et la mutation « a dense rank » reste dans celui du haut. Preuves :
+- [x] 2.1 RED : dans `tests/Unit/Handicaps/NetRankingTest.php`, donner à chaque `NetEntry` son par et sa rating, et appeler `rank()` sans deuxième paramètre. Les attendus des quatre tests de `rank()` ne changent pas ; les entrées sans rating prennent le par 71. Ajouter un test à deux jeux, « each line plays on the par of its own round », avec les valeurs du tableau de D5. Mutations : celles du même tableau. Preuve : le fichier échoue sur la signature.
+- [x] 2.2 GREEN : appliquer D2 à `NetEntry`, `NetRanking`, `RoundLeaderboard`, `RoundList` et `VirtualMatch`. `competitionRanks()` devient privée ; ses trois tests partent avec leur commentaire de mutation, et la mutation « a dense rank » reste dans celui du haut. Preuves :
     - `make test-backend FILES="tests/Unit/Handicaps tests/Feature/Handicaps tests/Feature/Rounds tests/Feature/HomePageTest.php"` passe sans changer une assertion des dossiers `tests/Feature` ;
     - les deux mutations de 2.1 font rougir chacune un jeu ;
     - `grep -rln 'CourseRating::fallback\|Whs::courseHandicap\|new RatedCourse' app` ne rend que `NetRanking.php` et `RecomputePlayerStats.php`.
-- [ ] 2.3 `VirtualMatchTest` : retirer les deux doublons, une fois leurs remplaçants vus rouges.
+- [x] 2.3 `VirtualMatchTest` : retirer les deux doublons, une fois leurs remplaçants vus rouges.
     - Dans `VirtualMatch`, donner le par du round le plus récent à toutes les lignes : le jeu « rated 71,4 / 144 » de « each line plays on the par of its own round… » rougit (Gab lit 1 et 73 au lieu de 2 et 72). Remettre le code, puis retirer le jeu « without a rating » et raccourcir le nom du test.
     - Dans `ConfirmedRating`, retirer `CourseMatch` : le jeu Blue de `ConfirmedRatingTest` rougit. Remettre le code, puis retirer « Manu has the same playing handicap and net as on the page of his round ».
     - Replier `gabThenRound()` dans le seul test qui l'emploie encore, et mettre à jour le commentaire de tête : les mutations du repli et de `CourseMatch` sur la rating en partent.
 
   Preuve : le compte rendu nomme les deux jeux vus rouges ; le fichier passe après les retraits.
-- [ ] 2.4 `ARCHITECTURE.md`, « Index et ratings » : « Calcul pur » dit que `NetRanking` calcule le handicap de jeu, le net et le rang de chaque joueur-round sur le par et la rating que porte sa `NetEntry`, ou sur le repli ; « Lectures » ne nomme plus `NetRanking::competitionRanks()`. `CHANGELOG.md`, sous `## [Unreleased]`, `### Changed` : « Net leaderboards: the round page, the home page, the list of rounds and the virtual match share one computation of the playing handicap, the net and the rank; no displayed number changes. » Preuves : `grep -c competitionRanks ARCHITECTURE.md` rend 0, et la ligne du changelog est dans le diff.
-- [ ] 2.5 `make format`, puis `make check` au vert. Commiter sous `refactor: compute the net of a player round in one place`. Preuve : `git status` est vide.
+- [x] 2.4 `ARCHITECTURE.md`, « Index et ratings » : « Calcul pur » dit que `NetRanking` calcule le handicap de jeu, le net et le rang de chaque joueur-round sur le par et la rating que porte sa `NetEntry`, ou sur le repli ; « Lectures » ne nomme plus `NetRanking::competitionRanks()`. `CHANGELOG.md`, sous `## [Unreleased]`, `### Changed` : « Net leaderboards: the round page, the home page, the list of rounds and the virtual match share one computation of the playing handicap, the net and the rank; no displayed number changes. » Preuves : `grep -c competitionRanks ARCHITECTURE.md` rend 0, et la ligne du changelog est dans le diff.
+- [x] 2.5 `make format`, puis `make check` au vert. Commiter sous `refactor: compute the net of a player round in one place`. Preuve : `git status` est vide.
 
 ## 3. Vérification
 

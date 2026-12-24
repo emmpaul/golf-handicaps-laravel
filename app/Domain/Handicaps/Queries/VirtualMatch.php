@@ -4,10 +4,10 @@ namespace App\Domain\Handicaps\Queries;
 
 use App\Domain\CourseMatch;
 use App\Domain\Handicaps\CourseRating;
+use App\Domain\Handicaps\NetEntry;
 use App\Domain\Handicaps\NetRanking;
 use App\Domain\Handicaps\Pick;
-use App\Domain\Handicaps\RatedCourse;
-use App\Domain\Handicaps\Whs;
+use App\Domain\Handicaps\RankedNet;
 use App\Domain\RoundOrder;
 use App\Models\RoundHole;
 use App\Models\RoundPlayer;
@@ -183,33 +183,29 @@ final class VirtualMatch
      */
     private function leaderboard(array $chosen, array $holes, ?CourseRating $rating): array
     {
-        $lines = array_map(function (array $line) use ($holes, $rating): array {
-            $par = array_sum(array_column($holes[$line['roundId']], 'par'));
-            $indexBeforeT = $line['indexBeforeT'];
-            $applied = $rating ?? CourseRating::fallback($par);
-            $handicap = $indexBeforeT === null
-                ? null
-                : Whs::courseHandicap($indexBeforeT, new RatedCourse($applied->ratingT, $applied->slope, $par));
+        $ranked = NetRanking::rank(array_map(fn (array $line): NetEntry => new NetEntry(
+            $line['gross'],
+            $line['indexBeforeT'],
+            array_sum(array_column($holes[$line['roundId']], 'par')),
+            $rating,
+        ), $chosen));
 
-            return [
-                'roundId' => $line['roundId'],
-                'playerId' => $line['playerId'],
-                'name' => $line['name'],
-                'colorSlot' => $line['colorSlot'],
-                'playedOn' => $line['playedOn'],
-                'gross' => $line['gross'],
-                'indexBeforeT' => $indexBeforeT,
-                'playingHandicap' => $handicap,
-                'net' => $handicap === null ? null : $line['gross'] - $handicap,
-            ];
-        }, $chosen);
-
-        $ranks = NetRanking::competitionRanks(array_column($lines, 'net'));
-        $ranked = array_map(fn (array $line, ?int $rank): array => [...$line, 'rank' => $rank], $lines, $ranks);
+        $lines = array_map(fn (array $line, RankedNet $net): array => [
+            'roundId' => $line['roundId'],
+            'playerId' => $line['playerId'],
+            'name' => $line['name'],
+            'colorSlot' => $line['colorSlot'],
+            'playedOn' => $line['playedOn'],
+            'gross' => $net->gross,
+            'indexBeforeT' => $net->indexBeforeT,
+            'playingHandicap' => $net->playingHandicap,
+            'net' => $net->net,
+            'rank' => $net->rank,
+        ], $chosen, $ranked);
 
         // usort is stable: equal ranks keep the order of the picks.
-        usort($ranked, fn (array $a, array $b): int => ($a['rank'] ?? PHP_INT_MAX) <=> ($b['rank'] ?? PHP_INT_MAX));
+        usort($lines, fn (array $a, array $b): int => ($a['rank'] ?? PHP_INT_MAX) <=> ($b['rank'] ?? PHP_INT_MAX));
 
-        return $ranked;
+        return $lines;
     }
 }

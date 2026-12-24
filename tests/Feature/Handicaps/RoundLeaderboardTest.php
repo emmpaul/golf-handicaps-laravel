@@ -8,7 +8,7 @@
  * Mutations that turn these tests red:
  * - index_after_t read instead of index_before_t: Sean, on his first round, gets an index of
  *   11,0, a playing handicap of 11, a net of 70 and the rank 1;
- * - the rating of the round not passed to NetRanking::rank: on 71,4 / 144 the handicaps are 1
+ * - the rating of the round not passed to its NetEntry: on 71,4 / 144 the handicaps are 1
  *   and 17, Gab and Manu share the rank 1;
  * - a par of 72 hard-coded instead of the par total of the round: on 71,4 / 144 the handicaps
  *   are 1 and 21.

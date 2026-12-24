@@ -9,6 +9,7 @@ All notable changes to this application, version by version. The format follows 
 - Round editor: one write at a time. While the round is saved or a player created, « Enregistrer », « Enregistrer quand même » and every « Créer » wait for the answer; the cells and fields stay editable.
 - Players page: one write at a time. While a player or an alias is sent, every send button of the page waits for the answer; the fields, « Modifier » and « Fermer » stay active.
 - Import page: one relaunch or deletion at a time. « Relancer la lecture » and « Supprimer » of every import wait for the answer; the links of the other imports and the sending of photos stay active.
+- Net leaderboards: the round page, the home page, the list of rounds and the virtual match share one computation of the playing handicap, the net and the rank; no displayed number changes.
 
 ### Fixed
 

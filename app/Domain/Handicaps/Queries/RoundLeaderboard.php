@@ -2,11 +2,9 @@
 
 namespace App\Domain\Handicaps\Queries;
 
-use App\Domain\Handicaps\CourseRating;
 use App\Domain\Handicaps\NetEntry;
 use App\Domain\Handicaps\NetRanking;
 use App\Domain\Handicaps\RankedNet;
-use App\Domain\Handicaps\RatedCourse;
 use App\Models\Round;
 use App\Models\RoundPlayer;
 
@@ -29,7 +27,6 @@ final class RoundLeaderboard
     {
         $rating = $this->confirmedRating->for($round->course_name, $round->tees);
         $par = $this->par($round);
-        $applied = $rating ?? CourseRating::fallback($par);
 
         $lines = RoundPlayer::query()
             ->withPlayerStats()
@@ -43,8 +40,9 @@ final class RoundLeaderboard
             array_values(array_map(fn (object $line): NetEntry => new NetEntry(
                 (int) $line->gross,
                 $line->index_before_t === null ? null : (int) $line->index_before_t,
+                $par,
+                $rating,
             ), $lines)),
-            new RatedCourse($applied->ratingT, $applied->slope, $par),
         );
 
         return [

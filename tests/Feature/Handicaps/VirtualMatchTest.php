@@ -2,9 +2,9 @@
 
 /*
  * Spec virtual-match, « Joueurs-rounds d'un parcours », « Un seul round par joueur », « Choix
- * gardé dans l'adresse », « Net d'un joueur-round », « Même net que la page du round »,
- * « Classement de la partie virtuelle », « Joueur sans index dans la partie virtuelle », « Pars et
- * index de la carte combinée »; design D2, D3.
+ * gardé dans l'adresse », « Net d'un joueur-round », « Classement de la partie virtuelle »,
+ * « Joueur sans index dans la partie virtuelle », « Pars et index de la carte combinée »; design
+ * D2, D3.
  *
  * Mutations that turn these tests red:
  * - the index of the latest round of the player (index_after_t) instead of index_before_t: after
@@ -16,19 +16,12 @@
  * - the holes of the oldest round picked instead of the latest: the hole 1 reads par 4;
  * - the par of the latest round picked for every line: Gab on the par 71 reads « 74 − 1 »
  *   instead of « 74 − 2 »;
- * - the fallback of RoundLeaderboard without a rating changed and not followed here (or the
- *   other way round): Manu reads two different handicaps on the two pages;
- * - no rating read as 0 instead of par × 10: Manu without a rating reads a negative handicap
- *   instead of 17;
  * - the player rounds read without CourseMatch: the pick of Gab's round on the Blue tees is ranked;
  * - the player rounds read without RoundOrder: the add list starts with Gab of 2026-11-18;
- * - the rating read without CourseMatch: Manu on the Red tees, with only the Blue ones rated, reads
- *   29 and 59 net instead of 17 and 71;
  * - the scores read per pick (one query per player-round): 7 queries instead of 3.
  */
 
 use App\Domain\Handicaps\Pick;
-use App\Domain\Handicaps\Queries\RoundLeaderboard;
 use App\Domain\Handicaps\Queries\VirtualMatch;
 use App\Models\CourseRating;
 use App\Models\Player;
@@ -101,28 +94,6 @@ function threePlayersTwoDays(): array
     return [
         virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-18', [[test()->gab, VIRTUAL_GAB_74, 10]], savedAt: '2026-11-18 20:00:00'),
         virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-19', [[test()->manu, VIRTUAL_MANU_88, 174], [test()->sean, VIRTUAL_SEAN_84, 125]]),
-    ];
-}
-
-/**
- * Gab alone on 2026-11-18 with 74 from 1,0 on the par 71 of the reference card, then a round of
- * these lines on 2026-11-19, its first hole a par $par1, on BETHPAGE BLACK / Red. The only rating
- * of the base is the one of $ratedTees: Red at 71,4 / 144, Blue at 77,5 / 155, none when null.
- *
- * @param  list<array{Player, list<int>, int|null}>  $lines  [player, strokes, index before]
- * @return array{Round, Round} the round of Gab, then the other one
- */
-function gabThenRound(?string $ratedTees, array $lines, int $par1): array
-{
-    match ($ratedTees) {
-        'Red' => CourseRating::factory()->bethpageRed()->create(),
-        'Blue' => CourseRating::factory()->bethpageBlue()->create(),
-        null => null,
-    };
-
-    return [
-        virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-18', [[test()->gab, VIRTUAL_GAB_74, 10]]),
-        virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-19', $lines, par1: $par1),
     ];
 }
 
@@ -206,42 +177,20 @@ test('a new round of Gab since leaves his net of the virtual match unchanged', f
     expect(virtualLeaderboard($match))->toBe(MANU_65_GAB_72);
 });
 
-test('Manu has the same playing handicap and net as on the page of his round', function (?string $ratedTees, int $par1, array $expected) {
-    [$gabRound, $manuRound] = gabThenRound($ratedTees, [[$this->manu, VIRTUAL_MANU_88, 174], [$this->sean, VIRTUAL_SEAN_84, 125]], $par1);
-
-    $virtual = array_find(bethpageRedMatch([
-        [$gabRound, $this->gab],
-        [$manuRound, $this->manu],
-    ])['leaderboard'], fn (array $line): bool => $line['name'] === 'Manu');
-    $roundPage = array_find(app(RoundLeaderboard::class)->for($manuRound)['lines'], fn (array $line): bool => $line['name'] === 'Manu');
-
-    expect([$virtual['playingHandicap'], $virtual['net']])->toBe($expected)
-        ->and([$roundPage['playingHandicap'], $roundPage['net']])->toBe($expected);
-})->with([
-    // Scenario « Même net que la page du round »: « 88 − 23 », 65 net on both pages.
-    'rated 71,4 / 144, par 71' => ['Red', 4, [23, 65]],
-    // Without a rating, on its par 72: 17,4 + 72 − 72, « 88 − 17 », 71 net on both pages.
-    'without a rating, par 72' => [null, 5, [17, 71]],
-    // The rating of the Blue tees, 77,5 / 155, is not the one of the round: as without a rating.
-    'only the Blue tees rated, par 72' => ['Blue', 5, [17, 71]],
-]);
-
-test('each line plays on the par of its own round, and without a rating on par × 10 and 113', function (?string $ratedTees, array $expected) {
+test('each line plays on the par of its own round', function () {
+    CourseRating::factory()->bethpageRed()->create();
     // Gab on the par 71 of the reference card, Manu on a par 72 with a par 5 on the hole 1.
-    [$gabRound, $manuRound] = gabThenRound($ratedTees, [[$this->manu, VIRTUAL_MANU_88, 174]], 5);
+    $gabRound = virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-18', [[$this->gab, VIRTUAL_GAB_74, 10]]);
+    $manuRound = virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-19', [[$this->manu, VIRTUAL_MANU_88, 174]], par1: 5);
 
     $match = bethpageRedMatch([
         [$gabRound, $this->gab],
         [$manuRound, $this->manu],
     ]);
 
-    expect(virtualLeaderboard($match))->toBe($expected);
-})->with([
     // Manu 17,4 × 144 / 113 + 71,4 − 72 = 21,57: 22; Gab 1,0 × 144 / 113 + 71,4 − 71 = 1,67: 2.
-    'rated 71,4 / 144' => ['Red', [['Manu', 88, 22, 66, 1], ['Gab', 74, 2, 72, 2]]],
-    // Manu 17,4 + 72 − 72: 17; Gab 1,0 + 71 − 71: 1.
-    'without a rating' => [null, [['Manu', 88, 17, 71, 1], ['Gab', 74, 1, 73, 2]]],
-]);
+    expect(virtualLeaderboard($match))->toBe([['Manu', 88, 22, 66, 1], ['Gab', 74, 2, 72, 2]]);
+});
 
 test('tied nets of different days share the rank in the order of the picks', function (string $first, array $expected) {
     CourseRating::factory()->bethpageRed()->create();

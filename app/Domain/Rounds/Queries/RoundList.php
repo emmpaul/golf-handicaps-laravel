@@ -6,7 +6,6 @@ use App\Domain\CourseMatch;
 use App\Domain\Handicaps\CourseRating;
 use App\Domain\Handicaps\NetEntry;
 use App\Domain\Handicaps\NetRanking;
-use App\Domain\Handicaps\RatedCourse;
 use App\Domain\RoundOrder;
 use App\Models\PlayerRoundStat;
 use App\Models\Round;
@@ -59,18 +58,17 @@ final class RoundList
                 'gross' => $gross->get("{$round->id}:{$line->player_id}", 0),
                 'colorSlot' => (int) $line->player->color_slot,
             ])->all()),
-            'netWinners' => $this->netWinners($round, $stats[$round->id] ?? null),
+            'netWinners' => $this->netWinners($round, $stats[$round->id] ?? []),
         ])->all());
     }
 
     /**
-     * The course of every round with a line in player_round_stats, keyed by round: its par
-     * total, the rating applied to its course and tees (null without) and the gross and index
-     * before the round of each player, keyed by player. One query, restricted to $roundIds when
-     * given.
+     * The player rounds of player_round_stats, keyed by round then by player: the gross, the
+     * index before the round, the par total of the round and the confirmed rating of its course
+     * and tees, null without it. One query, restricted to $roundIds when given.
      *
      * @param  array<int, int|string>|null  $roundIds
-     * @return array<string, array{par: int, rating: CourseRating|null, entries: array<string, NetEntry>}>
+     * @return array<string, array<string, NetEntry>>
      */
     private function statsByRound(?array $roundIds): array
     {
@@ -93,17 +91,14 @@ final class RoundList
         $byRound = [];
         foreach ($rows as $row) {
             /** @var stdClass $row */
-            $byRound[$row->round_id] ??= [
-                'par' => (int) $row->par,
-                'rating' => CourseRating::confirmed(
+            $byRound[$row->round_id][$row->player_id] = new NetEntry(
+                (int) $row->gross,
+                $row->index_before_t === null ? null : (int) $row->index_before_t,
+                (int) $row->par,
+                CourseRating::confirmed(
                     $row->rating_t === null ? null : (int) $row->rating_t,
                     $row->slope === null ? null : (int) $row->slope,
                 ),
-                'entries' => [],
-            ];
-            $byRound[$row->round_id]['entries'][$row->player_id] = new NetEntry(
-                (int) $row->gross,
-                $row->index_before_t === null ? null : (int) $row->index_before_t,
             );
         }
 
@@ -113,25 +108,17 @@ final class RoundList
     /**
      * The names of the players ranked first in net, in the order of the card.
      *
-     * @param  array{par: int, rating: CourseRating|null, entries: array<string, NetEntry>}|null  $stats
+     * @param  array<string, NetEntry>  $entries  keyed by player
      * @return list<string>
      */
-    private function netWinners(Round $round, ?array $stats): array
+    private function netWinners(Round $round, array $entries): array
     {
-        if ($stats === null) {
-            return [];
-        }
-
         $lines = array_values(array_filter(
             $round->lines->all(),
-            fn (RoundPlayer $line): bool => isset($stats['entries'][$line->player_id]),
+            fn (RoundPlayer $line): bool => isset($entries[$line->player_id]),
         ));
 
-        $applied = $stats['rating'] ?? CourseRating::fallback($stats['par']);
-        $ranked = NetRanking::rank(
-            array_map(fn (RoundPlayer $line): NetEntry => $stats['entries'][$line->player_id], $lines),
-            new RatedCourse($applied->ratingT, $applied->slope, $stats['par']),
-        );
+        $ranked = NetRanking::rank(array_map(fn (RoundPlayer $line): NetEntry => $entries[$line->player_id], $lines));
 
         $winners = [];
         foreach ($lines as $i => $line) {
