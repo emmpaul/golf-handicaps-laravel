@@ -76,7 +76,7 @@ Le jeu de démonstration SHALL confirmer la rating 71,4 et le slope 144 de « BE
 
 #### Scenario: Parcours avec et sans rating
 - **WHEN** on lance `make demo` puis qu'on ouvre `/courses`
-- **THEN** « BETHPAGE BLACK / Red » affiche « 71,4 / 144 » et « Confirmé », « PAYNES VALLEY / Blue » « sans rating » et « Proposition à confirmer », « CALA NOVA / White » « sans rating » et « Introuvable sur SGT »
+- **THEN** « Confirmés » contient « BETHPAGE BLACK · Red », slope 144 et « Rating 71,4 », et « À régler » contient « CALA NOVA · White », « Sans rating » et « Introuvable sur SGT », puis « PAYNES VALLEY · Blue », « Sans rating » et « Proposition à confirmer »
 
 #### Scenario: Aucune recherche en file
 - **WHEN** on lance `make demo`

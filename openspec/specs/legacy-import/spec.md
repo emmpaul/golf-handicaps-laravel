@@ -215,7 +215,7 @@ La commande SHALL reprendre chaque ligne `course_ratings` avec son statut, sa ra
 #### Scenario: Rating confirmée
 - **GIVEN** une rating SQLite « Confirmé » 71,4 / 144, source `sgt`, sur le parcours du round importé
 - **WHEN** l'import réussit
-- **THEN** la page Parcours montre 71,4 / 144 « Confirmé » et les statistiques recalculées utilisent cette rating
+- **THEN** la page Parcours montre ce parcours dans « Confirmés », slope 144 et « Rating 71,4 » et les statistiques recalculées utilisent cette rating
 
 ### Requirement: Rapport d'import
 À la fin d'un import réussi ou d'un essai à blanc, la commande SHALL afficher, pour chaque table reprise, le nombre de lignes SQLite et le nombre de lignes écrites, puis les photos copiées, les statistiques identiques sur le total comparé, les distances vidées, les corrections abandonnées, les recherches remises en file et les jobs Next ignorés. Le rapport ne contient aucune donnée de joueur.
