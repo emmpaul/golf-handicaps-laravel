@@ -23,10 +23,12 @@ Trois domaines ont besoin de ces règles. `Rounds` dépend de `Courses` et de `H
 - **À la racine d'`App\Domain`.** Une règle dont plusieurs domaines se servent, et qui ne dépend d'aucun, y a sa classe, comme `LocalTime`. Une classe par règle.
 - **Des morceaux de requête, pas des lectures.** La classe est `final`, sans état, à méthodes statiques. Un filtre se branche par `->tap(...)`, une jointure par `->leftJoin(...)` : les deux constructeurs de requêtes de Laravel les acceptent, et chaque Query garde sa requête.
 - **`App\Domain\CourseMatch`** détient « même parcours » : `key()` donne l'expression, `on()` le filtre, `ratingOfRound()` la jointure d'un round vers sa rating. Son docblock dit pourquoi aucune lecture ne filtre sur `status = 'confirmed'`.
+- **`App\Domain\RoundOrder`** détient l'ordre des rounds : date de jeu, date d'enregistrement, puis identifiant. `latestFirst()` va du plus récent au plus ancien, `oldestFirst()` dans l'autre sens.
 - **Seulement `Illuminate`.** Une règle d'architecture refuse à ces classes tout autre code de l'application, modèles compris.
 
 ## Conséquences
 
-- Une nouvelle lecture appelle la règle sans connaître son expression SQL. Son test prouve qu'elle l'emploie ; les cas de casse et d'espaces sont dans `tests/Feature/CourseMatchTest.php`.
+- Une nouvelle lecture appelle la règle sans connaître son expression SQL. Son test prouve qu'elle l'emploie ; les cas de casse et d'espaces sont dans `tests/Feature/CourseMatchTest.php`, ceux des rounds du même jour dans `tests/Feature/RoundOrderTest.php`.
+- Un test d'architecture lit le texte d'`app/` et refuse une copie du tri hors de `RoundOrder`. Un même tri écrit autrement lui échappe.
 - L'index unique de `course_ratings` garde sa propre écriture, dans une migration qui ne dépend pas du code. S'il différait de `key()`, PostgreSQL refuserait l'`on conflict` et les tests de `SaveCourseRating` échoueraient.
 - La racine d'`App\Domain` n'est pas un fourre-tout : une règle d'un seul domaine reste dans son dossier.

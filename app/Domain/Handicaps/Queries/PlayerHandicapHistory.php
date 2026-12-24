@@ -2,6 +2,7 @@
 
 namespace App\Domain\Handicaps\Queries;
 
+use App\Domain\RoundOrder;
 use App\Models\PlayerRoundStat;
 use stdClass;
 
@@ -31,9 +32,7 @@ final class PlayerHandicapHistory
                 'player_round_stats.index_after_t',
                 'player_round_stats.counts_in_current',
             ])
-            ->orderByDesc('rounds.played_on')
-            ->orderByDesc('rounds.created_at')
-            ->orderByDesc('rounds.id')
+            ->tap(RoundOrder::latestFirst(...))
             ->get()
             ->map(fn (stdClass $row): array => [
                 'roundId' => (string) $row->round_id,

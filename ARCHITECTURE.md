@@ -9,7 +9,7 @@ Monolithe Laravel 13 + Inertia 3 + React 19, PostgreSQL 18, monté selon le sque
     - `Queries/` : une classe par lecture complexe ;
     - `Exceptions/` : sous-classes de `App\Domain\DomainException`, avec un message pour la personne qui utilise l'application. Elles sont rendues au même endroit pour toute l'application, dans `bootstrap/app.php` : en visite Inertia, retour arrière avec le flash `toast` `{ type: 'error', message }` ; en requête JSON hors Inertia, 422 `{ "error": message }`.
 - Un dossier de domaine naît avec son premier code, jamais vide d'avance.
-- Une règle que plusieurs domaines partagent a sa classe à la racine d'`App\Domain`, sans dépendre d'aucun domaine (ADR 0019) : `CourseMatch` pour « même parcours ».
+- Une règle que plusieurs domaines partagent a sa classe à la racine d'`App\Domain`, sans dépendre d'aucun domaine (ADR 0019) : `CourseMatch` pour « même parcours », `RoundOrder` pour l'ordre des rounds (date de jeu, date d'enregistrement, identifiant).
 - Intégrations tierces (IA, Simulator Golf Tour) sous `app/Integrations`, sans dépendance vers `App\Http` ni Inertia ; le domaine ne les appelle pas.
 - Contrôleurs minces : Form Request, puis une Action ou une Query, puis la réponse.
 - Les frontières sont des règles d'architecture Pest (`tests/Arch/ArchitectureTest.php`, `make arch-test`).

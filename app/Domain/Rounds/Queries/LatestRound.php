@@ -3,6 +3,7 @@
 namespace App\Domain\Rounds\Queries;
 
 use App\Domain\Handicaps\Queries\RoundLeaderboard;
+use App\Domain\RoundOrder;
 use App\Models\Round;
 
 /**
@@ -20,9 +21,7 @@ final class LatestRound
     public function get(): ?array
     {
         $round = Round::query()
-            ->orderByDesc('played_on')
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
+            ->tap(RoundOrder::latestFirst(...))
             ->first();
 
         if ($round === null) {

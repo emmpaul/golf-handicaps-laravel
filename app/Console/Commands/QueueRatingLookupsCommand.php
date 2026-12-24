@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Domain\CourseMatch;
 use App\Domain\Courses\Actions\QueueCourseRatingLookup;
+use App\Domain\RoundOrder;
 use App\Models\Round;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -28,9 +29,7 @@ class QueueRatingLookupsCommand extends Command
         $pairs = Round::query()
             ->selectRaw("distinct on ({$key}) course_name, tees")
             ->orderByRaw($key)
-            ->orderBy('played_on')
-            ->orderBy('created_at')
-            ->orderBy('id')
+            ->tap(RoundOrder::oldestFirst(...))
             ->toBase()
             ->get()
             ->map(fn (object $pair): array => ['course_name' => $pair->course_name, 'tees' => $pair->tees])

@@ -6,6 +6,7 @@ use App\Domain\CourseMatch;
 use App\Domain\Handicaps\NetEntry;
 use App\Domain\Handicaps\NetRanking;
 use App\Domain\Handicaps\RatedCourse;
+use App\Domain\RoundOrder;
 use App\Models\PlayerRoundStat;
 use App\Models\Round;
 use App\Models\RoundPlayer;
@@ -30,9 +31,7 @@ final class RoundList
     {
         $rounds = Round::query()
             ->with(['lines.player' => fn ($query) => $query->select('players.id', 'players.name')->withColorSlot()])
-            ->orderByDesc('played_on')
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
+            ->tap(RoundOrder::latestFirst(...))
             ->when($limit, fn ($query, int $limit) => $query->limit($limit))
             ->get();
 

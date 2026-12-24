@@ -2,6 +2,7 @@
 
 namespace App\Domain\Handicaps\Queries;
 
+use App\Domain\RoundOrder;
 use App\Models\Player;
 use App\Models\PlayerRoundStat;
 use Illuminate\Support\Collection;
@@ -92,9 +93,7 @@ final class PlayerStandings
             ->selectRaw('distinct on (player_round_stats.player_id) player_round_stats.player_id, player_round_stats.index_before_t, player_round_stats.index_after_t')
             ->selectRaw('count(*) over (partition by player_round_stats.player_id) as rounds')
             ->orderBy('player_round_stats.player_id')
-            ->orderByDesc('rounds.played_on')
-            ->orderByDesc('rounds.created_at')
-            ->orderByDesc('rounds.id')
+            ->tap(RoundOrder::latestFirst(...))
             ->get()
             ->keyBy('player_id');
     }

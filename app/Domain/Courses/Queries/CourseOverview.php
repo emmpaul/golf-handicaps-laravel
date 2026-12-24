@@ -5,6 +5,7 @@ namespace App\Domain\Courses\Queries;
 use App\Domain\CourseMatch;
 use App\Domain\Courses\CourseRatingStatus;
 use App\Domain\Courses\Sgt\SgtLinks;
+use App\Domain\RoundOrder;
 use App\Models\Round;
 use App\Models\RoundHole;
 
@@ -45,9 +46,7 @@ final class CourseOverview
                 course_ratings.proposed_tee, count(*) over (partition by {$key}) as round_count")
             ->with('holes')
             ->orderByRaw($key)
-            ->orderByDesc('rounds.played_on')
-            ->orderByDesc('rounds.created_at')
-            ->orderByDesc('rounds.id')
+            ->tap(RoundOrder::latestFirst(...))
             ->get()
             ->map(fn (Round $round): array => [
                 'courseName' => $round->course_name,

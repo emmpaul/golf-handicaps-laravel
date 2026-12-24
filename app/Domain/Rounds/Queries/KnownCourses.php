@@ -3,6 +3,7 @@
 namespace App\Domain\Rounds\Queries;
 
 use App\Domain\CourseMatch;
+use App\Domain\RoundOrder;
 use App\Models\Round;
 use App\Models\RoundHole;
 
@@ -24,9 +25,7 @@ final class KnownCourses
             ->selectRaw("distinct on ({$key}) *")
             ->with('holes')
             ->orderByRaw($key)
-            ->orderByDesc('played_on')
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
+            ->tap(RoundOrder::latestFirst(...))
             ->get()
             ->map(fn (Round $round): array => [
                 'courseName' => $round->course_name,

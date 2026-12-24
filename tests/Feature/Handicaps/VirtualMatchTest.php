@@ -21,6 +21,7 @@
  * - no rating read as 0 instead of par × 10: Manu without a rating reads a negative handicap
  *   instead of 17;
  * - the player rounds read without CourseMatch: the pick of Gab's round on the Blue tees is ranked;
+ * - the player rounds read without RoundOrder: the add list starts with Gab of 2026-11-18;
  * - the rating read without CourseMatch: Manu on the Red tees, with only the Blue ones rated, reads
  *   29 and 59 net instead of 17 and 71;
  * - the scores read per pick (one query per player-round): 7 queries instead of 3.
@@ -189,15 +190,6 @@ test('the add list holds every player round of the course, the latest round firs
         ['roundId' => $manuRound->id, 'playerId' => $this->sean->id, 'name' => 'Sean', 'colorSlot' => 2, 'playedOn' => '2026-11-19', 'partners' => ['Manu'], 'gross' => 84],
         ['roundId' => $gabRound->id, 'playerId' => $this->gab->id, 'name' => 'Gab', 'colorSlot' => 0, 'playedOn' => '2026-11-18', 'partners' => [], 'gross' => 74],
     ]);
-});
-
-test('two rounds of the same day are listed by date of saving, the latest first', function () {
-    $earlier = virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-19', [[$this->gab, VIRTUAL_GAB_74, 10]], savedAt: '2026-11-19 10:00:00');
-    $later = virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-19', [[$this->manu, VIRTUAL_MANU_88, 174]], savedAt: '2026-11-19 18:00:00');
-
-    $candidates = app(VirtualMatch::class)->for('BETHPAGE BLACK', 'Red', [])['candidates'];
-
-    expect(array_column($candidates, 'roundId'))->toBe([$later->id, $earlier->id]);
 });
 
 test('a new round of Gab since leaves his net of the virtual match unchanged', function () {
