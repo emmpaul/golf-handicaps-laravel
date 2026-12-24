@@ -1,23 +1,13 @@
 import { Head, usePoll } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
-import { relaunch } from '@/actions/App/Http/Controllers/CourseRatingLookupController';
-import {
-    CourseAction,
-    CourseActionScope,
-} from '@/components/courses/course-action';
-import type { CourseActionKind } from '@/components/courses/course-action';
-import { COURSE_PILL, LookupStatus } from '@/components/courses/lookup-status';
-import { ManualRatingForm } from '@/components/courses/manual-rating-form';
-import {
-    choiceKind,
-    hasSgtCourse,
-    SgtOutcome,
-} from '@/components/courses/sgt-outcome';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import type { CourseWriteKind } from '@/components/courses/course-action';
+import { CourseRow } from '@/components/courses/course-row';
 import { ComputationLink } from '@/components/handicaps/computation-help';
 import { PageTopRow } from '@/components/page-top-row';
-import { Badge } from '@/components/ui/badge';
-import { formatTenths } from '@/lib/format';
-import { useChangedSinceMount } from '@/lib/motion';
+import { SectionLabel } from '@/components/section-label';
+import { averageSlope, isConfirmed } from '@/lib/courses';
+import { useEntered } from '@/lib/motion';
 
 /** Un parcours connu, tel que CourseOverview l'envoie (design D6). */
 export type CourseOverview = {
@@ -80,126 +70,64 @@ export type CourseWithLookup = CourseOverview & {
 /** La page se relit toutes les 2 s tant qu'une recherche est en cours (design D9). */
 const POLL_INTERVAL_MS = 2000;
 
-/**
- * Pastille de rating (spec « Page Parcours », DO10) : « 71,4 / 144 · CONFIRMÉ »
- * en vert quand la recherche est « Confirmé », « 71,4 / 144 » neutre pendant
- * une nouvelle proposition, sinon « SANS RATING » neutre.
- */
-function RatingPill({ course }: { course: CourseWithLookup }) {
-    const { ratingT, slope, status } = course;
-    const rated = ratingT !== null && slope !== null;
-    const confirmed = rated && status === 'confirmed';
-    let text = 'SANS RATING';
-
-    if (rated) {
-        text = `${formatTenths(ratingT)} / ${slope}${confirmed ? ' · CONFIRMÉ' : ''}`;
-    }
-
-    return (
-        <Badge
-            data-testid="course-rating"
-            variant={confirmed ? 'ok' : 'secondary'}
-            className={COURSE_PILL}
-        >
-            {text}
-        </Badge>
-    );
-}
+/** « À régler » ou « Confirmés ». */
+type CourseGroup = 'to-settle' | 'confirmed';
 
 /**
- * Le bloc d'un parcours (spec « Mise en page de la page Parcours ») : nom,
- * « · » et tees, « PAR 71 » ; pastille de rating, statut de la recherche et
- * nombre de rounds ; note ; parcours SGT, proposition, tees lus ou candidats ;
- * saisie à la main, puis « Relancer la recherche » quand il a une ligne,
- * recherche en cours comprise (Q6), et « Retirer la rating ». Une action
- * envoyée attend sur son seul bloc. Le résultat d'une recherche qui se termine
- * page ouverte entre ; le changement se suit ici, `SgtOutcome` n'étant monté
- * qu'avec un résultat.
+ * Une ligne de la page : un parcours dans son groupe. Un parcours qui change
+ * de groupe donne une autre ligne, donc fermée (design D4).
  */
-function CourseRow({ course }: { course: CourseWithLookup }) {
-    const label = `${course.courseName} / ${course.tees}`;
-    const { id, ratingT, slope } = course;
-    const [sending, setSending] = useState<CourseActionKind | null>(null);
-    const sgtCourseShown = hasSgtCourse(course);
-    const choice = choiceKind(course);
-    const courseRevealed = useChangedSinceMount(sgtCourseShown);
-    const choiceRevealed = useChangedSinceMount(choice);
+type RowId = { key: string; group: CourseGroup };
 
-    return (
-        <CourseActionScope value={{ sending, setSending }}>
-            <li
-                aria-label={label}
-                className="flex min-w-0 flex-col border-b border-rule-soft py-[18px]"
-            >
-                <div className="flex items-baseline justify-between gap-3">
-                    <h2 className="min-w-0 text-name-m-17 leading-[1.2] [overflow-wrap:anywhere]">
-                        {course.courseName}{' '}
-                        <span className="font-normal text-ink-2">
-                            · {course.tees}
-                        </span>
-                    </h2>
-                    <span className="flex-none font-mono text-meta-12 text-ink-2">
-                        PAR {course.par}
-                    </span>
-                </div>
-                <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-meta-12">
-                    <RatingPill course={course} />
-                    <LookupStatus course={course} />
-                    <span className="text-ink-2">
-                        {course.roundCount}{' '}
-                        {course.roundCount > 1 ? 'rounds' : 'round'}
-                    </span>
-                </div>
-                {course.note !== null ? (
-                    <p
-                        data-testid="course-note"
-                        className="mt-2 text-body-13 text-ink-2"
-                    >
-                        {course.note}
-                    </p>
-                ) : null}
-                {sgtCourseShown || choice !== null ? (
-                    <div className="mt-3 flex min-w-0 flex-col gap-1">
-                        <SgtOutcome
-                            course={course}
-                            courseRevealed={courseRevealed}
-                            choiceRevealed={choiceRevealed}
-                        />
-                    </div>
-                ) : null}
-                {/* Clé sur la rating reçue : après une saisie ou un retrait, les champs repartent des valeurs du serveur ; une relecture qui la garde ne vide pas une saisie en cours. */}
-                <ManualRatingForm
-                    key={`${ratingT}-${slope}`}
-                    courseName={course.courseName}
-                    tees={course.tees}
-                    ratingT={ratingT}
-                    slope={slope}
-                    links={
-                        id === null ? null : (
-                            <CourseAction
-                                action={relaunch(id)}
-                                kind="relaunch"
-                                label="Relancer la recherche"
-                                accessibleName={`Relancer la recherche pour ${label}`}
-                                appearance="link"
-                            />
-                        )
-                    }
-                />
-            </li>
-        </CourseActionScope>
+const rowOf = (course: CourseWithLookup): RowId => ({
+    key: `${course.courseName} / ${course.tees}`,
+    group: isConfirmed(course) ? 'confirmed' : 'to-settle',
+});
+
+const isSameRow = (a: RowId | null, b: RowId) =>
+    a !== null && a.key === b.key && a.group === b.group;
+
+/** Un groupe de lignes sous son libellé et son nombre ; rien s'il est vide. */
+function CourseList({
+    label,
+    tone,
+    reminder,
+    children,
+}: {
+    label: string;
+    tone?: 'accent';
+    reminder?: string;
+    children: ReactNode[];
+}) {
+    const labelId = useId();
+
+    return children.length === 0 ? null : (
+        <section className="mt-[30px]">
+            <SectionLabel id={labelId} value={children.length} tone={tone}>
+                {label}
+            </SectionLabel>
+            {reminder === undefined ? null : (
+                <p className="mt-2.5 text-body-13 text-ink-2">{reminder}</p>
+            )}
+            <ul aria-labelledby={labelId}>{children}</ul>
+        </section>
     );
 }
 
 /**
  * Parcours connus avec leur course rating et leur slope (spec
- * `course-ratings`) : valeur confirmée ou « sans rating », état de la
- * recherche sur Simulator Golf Tour et ses actions, saisie, correction et
- * retrait à la main, un bloc par parcours, puis l'explication du calcul (spec
- * « Mise en page de la page Parcours »). Tant qu'une recherche est
- * en cours, seules `courses` et `lookupPending` se relisent toutes les 2 s.
- * Page de section, l'onglet « Parcours » : rangée du haut « Golf », sans lien
- * de retour (design D3).
+ * `course-ratings`, « Mise en page de la page Parcours ») : slope moyen, groupe
+ * « À régler » en ambre, puis « Confirmés », une ligne repliable par parcours,
+ * et le lien vers l'explication du calcul. Tant qu'une recherche est en cours,
+ * seules `courses` et `lookupPending` se relisent toutes les 2 s. Page de
+ * section, l'onglet « Parcours » : rangée du haut « Golf », sans lien de retour
+ * (design D3).
+ *
+ * La page tient l'ouverture des lignes et l'écriture en cours (design D4) :
+ * `open` est la dernière ligne ouverte ; `held`, les lignes dont une écriture
+ * attend sa réponse ou n'a pas réussi, qui restent ouvertes avec leur saisie ;
+ * `writing`, celle dont l'écriture attend. Une seule écriture à la fois :
+ * Inertia interromprait la première, dont le refus n'arriverait jamais.
  */
 export default function CoursesIndex({
     courses,
@@ -208,6 +136,17 @@ export default function CoursesIndex({
     courses: CourseWithLookup[];
     lookupPending: boolean;
 }) {
+    const [open, setOpen] = useState<RowId | null>(null);
+    const [held, setHeld] = useState<RowId[]>([]);
+    const [writing, setWriting] = useState<
+        (RowId & { kind: CourseWriteKind }) | null
+    >(null);
+    /** La ligne dont la réponse vient d'arriver, jusqu'au rendu qui la suit. */
+    const answered = useRef<RowId | null>(null);
+    const title = useRef<HTMLHeadingElement>(null);
+    // Un seul pour la page : une barre montée plus tard est entière (design D6).
+    const entered = useEntered();
+    const slope = averageSlope(courses);
     const { start, stop } = usePoll(
         POLL_INTERVAL_MS,
         { only: ['courses', 'lookupPending'] },
@@ -222,29 +161,118 @@ export default function CoursesIndex({
         }
     }, [lookupPending, start, stop]);
 
+    // Une ligne qui n'est plus là est oubliée : elle ne se rouvre pas seule si
+    // son parcours revient dans le groupe.
+    const isGone = (row: RowId) =>
+        !courses.some((course) => isSameRow(rowOf(course), row));
+
+    if (open !== null && isGone(open)) {
+        setOpen(null);
+    }
+
+    if (held.some(isGone)) {
+        setHeld(held.filter((row) => !isGone(row)));
+    }
+
+    const isOpen = (row: RowId) =>
+        [open, ...held].some((other) => isSameRow(other, row));
+
+    // Une réponse qui referme sa ligne emporte le focus avec le détail : il
+    // passe au titre, sauf si un autre élément le tient.
+    useEffect(() => {
+        const row = answered.current;
+
+        if (row === null || writing !== null) {
+            return;
+        }
+
+        answered.current = null;
+
+        if (!isOpen(row) && document.activeElement === document.body) {
+            title.current?.focus({ preventScroll: true });
+        }
+    });
+
+    function release(row: RowId) {
+        setHeld((rows) => rows.filter((other) => !isSameRow(other, row)));
+    }
+
+    function toggle(row: RowId) {
+        if (!isOpen(row)) {
+            setOpen(row);
+        } else if (!isSameRow(writing, row)) {
+            // Fermée pendant son attente, elle perdrait la saisie et le refus.
+            setOpen((current) => (isSameRow(current, row) ? null : current));
+            release(row);
+        }
+    }
+
+    function renderRow(course: CourseWithLookup) {
+        const row = rowOf(course);
+
+        return (
+            <CourseRow
+                key={row.key}
+                course={course}
+                open={isOpen(row)}
+                entered={entered}
+                onToggle={() => toggle(row)}
+                writes={{
+                    sending:
+                        writing !== null && isSameRow(writing, row)
+                            ? writing.kind
+                            : null,
+                    busy: writing !== null,
+                    onStart: (kind) => {
+                        setWriting({ ...row, kind });
+                        setHeld((rows) => [
+                            ...rows.filter(({ key }) => key !== row.key),
+                            row,
+                        ]);
+                    },
+                    onAccepted: () => release(row),
+                    onFinish: () => {
+                        answered.current = row;
+                        setWriting(null);
+                    },
+                }}
+            />
+        );
+    }
+
     return (
         <>
             <Head title="Parcours" />
-            <PageTopRow />
-            <h1 className="text-title">Parcours</h1>
-            <p className="mt-2.5 text-body-13 text-ink-2">
-                Course rating et slope par parcours et tees. Une valeur ne
-                compte dans les index qu'une fois confirmée.
-            </p>
+            <PageTopRow meta={`${courses.length} PARCOURS`} />
+            <h1 ref={title} tabIndex={-1} className="text-title">
+                Parcours
+            </h1>
+            {slope === null ? null : (
+                <p className="mt-5 flex items-center gap-4">
+                    <span className="font-mono text-display-xl">{slope}</span>
+                    <span className="text-body-13 text-ink-2">
+                        slope moyen de vos parcours. 113 est la difficulté
+                        standard.
+                    </span>
+                </p>
+            )}
             {courses.length === 0 ? (
                 <p className="mt-5 border-t border-rule pt-5 text-body text-ink-2">
                     Aucun parcours : enregistrez d'abord un round.
                 </p>
-            ) : (
-                <ul aria-label="Parcours" className="mt-5 border-t border-rule">
-                    {courses.map((course) => (
-                        <CourseRow
-                            key={`${course.courseName} / ${course.tees}`}
-                            course={course}
-                        />
-                    ))}
-                </ul>
-            )}
+            ) : null}
+            <CourseList
+                label="À régler"
+                tone="accent"
+                reminder="Une valeur ne compte dans les index qu’une fois confirmée."
+            >
+                {courses
+                    .filter((course) => !isConfirmed(course))
+                    .map(renderRow)}
+            </CourseList>
+            <CourseList label="Confirmés">
+                {courses.filter(isConfirmed).map(renderRow)}
+            </CourseList>
             <div className="mt-7">
                 <ComputationLink />
             </div>

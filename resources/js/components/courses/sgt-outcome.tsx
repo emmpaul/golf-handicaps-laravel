@@ -82,24 +82,24 @@ function Outcome({
         return (
             <div
                 className={cn(
-                    'flex flex-wrap items-center justify-between gap-2',
+                    'flex items-center justify-between gap-3',
                     revealed && 'reveal',
                 )}
             >
-                <p
-                    data-testid="course-proposal"
-                    className="min-w-0 text-body-13 [overflow-wrap:anywhere]"
-                >
-                    Proposition : tee {name},{' '}
-                    <span className="whitespace-nowrap">
+                <div data-testid="course-proposal" className="min-w-0">
+                    <p className="font-mono text-num-m whitespace-nowrap">
                         {ratingText(ratingT, slope)}
-                    </span>
-                </p>
+                    </p>
+                    <p className="mt-1.5 text-body-13 [overflow-wrap:anywhere] text-ink-2">
+                        Tee {name}, lu sur la carte SGT
+                    </p>
+                </div>
                 <CourseAction
                     action={confirm(id)}
                     kind="confirm"
                     label="Confirmer"
                     accessibleName={`Confirmer ${ratingText(ratingT, slope)} pour ${label}`}
+                    appearance="filled"
                 />
             </div>
         );
@@ -175,11 +175,12 @@ function Outcome({
 }
 
 /**
- * Colonne Simulator Golf Tour d'un parcours (spec `course-ratings`, « Parcours
- * SGT et proposition sur la page Parcours ») : parcours SGT retenu et ses
- * liens, puis proposition et « Confirmer », tees lus et « Retenir », ou
- * candidats et « Choisir ». Chacun des deux blocs entre pour lui-même (spec
- * « Contenu révélé ») : la proposition confirmée s'en va, le parcours SGT reste.
+ * Ce que la recherche Simulator Golf Tour a trouvé pour un parcours (spec
+ * `course-ratings`, « Parcours SGT et proposition sur la page Parcours ») :
+ * parcours SGT retenu et ses liens, puis proposition et « Confirmer », tees lus
+ * et « Retenir », ou candidats et « Choisir ». Chacun des deux blocs entre pour
+ * lui-même quand il arrive sur une ligne déjà ouverte (spec « Contenu
+ * révélé »).
  */
 export function SgtOutcome({
     course,
