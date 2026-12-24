@@ -10,8 +10,8 @@ Condition de départ : `polish-mobile-feel` (29) fusionnée et archivée, branch
 
 ## 2. Fonctions pures (design D1, D2)
 
-- [ ] 2.1 RED : `resources/js/lib/courses.test.ts`, valeurs littérales de la spec. Recherche : « québec » trouve « Magog, Quebec, Canada », « blue pay » trouve « PAYNES VALLEY / Blue » et lui seul, « l’oise » trouve « L'OISE », un champ vide ou d'espaces garde tout. Tri : 144, puis 70,8 / 134 avant 67,8 / 134 ; « Récents » ; égalité dans l'ordre reçu ; la liste reçue n'est pas modifiée. Moyenne : 144, 131, 120 et un parcours sans rating donnent 132 ; aucune rating donne `null`. Groupe : un parcours relancé qui garde sa rating et un parcours sans ligne sont « à régler ». Mutations nommées : `some` au lieu d'`every` ; rating ignorée à égalité de slope ; parcours sans rating compté à 0. Les tests échouent.
-- [ ] 2.2 GREEN : écrire `resources/js/lib/courses.ts`. Les tests de 2.1 passent (`make test-frontend`).
+- [x] 2.1 RED : `resources/js/lib/courses.test.ts`, valeurs littérales de la spec. Recherche : « québec » trouve « Magog, Quebec, Canada », « blue pay » trouve « PAYNES VALLEY / Blue » et lui seul, « l’oise » trouve « L'OISE », un champ vide ou d'espaces garde tout. Tri : 144, puis 70,8 / 134 avant 67,8 / 134 ; « Récents » ; égalité dans l'ordre reçu ; la liste reçue n'est pas modifiée. Moyenne : 144, 131, 120 et un parcours sans rating donnent 132 ; aucune rating donne `null`. Groupe : un parcours relancé qui garde sa rating et un parcours sans ligne sont « à régler ». Mutations nommées : `some` au lieu d'`every` ; rating ignorée à égalité de slope ; parcours sans rating compté à 0. Les tests échouent.
+- [x] 2.2 GREEN : écrire `resources/js/lib/courses.ts`. Les tests de 2.1 passent (`make test-frontend`).
 
 ## 3. Lignes repliables et groupes (design D4 à D6)
 
