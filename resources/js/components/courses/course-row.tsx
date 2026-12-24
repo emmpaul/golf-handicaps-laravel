@@ -15,7 +15,7 @@ import {
 } from '@/components/courses/sgt-outcome';
 import { SlopeBar } from '@/components/courses/slope-bar';
 import { isConfirmed } from '@/lib/courses';
-import { formatTenths } from '@/lib/format';
+import { formatDottedPlayedOn, formatTenths } from '@/lib/format';
 import { useChangedSinceMount } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import type { CourseWithLookup } from '@/pages/courses/index';
@@ -81,7 +81,8 @@ function CourseDetail({
  * parcours » et « Ouverture de la ligne d'un parcours » ; design D5). Fermée :
  * nom, « · » et tees, slope à droite, barre de slope, puis « Rating 71,4 · Par
  * 71 · 3 rounds » et le chevron ; dans « À régler », le statut de la recherche
- * et sa note. Le bouton ne contient que le nom et les tees, pour que le lecteur
+ * et sa note. Sous le tri « Récents », la date du dernier round remplace le
+ * nombre de rounds. Le bouton ne contient que le nom et les tees, pour que le lecteur
  * d'écran ne lise qu'eux, et son `::after` couvre tout l'en-tête, qui se touche
  * donc partout.
  */
@@ -89,6 +90,7 @@ export function CourseRow({
     course,
     open,
     entered,
+    dated = false,
     writes,
     onToggle,
 }: {
@@ -96,6 +98,8 @@ export function CourseRow({
     open: boolean;
     /** Le `useEntered` de la page, pour la barre. */
     entered: boolean;
+    /** « 17.10.2026 » à la place de « 3 rounds ». */
+    dated?: boolean;
     writes: CourseWrites;
     onToggle: () => void;
 }) {
@@ -143,8 +147,10 @@ export function CourseRow({
                         {ratingT === null
                             ? 'Sans rating'
                             : `Rating ${formatTenths(ratingT)}`}{' '}
-                        · Par {course.par} · {roundCount}{' '}
-                        {roundCount > 1 ? 'rounds' : 'round'}
+                        · Par {course.par} ·{' '}
+                        {dated
+                            ? formatDottedPlayedOn(course.lastPlayedOn)
+                            : `${roundCount} ${roundCount > 1 ? 'rounds' : 'round'}`}
                     </p>
                     <ChevronDownIcon
                         aria-hidden="true"

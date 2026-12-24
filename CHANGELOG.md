@@ -6,6 +6,9 @@ All notable changes to this application, version by version. The format follows 
 
 ### Added
 
+- Courses page: search by name, tees or place, without accents nor capitals, in the browser at each key; the number of courses found is announced.
+- Courses page: the confirmed courses sort by « Difficulté » (default), « Récents », with the date of the latest round, or « Nom ».
+- Courses page: the confirmed courses come ten per page, with « 1–10 sur 25 » between two arrows; the page follows the open course when its rank changes.
 - `make pipeline IDEA="…"` or `CHANGE=<name>`: takes an OpenSpec change to a single pull request with a fresh Claude Code session per step (intake, proposal, unanimous council of three, one session per task section, conformity, code review, archive), bounded retries, resume after a stop, and local data restored at the end; see ADR 0017.
 - `verify-golf-handicaps` agent skill, which replaces `browser-use` for the browser pass: launch, read-only diagnosis, driving by accessible role and name over CDP, evidence in `reports/captures/`, cleanup, and a feature map that a test compares with the pages of the application.
 - `make data-save` and `make data-restore`: copy the development database and the photos under `reports/data-backup/`, then put them back, schema included, in a single transaction.
