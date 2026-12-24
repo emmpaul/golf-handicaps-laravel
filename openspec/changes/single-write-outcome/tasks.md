@@ -45,15 +45,15 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 6. Vérification
 
-- [ ] 6.1 Passe navigateur avec le skill `verify-golf-handicaps`, à 390 px. `drive` ne sait ni couper le réseau ni retarder une réponse : écrire un script `playwright-core` jetable sous `reports/`, branché sur le Chrome de `make browser`. Le service worker relaie les écritures : le contourner par `Network.setBypassServiceWorker` (CDP) pour que la coupure et le retard s'appliquent. À voir :
+- [x] 6.1 Passe navigateur avec le skill `verify-golf-handicaps`, à 390 px. `drive` ne sait ni couper le réseau ni retarder une réponse : écrire un script `playwright-core` jetable sous `reports/`, branché sur le Chrome de `make browser`. Le service worker relaie les écritures : le contourner par `Network.setBypassServiceWorker` (CDP) pour que la coupure et le retard s'appliquent. À voir :
     - `/rounds/new`, réseau coupé, « Julien » puis « Créer » : « Hors ligne : rien n'a été envoyé. », le champ garde « Julien », « Créer » est actif ; réseau rétabli, « Créer » associe Julien à la ligne 1 ;
     - modification du round du 17 octobre 2026, réponse retardée : pendant « Enregistrer », « Créer » est désactivé ; pendant « Créer », « Enregistrer » l'est ;
     - `/players`, réponse retardée : pendant l'ajout d'un joueur, « Renommer », « Ajouter l’alias » et les croix sont désactivés, « Modifier » actif ;
     - `/import`, réponse retardée : suppression de l'import en échec, feuille refermée par le voile, « Supprimer » désactivé sur les autres imports, « Vérifier » actif sur l'import à vérifier.
 
   Ne pas relancer une lecture : sans clé d'API le bouton n'existe pas, et avec une clé l'appel est facturé. Les tests de la section 4 la couvrent, et le compte rendu le dit. Preuves : captures pendant et après dans `reports/captures/single-write-outcome/`, relues, et la console de chaque étape.
-- [ ] 6.2 Carte du skill, sous `.ai/skills/verify-golf-handicaps/features/` : dans `rounds.md`, `courses-and-players.md` et `scorecard-import.md`, une ligne de « Gotchas » sur les boutons désactivés pendant un envoi, telle que vue en 6.1 ; dans `access.md`, comment couper le réseau par un script. Preuve : chaque ligne décrit un état capturé en 6.1.
-- [ ] 6.3 Relire chaque scénario des cinq deltas et nommer, dans le compte rendu, le test ou la capture qui le prouve. `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: add the single write to the verification map`. Preuve : `git status` est vide.
+- [x] 6.2 Carte du skill, sous `.ai/skills/verify-golf-handicaps/features/` : dans `rounds.md`, `courses-and-players.md` et `scorecard-import.md`, une ligne de « Gotchas » sur les boutons désactivés pendant un envoi, telle que vue en 6.1 ; dans `access.md`, comment couper le réseau par un script. Preuve : chaque ligne décrit un état capturé en 6.1.
+- [x] 6.3 Relire chaque scénario des cinq deltas et nommer, dans le compte rendu, le test ou la capture qui le prouve. `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: add the single write to the verification map`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 

@@ -26,5 +26,6 @@ drive click button "Enregistrer"
 - Échec connu : la lecture d'une photo par l'IA demande une clé d'API. Sans elle, `/import` affiche « Lecture des photos désactivée » et n'a pas de champ d'envoi. Seuls les trois imports de démonstration se pilotent : un en attente, un en échec, un à vérifier.
 - L'import en attente le reste : `make demo` ne lance aucune lecture.
 - Les corrections s'enregistrent seules pendant la saisie ; la page peut donc envoyer une requête après la commande.
+- Une suppression à la fois : pendant « Suppression de l’import… », les boutons de la feuille sont désactivés, mais toucher le voile la referme. Dans la liste, « Supprimer » est alors désactivé sur tous les imports, « Ouvrir l'écran de correction vide » aussi sur l'import supprimé, et « Vérifier » reste actif sur l'import à vérifier. Un message éphémère couvre le haut du voile : attendre sa sortie, ou toucher plus bas.
 - Une photo gardée hors ligne ne se pilote pas (voir `access.md`).
 - Quand une lecture se termine page ouverte, les actions de l'import, corbeille comprise, entrent en 250 ms. `drive` attend 400 ms de calme avant de capturer : une capture montre toujours l'état final, jamais l'entrée.
