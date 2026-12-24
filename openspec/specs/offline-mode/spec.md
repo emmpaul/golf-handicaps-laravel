@@ -103,6 +103,11 @@ Sans réseau, toute écriture autre que l'envoi d'une photo (saisie ou modificat
 - **WHEN** il touche « Enregistrer »
 - **THEN** le message « Hors ligne : rien n'a été envoyé. » s'affiche, la carte remplie reste à l'écran, et aucun round n'est créé au retour du réseau
 
+#### Scenario: Nouveau joueur saisi hors ligne depuis l'éditeur
+- **GIVEN** « Nouveau joueur… » choisi sur la ligne 1 de `/rounds/new`, « Julien » tapé, puis le réseau perdu
+- **WHEN** l'utilisateur touche « Créer »
+- **THEN** le message « Hors ligne : rien n'a été envoyé. » s'affiche, le formulaire reste ouvert avec « Julien », et « Créer » est de nouveau actif ; au retour du réseau, rien ne part tant que l'utilisateur ne touche pas « Créer »
+
 ### Requirement: Service worker servi sans session
 Le service worker et l'écran « Hors ligne » SHALL être servis sans session, sans redirection, sans en-tête `Set-Cookie`, et ne contenir aucune donnée du groupe. Le service worker MUST être servi avec `Cache-Control: no-cache`, pour qu'un déploiement le remplace à la visite suivante.
 
