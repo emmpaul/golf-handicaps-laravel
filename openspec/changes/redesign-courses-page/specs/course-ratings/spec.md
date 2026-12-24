@@ -47,7 +47,7 @@ La ligne d'un parcours qui a une rating SHALL dessiner son slope sur une barre q
 - **THEN** les barres s'affichent entières d'un coup
 
 ### Requirement: Ouverture de la ligne d'un parcours
-Toucher la ligne d'un parcours SHALL ouvrir son détail sur place, et la toucher de nouveau le referme. Une seule ligne est ouverte à la fois ; aucune ne l'est à l'arrivée sur la page. Refermer une ligne abandonne la saisie non enregistrée. Un parcours qui change de groupe MUST se refermer, et le focus passe alors au titre « Parcours » sans faire défiler la page.
+Toucher la ligne d'un parcours SHALL ouvrir son détail sur place, et la toucher de nouveau le referme. Une seule ligne est ouverte à la fois, sauf celles que garde « Ligne en attente de réponse » ; aucune ne l'est à l'arrivée sur la page. Refermer une ligne abandonne la saisie non enregistrée. Un parcours qui change de groupe MUST se refermer.
 
 #### Scenario: Une ligne à la fois
 - **GIVEN** la ligne de « BETHPAGE BLACK · Red » ouverte
@@ -73,20 +73,66 @@ Toucher la ligne d'un parcours SHALL ouvrir son détail sur place, et la toucher
 - **WHEN** l'utilisateur enregistre 70,0 et 130
 - **THEN** la ligne reste ouverte et montre le slope 130 et « Rating 70,0 »
 
+### Requirement: Focus d'une ligne refermée
+Quand la réponse à une écriture referme sa ligne, ou qu'une ligne refermée quitte la page affichée, le focus SHALL passer au titre « Parcours », sans faire défiler la page, s'il était dans cette ligne ou sur aucun élément. S'il est ailleurs, il MUST NOT bouger.
+
+#### Scenario: Confirmation sans autre geste
+- **GIVEN** la ligne ouverte de « PAYNES VALLEY · Blue » dans « À régler »
+- **WHEN** l'utilisateur touche « Confirmer » et que le serveur répond
+- **THEN** le focus est sur le titre « Parcours », et la page n'a pas défilé
+
+#### Scenario: Confirmation reçue pendant une frappe
+- **GIVEN** la confirmation de « PAYNES VALLEY / Blue » sans réponse, et « 70 » tapé dans « Rating » de « BETHPAGE BLACK / Red », ouverte depuis
+- **WHEN** le serveur répond
+- **THEN** « PAYNES VALLEY · Blue » est dans « Confirmés », refermée, et le champ « Rating » de « BETHPAGE BLACK / Red » garde « 70 » et le focus
+
 ### Requirement: Ligne en attente de réponse
-Une ligne dont une écriture attend sa réponse SHALL rester ouverte jusqu'à elle, même si l'utilisateur en ouvre une autre, et rester ouverte avec son message si l'écriture est refusée. Pendant ce temps, la recherche, le tri et la pagination MUST être désactivés, pour qu'un refus ne se perde pas.
+Une ligne dont une écriture attend sa réponse SHALL rester ouverte jusqu'à elle, même si l'utilisateur la touche ou en ouvre une autre. Si l'écriture est refusée ou échoue, la ligne reste ouverte avec sa saisie et son message éventuel, et ouvrir ou enregistrer une autre ligne MUST NOT la refermer. La toucher alors la referme et abandonne la saisie, comme une recherche, un tri ou un changement de page.
 
 #### Scenario: Refus après l'ouverture d'une autre ligne
 - **GIVEN** l'enregistrement de 71,4 et 160 pour « BETHPAGE BLACK / Red », sans réponse
 - **WHEN** l'utilisateur touche « PAYNES VALLEY · Blue », puis que le serveur refuse
 - **THEN** les deux lignes sont ouvertes, et « Slope entre 55 et 155 » s'affiche sous le slope de « BETHPAGE BLACK / Red »
 
+#### Scenario: Ligne touchée pendant son attente
+- **GIVEN** l'enregistrement de 71,4 et 160 pour « BETHPAGE BLACK / Red », sans réponse
+- **WHEN** l'utilisateur touche « BETHPAGE BLACK · Red », puis que le serveur refuse
+- **THEN** la ligne est restée ouverte, avec « 160 » et « Slope entre 55 et 155 »
+
+#### Scenario: Ligne refusée puis refermée
+- **GIVEN** « BETHPAGE BLACK / Red » à 71,4 / 144, dont la saisie de 160 vient d'être refusée
+- **WHEN** l'utilisateur touche « BETHPAGE BLACK · Red », puis la touche de nouveau
+- **THEN** la ligne se referme, puis se rouvre avec « 71,4 » et « 144 », sans message
+
+#### Scenario: Autre ligne enregistrée après un refus
+- **GIVEN** la saisie de 160 refusée pour « BETHPAGE BLACK / Red », et « PAYNES VALLEY · Blue » ouverte ensuite
+- **WHEN** l'utilisateur enregistre 72,0 et 130 pour « PAYNES VALLEY / Blue » et que le serveur accepte
+- **THEN** la ligne de « BETHPAGE BLACK · Red » est toujours ouverte, avec « 160 » et « Slope entre 55 et 155 »
+
+#### Scenario: Réussite après l'ouverture d'une autre ligne
+- **GIVEN** la correction de « BETHPAGE BLACK / Red » à 70,0 et 130 sans réponse, et « PAYNES VALLEY · Blue » ouverte depuis
+- **WHEN** le serveur accepte
+- **THEN** « BETHPAGE BLACK · Red » se referme avec le slope 130, et « PAYNES VALLEY · Blue » reste ouverte
+
+#### Scenario: Écriture sans réponse du serveur
+- **GIVEN** l'enregistrement de 70,0 et 130 pour « BETHPAGE BLACK / Red », sans réponse
+- **WHEN** le réseau tombe et que l'envoi échoue
+- **THEN** la ligne reste ouverte avec « 70,0 » et « 130 », et « Enregistrer » redevient actif
+
+### Requirement: Une écriture à la fois
+Pendant qu'une écriture de la page Parcours attend sa réponse, les boutons d'envoi de toutes les lignes, la recherche, le tri et la pagination MUST être désactivés, et Entrée dans un champ n'envoie rien. Les autres lignes SHALL pouvoir s'ouvrir, se refermer et se remplir. Cette attente finit à la réponse, ou quand l'envoi échoue.
+
+#### Scenario: Seconde écriture pendant une attente
+- **GIVEN** l'enregistrement de 71,4 et 160 pour « BETHPAGE BLACK / Red », sans réponse
+- **WHEN** l'utilisateur ouvre « PAYNES VALLEY · Blue », tape 72,0 et 130, et appuie sur Entrée
+- **THEN** rien ne part : « Enregistrer », « Confirmer » et « Relancer la recherche » de « PAYNES VALLEY / Blue » sont désactivés ; après le refus de « BETHPAGE BLACK / Red », ils sont actifs, et les champs contiennent toujours « 72,0 » et « 130 »
+
 #### Scenario: Tri pendant une écriture
 - **WHEN** une écriture attend sa réponse
 - **THEN** les trois tris, le champ de recherche et les flèches de page sont désactivés, puis redeviennent actifs à la réponse
 
 ### Requirement: Tri des parcours confirmés
-Le groupe « Confirmés » SHALL proposer trois tris exclusifs : « Difficulté », choisi à l'arrivée, du slope le plus haut au plus bas, puis de la rating la plus haute à la plus basse ; « Récents », du dernier round joué au plus ancien ; « Nom ». À égalité, l'ordre du nom puis des tees s'applique, sans tenir compte de la casse. Sous « Récents », la date du dernier round remplace le nombre de rounds. Un tri revient à la première page et referme la ligne ouverte.
+Le groupe « Confirmés » SHALL proposer trois tris exclusifs : « Difficulté », choisi à l'arrivée, du slope le plus haut au plus bas, puis de la rating la plus haute à la plus basse ; « Récents », du dernier round joué au plus ancien ; « Nom ». À égalité, l'ordre du nom puis des tees s'applique, sans tenir compte de la casse. Sous « Récents », la date du dernier round remplace le nombre de rounds. Un tri revient à la première page et referme les lignes ouvertes.
 
 #### Scenario: Difficulté et égalité de slope
 - **GIVEN** « ROYAL NEW KENT / Red » à 67,8 / 134, « CALANOVA GOLF CLUB / Yellow » à 70,8 / 134 et « BETHPAGE BLACK / Red » à 71,4 / 144
@@ -103,7 +149,7 @@ Le groupe « Confirmés » SHALL proposer trois tris exclusifs : « Difficulté 
 - **THEN** l'ordre du groupe « À régler » ne change pas
 
 ### Requirement: Recherche dans la page Parcours
-La page Parcours SHALL filtrer les deux groupes à chaque frappe dans « Chercher un parcours ». Un parcours reste affiché quand chaque mot tapé se trouve dans son nom, ses tees, son nom SGT ou son lieu SGT, sans tenir compte de la casse, des accents ni de la forme de l'apostrophe. Le nombre de chaque groupe suit le filtre et le nombre de parcours trouvés est annoncé. La frappe revient à la première page, referme la ligne ouverte, et MUST NOT envoyer aucune requête.
+La page Parcours SHALL filtrer les deux groupes à chaque frappe dans « Chercher un parcours ». Un parcours reste affiché quand chaque mot tapé se trouve dans son nom, ses tees, son nom SGT ou son lieu SGT, sans tenir compte de la casse, des accents ni de la forme de l'apostrophe. Le nombre de chaque groupe suit le filtre et le nombre de parcours trouvés est annoncé. La frappe revient à la première page, referme les lignes ouvertes, et MUST NOT envoyer aucune requête.
 
 #### Scenario: Accent et lieu
 - **GIVEN** « MEMPHREMAGOG GOLF CLUB / Green », lieu SGT « Magog, Quebec, Canada », et « BETHPAGE BLACK / Red »
@@ -125,7 +171,7 @@ La page Parcours SHALL filtrer les deux groupes à chaque frappe dans « Cherche
 - **THEN** le champ est vide et garde le focus, et tous les parcours reviennent
 
 ### Requirement: Pagination des parcours confirmés
-Au-delà de dix parcours confirmés affichables, le groupe SHALL en montrer dix par page, avec « 1–10 sur 25 » entre les boutons « Page précédente » et « Page suivante », de 44 px. Le bouton sans page à montrer est désactivé. Changer de page SHALL refermer la ligne ouverte et ramener le titre « Confirmés », avec le focus, en haut de l'écran sans animation. Le groupe « À régler » MUST NOT être paginé.
+Au-delà de dix parcours confirmés affichables, le groupe SHALL en montrer dix par page, avec « 1–10 sur 25 » entre les boutons « Page précédente » et « Page suivante », de 44 px. Le bouton sans page à montrer est désactivé. Changer de page SHALL refermer les lignes ouvertes et ramener le titre « Confirmés », avec le focus, en haut de l'écran sans animation. Le groupe « À régler » MUST NOT être paginé.
 
 #### Scenario: Trois pages
 - **GIVEN** 25 parcours confirmés
@@ -143,12 +189,27 @@ Au-delà de dix parcours confirmés affichables, le groupe SHALL en montrer dix 
 - **THEN** la page montre « 1–10 sur 12 »
 
 ### Requirement: Page affichée et parcours ouvert
-La page affichée SHALL suivre un parcours confirmé ouvert dont le rang change. Si le nombre de parcours diminue et que la page affichée n'existe plus, la dernière page s'affiche.
+La page affichée SHALL suivre le parcours confirmé qu'on vient d'ouvrir quand son rang change. Refermer cette ligne, en ouvrir une autre ou retirer sa rating MUST NOT changer la page affichée. Si elle n'existe plus, la dernière s'affiche. Une ligne en attente ou refusée reste affichée, en plus des dix, même quand son rang passe sur une autre page ; refermée, elle rejoint sa page.
 
 #### Scenario: Correction qui change le rang
 - **GIVEN** 25 parcours confirmés triés par difficulté, et la ligne ouverte du premier, à 144
 - **WHEN** l'utilisateur corrige son slope à 100, le plus bas du groupe
 - **THEN** la page montre « 21–25 sur 25 », avec ce parcours encore ouvert
+
+#### Scenario: Parcours corrigé puis refermé
+- **GIVEN** « 21–25 sur 25 » affiché après cette correction, avec le parcours corrigé ouvert
+- **WHEN** l'utilisateur referme sa ligne, ou ouvre à la place une ligne de « À régler »
+- **THEN** la page montre toujours « 21–25 sur 25 », avec le parcours corrigé, refermé
+
+#### Scenario: Parcours corrigé puis retiré
+- **GIVEN** « 21–25 sur 25 » affiché après cette correction, avec le parcours corrigé ouvert
+- **WHEN** l'utilisateur touche « Retirer la rating » et que le serveur répond
+- **THEN** le parcours est dans « À régler », refermé, et la page montre « 21–24 sur 24 »
+
+#### Scenario: Ligne refusée et page qui change
+- **GIVEN** 25 parcours confirmés triés par difficulté, le premier, « BETHPAGE BLACK / Red », avec sa saisie de 160 refusée, et « PAYNES VALLEY · Blue » ouverte sur la même page
+- **WHEN** l'utilisateur corrige « PAYNES VALLEY / Blue » à 100, le plus bas du groupe, puis referme « BETHPAGE BLACK · Red »
+- **THEN** la page passe à « 21–25 sur 25 » avec « BETHPAGE BLACK · Red » au-dessus, ouverte sur « 160 » et « Slope entre 55 et 155 » ; refermée, elle quitte cette page, « 21–25 sur 25 » reste, et le focus est sur « Parcours »
 
 #### Scenario: Dernière page vidée
 - **GIVEN** 11 parcours confirmés, et la deuxième page affichée

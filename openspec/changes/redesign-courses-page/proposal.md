@@ -11,7 +11,8 @@ Le mainteneur a choisi le prototype B, « L'échelle », parmi trois, et demand�
 - **Slope moyen** du groupe en très grand en haut de page, avec le repère 113, la difficulté standard.
 - **Deux groupes** : « À régler » d'abord, en ambre, absent quand tout est confirmé ; puis « Confirmés ».
 - **Une ligne par parcours** au lieu d'un bloc : nom et tees, slope, barre de slope, rating, par et nombre de rounds. La pastille « · CONFIRMÉ » disparaît, le groupe le dit.
-- **Le détail s'ouvre sur place**, une ligne à la fois : parcours SGT, proposition ou choix, saisie, relance et retrait. Rien n'est retiré de ce qu'on peut faire aujourd'hui.
+- **Le détail s'ouvre sur place**, une ligne à la fois : parcours SGT, proposition ou choix, saisie, relance et retrait. Une ligne dont l'envoi attend ou vient d'être refusé reste ouverte en plus, avec sa saisie et son message.
+- **Une écriture à la fois** : pendant un envoi, les autres lignes s'ouvrent et se remplissent, mais leurs boutons d'envoi attendent la réponse. Aujourd'hui ils restent actifs, et un second envoi interrompt le premier, dont le refus n'arrive jamais. C'est la seule action retirée, le temps d'une réponse.
 - **Recherche** par nom, tees ou lieu, sans tenir compte de la casse ni des accents.
 - **Tri** des parcours confirmés : « Difficulté » (par défaut), « Récents », « Nom ».
 - **Pagination** des parcours confirmés, dix par page. « À régler » n'est jamais paginé.
@@ -32,8 +33,8 @@ Aucune.
 
 ### Modified Capabilities
 
-- `course-ratings` : page Parcours en deux groupes de lignes repliables, slope moyen, barre, recherche, tri, pagination.
-- `loading-feedback` : attente d'une rating quand une autre ligne s'ouvre.
+- `course-ratings` : page Parcours en deux groupes de lignes repliables, une écriture à la fois, slope moyen, barre, recherche, tri, pagination.
+- `loading-feedback` : pendant la saisie, le retrait, la confirmation ou la relance d'une rating, boutons d'envoi des autres lignes désactivés.
 - `visual-theme` : contenu révélé et pastille neutre de la page Parcours.
 - `development-seed-data`, `legacy-import` : ce que la page Parcours montre d'une rating confirmée.
 

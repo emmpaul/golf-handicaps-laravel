@@ -13,7 +13,7 @@ Voir `proposal.md` pour le besoin. Le prototype retenu est « B. L'échelle », 
 
 **Goals :**
 
-- Garder tels quels les formulaires, les actions, les routes et les messages : seule leur place change.
+- Garder tels quels les formulaires, les actions, les routes et les messages : seuls changent leur place et, pendant une écriture, les boutons désactivés (D4).
 - Mettre recherche, tri, moyenne et découpage en pages dans des fonctions pures, testées sans rendu.
 
 **Non-Goals :**
@@ -49,20 +49,37 @@ Tenu par `CoursesIndex` :
 
 | État | Valeur |
 | --- | --- |
-| `query`, `sort`, `page` | texte tapé, tri, page demandée |
-| `open` | `{ key, group }` ou `null` |
-| `held` | `{ key, group }` de la ligne dont une écriture attend ou vient d'être refusée, ou `null` |
-| `writing` | une écriture attend sa réponse |
+| `query`, `sort` | texte tapé, tri |
+| `page` | page affichée |
+| `open` | `{ key, group }` de la dernière ligne ouverte, ou `null` |
+| `held` | liste de `{ key, group }` : les lignes dont une écriture attend ou n'a pas réussi |
+| `writing` | `{ key, group }` de la ligne dont l'écriture attend sa réponse, ou `null` |
 
-- Une ligne est ouverte si `open` ou `held` donne sa clé **et** son groupe. Un parcours qui change de groupe se referme donc sans effet ni code dédié.
-- `held` se pose au départ d'une écriture et s'efface à sa réussite, ou quand on referme la ligne. C'est ce qui garde monté le formulaire refusé.
-- Chaque `onStart`, `onSuccess` et `onFinish` de `CourseAction` et de `ManualRatingForm` passe par le contexte de la ligne, qui prévient la page.
-- La page affichée se calcule : celle du parcours confirmé ouvert s'il y en a un, sinon `page`, ramenée à la dernière page existante. Aucun `useEffect` ne la corrige après coup.
-- Recherche, tri et changement de page remettent `open` et `held` à `null`. Ils sont désactivés pendant `writing`.
+**Lignes ouvertes.** Une ligne est ouverte si `open` ou un élément de `held` donne sa clé **et** son groupe. Un parcours qui change de groupe se referme donc sans code dédié.
+
+- Une ligne entre dans `held` au départ de son écriture. Elle en sort à sa propre réussite, quand on la referme, ou par une recherche, un tri ou un changement de page. L'écriture d'une autre ligne n'y touche pas : la saisie et les erreurs vivent dans le `useForm` de chaque `ManualRatingForm`, et `held` les garde montées.
+- Toucher une ligne ouverte la retire de `open` et de `held`, sauf si `writing` la désigne : le toucher est alors sans effet, sinon le formulaire se démonterait et le refus se perdrait.
+- Un `onFinish` sans `onSuccess` ni `onError` (réseau coupé, erreur 500) remet `writing` à `null` et laisse la ligne dans `held` : rien n'est enregistré, la saisie reste.
+- Recherche, tri et changement de page remettent `open` à `null` et vident `held`. Ils sont désactivés pendant `writing`.
+
+**Une écriture à la fois.** Les écritures sont des visites Inertia synchrones, et @inertiajs/core 3.9.1 n'en garde qu'une (`maxConcurrent: 1`, `interruptInFlight`) : une seconde interrompt la première, qui ne reçoit que `onFinish`. Tant que `writing` n'est pas `null`, « Enregistrer », « Retirer la rating », « Confirmer », « Retenir », « Choisir » et « Relancer la recherche » sont donc désactivés sur toutes les lignes. Entrée n'envoie rien non plus : un formulaire dont le bouton d'envoi est désactivé ne se soumet pas. Seule la ligne de `writing` montre l'indicateur. La relecture toutes les 2 s est une visite `async` : elle n'interrompt aucune écriture.
+
+Chaque `onStart`, `onSuccess` et `onFinish` de `CourseAction` et de `ManualRatingForm` passe par le contexte de la ligne, qui prévient la page. `useForm` les appelle même si la réponse a démonté la ligne.
+
+**Focus.** Après le rendu où une réponse referme sa ligne, ou où une ligne refermée quitte la page affichée, le titre « Parcours » (`tabIndex={-1}`) prend le focus avec `preventScroll` si `document.activeElement` est `body`. Ce seul test couvre l'élément démonté avec la ligne et le bouton touché, que sa désactivation prive du focus. Un champ d'une autre ligne garde le sien, donc le clavier du téléphone.
+
+**Page affichée.** Elle se calcule au rendu : celle du parcours confirmé que désigne `open` s'il y en a un, sinon `page`, ramenée à la dernière page existante. Si le résultat diffère de `page`, `page` le prend pendant le rendu, comme `useChangedSinceMount` ajuste son état, sans `useEffect`. Refermer la ligne, en ouvrir une autre ou retirer la rating part donc de la page à l'écran, et les flèches aussi.
+
+Une ligne confirmée de `held` ne fait pas changer de page, mais s'affiche toujours, à son rang, en plus des dix de la page : sinon la correction d'une autre ligne, qui emmène la page, démonterait un refus. « 21–25 sur 25 » ne la compte pas. Refermée, elle rejoint sa page.
 
 Une écriture Inertia garde l'état local (`preserveState` vaut `true` hors `GET`), et `preserveScroll` est déjà posé. À confirmer à l'écran : la recherche, le tri et la page survivent à « Enregistrer ».
 
-Écarté : laisser plusieurs lignes ouvertes, ce qui recrée la page longue ; verrouiller toutes les lignes pendant une écriture, contraire à « Les autres parcours restent utilisables ».
+Écarté :
+
+- laisser ouvertes toutes les lignes touchées, ce qui recrée la page longue ;
+- empêcher d'ouvrir ou de remplir les autres lignes pendant une écriture : seul l'envoi gêne ;
+- des écritures `async`, qui ne s'interrompent pas : deux réponses arrivées dans le désordre remettraient à l'écran une liste périmée ;
+- une file d'écritures : un envoi différé, donc un refus loin du geste.
 
 ### D5. La ligne
 
@@ -85,7 +102,7 @@ Le composant passe de `components/strokes/` à `components/`. Le type devient un
 ### D8. Recherche et pagination
 
 - `components/courses/course-search.tsx` : `Input` de 48 px (16 px de texte, donc sans zoom iOS), `type="text"`, `inputMode="search"`, `enterKeyHint="search"`, attributs `NAME_FIELD`, nom accessible « Chercher un parcours », icône à gauche, « Effacer la recherche » de 44 px à droite quand le champ est rempli. `type="search"` est écarté : sa croix native ferait double emploi. Une région `role="status"` toujours montée annonce « 2 parcours trouvés », « 1 parcours trouvé » ou « Aucun parcours pour « zzz ». ».
-- `components/courses/list-pager.tsx` : `nav` nommée « Pages des parcours confirmés », deux `Button` à icône, et « 1–10 sur 25 » avec un tiret demi-cadratin. Au changement de page, le titre « Confirmés » (`tabIndex={-1}`) prend le focus avec `preventScroll`, puis la page saute à lui sans défilement doux : une action répétée ne s'anime pas.
+- `components/courses/list-pager.tsx` : `nav` nommée « Pages des parcours confirmés », deux `Button` à icône, et « 1–10 sur 25 » avec un tiret demi-cadratin. Quand une flèche change la page, le titre « Confirmés » (`tabIndex={-1}`) prend le focus avec `preventScroll`, puis la page saute à lui sans défilement doux : une action répétée ne s'anime pas.
 
 Écarté : « Afficher plus », qui refait la page longue ; le défilement infini, qui rend le lien du bas inatteignable.
 
@@ -99,6 +116,7 @@ Le composant passe de `components/strokes/` à `components/`. Le type devient un
 - [Une recherche par lieu garde un parcours dont le lieu n'est visible qu'ouvert] → accepté : le lieu s'affiche en ouvrant la ligne.
 - [Relancer la recherche SGT oublie le lieu : le parcours peut sortir d'un filtre « québec »] → accepté : « Recherche relancée. » s'affiche, et effacer le filtre le montre en tête, dans « À régler ».
 - [Confirmer une proposition demande un toucher de plus] → accepté avec le prototype B : la pastille ambre dit quoi ouvrir.
+- [Une réponse lente retient l'envoi des autres lignes] → accepté : elles se remplissent en attendant, et aucun refus ne se perd.
 - [29 n'est pas encore fusionnée] → relire `manual-rating-form.tsx` et `course-action.tsx` après sa fusion ; si `FormStatus` ou `press-dim` a changé de nom, corriger ce design avant l'apply.
 - [Le jeu de démonstration n'a que trois parcours, donc aucune pagination] → tests avec 25 parcours fabriqués, et passe navigateur en lecture seule sur la base locale avant `make demo`.
 
