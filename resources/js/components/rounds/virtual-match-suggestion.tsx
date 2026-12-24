@@ -21,7 +21,7 @@ function suggestionText(suggested: SuggestedPlayer[]): string {
 }
 
 const LINK =
-    'flex min-h-11 items-center self-start text-label-14 text-accent outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid';
+    'flex min-h-11 items-center self-start text-label-14 text-accent press-dim outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid';
 
 /**
  * Suggestion de partie virtuelle de la page d'un round (spec `virtual-match`,
