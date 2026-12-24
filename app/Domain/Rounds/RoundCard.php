@@ -38,32 +38,8 @@ final readonly class RoundCard
     ) {}
 
     /**
-     * @param  array{courseName?: string|null, tees?: string|null, playedOn?: string|null, holes: list<Hole>, lines: list<array{playerId: string|null, strokes: list<int|null>, readName?: string|null, totals?: Totals|null}>, parTotals?: Totals|null}  $card  the validated card, keyed as the editor sends it
-     */
-    public static function fromArray(array $card): self
-    {
-        return new self(
-            courseName: $card['courseName'] ?? null,
-            tees: $card['tees'] ?? null,
-            playedOn: $card['playedOn'] ?? null,
-            holes: array_map(fn (array $hole): array => [
-                'par' => $hole['par'],
-                'strokeIndex' => $hole['strokeIndex'],
-                'distance' => $hole['distance'],
-            ], $card['holes']),
-            lines: array_map(fn (array $line): array => [
-                'playerId' => $line['playerId'],
-                'strokes' => $line['strokes'],
-                ...(isset($line['readName']) ? ['readName' => $line['readName']] : []),
-                ...(isset($line['totals']) ? ['totals' => $line['totals']] : []),
-            ], $card['lines']),
-            parTotals: $card['parTotals'] ?? null,
-        );
-    }
-
-    /**
-     * The card keyed as the editor sends it, the inverse of fromArray(); parTotals only for a
-     * card read on a photo.
+     * The card keyed as the editor sends it, the inverse of RoundCardShape::card(); parTotals
+     * only for a card read on a photo.
      *
      * @return array{courseName: string|null, tees: string|null, playedOn: string|null, holes: list<Hole>, lines: list<Line>, parTotals?: Totals}
      */

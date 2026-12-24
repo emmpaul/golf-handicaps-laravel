@@ -4,15 +4,15 @@ Chaque section finit par `make check` au vert et un commit. Après un échec, li
 
 ## 1. Les tests construisent leurs cartes comme l'application (design D1)
 
-- [ ] 1.1 Montrer le trou avant de changer le code. Dans `RoundCardShape::card()`, lire `strokeIndex` dans `$hole['distance']`, puis remettre le code ; ensuite rendre `parTotals: null`, puis remettre le code. Preuve : `make test-backend FILES="tests/Feature/Rounds/RoundActionsTest.php tests/Unit/Rounds/RoundCardChecksTest.php"` reste vert sous chacune des deux mutations.
-- [ ] 1.2 Remplacer les 32 `RoundCard::fromArray(` par `RoundCardShape::card(` dans les dix fichiers de `tests/`, avec leur import. Aucune valeur attendue ne change. Preuves :
+- [x] 1.1 Montrer le trou avant de changer le code. Dans `RoundCardShape::card()`, lire `strokeIndex` dans `$hole['distance']`, puis remettre le code ; ensuite rendre `parTotals: null`, puis remettre le code. Preuve : `make test-backend FILES="tests/Feature/Rounds/RoundActionsTest.php tests/Unit/Rounds/RoundCardChecksTest.php"` reste vert sous chacune des deux mutations.
+- [x] 1.2 Remplacer les 32 `RoundCard::fromArray(` par `RoundCardShape::card(` dans les dix fichiers de `tests/`, avec leur import. Aucune valeur attendue ne change. Preuves :
     - `grep -rn 'RoundCard::fromArray' tests` ne rend rien, et `grep -rno 'RoundCardShape::card(' tests | wc -l` rend 32 ;
     - la commande de 1.1 passe sans mutation ;
     - elle rougit sous chacune : la première dans les deux fichiers, la seconde sur le cas « par OUT 37 ».
-- [ ] 1.3 Inscrire la mutation qui rougit dans le commentaire de tête de chaque fichier de test, en anglais : dans `RoundActionsTest.php`, l'index d'un trou lu dans sa distance par `RoundCardShape::card()`, qui fait refuser la carte de référence ; dans `RoundCardChecksTest.php`, les totaux du par perdus par `RoundCardShape::card()`, avec le cas « par OUT 37 » qui ne trouve plus son problème. Preuve : `grep -l 'RoundCardShape::card()' tests/Feature/Rounds/RoundActionsTest.php tests/Unit/Rounds/RoundCardChecksTest.php` rend les deux fichiers.
-- [ ] 1.4 Retirer `RoundCard::fromArray()` et son commentaire ; celui de `toArray()` nomme `RoundCardShape::card()` comme son inverse. Preuve : `grep -n 'fromArray' app/Domain/Rounds/RoundCard.php` ne rend rien.
-- [ ] 1.5 `CHANGELOG.md`, sous `## [Unreleased]`, `### Changed` : « Tests: the round cards are built by `RoundCardShape::card()`, as in the application; `RoundCard::fromArray()`, which only the tests called, is removed. » Preuve : la ligne est dans le diff.
-- [ ] 1.6 `make format`, puis `make check` au vert. Commiter sous `refactor: build a round card from an array in one place`. Preuve : `git status` est vide.
+- [x] 1.3 Inscrire la mutation qui rougit dans le commentaire de tête de chaque fichier de test, en anglais : dans `RoundActionsTest.php`, l'index d'un trou lu dans sa distance par `RoundCardShape::card()`, qui fait refuser la carte de référence ; dans `RoundCardChecksTest.php`, les totaux du par perdus par `RoundCardShape::card()`, avec le cas « par OUT 37 » qui ne trouve plus son problème. Preuve : `grep -l 'RoundCardShape::card()' tests/Feature/Rounds/RoundActionsTest.php tests/Unit/Rounds/RoundCardChecksTest.php` rend les deux fichiers.
+- [x] 1.4 Retirer `RoundCard::fromArray()` et son commentaire ; celui de `toArray()` nomme `RoundCardShape::card()` comme son inverse. Preuve : `grep -n 'fromArray' app/Domain/Rounds/RoundCard.php` ne rend rien.
+- [x] 1.5 `CHANGELOG.md`, sous `## [Unreleased]`, `### Changed` : « Tests: the round cards are built by `RoundCardShape::card()`, as in the application; `RoundCard::fromArray()`, which only the tests called, is removed. » Preuve : la ligne est dans le diff.
+- [x] 1.6 `make format`, puis `make check` au vert. Commiter sous `refactor: build a round card from an array in one place`. Preuve : `git status` est vide.
 
 ## 2. Vérification
 

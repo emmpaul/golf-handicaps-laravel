@@ -26,7 +26,7 @@ use App\Domain\Imports\Actions\SaveImportedRound;
 use App\Domain\Imports\Exceptions\ImportAlreadySaved;
 use App\Domain\Imports\Exceptions\ImportBeingRead;
 use App\Domain\Rounds\Exceptions\IncoherentRoundCard;
-use App\Domain\Rounds\RoundCard;
+use App\Domain\Rounds\RoundCardShape;
 use App\Models\Import;
 use App\Models\Player;
 use App\Models\PlayerAlias;
@@ -112,7 +112,7 @@ test('the reference card saves its round with the photo of the import and learns
 test('a pre-selected close name kept by the person becomes an alias', function () {
     app(SaveImportedRound::class)->handle(
         $this->import,
-        RoundCard::fromArray(importedReferenceCard($this->gab->id, $this->manu->id, 'MANV')),
+        RoundCardShape::card(importedReferenceCard($this->gab->id, $this->manu->id, 'MANV')),
     );
 
     expect(playersWithAliases()['Manu'])->toBe(['MANU', 'MANV', 'SEANP']);
@@ -124,7 +124,7 @@ test('an incoherent card is refused without round nor alias', function () {
     $card['lines'][0]['totals']['total'] = 70;
 
     try {
-        app(SaveImportedRound::class)->handle($this->import, RoundCard::fromArray($card));
+        app(SaveImportedRound::class)->handle($this->import, RoundCardShape::card($card));
         $this->fail('The incoherent card was saved.');
     } catch (IncoherentRoundCard $refusal) {
         expect(array_map(fn ($problem): string => $problem->message, $refusal->problems))
@@ -164,7 +164,7 @@ test('a duplicate without force comes back with the duplicate flash and writes n
 test('deleting the saved round removes its import and the photo', function () {
     $round = app(SaveImportedRound::class)->handle(
         $this->import,
-        RoundCard::fromArray(importedReferenceCard($this->gab->id, $this->sean->id)),
+        RoundCardShape::card(importedReferenceCard($this->gab->id, $this->sean->id)),
     );
 
     $this->delete("/rounds/{$round->id}")->assertRedirect('/rounds');
@@ -186,7 +186,7 @@ describe('an import already saved', function () {
     beforeEach(function () {
         $this->round = app(SaveImportedRound::class)->handle(
             $this->import,
-            RoundCard::fromArray(importedReferenceCard($this->gab->id, $this->sean->id)),
+            RoundCardShape::card(importedReferenceCard($this->gab->id, $this->sean->id)),
         );
         $this->aliases = playersWithAliases();
     });
@@ -195,7 +195,7 @@ describe('an import already saved', function () {
         // The import as the second tab still has it: without its round.
         expect(fn () => app(SaveImportedRound::class)->handle(
             $this->import,
-            RoundCard::fromArray(importedReferenceCard($this->gab->id, $this->sean->id)),
+            RoundCardShape::card(importedReferenceCard($this->gab->id, $this->sean->id)),
         ))->toThrow(ImportAlreadySaved::class, 'Cette carte est déjà enregistrée');
 
         expect(Round::query()->count())->toBe(1)
@@ -226,7 +226,7 @@ test('an import queued or being read is not saved as a round', function (string 
 
     expect(fn () => app(SaveImportedRound::class)->handle(
         $import,
-        RoundCard::fromArray(importedReferenceCard($this->gab->id, $this->sean->id)),
+        RoundCardShape::card(importedReferenceCard($this->gab->id, $this->sean->id)),
     ))->toThrow(ImportBeingRead::class, 'Lecture en cours');
 
     expect(Round::query()->count())->toBe(0)

@@ -15,7 +15,7 @@
 use App\Domain\Rounds\Actions\DeleteRound;
 use App\Domain\Rounds\Actions\UpdateRound;
 use App\Domain\Rounds\Exceptions\IncoherentRoundCard;
-use App\Domain\Rounds\RoundCard;
+use App\Domain\Rounds\RoundCardShape;
 use App\Models\Player;
 use App\Models\PlayerRoundStat;
 
@@ -39,7 +39,7 @@ test('correcting a score recomputes the differential and the index', function ()
     $card = referenceCardData($this->gab->id, $this->manu->id);
     $card['lines'][1]['strokes'][0] = 6;
 
-    app(UpdateRound::class)->handle($round, RoundCard::fromArray($card));
+    app(UpdateRound::class)->handle($round, RoundCardShape::card($card));
 
     expect(grossDifferentialIndexOf($this->manu))->toBe([[88, 170, 170], [87, 160, 165]]);
 });
@@ -48,7 +48,7 @@ test('a player replaced on a round keeps only his other rounds', function () {
     createRoundCard(referenceCardOn('2026-10-10', [[$this->manu->id, strokesOverPar(17)]]));
     $round = createRoundCard(referenceCardData($this->gab->id, $this->manu->id));
 
-    app(UpdateRound::class)->handle($round, RoundCard::fromArray(referenceCardData($this->gab->id, $this->sean->id)));
+    app(UpdateRound::class)->handle($round, RoundCardShape::card(referenceCardData($this->gab->id, $this->sean->id)));
 
     expect(grossDifferentialIndexOf($this->manu))->toBe([[88, 170, 170]])
         ->and(grossDifferentialIndexOf($this->sean))->toBe([[88, 170, 170]]);
@@ -58,7 +58,7 @@ test('a player replaced on a round is recomputed on his later rounds', function 
     $round = createRoundCard(referenceCardData($this->gab->id, $this->manu->id));
     createRoundCard(referenceCardOn('2026-10-24', [[$this->manu->id, strokesOverPar(12)]]));
 
-    app(UpdateRound::class)->handle($round, RoundCard::fromArray(referenceCardData($this->gab->id, $this->sean->id)));
+    app(UpdateRound::class)->handle($round, RoundCardShape::card(referenceCardData($this->gab->id, $this->sean->id)));
 
     expect(PlayerRoundStat::query()->where('player_id', $this->manu->id)
         ->get(['gross', 'index_before_t', 'index_after_t'])->toArray())
@@ -71,7 +71,7 @@ test('a refused correction leaves the history unchanged', function () {
     $card['holes'][2]['par'] = 6;
     $card['lines'][1]['strokes'][0] = 6;
 
-    expect(fn () => app(UpdateRound::class)->handle($round, RoundCard::fromArray($card)))
+    expect(fn () => app(UpdateRound::class)->handle($round, RoundCardShape::card($card)))
         ->toThrow(IncoherentRoundCard::class);
 
     expect(grossDifferentialIndexOf($this->gab))->toBe([[72, 10, 10]])

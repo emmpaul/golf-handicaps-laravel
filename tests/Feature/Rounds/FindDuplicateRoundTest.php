@@ -11,20 +11,20 @@
 
 use App\Domain\Rounds\Actions\CreateRound;
 use App\Domain\Rounds\Queries\FindDuplicateRound;
-use App\Domain\Rounds\RoundCard;
+use App\Domain\Rounds\RoundCardShape;
 use App\Models\Player;
 
 beforeEach(function () {
     $this->gab = Player::factory()->create(['name' => 'Gab']);
     $this->manu = Player::factory()->create(['name' => 'Manu']);
-    $this->reference = app(CreateRound::class)->handle(RoundCard::fromArray(referenceCardData($this->gab->id, $this->manu->id)));
+    $this->reference = app(CreateRound::class)->handle(RoundCardShape::card(referenceCardData($this->gab->id, $this->manu->id)));
     // Same course and date, other players: never the duplicate.
     $sean = Player::factory()->create(['name' => 'Sean']);
-    app(CreateRound::class)->handle(RoundCard::fromArray(referenceCardData($this->gab->id, $sean->id)));
+    app(CreateRound::class)->handle(RoundCardShape::card(referenceCardData($this->gab->id, $sean->id)));
 });
 
 test('the same card finds the saved round', function () {
-    $card = RoundCard::fromArray(referenceCardData($this->gab->id, $this->manu->id));
+    $card = RoundCardShape::card(referenceCardData($this->gab->id, $this->manu->id));
 
     expect(app(FindDuplicateRound::class)->for($card)?->id)->toBe($this->reference->id);
 });
@@ -34,7 +34,7 @@ test('the same card on another course or other tees finds nothing', function (st
     $card['courseName'] = $courseName;
     $card['tees'] = $tees;
 
-    expect(app(FindDuplicateRound::class)->for(RoundCard::fromArray($card)))->toBeNull();
+    expect(app(FindDuplicateRound::class)->for(RoundCardShape::card($card)))->toBeNull();
 })->with([
     'another course' => ['PAYNES VALLEY', 'Red'],
     'other tees' => ['BETHPAGE BLACK', 'Blue'],
@@ -44,18 +44,18 @@ test('the lines in the other order find the saved round', function () {
     $card = referenceCardData($this->gab->id, $this->manu->id);
     $card['lines'] = array_reverse($card['lines']);
 
-    expect(app(FindDuplicateRound::class)->for(RoundCard::fromArray($card))?->id)->toBe($this->reference->id);
+    expect(app(FindDuplicateRound::class)->for(RoundCardShape::card($card))?->id)->toBe($this->reference->id);
 });
 
 test('another gross finds nothing', function () {
     $card = referenceCardData($this->gab->id, $this->manu->id);
     $card['lines'][1]['strokes'][0] = 6;
 
-    expect(app(FindDuplicateRound::class)->for(RoundCard::fromArray($card)))->toBeNull();
+    expect(app(FindDuplicateRound::class)->for(RoundCardShape::card($card)))->toBeNull();
 });
 
 test('the corrected round is not its own duplicate', function () {
-    $card = RoundCard::fromArray(referenceCardData($this->gab->id, $this->manu->id));
+    $card = RoundCardShape::card(referenceCardData($this->gab->id, $this->manu->id));
 
     expect(app(FindDuplicateRound::class)->for($card, $this->reference))->toBeNull();
 });

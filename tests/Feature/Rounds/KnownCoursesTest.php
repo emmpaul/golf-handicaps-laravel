@@ -13,7 +13,7 @@
 
 use App\Domain\Rounds\Actions\CreateRound;
 use App\Domain\Rounds\Queries\KnownCourses;
-use App\Domain\Rounds\RoundCard;
+use App\Domain\Rounds\RoundCardShape;
 use App\Models\Player;
 
 beforeEach(function () {
@@ -33,7 +33,7 @@ function saveReferenceRound(Player $gab, Player $manu, array $changes, string $s
     $card['holes'][0]['par'] = $changes['par1'] ?? $card['holes'][0]['par'];
 
     test()->travelTo($savedAt);
-    app(CreateRound::class)->handle(RoundCard::fromArray($card));
+    app(CreateRound::class)->handle(RoundCardShape::card($card));
 }
 
 test('the same course with other tees makes two entries', function () {
