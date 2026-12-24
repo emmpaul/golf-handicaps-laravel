@@ -1,5 +1,5 @@
 import { Link, router, usePoll } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { show } from '@/actions/App/Http/Controllers/ImportController';
 import ImportPhotoController from '@/actions/App/Http/Controllers/ImportPhotoController';
 import ImportReadingController from '@/actions/App/Http/Controllers/ImportReadingController';
@@ -12,6 +12,7 @@ import { ORB_FOR, PendingOrb } from '@/components/ui/pending';
 import { formatShortPlayedOn } from '@/lib/format';
 import { useChangedSinceMount } from '@/lib/motion';
 import { listLinkPrefetch } from '@/lib/prefetch';
+import { useSingleWrite } from '@/lib/single-write';
 import { cn } from '@/lib/utils';
 import type { RouteDefinition } from '@/wayfinder';
 import { DeleteImport } from './delete-import';
@@ -37,6 +38,14 @@ export type ImportListItem = {
     createdAt: string;
     actions: ImportAction[];
 };
+
+/**
+ * La relance ou la suppression en cours, tenue par la liste (design D3) :
+ * l'import concerné et ce qui lui est envoyé.
+ */
+export type ImportWrites = ReturnType<
+    typeof useSingleWrite<{ importId: string; kind: 'retry' | 'delete' }>
+>;
 
 /** La liste se recharge toutes les 2 s tant qu'un import attend sa lecture (design D6). */
 export const POLL_INTERVAL_MS = 2000;
@@ -80,7 +89,8 @@ function statusPill(item: ImportListItem): {
 
 /**
  * Lien d'action en bouton de 44 px : le premier est plein et prend la largeur
- * restante ; désactivé pendant la relance de la lecture de sa ligne.
+ * restante ; désactivé pendant la relance ou la suppression de son import, et
+ * d'aucun autre.
  */
 function ActionLink({
     href,
@@ -118,9 +128,19 @@ function ActionLink({
  * attend), raison de l'échec et actions de son état, données par le serveur.
  * Les actions entrent quand la lecture se termine page ouverte (spec « Contenu
  * révélé ») ; le bloc garde son nœud, dont dépend la feuille de suppression.
+ * Tout envoi de la liste désactive la relance et la suppression ; les liens
+ * n'attendent que celui de leur import.
  */
-function ImportLine({ item }: { item: ImportListItem }) {
-    const [retrying, setRetrying] = useState(false);
+function ImportLine({
+    item,
+    writes,
+}: {
+    item: ImportListItem;
+    writes: ImportWrites;
+}) {
+    const { writing, track } = writes;
+    const busyHere = writing?.importId === item.id;
+    const retrying = busyHere && writing.kind === 'retry';
     const has = (action: ImportAction) => item.actions.includes(action);
     const heading = createdLabel(item.createdAt);
     const waiting = isWaiting(item);
@@ -132,8 +152,7 @@ function ImportLine({ item }: { item: ImportListItem }) {
             {},
             {
                 preserveScroll: true,
-                onStart: () => setRetrying(true),
-                onFinish: () => setRetrying(false),
+                ...track({ importId: item.id, kind: 'retry' }),
             },
         );
     }
@@ -176,18 +195,18 @@ function ImportLine({ item }: { item: ImportListItem }) {
                     {has('viewRound') && item.roundId !== null ? (
                         <ActionLink
                             href={showRound(item.roundId)}
-                            disabled={false}
+                            disabled={busyHere}
                         >
                             Voir le round
                         </ActionLink>
                     ) : null}
                     {has('review') ? (
-                        <ActionLink href={show(item.id)} disabled={retrying}>
+                        <ActionLink href={show(item.id)} disabled={busyHere}>
                             Vérifier
                         </ActionLink>
                     ) : null}
                     {has('correctEmpty') ? (
-                        <ActionLink href={show(item.id)} disabled={retrying}>
+                        <ActionLink href={show(item.id)} disabled={busyHere}>
                             Ouvrir l'écran de correction vide
                         </ActionLink>
                     ) : null}
@@ -196,14 +215,14 @@ function ImportLine({ item }: { item: ImportListItem }) {
                             variant="outline"
                             size="sm"
                             className="font-medium"
-                            disabled={retrying}
+                            disabled={writing !== null}
                             onClick={retry}
                         >
                             Relancer la lecture
                         </Button>
                     ) : null}
                     {has('delete') ? (
-                        <DeleteImport importId={item.id} disabled={retrying} />
+                        <DeleteImport importId={item.id} writes={writes} />
                     ) : null}
                 </div>
             ) : null}
@@ -223,10 +242,13 @@ function ImportLine({ item }: { item: ImportListItem }) {
  * Les 20 derniers imports, du plus récent au plus ancien (spec « Liste des
  * imports »). Tant qu'un import est en attente ou en lecture, les props
  * `imports` et `pendingImports` (pastille d'Importer, DO35) se rechargent
- * toutes les 2 s ; le poll s'arrête ensuite.
+ * toutes les 2 s ; le poll s'arrête ensuite. Une relance ou une suppression à
+ * la fois : la liste tient l'envoi en cours jusqu'à la réponse. Le poll n'est
+ * pas une écriture et ne l'interrompt pas.
  */
 export function ImportList({ imports }: { imports: ImportListItem[] }) {
     const waiting = imports.some(isWaiting);
+    const writes: ImportWrites = useSingleWrite();
     const { start, stop } = usePoll(
         POLL_INTERVAL_MS,
         { only: ['imports', 'pendingImports'] },
@@ -253,7 +275,7 @@ export function ImportList({ imports }: { imports: ImportListItem[] }) {
             ) : (
                 <ul aria-labelledby="imports-title">
                     {imports.map((item) => (
-                        <ImportLine key={item.id} item={item} />
+                        <ImportLine key={item.id} item={item} writes={writes} />
                     ))}
                 </ul>
             )}

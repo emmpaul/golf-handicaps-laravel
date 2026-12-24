@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import type { VisitOptions } from '@inertiajs/core';
 import type { MockInstance } from 'vite-plus/test';
 import {
     act,
@@ -34,17 +33,19 @@ import type { PollReload } from '@/tests/poll';
 import { ROUND } from '@/tests/reference-round';
 import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 import { expectPrefetchedOnTouchAndHover } from '@/tests/list-link-prefetch';
+import { playWrite } from '@/tests/writes';
 
 // Spec scorecard-import « Envoi d'une photo », « Prise de photo depuis
 // l'app » (with « Prise de vue annulée »), « Une action principale à l'import », « Lecture en tâche de fond »,
-// « Liste des imports », « Relance refusée », « Suppression d'un import »;
+// « Liste des imports », « Relance refusée », « Suppression d'un import »,
+// « Une relance ou une suppression à la fois »;
 // scorecard-ai-completion « Lecture désactivée sans clé d'API »;
 // loading-feedback « Attentes de l'envoi d'une photo », « Imports en attente
 // de lecture », « Attentes de la suppression d'un import », « Attente de la
 // relance d'une lecture ». The photo decoding is simulated (jsdom decodes no
 // image) and resolved or rejected by each test. The router's verbs are
-// stubbed (jsdom cannot run a visit); the visit callbacks they receive are
-// played by hand. The poll of Inertia runs on fake timers; its reload goes
+// stubbed (jsdom cannot run a visit); `playWrite` plays the visit callbacks
+// they receive, in the order Inertia plays them. The poll of Inertia runs on fake timers; its reload goes
 // through the router's `doReload`, stubbed to record the request options
 // (`tests/poll.ts`). The photo goes through the real queue of the device
 // (fake-indexeddb, emptied before each test) and leaves by `fetch`, held or
@@ -78,6 +79,12 @@ import { expectPrefetchedOnTouchAndHover } from '@/tests/list-link-prefetch';
 //   action on the reading line and goes red;
 // - a « Recadrer » button rendered beside « Vérifier » → the ready line test
 //   goes red.
+// Mutations of « Une relance ou une suppression à la fois »:
+// - the wait held by each line → « Relancer la lecture » and « Supprimer » of
+//   the other imports stay active: the retry test and the four « one retry or
+//   deletion at a time » tests go red;
+// - the links of the other imports disabled too → the same five tests go red;
+// - the sheet closed without an answer → the « network drops » test goes red.
 // Capitals of the design go through `uppercase` (design D2): the DOM keeps
 // « Imports », « Caméra », « Échec »; the words the design changes
 // (« À VÉRIFIER », « LECTURE… ») are written as such, and so is
@@ -263,6 +270,18 @@ const actions = (item: HTMLElement) =>
     [...item.querySelectorAll('a, button')].map(
         (action) => action.getAttribute('aria-label') ?? action.textContent,
     );
+
+/** The names of the actions of a line that are active, in their order. */
+const activeActions = (item: HTMLElement) =>
+    [...item.querySelectorAll('a, button')]
+        .filter((action) => !action.matches(':disabled, [aria-disabled=true]'))
+        .map(
+            (action) => action.getAttribute('aria-label') ?? action.textContent,
+        );
+
+/** The visit of the last call of a verb; its options are the last argument. */
+const write = (verb: { mock: { lastCall?: unknown[] } }) =>
+    playWrite(verb.mock.lastCall?.at(-1) as Parameters<typeof playWrite>[0]);
 
 describe('Sending a photo', () => {
     // Spec « Une action principale à l'import », « Mise en page de l'écran
@@ -1003,7 +1022,7 @@ describe('List of imports', () => {
         ]);
     });
 
-    it('reads a failed import again: POST to its reading, « Relance de la lecture… » and its actions disabled on its line only', async () => {
+    it('reads a failed import again: POST to its reading, « Relance de la lecture… » on its line only, the retry of the other import disabled too', async () => {
         const other = { ...failed, id: QUEUED, createdAt: '2026-10-17 21:00' };
 
         render(<ImportIndex imports={[failed, other]} readingEnabled />);
@@ -1025,7 +1044,7 @@ describe('List of imports', () => {
         // block is there at rest. Mutation: `Pending` alone again → red.
         const block = reservedBlock(within(retried).getByRole('status'));
 
-        act(() => post.mock.calls[0][2]?.onStart?.({} as never));
+        await write(post).start();
 
         expect(block.textContent).toBe('Relance de la lecture…');
         expect(
@@ -1050,7 +1069,7 @@ describe('List of imports', () => {
             within(untouched).getByRole('button', {
                 name: 'Relancer la lecture',
             }),
-        ).not.toBeDisabled();
+        ).toBeDisabled();
         expect(
             within(untouched)
                 .getByRole('link', {
@@ -1059,7 +1078,7 @@ describe('List of imports', () => {
                 .getAttribute('aria-disabled'),
         ).toBeNull();
 
-        act(() => post.mock.calls[0][2]?.onFinish?.({} as never));
+        await write(post).accept();
         expect(within(retried).getByRole('status').textContent).toBe('');
     });
 
@@ -1097,10 +1116,6 @@ describe('List of imports', () => {
     });
 
     it('deletes an import after a confirmation, « Suppression de l’import… » while deleting', async () => {
-        remove.mockImplementation((_url, options) => {
-            (options as VisitOptions).onStart?.({} as never);
-        });
-
         render(<ImportIndex imports={[ready]} readingEnabled />);
 
         await userEvent.click(
@@ -1130,9 +1145,8 @@ describe('List of imports', () => {
             within(dialog).getByRole('button', { name: 'Annuler' }),
         );
 
-        await act(async () => {
-            await userEvent.click(confirm);
-        });
+        await userEvent.click(confirm);
+        await write(remove).start();
 
         expect(block.textContent).toBe('Suppression de l’import…');
 
@@ -1187,6 +1201,136 @@ describe('List of imports', () => {
 
         expect(remove).not.toHaveBeenCalled();
         expect(line('17 oct. 2026 · 21:05')).toBeInTheDocument();
+    });
+});
+
+describe('List of imports, one retry or deletion at a time', () => {
+    const failedToo: ImportListItem = {
+        ...failed,
+        id: QUEUED,
+        createdAt: '2026-10-17 21:00',
+    };
+
+    /** Confirms the deletion of a line, without an answer; returns its sheet. */
+    async function startDeleting(item: HTMLElement): Promise<HTMLElement> {
+        await userEvent.click(
+            within(item).getByRole('button', { name: 'Supprimer' }),
+        );
+        const sheet = screen.getByRole('alertdialog');
+        await userEvent.click(
+            within(sheet).getByRole('button', { name: 'Supprimer' }),
+        );
+        await write(remove).start();
+
+        return sheet;
+    }
+
+    // Spec « Deux imports en échec », « Photo choisie pendant une relance ».
+    // The send of the photo by `fetch`, which interrupts no visit, has its
+    // tests above.
+    it('while a failed import is read again, keeps active only the links of the other imports and the photo tiles', async () => {
+        coarse = true;
+        render(
+            <ImportIndex imports={[failed, failedToo, saved]} readingEnabled />,
+        );
+        const retried = line('17 oct. 2026 · 21:04');
+        const other = line('17 oct. 2026 · 21:00');
+
+        await userEvent.click(
+            within(retried).getByRole('button', {
+                name: 'Relancer la lecture',
+            }),
+        );
+        await write(post).start();
+
+        expect(activeActions(retried)).toEqual([]);
+        expect(activeActions(other)).toEqual([
+            "Ouvrir l'écran de correction vide",
+        ]);
+        expect(activeActions(line('17 oct. 2026 · 21:01'))).toEqual([
+            'Voir le round',
+        ]);
+        expect(photoInput()).toBeEnabled();
+        expect(screen.getByLabelText('Prendre une photo')).toBeEnabled();
+
+        await write(post).lose();
+
+        for (const item of [retried, other]) {
+            expect(activeActions(item)).toEqual([
+                "Ouvrir l'écran de correction vide",
+                'Relancer la lecture',
+                'Supprimer',
+            ]);
+        }
+    });
+
+    // Spec « Feuille refermée pendant la suppression ». Escape stands for the
+    // scrim, which jsdom cannot press.
+    it('keeps the wait of a deletion whose sheet is closed: « Vérifier » of its import, every retry and every trash disabled', async () => {
+        render(<ImportIndex imports={[ready, failed]} readingEnabled />);
+        const deleted = line('17 oct. 2026 · 21:05');
+        const other = line('17 oct. 2026 · 21:04');
+        await startDeleting(deleted);
+
+        await userEvent.keyboard('{Escape}');
+
+        await waitFor(() =>
+            expect(screen.queryByRole('alertdialog')).toBeNull(),
+        );
+        expect(activeActions(deleted)).toEqual([]);
+        expect(activeActions(other)).toEqual([
+            "Ouvrir l'écran de correction vide",
+        ]);
+        // The wait of a deletion is told by its sheet, never by a line.
+        expect(within(other).getByRole('status').textContent).toBe('');
+    });
+
+    // Spec « Suppression sans réponse du serveur ».
+    it('leaves the sheet open, its buttons active again, when the network drops during a deletion', async () => {
+        render(<ImportIndex imports={[ready, failed]} readingEnabled />);
+        const deleted = line('17 oct. 2026 · 21:05');
+        const other = line('17 oct. 2026 · 21:04');
+        const sheet = await startDeleting(deleted);
+
+        expect(activeActions(sheet)).toEqual([]);
+        expect(activeActions(other)).toEqual([
+            "Ouvrir l'écran de correction vide",
+        ]);
+
+        await write(remove).lose();
+
+        expect(screen.getByRole('alertdialog')).toBe(sheet);
+        expect(sheet).not.toHaveAttribute('data-ending-style');
+        expect(within(sheet).getByRole('status').textContent).toBe('');
+        expect(activeActions(sheet)).toEqual(['Supprimer', 'Annuler']);
+        expect(activeActions(deleted)).toEqual(['Vérifier', 'Supprimer']);
+        expect(activeActions(other)).toEqual([
+            "Ouvrir l'écran de correction vide",
+            'Relancer la lecture',
+            'Supprimer',
+        ]);
+    });
+
+    // Spec « Suppression refusée ». The toast itself is shown by the layout.
+    it('closes the sheet and enables the other imports again when the deletion is refused with « Lecture en cours »', async () => {
+        render(<ImportIndex imports={[queued, failed]} readingEnabled />);
+        const other = line('17 oct. 2026 · 21:04');
+        await startDeleting(line('17 oct. 2026 · 21:03'));
+
+        expect(activeActions(other)).toEqual([
+            "Ouvrir l'écran de correction vide",
+        ]);
+
+        await write(remove).refuseByToast('Lecture en cours');
+
+        await waitFor(() =>
+            expect(screen.queryByRole('alertdialog')).toBeNull(),
+        );
+        expect(activeActions(other)).toEqual([
+            "Ouvrir l'écran de correction vide",
+            'Relancer la lecture',
+            'Supprimer',
+        ]);
     });
 });
 
