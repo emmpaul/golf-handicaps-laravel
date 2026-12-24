@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import type { MockInstance } from 'vite-plus/test';
-import { act, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
     afterEach,
@@ -14,18 +14,19 @@ import {
 import PlayersIndex from '@/pages/players/index';
 import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 import { LONG_ALIAS } from '@/tests/worst-case';
+import { playWrite } from '@/tests/writes';
 
 // Spec players « Liste des joueurs », « Index sur la page Joueurs », « Ajout
 // d'un joueur », « Retrait d'un alias », « Mise en page de la page Joueurs »,
-// « Modification repliée d'un joueur » and loading-feedback « Attentes des
-// joueurs et des rounds ». The real <Form> of each inline form submits through
+// « Modification repliée d'un joueur », « Une écriture à la fois sur la page
+// Joueurs » and loading-feedback « Attentes des joueurs et des rounds ». The real <Form> of each inline form submits through
 // the Inertia router; only the router's verbs are stubbed (jsdom cannot run a
-// visit), and the visit callbacks they receive (onStart, onError) drive the
-// form's own state. Head needs the head manager of createInertiaApp and
+// visit), and `playWrite` plays the visit callbacks they receive, in the order
+// Inertia plays them. Head needs the head manager of createInertiaApp and
 // renders nothing here; usePage is simulated for the top row; the orb paints
 // on a canvas jsdom cannot draw.
 // Mutations: label « Enregistrement du joueur » without « … » → the pending
-// test goes red; `disabled={processing}` removed from the submit button → the
+// test goes red; `disabled` removed from the submit button → the
 // pending test goes red; `aria-describedby` dropped → the error test goes red;
 // « Aucun alias » replaced by « — » → the empty aliases test goes red; an
 // alias label written with the straight apostrophe (« Retirer l'alias »,
@@ -39,6 +40,14 @@ import { LONG_ALIAS } from '@/tests/worst-case';
 // the link test goes red; the empty state shown without condition → the empty
 // group test goes red once Alex is added; `h-8` kept on the alias pill → the
 // long alias test goes red.
+// Mutations of « Une écriture à la fois sur la page Joueurs »:
+// - a button disabled by the `processing` of its own form alone → the five
+//   « one write at a time » tests go red;
+// - the wait shown under every form → the rename, the removed alias, the other
+//   player and the closed line tests go red;
+// - the wait held by each form, lost with it → the same five tests go red; its
+//   end not heard once the form is gone → the rename, the other player and the
+//   closed line tests find the buttons still disabled and go red.
 // Spec players « Index sur la page Joueurs »: Gab 10,0, Manu 14,5 provisional,
 // Sean without round.
 
@@ -89,12 +98,6 @@ const players = [
     },
 ];
 
-type VisitOptions = {
-    onStart?: (visit: unknown) => void;
-    onError?: (errors: Record<string, string>) => void;
-    onFinish?: (visit: unknown) => void;
-};
-
 let post: MockInstance<typeof router.post>;
 let remove: MockInstance<typeof router.delete>;
 let patch: MockInstance<typeof router.patch>;
@@ -125,6 +128,26 @@ const openRow = (name: string) =>
     userEvent.click(
         within(row(name)).getByRole('button', { name: 'Modifier' }),
     );
+
+/** The visit of the last call of a verb; its options are the last argument. */
+const write = (verb: { mock: { lastCall?: unknown[] } }) =>
+    playWrite(verb.mock.lastCall?.at(-1) as Parameters<typeof playWrite>[0]);
+
+/** The send buttons of the page that are active, in the order of the page. */
+const activeSends = () =>
+    screen
+        .getAllByRole<HTMLButtonElement>('button')
+        .filter(({ type, disabled }) => type === 'submit' && !disabled)
+        .map(
+            (button) => button.getAttribute('aria-label') ?? button.textContent,
+        );
+
+/** The waits shown on the page, or in one of its parts. */
+const waits = (part: HTMLElement = document.body) =>
+    within(part)
+        .getAllByRole('status')
+        .map((status) => status.textContent)
+        .filter((text) => text !== '');
 
 describe('Players page', () => {
     it('lists the players in the order received, each with its aliases', () => {
@@ -383,12 +406,6 @@ describe('Players page', () => {
     });
 
     it('keeps the line open with « Ce joueur existe déjà » under the name when the rename is refused', async () => {
-        patch.mockImplementation((_url, _data, options) => {
-            (options as VisitOptions).onError?.({
-                name: 'Ce joueur existe déjà',
-            });
-        });
-
         render(<PlayersIndex players={players} />);
         await openRow('Manu');
 
@@ -398,6 +415,8 @@ describe('Players page', () => {
         await userEvent.click(
             within(row('Manu')).getByRole('button', { name: 'Renommer' }),
         );
+        await write(patch).start();
+        await write(patch).refuse({ name: 'Ce joueur existe déjà' });
 
         expect(within(row('Manu')).getByRole('alert').textContent).toBe(
             'Ce joueur existe déjà',
@@ -481,12 +500,6 @@ describe('Players page', () => {
     });
 
     it('shows the field error in an alert tied to the invalid field', async () => {
-        post.mockImplementation((_url, _data, options) => {
-            (options as VisitOptions).onError?.({
-                name: 'Ce joueur existe déjà',
-            });
-        });
-
         render(<PlayersIndex players={players} />);
 
         const field = within(addSection()).getByLabelText('Nouveau joueur');
@@ -495,6 +508,8 @@ describe('Players page', () => {
         await userEvent.click(
             within(addSection()).getByRole('button', { name: 'Ajouter' }),
         );
+        await write(post).start();
+        await write(post).refuse({ name: 'Ce joueur existe déjà' });
 
         const alert = within(addSection()).getByRole('alert');
 
@@ -506,21 +521,16 @@ describe('Players page', () => {
     });
 
     it('shows « Enregistrement du joueur… » and disables « Ajouter » while sending', async () => {
-        post.mockImplementation((_url, _data, options) => {
-            (options as VisitOptions).onStart?.({});
-        });
-
         render(<PlayersIndex players={players} />);
 
         await userEvent.type(
             within(addSection()).getByLabelText('Nouveau joueur'),
             'Alex',
         );
-        await act(async () => {
-            await userEvent.click(
-                within(addSection()).getByRole('button', { name: 'Ajouter' }),
-            );
-        });
+        await userEvent.click(
+            within(addSection()).getByRole('button', { name: 'Ajouter' }),
+        );
+        await write(post).start();
 
         expect(within(addSection()).getByRole('status').textContent).toBe(
             'Enregistrement du joueur…',
@@ -553,15 +563,11 @@ describe('Players page', () => {
         await userEvent.click(
             within(addSection()).getByRole('button', { name: 'Ajouter' }),
         );
-        const visit = post.mock.calls[0][2] as VisitOptions;
-        act(() => visit.onStart?.({}));
+        await write(post).start();
 
         expect(block.textContent).toBe('Enregistrement du joueur…');
 
-        act(() => {
-            visit.onError?.({ name: 'Ce joueur existe déjà' });
-            visit.onFinish?.({});
-        });
+        await write(post).refuse({ name: 'Ce joueur existe déjà' });
 
         expect(block).toContainElement(screen.getByRole('alert'));
         expect(block.textContent).toBe('Ce joueur existe déjà');
@@ -592,5 +598,168 @@ describe('Players page', () => {
         for (const status of screen.getAllByRole('status')) {
             expect(status).toBeEmptyDOMElement();
         }
+    });
+});
+
+describe('Players page, one write at a time', () => {
+    const newPlayer = () => screen.getByLabelText('Nouveau joueur');
+
+    /** Sends the rename of Manu to « Emmanuel », without an answer. */
+    async function startRenamingManu() {
+        await openRow('Manu');
+        const name = screen.getByLabelText('Nom de Manu');
+        await userEvent.clear(name);
+        await userEvent.type(name, 'Emmanuel');
+        await userEvent.click(screen.getByRole('button', { name: 'Renommer' }));
+        await write(patch).start();
+    }
+
+    // Spec « Ajout pendant un renommage ».
+    it('sends no new player while Manu is renamed, and keeps « Alex » in the field', async () => {
+        const { rerender } = render(<PlayersIndex players={players} />);
+        await startRenamingManu();
+
+        await userEvent.type(newPlayer(), 'Alex{Enter}');
+
+        expect(post).not.toHaveBeenCalled();
+        expect(activeSends()).toEqual([]);
+        expect(waits()).toEqual(['Enregistrement du joueur…']);
+        expect(waits(row('Manu'))).toEqual(['Enregistrement du joueur…']);
+
+        // Inertia shows the page of the answer before it plays the callbacks.
+        rerender(
+            <PlayersIndex
+                players={[
+                    players[0],
+                    { ...players[1], name: 'Emmanuel' },
+                    players[2],
+                ]}
+            />,
+        );
+        await write(patch).accept();
+
+        expect(
+            within(addSection()).getByRole('button', { name: 'Ajouter' }),
+        ).toBeEnabled();
+        expect(newPlayer()).toHaveValue('Alex');
+        expect(waits()).toEqual([]);
+    });
+
+    // Spec « Retrait d'un alias en cours ».
+    it('disables the cross of « MANU » and « Ajouter » while « EMMA » is removed, without any wait', async () => {
+        render(<PlayersIndex players={players} />);
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'Retirer l’alias EMMA de Manu',
+            }),
+        );
+        await write(remove).start();
+
+        expect(activeSends()).toEqual([]);
+        expect(waits()).toEqual([]);
+
+        await write(remove).lose();
+
+        expect(activeSends()).toEqual([
+            'Ajouter',
+            'Retirer l’alias EMMA de Manu',
+            'Retirer l’alias MANU de Manu',
+        ]);
+    });
+
+    // Spec « Autre joueur ouvert pendant une attente ».
+    it('opens and fills the line of gab while an alias is added to Sean, its buttons waiting for the answer', async () => {
+        render(<PlayersIndex players={players} />);
+        await openRow('Sean');
+        await userEvent.type(
+            screen.getByLabelText('Nouvel alias de Sean'),
+            'SEANP',
+        );
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Ajouter l’alias' }),
+        );
+        await write(post).start();
+
+        expect(waits(row('Sean'))).toEqual(['Enregistrement du joueur…']);
+
+        await openRow('gab');
+        await userEvent.type(screen.getByLabelText('Nom de gab'), 'riel');
+        await userEvent.type(
+            screen.getByLabelText('Nouvel alias de gab'),
+            'GABY',
+        );
+
+        expect(screen.getByLabelText('Nom de gab')).toHaveValue('gabriel');
+        expect(screen.getByLabelText('Nouvel alias de gab')).toHaveValue(
+            'GABY',
+        );
+        expect(activeSends()).toEqual([]);
+        expect(waits()).toEqual([]);
+
+        await write(post).accept();
+
+        expect(activeSends()).toEqual([
+            'Ajouter',
+            'Renommer',
+            'Ajouter l’alias',
+            'Retirer l’alias EMMA de Manu',
+            'Retirer l’alias MANU de Manu',
+        ]);
+    });
+
+    // Spec « Ajout sans réponse du serveur ».
+    it('keeps « Alex » and enables every send button again when the network drops', async () => {
+        render(<PlayersIndex players={players} />);
+        await openRow('Sean');
+        await userEvent.type(newPlayer(), 'Alex{Enter}');
+        await write(post).start();
+
+        expect(activeSends()).toEqual([]);
+
+        await write(post).lose();
+
+        expect(newPlayer()).toHaveValue('Alex');
+        expect(activeSends()).toEqual([
+            'Ajouter',
+            'Retirer l’alias EMMA de Manu',
+            'Retirer l’alias MANU de Manu',
+            'Renommer',
+            'Ajouter l’alias',
+        ]);
+        expect(waits()).toEqual([]);
+    });
+
+    // Design D3: the page holds the wait, not the form « Fermer » removes.
+    it('holds the wait of a rename whose line is closed, until its answer', async () => {
+        render(<PlayersIndex players={players} />);
+        await startRenamingManu();
+
+        await userEvent.click(
+            within(row('Manu')).getByRole('button', { name: 'Fermer' }),
+        );
+
+        expect(activeSends()).toEqual([]);
+
+        await openRow('Manu');
+
+        expect(activeSends()).toEqual([]);
+        expect(waits(row('Manu'))).toEqual(['Enregistrement du joueur…']);
+
+        await userEvent.click(
+            within(row('Manu')).getByRole('button', { name: 'Fermer' }),
+        );
+        await write(patch).accept();
+
+        expect(activeSends()).toEqual([
+            'Ajouter',
+            'Retirer l’alias EMMA de Manu',
+            'Retirer l’alias MANU de Manu',
+        ]);
+
+        await openRow('Manu');
+
+        expect(activeSends()).toHaveLength(5);
+        expect(waits()).toEqual([]);
     });
 });

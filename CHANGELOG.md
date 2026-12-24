@@ -7,6 +7,7 @@ All notable changes to this application, version by version. The format follows 
 ### Changed
 
 - Round editor: one write at a time. While the round is saved or a player created, « Enregistrer », « Enregistrer quand même » and every « Créer » wait for the answer; the cells and fields stay editable.
+- Players page: one write at a time. While a player or an alias is sent, every send button of the page waits for the answer; the fields, « Modifier » and « Fermer » stay active.
 
 ### Fixed
 
