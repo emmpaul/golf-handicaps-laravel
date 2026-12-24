@@ -93,6 +93,7 @@ drive click button "Retirer la ligne 1"
 
 - Le nom accessible d'un round contient toute sa ligne. Le copier d'un `snapshot` : après une modification, les scores changent.
 - « Modifier » et « Supprimer » portent le même nom ailleurs ; la boîte de dialogue se vise avec `--in alertdialog`.
+- Une écriture à la fois dans l'éditeur : pendant « Enregistrement du round… » ou « Création du joueur… », « Enregistrer » et tous les boutons « Créer » sont désactivés, et Entrée dans le nom d'un nouveau joueur n'envoie rien. Les cases et les noms restent modifiables. L'attente ne s'affiche qu'à l'endroit qui envoie. Un bouton « Créer » se nomme « Créer le joueur de la ligne 1 ».
 - Seul le round du 17 octobre 2026 a une photo.
 - La suggestion ne vient que d'un round du même parcours et des mêmes tees à 7 jours ou moins : `make demo` n'en a que sur les rounds des 24 et 25 octobre 2026.
 - `/rounds/{round}/photo` rend une image, pas une page.

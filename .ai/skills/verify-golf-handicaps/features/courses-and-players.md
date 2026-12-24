@@ -53,6 +53,7 @@ drive click button "Ajouter l’alias"
 - Une recherche, un tri ou un changement de page referme toutes les lignes.
 - La pagination n'apparaît qu'au-delà de dix parcours confirmés : `make demo` n'en a que trois, donc aucune page à tourner.
 - `drive` ne sait ni retarder une réponse ni envoyer une touche : un envoi en attente se prouve par un script `playwright-core` sur le Chrome de `make browser`.
+- Une écriture à la fois sur `/players` : pendant l'ajout d'un joueur, « Ajouter », « Renommer », « Ajouter l’alias » et toutes les croix des alias sont désactivés. Les champs, « Modifier » et « Fermer » restent actifs, et « Enregistrement du joueur… » ne s'affiche que sous « Nouveau joueur ».
 - « Relancer la recherche » interroge le vrai site Simulator Golf Tour. Ne pas s'en servir pour une preuve.
 - Les apostrophes des noms sont tantôt droites, tantôt courbes : copier le nom d'un `snapshot`.
 - Un joueur ne se supprime pas ; `make demo` repart de trois joueurs.
