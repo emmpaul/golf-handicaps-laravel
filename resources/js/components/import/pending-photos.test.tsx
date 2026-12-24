@@ -45,7 +45,12 @@ vi.mock('thinking-orbs', () => ({
 
 vi.mock('@inertiajs/react', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@inertiajs/react')>()),
-    router: { reload: vi.fn(), visit: vi.fn(), on: () => () => {} },
+    router: {
+        reload: vi.fn(),
+        visit: vi.fn(),
+        flushAll: vi.fn(),
+        on: () => () => {},
+    },
 }));
 
 type Queue = typeof import('@/lib/photo-queue');

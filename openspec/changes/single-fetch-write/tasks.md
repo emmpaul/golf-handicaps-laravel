@@ -4,8 +4,8 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 1. Le module, et la photo gardée qui fait oublier les pages préchargées (design D1, D2, D3, D6)
 
-- [ ] 1.1 RED : dans `lib/photo-sync.test.tsx`, ajouter `flushAll` au faux routeur, puis le scénario « Photo gardée partie depuis l'accueil ». À l'adresse `/`, une photo en file et une réponse 201 : `flushAll` est appelé une fois et `reload` jamais. Second cas, réponse 500 : `flushAll` n'est pas appelé. Mutation : l'oubli fait sur `/import` seulement. Preuve : le premier cas échoue avec zéro appel, le reste du fichier passe.
-- [ ] 1.2 RED : écrire `lib/fetch-write.test.ts`, avec `fetch` remplacé par `vi.stubGlobal`, le témoin `XSRF-TOKEN=tok%3Den` et un espion sur `router.flushAll`.
+- [x] 1.1 RED : dans `lib/photo-sync.test.tsx`, ajouter `flushAll` au faux routeur, puis le scénario « Photo gardée partie depuis l'accueil ». À l'adresse `/`, une photo en file et une réponse 201 : `flushAll` est appelé une fois et `reload` jamais. Second cas, réponse 500 : `flushAll` n'est pas appelé. Mutation : l'oubli fait sur `/import` seulement. Preuve : le premier cas échoue avec zéro appel, le reste du fichier passe.
+- [x] 1.2 RED : écrire `lib/fetch-write.test.ts`, avec `fetch` remplacé par `vi.stubGlobal`, le témoin `XSRF-TOKEN=tok%3Den` et un espion sur `router.flushAll`.
     - En-têtes : un texte part en `PUT` avec `Accept: application/json`, `Content-Type: application/json`, `X-Requested-With: XMLHttpRequest` et `X-XSRF-TOKEN: tok=en` ; un `FormData` part sans `Content-Type` ; sans témoin, `X-XSRF-TOKEN` est absent.
     - Issues : 200, 201 et 204 → `accepted` ; 401 → `login`, une seule requête ; 409 → `refused` avec son statut et `{ error: 'Cette carte est déjà enregistrée' }` ; 413 au corps HTML → `refused` et `reply` à `null` ; 422 → `refused` ; 500, 503 et erreur réseau → `failed`.
     - 419 : un `GET` de l'adresse courante, puis un renvoi avec le témoin posé entre-temps, `fresh%3Dtoken` lu `fresh=token`, et le corps relu ; `keepalive` est le même aux deux envois. Un second 419 → `failed` après trois requêtes. Un `GET` en erreur réseau → `failed` après deux requêtes. Un renvoi qui reçoit un 409 → `refused`.
@@ -13,15 +13,15 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
     - Délai : avec `timeoutMs: 60_000`, la requête est interrompue à 60 000 ms, pas à 59 999, et l'issue est `failed`.
 
   Mutations : pas de `GET` avant le renvoi ; le témoin lu une seule fois ; un renvoi sans limite ; le corps lu une seule fois ; l'oubli fait avant la lecture du statut ; 401 traité comme un 419. Preuve : le fichier échoue parce que le module n'existe pas.
-- [ ] 1.3 GREEN : écrire `lib/fetch-write.ts` selon D1, D2 et D3. Preuves : 1.2 passe, et chacune de ses six mutations fait rougir un test au moins.
-- [ ] 1.4 GREEN : faire passer `send()` de `lib/photo-queue.ts` par `fetchWrite` selon D4. Retirer `renewTokenThenSend`, `within`, `headers` et `xsrfToken` ; `refusal` reçoit le JSON déjà lu. Mettre à jour la docblock du fichier. Ajouter `flushAll` au faux routeur de `components/import/pending-photos.test.tsx`. Preuves : 1.1 passe ; `lib/photo-queue.test.ts` et `tests/pages/import-index.test.tsx` passent sans modification.
-- [ ] 1.5 Dans `lib/photo-queue.test.ts`, retirer les deux tests du 419 et l'assertion des en-têtes, que 1.2 couvre (D5). Le test des 60 s reste. Preuves : le compte rendu nomme, pour chaque retrait, le test de `fetch-write.test.ts` vu rouge sous la même mutation ; le fichier passe.
-- [ ] 1.6 Écrire `docs/adr/0020-un-module-pour-les-ecritures-par-fetch.md` au gabarit de `docs/adr/README.md`, avec les alternatives de D1 et D2, et sa ligne dans cet index. `ARCHITECTURE.md`, « Frontend » : une ligne « Écritures par `fetch` (ADR 0020) » sur le module, ses quatre issues, le 419 et l'oubli ; la ligne « File des photos » dit que l'envoi passe par lui. `CHANGELOG.md`, sous `## [Unreleased]` :
+- [x] 1.3 GREEN : écrire `lib/fetch-write.ts` selon D1, D2 et D3. Preuves : 1.2 passe, et chacune de ses six mutations fait rougir un test au moins.
+- [x] 1.4 GREEN : faire passer `send()` de `lib/photo-queue.ts` par `fetchWrite` selon D4. Retirer `renewTokenThenSend`, `within`, `headers` et `xsrfToken` ; `refusal` reçoit le JSON déjà lu. Mettre à jour la docblock du fichier. Ajouter `flushAll` au faux routeur de `components/import/pending-photos.test.tsx`. Preuves : 1.1 passe ; `lib/photo-queue.test.ts` et `tests/pages/import-index.test.tsx` passent sans modification.
+- [x] 1.5 Dans `lib/photo-queue.test.ts`, retirer les deux tests du 419 et l'assertion des en-têtes, que 1.2 couvre (D5). Le test des 60 s reste. Preuves : le compte rendu nomme, pour chaque retrait, le test de `fetch-write.test.ts` vu rouge sous la même mutation ; le fichier passe.
+- [x] 1.6 Écrire `docs/adr/0020-un-module-pour-les-ecritures-par-fetch.md` au gabarit de `docs/adr/README.md`, avec les alternatives de D1 et D2, et sa ligne dans cet index. `ARCHITECTURE.md`, « Frontend » : une ligne « Écritures par `fetch` (ADR 0020) » sur le module, ses quatre issues, le 419 et l'oubli ; la ligne « File des photos » dit que l'envoi passe par lui. `CHANGELOG.md`, sous `## [Unreleased]` :
     - `### Fixed` : « Import page: a photo kept on the device and sent from another page now shows up; the prefetched pages are forgotten as after any other write. »
     - `### Changed` : « Writes sent with `fetch`: one module holds the security token, its renewal, the reading of the answer and the forgetting of the prefetched pages. »
 
   Preuve : `grep -l 'fetch-write' ARCHITECTURE.md docs/adr/0020-*.md` rend les deux fichiers, et les deux lignes du changelog sont dans le diff.
-- [ ] 1.7 `make format`, puis `make check` au vert. Commiter sous `fix(ui): forget the prefetched pages after a kept photo is sent`. Preuve : `git status` est vide.
+- [x] 1.7 `make format`, puis `make check` au vert. Commiter sous `fix(ui): forget the prefetched pages after a kept photo is sent`. Preuve : `git status` est vide.
 
 ## 2. La sauvegarde automatique par le même module (design D3, D4, D5)
 

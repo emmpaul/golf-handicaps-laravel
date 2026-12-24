@@ -1,4 +1,5 @@
 import { store } from '@/actions/App/Http/Controllers/ImportController';
+import { fetchWrite } from '@/lib/fetch-write';
 
 /**
  * File des photos sur l'appareil (design D7) : toute photo préparée y entre,
@@ -7,9 +8,9 @@ import { store } from '@/actions/App/Http/Controllers/ImportController';
  * (`201`, ou `200` pour une clé déjà reçue) ou la refuse pour elle-même
  * (`422`, ou `413` du serveur web pour une photo trop lourde), ou par
  * `remove()`. `401`, erreur réseau, `5xx`, toute autre réponse
- * et 60 s sans réponse arrêtent l'envoi et gardent les photos. Un `419` refait
- * un seul essai après un `GET` de la page courante, qui renouvelle le témoin
- * `XSRF-TOKEN`.
+ * et 60 s sans réponse arrêtent l'envoi et gardent les photos. Chaque envoi
+ * passe par `fetchWrite` (ADR 0020), qui porte le jeton de sécurité, refait un
+ * seul essai après un `419` et oublie les pages préchargées après un succès.
  */
 
 const DB_NAME = 'golf-offline';
@@ -250,110 +251,51 @@ async function drain(): Promise<FlushOutcome> {
     }
 }
 
-async function send(photo: QueuedPhoto, retried = false): Promise<Result> {
+async function send(photo: QueuedPhoto): Promise<Result> {
     const body = new FormData();
     body.append('photo', photo.blob, FILE_NAME);
     body.append('upload_key', photo.key);
 
-    let response: { status: number; text: string };
+    const outcome = await fetchWrite(store(), {
+        body: () => body,
+        timeoutMs: TIMEOUT_MS,
+    });
 
-    try {
-        response = await within(TIMEOUT_MS, async (signal) => {
-            const reply = await fetch(store.url(), {
-                method: 'POST',
-                body,
-                headers: headers(),
-                signal,
-            });
-
-            return { status: reply.status, text: await reply.text() };
-        });
-    } catch {
-        return { kind: 'stop' };
-    }
-
-    switch (response.status) {
-        case 200:
-        case 201:
+    switch (outcome.kind) {
+        case 'accepted':
             return { kind: 'sent' };
-        case 422:
-            return { kind: 'rejected', message: refusal(response.text) };
-        case 413:
-            return { kind: 'rejected', message: TOO_LARGE };
-        case 401:
+        case 'login':
             return { kind: 'login' };
-        case 419:
-            return retried ? { kind: 'stop' } : renewTokenThenSend(photo);
-        default:
+        case 'failed':
             return { kind: 'stop' };
+        case 'refused':
+            switch (outcome.status) {
+                case 422:
+                    return {
+                        kind: 'rejected',
+                        message: refusal(outcome.reply),
+                    };
+                case 413:
+                    return { kind: 'rejected', message: TOO_LARGE };
+                default:
+                    return { kind: 'stop' };
+            }
     }
-}
-
-/** `GET` de la page courante : le serveur y repose le témoin `XSRF-TOKEN`. */
-async function renewTokenThenSend(photo: QueuedPhoto): Promise<Result> {
-    try {
-        await within(TIMEOUT_MS, (signal) =>
-            fetch(window.location.href, { method: 'GET', signal }),
-        );
-    } catch {
-        return { kind: 'stop' };
-    }
-
-    return send(photo, true);
-}
-
-/** Lance `work` avec un signal qui l'interrompt après `ms` millisecondes. */
-async function within<T>(
-    ms: number,
-    work: (signal: AbortSignal) => Promise<T>,
-): Promise<T> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), ms);
-
-    try {
-        return await work(controller.signal);
-    } finally {
-        clearTimeout(timer);
-    }
-}
-
-function headers(): Record<string, string> {
-    const token = xsrfToken();
-
-    return {
-        Accept: 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-        ...(token === null ? {} : { 'X-XSRF-TOKEN': token }),
-    };
-}
-
-function xsrfToken(): string | null {
-    const cookie = document.cookie
-        .split('; ')
-        .find((entry) => entry.startsWith('XSRF-TOKEN='));
-
-    return cookie === undefined
-        ? null
-        : decodeURIComponent(cookie.slice('XSRF-TOKEN='.length));
 }
 
 /** `{ "error": … }` (lecture désactivée), sinon la première erreur de validation. */
-function refusal(text: string): string {
-    try {
-        const body = JSON.parse(text) as {
-            error?: unknown;
-            errors?: Record<string, unknown[]>;
-            message?: unknown;
-        };
-        const first = Object.values(body.errors ?? {}).flat()[0];
+function refusal(reply: unknown): string {
+    const body = (reply ?? {}) as {
+        error?: unknown;
+        errors?: Record<string, unknown[]>;
+        message?: unknown;
+    };
+    const first = Object.values(body.errors ?? {}).flat()[0];
 
-        for (const candidate of [body.error, first, body.message]) {
-            if (typeof candidate === 'string') {
-                return candidate;
-            }
+    for (const candidate of [body.error, first, body.message]) {
+        if (typeof candidate === 'string') {
+            return candidate;
         }
-    } catch {
-        // Corps illisible : message générique.
     }
 
     return UNKNOWN_REFUSAL;
