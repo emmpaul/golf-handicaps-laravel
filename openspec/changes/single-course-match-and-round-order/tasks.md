@@ -39,13 +39,13 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Le parcours de l'adresse (design D4, D5)
 
-- [ ] 3.1 RED : dans `tests/Feature/Rounds/RoundComparePageTest.php`, deux scénarios de « Parcours reconnu dans l'adresse de la partie virtuelle ».
+- [x] 3.1 RED : dans `tests/Feature/Rounds/RoundComparePageTest.php`, deux scénarios de « Parcours reconnu dans l'adresse de la partie virtuelle ».
     - « Round enregistré sous une autre écriture » : lire `virtualMatch.picks` sur la page du round « istanbul » du 2026-10-02, ouvrir `/rounds/compare` avec ce choix et `course=istanbul`, et attendre « İSTANBUL », « Red », puis Gab et Manu. Mutation : la comparaison en PHP. Preuve : le test échoue, la page étant sur « BETHPAGE BLACK » sans choix.
     - « Adresse abîmée », à deux jeux : `course=BETHPAGE%FF&tees=Red` et `course=BETHPAGE%20BLACK&tees=Red%FF`, avec le round de Gab dans `picks`. Écrire l'adresse à la main, car `http_build_query` n'est pas en cause. Mutation : la garde UTF-8 retirée de `CompareRoundsRequest`. Ce test passe sur le code actuel ; la preuve est qu'il rougit sous la mutation une fois 3.2 écrit (500, SQLSTATE 22021).
-- [ ] 3.2 GREEN : écrire `KnownCourses::find()` et la garde de `CompareRoundsRequest::stringQuery()` selon D4 ; retirer `RoundController::knownCourse()`. Preuve : le fichier entier passe, avec « a known course is found without case… » et « the picks of an unknown course are ignored… », qui prouvent les deux autres scénarios.
-- [ ] 3.3 `tests/Arch/ArchitectureTest.php` : le test de 2.5 attend aussi le motif de comparaison de D5 dans `app/Domain/CourseMatch.php` seulement. Mutation : `mb_strtolower(trim($value))` remis dans `RoundController`. Preuve : `make arch-test` passe, et rougit sous la mutation.
-- [ ] 3.4 `CHANGELOG.md`, sous `## [Unreleased]`, `### Fixed` : « Virtual match page: the course of the address is matched as everywhere else, so the link of a round saved as « istanbul » opens « İSTANBUL » with its players instead of the first course. » `ARCHITECTURE.md`, « Lectures » : le parcours de l'adresse vient de `KnownCourses::find()`. Preuve : les deux lignes sont dans le diff.
-- [ ] 3.5 `make format`, puis `make check` au vert. Commiter sous `fix: match the course of the virtual match address in sql`. Preuve : `git status` est vide.
+- [x] 3.2 GREEN : écrire `KnownCourses::find()` et la garde de `CompareRoundsRequest::stringQuery()` selon D4 ; retirer `RoundController::knownCourse()`. Preuve : le fichier entier passe, avec « a known course is found without case… » et « the picks of an unknown course are ignored… », qui prouvent les deux autres scénarios.
+- [x] 3.3 `tests/Arch/ArchitectureTest.php` : le test de 2.5 attend aussi le motif de comparaison de D5 dans `app/Domain/CourseMatch.php` seulement. Mutation : `mb_strtolower(trim($value))` remis dans `RoundController`. Preuve : `make arch-test` passe, et rougit sous la mutation.
+- [x] 3.4 `CHANGELOG.md`, sous `## [Unreleased]`, `### Fixed` : « Virtual match page: the course of the address is matched as everywhere else, so the link of a round saved as « istanbul » opens « İSTANBUL » with its players instead of the first course. » `ARCHITECTURE.md`, « Lectures » : le parcours de l'adresse vient de `KnownCourses::find()`. Preuve : les deux lignes sont dans le diff.
+- [x] 3.5 `make format`, puis `make check` au vert. Commiter sous `fix: match the course of the virtual match address in sql`. Preuve : `git status` est vide.
 
 ## 4. Vérification
 

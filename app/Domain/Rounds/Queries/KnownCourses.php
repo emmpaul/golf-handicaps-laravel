@@ -36,4 +36,20 @@ final class KnownCourses
             ])
             ->all());
     }
+
+    /**
+     * The known course of this name and tees, written as its entry of the list, null when nobody
+     * played there.
+     *
+     * @return array{courseName: string, tees: string}|null
+     */
+    public function find(string $courseName, string $tees): ?array
+    {
+        $round = Round::query()
+            ->tap(CourseMatch::on('rounds', $courseName, $tees))
+            ->tap(RoundOrder::latestFirst(...))
+            ->first(['course_name', 'tees']);
+
+        return $round === null ? null : ['courseName' => $round->course_name, 'tees' => $round->tees];
+    }
 }

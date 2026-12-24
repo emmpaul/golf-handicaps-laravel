@@ -8,8 +8,9 @@ use Illuminate\Support\Str;
 
 /**
  * The address of a virtual match (design D4): ?course=…&tees=…&picks=roundUuid.playerUuid,…
- * It only reads the shape: a value of another shape, a malformed UUID or an unreadable pair is
- * left out, never refused, since the spec asks to ignore them without error.
+ * It only reads the shape: a value of another shape, a text that is not UTF-8, a malformed UUID
+ * or an unreadable pair is left out, never refused, since the spec asks to ignore them without
+ * error.
  */
 class CompareRoundsRequest extends FormRequest
 {
@@ -24,7 +25,7 @@ class CompareRoundsRequest extends FormRequest
     }
 
     /**
-     * The requested course name, null when absent or not a string.
+     * The requested course name, null when absent or unreadable.
      */
     public function courseName(): ?string
     {
@@ -32,7 +33,7 @@ class CompareRoundsRequest extends FormRequest
     }
 
     /**
-     * The requested tees, null when absent or not a string.
+     * The requested tees, null when absent or unreadable.
      */
     public function tees(): ?string
     {
@@ -57,10 +58,14 @@ class CompareRoundsRequest extends FormRequest
         return $picks;
     }
 
+    /**
+     * The text of $key, null when absent, not a string or not UTF-8: PostgreSQL refuses such a
+     * byte, and the page would answer 500.
+     */
     private function stringQuery(string $key): ?string
     {
         $value = $this->query($key);
 
-        return is_string($value) ? $value : null;
+        return is_string($value) && mb_check_encoding($value, 'UTF-8') ? $value : null;
     }
 }

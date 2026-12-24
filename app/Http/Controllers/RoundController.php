@@ -58,7 +58,9 @@ class RoundController extends Controller
             fn (array $course): array => ['courseName' => $course['courseName'], 'tees' => $course['tees']],
             $knownCourses->get(),
         );
-        $requested = $this->knownCourse($courses, $request->courseName(), $request->tees());
+        $courseName = $request->courseName();
+        $tees = $request->tees();
+        $requested = $courseName === null || $tees === null ? null : $knownCourses->find($courseName, $tees);
         $course = $requested ?? $courses[0] ?? null;
 
         return Inertia::render('rounds/compare', [
@@ -146,24 +148,5 @@ class RoundController extends Controller
         $deleteRound->handle($round);
 
         return $this->saved(to_route('rounds.index'), 'Round supprimé.');
-    }
-
-    /**
-     * The known course of the requested name and tees, compared without case nor surrounding
-     * spaces as KnownCourses groups them, null when none.
-     *
-     * @param  list<array{courseName: string, tees: string}>  $courses
-     * @return array{courseName: string, tees: string}|null
-     */
-    private function knownCourse(array $courses, ?string $courseName, ?string $tees): ?array
-    {
-        if ($courseName === null || $tees === null) {
-            return null;
-        }
-
-        $key = fn (string $value): string => mb_strtolower(trim($value));
-
-        return array_find($courses, fn (array $course): bool => $key($course['courseName']) === $key($courseName)
-            && $key($course['tees']) === $key($tees));
     }
 }
