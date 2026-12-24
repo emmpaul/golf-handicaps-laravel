@@ -96,9 +96,16 @@ function fakeFetch() {
 
 const body = (call: Call) => JSON.parse(call.init.body as string);
 const manuHole1 = (call: Call) => body(call).card.lines[1].strokes[0];
+const methods = (calls: Call[]) => calls.map((call) => call.init.method);
+
+const accepted = () => new Response(null, { status: 204 });
+const expired = () =>
+    Response.json({ message: 'Page Expired' }, { status: 419 });
+const page = () => new Response('<html></html>');
 
 function setup() {
     const server = fakeFetch();
+    vi.stubGlobal('fetch', server.fetch);
     const statuses: string[] = [];
     const document = Object.assign(new EventTarget(), {
         visibilityState: 'visible' as DocumentVisibilityState,
@@ -107,7 +114,6 @@ function setup() {
     const autosave = createCorrectionAutosave({
         importId: IMPORT,
         initial: opening(),
-        fetch: server.fetch,
         window,
         document,
         onStatus: (status) => statuses.push(status.message),
@@ -122,6 +128,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
 });
 
 describe('autosave of the correction of an import', () => {
@@ -323,6 +330,7 @@ describe('autosave of the correction of an import', () => {
             autosave.change(withManuHole1(5));
             await vi.advanceTimersByTimeAsync(10_000);
             expect(server.calls).toHaveLength(1);
+            expect(methods(server.calls)).toEqual(['PUT']);
         },
     );
 
@@ -342,12 +350,184 @@ describe('autosave of the correction of an import', () => {
     });
 });
 
-// Spec app-shell « Correction enregistrée automatiquement » (design D5): a
-// save the server accepts forgets every prefetched page, so the next visit to
-// Import asks the server; a failed save keeps them. Only `router.flushAll` is
-// replaced, to count its calls.
-// Mutation: the flush left out of `autosave.ts` → the 204 test goes red; the
-// flush moved before the status check → the failure tests go red.
+// Spec scorecard-import « Correction renvoyée après un jeton périmé » and
+// « Jeton encore périmé au second envoi » (design D3 and D4 of
+// `single-fetch-write`): a 419 renews the token by a GET of the page, then
+// sends the latest card once more; a second 419 or a GET without answer counts
+// as a failure of the server, and a screen already left tries nothing again.
+// Mutations:
+// - a first 419 made `failed` without a second send → every test of the block
+//   goes red;
+// - `settle()` that no longer returns on `stopped` → the « after the screen is
+//   left » tests go red;
+// - the body of the second send frozen at the first → the « during the
+//   renewal » tests go red;
+// - a second 419 made `refused` → the « two 419 » test goes red.
+describe('correction refused for an expired token', () => {
+    it('is sent again after a GET, without showing a failure, and the next change is saved too', async () => {
+        const { server, statuses, autosave } = setup();
+
+        autosave.change(withManuHole1(6));
+        await vi.advanceTimersByTimeAsync(1000);
+        await server.reply(0, expired());
+        await server.reply(1, page());
+        expect(methods(server.calls)).toEqual(['PUT', 'GET', 'PUT']);
+        expect(manuHole1(server.calls[2])).toBe(6);
+        expect(statuses).toEqual(['Enregistrement…']);
+
+        await server.reply(2, accepted());
+        expect(statuses).toEqual(['Enregistrement…', 'Enregistré']);
+
+        autosave.change(withManuHole1(5));
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(server.calls).toHaveLength(4);
+        expect(manuHole1(server.calls[3])).toBe(5);
+    });
+
+    it('is sent again after the screen is left', async () => {
+        const { server, statuses, autosave } = setup();
+
+        autosave.change(withManuHole1(6));
+        await vi.advanceTimersByTimeAsync(500);
+        autosave.dispose();
+        await server.reply(0, expired());
+        await server.reply(1, page());
+        expect(methods(server.calls)).toEqual(['PUT', 'GET', 'PUT']);
+        expect(manuHole1(server.calls[2])).toBe(6);
+
+        await server.reply(2, accepted());
+        expect(statuses).toEqual(['Enregistrement…']);
+    });
+
+    it('sends nothing more on a second 419 after the screen is left', async () => {
+        const { server, statuses, autosave } = setup();
+
+        autosave.change(withManuHole1(6));
+        await vi.advanceTimersByTimeAsync(500);
+        autosave.dispose();
+        await server.reply(0, expired());
+        await server.reply(1, page());
+        await server.reply(2, expired());
+        await vi.advanceTimersByTimeAsync(20_000);
+
+        expect(methods(server.calls)).toEqual(['PUT', 'GET', 'PUT']);
+        expect(statuses).toEqual(['Enregistrement…']);
+    });
+
+    it('shows « Modifications non enregistrées » after two 419 and tries again 5 s later', async () => {
+        const { server, statuses, autosave } = setup();
+
+        autosave.change(withManuHole1(6));
+        await vi.advanceTimersByTimeAsync(1000);
+        await server.reply(0, expired());
+        await server.reply(1, page());
+        await server.reply(2, expired());
+        expect(statuses).toEqual([
+            'Enregistrement…',
+            'Modifications non enregistrées',
+        ]);
+
+        await vi.advanceTimersByTimeAsync(4999);
+        expect(server.calls).toHaveLength(3);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(methods(server.calls)).toEqual(['PUT', 'GET', 'PUT', 'PUT']);
+        expect(manuHole1(server.calls[3])).toBe(6);
+
+        await server.reply(3, accepted());
+        expect(statuses).toEqual([
+            'Enregistrement…',
+            'Modifications non enregistrées',
+            'Enregistrement…',
+            'Enregistré',
+        ]);
+    });
+
+    it('tries again 5 s after a network error during the renewal', async () => {
+        const { server, statuses, autosave } = setup();
+
+        autosave.change(withManuHole1(6));
+        await vi.advanceTimersByTimeAsync(1000);
+        await server.reply(0, expired());
+        await server.fail(1);
+        expect(statuses).toEqual([
+            'Enregistrement…',
+            'Modifications non enregistrées',
+        ]);
+
+        await vi.advanceTimersByTimeAsync(4999);
+        expect(methods(server.calls)).toEqual(['PUT', 'GET']);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(methods(server.calls)).toEqual(['PUT', 'GET', 'PUT']);
+        expect(manuHole1(server.calls[2])).toBe(6);
+    });
+
+    it('carries a change made during the renewal, and nothing is sent after it', async () => {
+        const { server, statuses, autosave } = setup();
+
+        autosave.change(withManuHole1(6));
+        await vi.advanceTimersByTimeAsync(1000);
+        await server.reply(0, expired());
+        autosave.change(withManuHole1(5));
+        await server.reply(1, page());
+        expect(methods(server.calls)).toEqual(['PUT', 'GET', 'PUT']);
+        expect(manuHole1(server.calls[2])).toBe(5);
+
+        await server.reply(2, accepted());
+        await vi.advanceTimersByTimeAsync(20_000);
+        expect(server.calls).toHaveLength(3);
+        expect(statuses).toEqual(['Enregistrement…', 'Enregistré']);
+    });
+
+    it('never puts back the older score when the screen is left during the renewal', async () => {
+        const { server, autosave } = setup();
+
+        autosave.change(withManuHole1(6));
+        await vi.advanceTimersByTimeAsync(1000);
+        await server.reply(0, expired());
+        autosave.change(withManuHole1(5));
+        autosave.dispose();
+        expect(methods(server.calls)).toEqual(['PUT', 'GET', 'PUT']);
+        expect(server.calls[2].init.keepalive).toBe(true);
+        expect(manuHole1(server.calls[2])).toBe(5);
+
+        await server.reply(2, accepted());
+        await server.reply(1, page());
+        expect(methods(server.calls)).toEqual(['PUT', 'GET', 'PUT', 'PUT']);
+        expect(manuHole1(server.calls[3])).toBe(5);
+    });
+
+    it('shows the message of a 409 on the second send and sends nothing more', async () => {
+        const { server, statuses, autosave } = setup();
+
+        autosave.change(withManuHole1(6));
+        await vi.advanceTimersByTimeAsync(1000);
+        await server.reply(0, expired());
+        await server.reply(1, page());
+        await server.reply(
+            2,
+            Response.json(
+                { error: 'Cette carte est déjà enregistrée' },
+                { status: 409 },
+            ),
+        );
+        expect(statuses).toEqual([
+            'Enregistrement…',
+            'Cette carte est déjà enregistrée',
+        ]);
+
+        autosave.change(withManuHole1(5));
+        await vi.advanceTimersByTimeAsync(20_000);
+        expect(server.calls).toHaveLength(3);
+    });
+});
+
+// Spec app-shell « Correction envoyée en quittant l'écran » (design D2 and D5
+// of `single-fetch-write`): the prefetched pages are forgotten even when the
+// screen that sent the correction is already left. The other outcomes are
+// tested on the module, in `lib/fetch-write.test.ts`. Only `router.flushAll`
+// is replaced, to count its calls.
+// Mutation: the pages forgotten by `settle()`, after its return on `stopped`
+// → red.
 describe('autosave and the prefetch cache', () => {
     let flushAll: ReturnType<typeof vi.spyOn>;
 
@@ -359,40 +539,16 @@ describe('autosave and the prefetch cache', () => {
         flushAll.mockRestore();
     });
 
-    it('flushes the prefetched pages once after a 204', async () => {
+    it('flushes the prefetched pages once for a correction sent while leaving the screen', async () => {
         const { server, autosave } = setup();
 
         autosave.change(withManuHole1(6));
-        await vi.advanceTimersByTimeAsync(1000);
-        expect(flushAll).toHaveBeenCalledTimes(0);
+        await vi.advanceTimersByTimeAsync(500);
+        autosave.dispose();
+        expect(server.calls).toHaveLength(1);
+        expect(manuHole1(server.calls[0])).toBe(6);
 
         await server.reply(0, new Response(null, { status: 204 }));
         expect(flushAll).toHaveBeenCalledTimes(1);
-    });
-
-    it.each([409, 422, 503])(
-        'keeps the prefetched pages after a %i',
-        async (status) => {
-            const { server, autosave } = setup();
-
-            autosave.change(withManuHole1(6));
-            await vi.advanceTimersByTimeAsync(1000);
-            await server.reply(
-                0,
-                Response.json({ error: 'Import introuvable' }, { status }),
-            );
-
-            expect(flushAll).toHaveBeenCalledTimes(0);
-        },
-    );
-
-    it('keeps the prefetched pages after a network error', async () => {
-        const { server, autosave } = setup();
-
-        autosave.change(withManuHole1(6));
-        await vi.advanceTimersByTimeAsync(1000);
-        await server.fail(0);
-
-        expect(flushAll).toHaveBeenCalledTimes(0);
     });
 });

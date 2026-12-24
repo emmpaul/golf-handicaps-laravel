@@ -25,8 +25,8 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 2. La sauvegarde automatique par le même module (design D3, D4, D5)
 
-- [ ] 2.1 RED : dans `components/round-editor/autosave.test.ts`, remplacer `fetch` par `vi.stubGlobal` dans `setup()`, retiré dans `afterEach`, sans changer une assertion. Garder pour l'instant l'option `fetch` à côté. Puis ajouter le scénario « Correction envoyée en quittant l'écran » : Manu à 6 au trou 1, `dispose()` après 500 ms, réponse 204, `router.flushAll` appelé une fois. Mutation : l'oubli fait par `settle()` après la sortie sur `stopped`. Preuve : ce test échoue avec zéro appel, les autres passent.
-- [ ] 2.2 RED : dans le même fichier, les scénarios de `specs/scorecard-import/spec.md`, sur les mêmes scores.
+- [x] 2.1 RED : dans `components/round-editor/autosave.test.ts`, remplacer `fetch` par `vi.stubGlobal` dans `setup()`, retiré dans `afterEach`, sans changer une assertion. Garder pour l'instant l'option `fetch` à côté. Puis ajouter le scénario « Correction envoyée en quittant l'écran » : Manu à 6 au trou 1, `dispose()` après 500 ms, réponse 204, `router.flushAll` appelé une fois. Mutation : l'oubli fait par `settle()` après la sortie sur `stopped`. Preuve : ce test échoue avec zéro appel, les autres passent.
+- [x] 2.2 RED : dans le même fichier, les scénarios de `specs/scorecard-import/spec.md`, sur les mêmes scores.
     - 419, `GET`, 204 : les états sont « Enregistrement… » puis « Enregistré », le renvoi porte 6, et une modification suivante, 5, part à son tour.
     - `dispose()` puis 419 : le renvoi part et porte 6 ; un second 419 n'est suivi d'aucun envoi en 20 s, et aucun état ne suit « Enregistrement… ».
     - 419 deux fois, écran ouvert : « Modifications non enregistrées », rien à 4 999 ms, un envoi à 5 000 ms, puis « Enregistré » après un 204.
@@ -36,17 +36,17 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
     - 401 : aucun `GET`. Compléter le test existant des 401, 404 et 422, qui compte déjà une seule requête.
 
   Mutations : un premier 419 rendu `failed` sans renvoi ; `settle()` qui ne sort plus sur `stopped` ; le corps du renvoi figé au premier envoi ; un second 419 rendu `refused`. Preuve : ces tests échouent sur le code actuel, sauf le cas du 401.
-- [ ] 2.3 GREEN : faire passer `autosave.ts` par `fetchWrite` selon D4, avec `body` qui lit `latest` et retient le texte envoyé. Retirer l'option `fetch`, la fonction `xsrfToken` et l'appel à `router.flushAll`. La docblock de `createCorrectionAutosave` dit ce que fait un 419. Preuves :
+- [x] 2.3 GREEN : faire passer `autosave.ts` par `fetchWrite` selon D4, avec `body` qui lit `latest` et retient le texte envoyé. Retirer l'option `fetch`, la fonction `xsrfToken` et l'appel à `router.flushAll`. La docblock de `createCorrectionAutosave` dit ce que fait un 419. Preuves :
     - 2.1 et 2.2 passent, et chacune des mutations nommées fait rougir un test au moins ;
     - `tests/pages/import-show.test.tsx`, `tests/pages/rounds-editor-pages.test.tsx` et `components/round-editor/round-editor.test.tsx` passent sans modification ;
     - `grep -rlE '\bfetch\(|XSRF-TOKEN=' resources/js --include='*.ts' --include='*.tsx' --exclude='*.test.ts' --exclude='*.test.tsx'` ne rend que `resources/js/lib/fetch-write.ts`.
-- [ ] 2.4 Dans `autosave.test.ts`, retirer du bloc « autosave and the prefetch cache » les cas du 204, des refus et de l'erreur réseau, que `fetch-write.test.ts` couvre (D5) ; le test de 2.1 y reste. Preuve : le compte rendu nomme le test du module qui remplace chaque cas ; le fichier passe.
-- [ ] 2.5 `ARCHITECTURE.md`, ligne « Correction » de « Import des cartes » : l'envoi passe par `lib/fetch-write.ts`, un 419 renouvelle le jeton et renvoie la dernière carte une fois, un second 419 se traite comme une panne. `CHANGELOG.md`, `### Fixed` :
+- [x] 2.4 Dans `autosave.test.ts`, retirer du bloc « autosave and the prefetch cache » les cas du 204, des refus et de l'erreur réseau, que `fetch-write.test.ts` couvre (D5) ; le test de 2.1 y reste. Preuve : le compte rendu nomme le test du module qui remplace chaque cas ; le fichier passe.
+- [x] 2.5 `ARCHITECTURE.md`, ligne « Correction » de « Import des cartes » : l'envoi passe par `lib/fetch-write.ts`, un 419 renouvelle le jeton et renvoie la dernière carte une fois, un second 419 se traite comme une panne. `CHANGELOG.md`, `### Fixed` :
     - « Correction of an import: a cell corrected just before leaving the screen is no longer overwritten when the import is opened again. »
     - « Correction of an import: when the security token has expired, the automatic save renews it and sends the correction again instead of stopping for good. »
 
   Preuve : les trois lignes sont dans le diff.
-- [ ] 2.6 `make format`, puis `make check` au vert. Commiter sous `fix(ui): renew an expired token before sending a correction again`. Preuve : `git status` est vide.
+- [x] 2.6 `make format`, puis `make check` au vert. Commiter sous `fix(ui): renew an expired token before sending a correction again`. Preuve : `git status` est vide.
 
 ## 3. Vérification
 

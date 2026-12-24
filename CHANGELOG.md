@@ -19,6 +19,8 @@ All notable changes to this application, version by version. The format follows 
 - Round editor: the name of a new player stays in its field when « Créer » gets no answer, offline for example.
 - Virtual match page: the course of the address is matched as everywhere else, so the link of a round saved as « istanbul » opens « İSTANBUL » with its players instead of the first course.
 - Import page: a photo kept on the device and sent from another page now shows up; the prefetched pages are forgotten as after any other write.
+- Correction of an import: a cell corrected just before leaving the screen is no longer overwritten when the import is opened again.
+- Correction of an import: when the security token has expired, the automatic save renews it and sends the correction again instead of stopping for good.
 
 ## [0.5.0] - 2026-12-24
 
