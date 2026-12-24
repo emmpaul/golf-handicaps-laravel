@@ -21,33 +21,28 @@ export type CreatePlayer = (key: string, name: string) => Promise<WriteOutcome>;
 
 function NewPlayerForm({
     number,
+    busy,
+    pending,
     onCreate,
 }: {
     number: number;
+    /** Une écriture de l'éditeur est en cours : rien ne part. */
+    busy: boolean;
+    /** Cette écriture est la création demandée par ce formulaire. */
+    pending: boolean;
     onCreate: (name: string) => Promise<WriteOutcome>;
 }) {
     const [error, setError] = useState<string | null>(null);
-    const [pending, setPending] = useState(false);
     const errorId = useId();
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const name = new FormData(event.currentTarget).get('name');
-        setPending(true);
+        const outcome = await onCreate(typeof name === 'string' ? name : '');
 
-        try {
-            const outcome = await onCreate(
-                typeof name === 'string' ? name : '',
-            );
-
-            setError(
-                outcome.kind === 'refused'
-                    ? (outcome.errors.name ?? null)
-                    : null,
-            );
-        } finally {
-            setPending(false);
-        }
+        setError(
+            outcome.kind === 'refused' ? (outcome.errors.name ?? null) : null,
+        );
     }
 
     return (
@@ -69,7 +64,7 @@ function NewPlayerForm({
                 <Button
                     type="submit"
                     variant="outline"
-                    disabled={pending}
+                    disabled={busy}
                     aria-label={`Créer le joueur de la ligne ${number}`}
                 >
                     Créer
@@ -90,6 +85,8 @@ function LinePlayer({
     position,
     players,
     invalid,
+    busy,
+    pending,
     canRemove,
     onAssociate,
     onLeave,
@@ -100,6 +97,8 @@ function LinePlayer({
     position: number;
     players: PlayerOption[];
     invalid: boolean;
+    busy: boolean;
+    pending: boolean;
     canRemove: boolean;
     onAssociate: (key: string, playerId: string | null) => void;
     onLeave?: (cell: string) => void;
@@ -186,7 +185,12 @@ function LinePlayer({
                 ) : null}
             </div>
             {creating ? (
-                <NewPlayerForm number={number} onCreate={create} />
+                <NewPlayerForm
+                    number={number}
+                    busy={busy}
+                    pending={pending}
+                    onCreate={create}
+                />
             ) : null}
         </div>
     );
@@ -194,12 +198,15 @@ function LinePlayer({
 
 /**
  * Joueur de chaque ligne de la carte, création d'un joueur, ajout (jusqu'à 4)
- * et retrait de lignes (tant qu'il en reste plus d'une).
+ * et retrait de lignes (tant qu'il en reste plus d'une). `busy` désactive tous
+ * les boutons « Créer » ; l'attente ne s'affiche qu'à la ligne `creatingKey`.
  */
 export function LinePlayers({
     lines,
     players,
     invalid,
+    busy,
+    creatingKey,
     canAdd,
     onAssociate,
     onLeave,
@@ -210,6 +217,8 @@ export function LinePlayers({
     lines: EditorLine[];
     players: PlayerOption[];
     invalid: ReadonlySet<string>;
+    busy: boolean;
+    creatingKey: string | null;
     canAdd: boolean;
     onAssociate: (key: string, playerId: string | null) => void;
     onLeave?: (cell: string) => void;
@@ -229,6 +238,8 @@ export function LinePlayers({
                     position={position}
                     players={players}
                     invalid={invalid.has(playerCell(line.key))}
+                    busy={busy}
+                    pending={line.key === creatingKey}
                     canRemove={lines.length > 1}
                     onAssociate={onAssociate}
                     onLeave={onLeave}

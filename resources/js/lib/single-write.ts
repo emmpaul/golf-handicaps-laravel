@@ -5,6 +5,7 @@ import type {
     SharedPageProps,
     VisitCallbacks,
 } from '@inertiajs/core';
+import { useState } from 'react';
 
 /**
  * L'issue d'une écriture envoyée par une visite Inertia (design D1) :
@@ -21,6 +22,17 @@ export type WriteOutcome =
     | { kind: 'refused'; errors: Errors }
     | { kind: 'unanswered' };
 
+/** Ce qu'un écran fait au départ d'une écriture, et à son issue. */
+type WriteReactions = {
+    onStart?: () => void;
+    onSettled?: (outcome: WriteOutcome) => void;
+};
+
+type WriteCallbacks = Pick<
+    VisitCallbacks,
+    'onStart' | 'onFlash' | 'onSuccess' | 'onError' | 'onFinish'
+>;
+
 /**
  * Les rappels d'une visite, traduits en une issue, rendue une seule fois à la
  * fin. Sans rappel reconnu, l'issue est `unanswered` : aucune fin ne passe pour
@@ -30,13 +42,7 @@ export type WriteOutcome =
 export function writeCallbacks({
     onStart,
     onSettled,
-}: {
-    onStart?: () => void;
-    onSettled?: (outcome: WriteOutcome) => void;
-}): Pick<
-    VisitCallbacks,
-    'onStart' | 'onFlash' | 'onSuccess' | 'onError' | 'onFinish'
-> {
+}: WriteReactions): WriteCallbacks {
     /** L'envoi en cours, `null` avant `onStart` et après `onFinish`. */
     let sent: { from: string; flash: FlashData; outcome: WriteOutcome } | null =
         null;
@@ -85,5 +91,42 @@ export function writeCallbacks({
             sent = null;
             onSettled?.(outcome);
         },
+    };
+}
+
+/**
+ * Une écriture à la fois (design D2, ADR 0018). Le composant qui possède tous
+ * les boutons d'envoi appelle ce hook une seule fois : `writing !== null` les
+ * désactive, et sa valeur dit où afficher l'attente. `track` donne les rappels
+ * de la visite ; chaque appel garde ses propres options.
+ *
+ * `writing` revient à `null` à la fin de la visite, dans le même rendu que
+ * `onSettled`. Après `left` il reste, pour qu'aucun bouton ne se réactive avant
+ * la page suivante : une réponse qui changerait d'adresse sans démonter le
+ * composant laisserait donc ses boutons désactivés.
+ */
+export function useSingleWrite<Write>(): {
+    writing: Write | null;
+    track: (write: Write, reactions?: WriteReactions) => WriteCallbacks;
+} {
+    const [writing, setWriting] = useState<Write | null>(null);
+
+    return {
+        writing,
+        track: (write, { onStart, onSettled } = {}) =>
+            writeCallbacks({
+                onStart: () => {
+                    // Par fonction : `Write` peut être n'importe quel type.
+                    setWriting(() => write);
+                    onStart?.();
+                },
+                onSettled: (outcome) => {
+                    if (outcome.kind !== 'left') {
+                        setWriting(null);
+                    }
+
+                    onSettled?.(outcome);
+                },
+            }),
     };
 }
