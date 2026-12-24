@@ -87,12 +87,17 @@ Quand la réponse à une écriture referme sa ligne, ou qu'une ligne refermée q
 - **THEN** « PAYNES VALLEY · Blue » est dans « Confirmés », refermée, et le champ « Rating » de « BETHPAGE BLACK / Red » garde « 70 » et le focus
 
 ### Requirement: Ligne en attente de réponse
-Une ligne dont une écriture attend sa réponse SHALL rester ouverte jusqu'à elle, même si l'utilisateur la touche ou en ouvre une autre. Si l'écriture est refusée ou échoue, la ligne reste ouverte avec sa saisie et son message éventuel, et ouvrir ou enregistrer une autre ligne MUST NOT la refermer. La toucher alors la referme et abandonne la saisie, comme une recherche, un tri ou un changement de page.
+Une ligne dont une écriture attend sa réponse SHALL rester ouverte jusqu'à elle, même si l'utilisateur la touche ou en ouvre une autre. Si l'écriture est refusée, sous un champ ou par un message passager, ou échoue, la ligne reste ouverte avec sa saisie (sauf « Parcours modifié ailleurs pendant une saisie »), et ouvrir ou enregistrer une autre ligne MUST NOT la refermer. La toucher alors la referme et abandonne la saisie, comme une recherche, un tri ou un changement de page.
 
 #### Scenario: Refus après l'ouverture d'une autre ligne
 - **GIVEN** l'enregistrement de 71,4 et 160 pour « BETHPAGE BLACK / Red », sans réponse
 - **WHEN** l'utilisateur touche « PAYNES VALLEY · Blue », puis que le serveur refuse
 - **THEN** les deux lignes sont ouvertes, et « Slope entre 55 et 155 » s'affiche sous le slope de « BETHPAGE BLACK / Red »
+
+#### Scenario: Confirmation refusée après l'ouverture d'une autre ligne
+- **GIVEN** « PAYNES VALLEY / Blue » en « Proposition à confirmer » à l'écran, sa recherche relancée depuis un autre appareil, « 70 » tapé dans sa « Rating », et sa confirmation sans réponse
+- **WHEN** l'utilisateur touche « BETHPAGE BLACK · Red », puis que le serveur refuse
+- **THEN** « Aucune proposition à confirmer » s'affiche, les deux lignes sont ouvertes, « PAYNES VALLEY · Blue » garde « 70 », et les boutons d'envoi redeviennent actifs
 
 #### Scenario: Ligne touchée pendant son attente
 - **GIVEN** l'enregistrement de 71,4 et 160 pour « BETHPAGE BLACK / Red », sans réponse
@@ -118,6 +123,19 @@ Une ligne dont une écriture attend sa réponse SHALL rester ouverte jusqu'à el
 - **GIVEN** l'enregistrement de 70,0 et 130 pour « BETHPAGE BLACK / Red », sans réponse
 - **WHEN** le réseau tombe et que l'envoi échoue
 - **THEN** la ligne reste ouverte avec « 70,0 » et « 130 », et « Enregistrer » redevient actif
+
+### Requirement: Parcours modifié ailleurs pendant une saisie
+Quand la réponse à une écriture refusée montre un parcours modifié depuis un autre appareil, l'état reçu SHALL l'emporter sur la saisie : la ligne se referme si le parcours a changé de groupe, et ses champs repartent de sa rating si elle a changé.
+
+#### Scenario: Retrait refusé d'une rating déjà retirée
+- **GIVEN** la ligne ouverte de « BETHPAGE BLACK · Red » dans « Confirmés », sa rating retirée depuis un autre appareil
+- **WHEN** l'utilisateur touche « Retirer la rating » et que le serveur refuse
+- **THEN** « Parcours déjà sans rating » s'affiche, et le parcours est dans « À régler », refermé, avec « Sans rating »
+
+#### Scenario: Rating corrigée ailleurs
+- **GIVEN** la ligne ouverte de « BETHPAGE BLACK · Red » à 71,4 / 144, corrigé à 70,0 / 130 depuis un autre appareil
+- **WHEN** l'utilisateur enregistre 71,4 et 160, et que le serveur refuse
+- **THEN** la ligne reste ouverte avec le slope 130, et ses champs contiennent « 70,0 » et « 130 »
 
 ### Requirement: Une écriture à la fois
 Pendant qu'une écriture de la page Parcours attend sa réponse, les boutons d'envoi de toutes les lignes, la recherche, le tri et la pagination MUST être désactivés, et Entrée dans un champ n'envoie rien. Les autres lignes SHALL pouvoir s'ouvrir, se refermer et se remplir. Cette attente finit à la réponse, ou quand l'envoi échoue.
