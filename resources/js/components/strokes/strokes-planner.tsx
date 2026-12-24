@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { index as coursesIndex } from '@/actions/App/Http/Controllers/CourseController';
 import { PlayerSwatch } from '@/components/player-swatch';
 import { courseLabel } from '@/components/round-editor/form-state';
-import { SegmentedControl } from '@/components/strokes/segmented-control';
+import { SegmentedControl } from '@/components/segmented-control';
 import { StrokeHoleGrid } from '@/components/strokes/stroke-hole-grid';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
