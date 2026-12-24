@@ -2,12 +2,11 @@
 
 namespace App\Domain\Handicaps\Queries;
 
-use App\Domain\CourseMatch;
+use App\Domain\Handicaps\CourseRating;
 use App\Domain\Handicaps\NetEntry;
 use App\Domain\Handicaps\NetRanking;
 use App\Domain\Handicaps\RankedNet;
 use App\Domain\Handicaps\RatedCourse;
-use App\Models\CourseRating;
 use App\Models\Round;
 use App\Models\RoundPlayer;
 
@@ -16,18 +15,21 @@ use App\Models\RoundPlayer;
  * jeu d'un round »), port of roundLeaderboard of the Next.js application: the lines in the
  * order of the card with their gross and the index just before the round from
  * player_round_stats, ranked on the rating of the round. Neither the playing handicap nor the
- * net is stored: they follow the rating, which can change.
+ * net is stored: they follow the rating, which can change. The confirmed rating of the round comes
+ * with the lines, null without it.
  */
 final class RoundLeaderboard
 {
+    public function __construct(private readonly ConfirmedRating $confirmedRating) {}
+
     /**
-     * @param  array{rated: bool, ratingT: int, slope: int}|null  $rating  the rating of the round when
-     *                                                                     the caller has read it already
-     * @return list<array{playerId: string, name: string, colorSlot: int, gross: int, indexBeforeT: int|null, playingHandicap: int|null, net: int|null, rank: int|null}>
+     * @return array{rating: array{ratingT: int, slope: int}|null, lines: list<array{playerId: string, name: string, colorSlot: int, gross: int, indexBeforeT: int|null, playingHandicap: int|null, net: int|null, rank: int|null}>}
      */
-    public function for(Round $round, ?array $rating = null): array
+    public function for(Round $round): array
     {
-        $rating ??= $this->rating($round);
+        $rating = $this->confirmedRating->for($round->course_name, $round->tees);
+        $par = $this->par($round);
+        $applied = $rating ?? CourseRating::fallback($par);
 
         $lines = RoundPlayer::query()
             ->withPlayerStats()
@@ -37,44 +39,27 @@ final class RoundLeaderboard
             ->get(['round_players.player_id', 'players.name', 'player_slots.color_slot', 'player_round_stats.gross', 'player_round_stats.index_before_t'])
             ->all();
 
-        // Without a typed rating, the fallback (par × 10, 113) gives the index rounded, as Next.
         $ranked = NetRanking::rank(
             array_values(array_map(fn (object $line): NetEntry => new NetEntry(
                 (int) $line->gross,
                 $line->index_before_t === null ? null : (int) $line->index_before_t,
             ), $lines)),
-            new RatedCourse($rating['ratingT'], $rating['slope'], $this->par($round)),
+            new RatedCourse($applied->ratingT, $applied->slope, $par),
         );
 
-        return array_map(fn (object $line, RankedNet $net): array => [
-            'playerId' => $line->player_id,
-            'name' => $line->name,
-            'colorSlot' => (int) $line->color_slot,
-            'gross' => $net->gross,
-            'indexBeforeT' => $net->indexBeforeT,
-            'playingHandicap' => $net->playingHandicap,
-            'net' => $net->net,
-            'rank' => $net->rank,
-        ], $lines, $ranked);
-    }
-
-    /**
-     * The rating used for the differentials and the leaderboard of the round, port of ratingFor:
-     * the one confirmed for its course and tees, or the par total of the round and 113. A row of
-     * the lookup without confirmed value counts as no rating (design D1 of course-rating-sgt).
-     *
-     * @return array{rated: bool, ratingT: int, slope: int}
-     */
-    public function rating(Round $round): array
-    {
-        $confirmed = CourseRating::query()
-            ->tap(CourseMatch::on('course_ratings', $round->course_name, $round->tees))
-            ->first(['rating_t', 'slope']);
-
-        // The CHECKs of course_ratings set rating_t and slope together.
-        return $confirmed?->rating_t === null || $confirmed->slope === null
-            ? ['rated' => false, 'ratingT' => $this->par($round) * 10, 'slope' => 113]
-            : ['rated' => true, 'ratingT' => $confirmed->rating_t, 'slope' => $confirmed->slope];
+        return [
+            'rating' => $rating?->toArray(),
+            'lines' => array_map(fn (object $line, RankedNet $net): array => [
+                'playerId' => $line->player_id,
+                'name' => $line->name,
+                'colorSlot' => (int) $line->color_slot,
+                'gross' => $net->gross,
+                'indexBeforeT' => $net->indexBeforeT,
+                'playingHandicap' => $net->playingHandicap,
+                'net' => $net->net,
+                'rank' => $net->rank,
+            ], $lines, $ranked),
+        ];
     }
 
     /**

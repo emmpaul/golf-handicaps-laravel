@@ -25,11 +25,13 @@
  *   lists no winner, Gab and Manu sharing the rank 1;
  * - the rating of the round read without lower(trim(...)), on the page of the round or in the
  *   list: « Bethpage Black / red » does not match the round on « BETHPAGE BLACK / Red », which
- *   reads rated false and lists Gab and Manu as net winners instead of Manu alone;
+ *   reads a null rating and lists Gab and Manu as net winners instead of Manu alone;
  * - the gross per line still sent on the page of a round (`players`, spec « Bruts d'un round »
  *   removed): round.players is present;
- * - RoundDetail that lets the leaderboard read the rating again (for($round) without it): the
- *   page of a round reads course_ratings twice;
+ * - RoundDetail that reads the rating by ConfirmedRating instead of taking the one of
+ *   RoundLeaderboard::for(): the page of a round reads course_ratings twice;
+ * - RoundLeaderboard that gives the fallback (710 and 113) in `rating` instead of null: the page
+ *   of a round without rating goes red;
  * - the colour slot of the players left out of RoundList or PlayerList (withColorSlot() dropped,
  *   DO21 of visual-redesign): the gross of the list and the players of the editor lose
  *   `colorSlot`;
@@ -260,7 +262,7 @@ describe('with a session', function () {
             ]);
     });
 
-    test('the page of a round without rating gets its leaderboard and the fallback rating', function () {
+    test('the page of a round without rating gets its leaderboard and a null rating', function () {
         storeRoundCard(referenceCardOn('2026-10-10', [
             [$this->gab->id, strokesOverPar(1)],
             [$this->manu->id, strokesOverPar(17)],
@@ -268,7 +270,7 @@ describe('with a session', function () {
         $round = storeRoundCard(referenceCardData($this->gab->id, $this->manu->id));
 
         $this->get("/rounds/{$round->id}")->assertInertia(fn (Assert $page) => $page
-            ->where('round.rating', ['rated' => false, 'ratingT' => 710, 'slope' => 113])
+            ->where('round.rating', null)
             ->where('round.leaderboard', [
                 ['playerId' => $this->gab->id, 'name' => 'Gab', 'colorSlot' => 0, 'gross' => 72, 'indexBeforeT' => 10, 'playingHandicap' => 1, 'net' => 71, 'rank' => 1],
                 ['playerId' => $this->manu->id, 'name' => 'Manu', 'colorSlot' => 1, 'gross' => 88, 'indexBeforeT' => 170, 'playingHandicap' => 17, 'net' => 71, 'rank' => 1],
@@ -280,7 +282,7 @@ describe('with a session', function () {
         $round = storeRoundCard(referenceCardData($this->gab->id, $this->manu->id));
 
         $this->get("/rounds/{$round->id}")->assertInertia(fn (Assert $page) => $page
-            ->where('round.rating', ['rated' => true, 'ratingT' => 714, 'slope' => 144])
+            ->where('round.rating', ['ratingT' => 714, 'slope' => 144])
             ->where('round.leaderboard', [
                 ['playerId' => $this->gab->id, 'name' => 'Gab', 'colorSlot' => 0, 'gross' => 72, 'indexBeforeT' => null, 'playingHandicap' => null, 'net' => null, 'rank' => null],
                 ['playerId' => $this->manu->id, 'name' => 'Manu', 'colorSlot' => 1, 'gross' => 88, 'indexBeforeT' => null, 'playingHandicap' => null, 'net' => null, 'rank' => null],

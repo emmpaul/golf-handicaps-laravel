@@ -75,10 +75,8 @@ final class RecomputePlayerStats
             /** @var list<int> $roundStrokes */
             $roundStrokes = $strokes[$round['id']];
 
-            // Without a typed rating, the par total and 113.
-            $rating = $round['ratingT'] === null || $round['slope'] === null
-                ? new CourseRating(array_sum($roundPars) * 10, 113)
-                : new CourseRating($round['ratingT'], $round['slope']);
+            $rating = CourseRating::confirmed($round['ratingT'], $round['slope'])
+                ?? CourseRating::fallback(array_sum($roundPars));
             $differentialT = Whs::differentialTenths($roundStrokes, $roundPars, $rating);
 
             $indexBeforeT = Whs::computeIndex($played)->indexT;

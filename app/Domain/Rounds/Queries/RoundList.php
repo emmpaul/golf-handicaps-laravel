@@ -3,6 +3,7 @@
 namespace App\Domain\Rounds\Queries;
 
 use App\Domain\CourseMatch;
+use App\Domain\Handicaps\CourseRating;
 use App\Domain\Handicaps\NetEntry;
 use App\Domain\Handicaps\NetRanking;
 use App\Domain\Handicaps\RatedCourse;
@@ -69,7 +70,7 @@ final class RoundList
      * given.
      *
      * @param  array<int, int|string>|null  $roundIds
-     * @return array<string, array{par: int, ratingT: int|null, slope: int|null, entries: array<string, NetEntry>}>
+     * @return array<string, array{par: int, rating: CourseRating|null, entries: array<string, NetEntry>}>
      */
     private function statsByRound(?array $roundIds): array
     {
@@ -94,8 +95,10 @@ final class RoundList
             /** @var stdClass $row */
             $byRound[$row->round_id] ??= [
                 'par' => (int) $row->par,
-                'ratingT' => $row->rating_t === null ? null : (int) $row->rating_t,
-                'slope' => $row->slope === null ? null : (int) $row->slope,
+                'rating' => CourseRating::confirmed(
+                    $row->rating_t === null ? null : (int) $row->rating_t,
+                    $row->slope === null ? null : (int) $row->slope,
+                ),
                 'entries' => [],
             ];
             $byRound[$row->round_id]['entries'][$row->player_id] = new NetEntry(
@@ -110,7 +113,7 @@ final class RoundList
     /**
      * The names of the players ranked first in net, in the order of the card.
      *
-     * @param  array{par: int, ratingT: int|null, slope: int|null, entries: array<string, NetEntry>}|null  $stats
+     * @param  array{par: int, rating: CourseRating|null, entries: array<string, NetEntry>}|null  $stats
      * @return list<string>
      */
     private function netWinners(Round $round, ?array $stats): array
@@ -124,12 +127,10 @@ final class RoundList
             fn (RoundPlayer $line): bool => isset($stats['entries'][$line->player_id]),
         ));
 
-        // Without a typed rating, the par total and 113, as the leaderboard of the round.
+        $applied = $stats['rating'] ?? CourseRating::fallback($stats['par']);
         $ranked = NetRanking::rank(
             array_map(fn (RoundPlayer $line): NetEntry => $stats['entries'][$line->player_id], $lines),
-            $stats['ratingT'] === null || $stats['slope'] === null
-                ? new RatedCourse($stats['par'] * 10, 113, $stats['par'])
-                : new RatedCourse($stats['ratingT'], $stats['slope'], $stats['par']),
+            new RatedCourse($applied->ratingT, $applied->slope, $stats['par']),
         );
 
         $winners = [];

@@ -20,7 +20,7 @@ export type KnownCourse = { courseName: string; tees: string };
 
 /** The virtual match of the chosen course and tees, as VirtualMatch sends it (design D3). */
 export type VirtualMatchData = KnownCourse & {
-    rating: { rated: boolean; ratingT: number | null; slope: number };
+    rating: { ratingT: number; slope: number } | null;
     candidates: VirtualMatchCandidate[];
     picks: (VirtualMatchPick & { strokes: number[] })[];
     leaderboard: (LeaderboardEntry & { roundId: string; playedOn: string })[];
@@ -39,8 +39,8 @@ const MIN_PICKS = 2;
 
 /** « rating 71,4 · slope 144 » or « sans rating (slope 113) », as on the Strokes page. */
 function ratingText(rating: VirtualMatchData['rating']): string {
-    return rating.ratingT === null
-        ? `sans rating (slope ${rating.slope})`
+    return rating === null
+        ? 'sans rating (slope 113)'
         : `rating ${formatTenths(rating.ratingT)} · slope ${rating.slope}`;
 }
 

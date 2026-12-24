@@ -82,7 +82,7 @@ const sean = {
 const match: NonNullable<VirtualMatchPage['match']> = {
     courseName: 'BETHPAGE BLACK',
     tees: 'Red',
-    rating: { rated: true, ratingT: 714, slope: 144 },
+    rating: { ratingT: 714, slope: 144 },
     candidates: [
         { ...manu, partners: ['Sean'], gross: 88 },
         { ...sean, partners: ['Manu'], gross: 84 },
@@ -187,7 +187,7 @@ describe('Virtual match page', () => {
                 courses={courses}
                 match={{
                     ...match,
-                    rating: { rated: false, ratingT: null, slope: 113 },
+                    rating: null,
                 }}
             />,
         );

@@ -51,42 +51,43 @@ test('the reference card is ranked with the index of each player just before it'
     $card['lines'][] = ['playerId' => $sean->id, 'strokes' => strokesOverPar(10)];
     $round = createRoundCard($card);
 
-    expect(app(RoundLeaderboard::class)->for($round))->toBe([
+    expect(app(RoundLeaderboard::class)->for($round)['lines'])->toBe([
         ['playerId' => $this->gab->id, 'name' => 'Gab', 'colorSlot' => 0, 'gross' => 72, 'indexBeforeT' => 10, 'playingHandicap' => 1, 'net' => 71, 'rank' => 1],
         ['playerId' => $this->manu->id, 'name' => 'Manu', 'colorSlot' => 1, 'gross' => 88, 'indexBeforeT' => 170, 'playingHandicap' => 17, 'net' => 71, 'rank' => 1],
         ['playerId' => $sean->id, 'name' => 'Sean', 'colorSlot' => 2, 'gross' => 81, 'indexBeforeT' => null, 'playingHandicap' => null, 'net' => null, 'rank' => null],
     ]);
 });
 
-test('the round after Paynes Valley is ranked with the course handicap of a confirmed rating only', function (Closure $rating, array $expectedRating, array $expectedRanking) {
+test('the round after Paynes Valley is ranked with the course handicap of a confirmed rating only', function (Closure $rating, ?array $expectedRating, array $expectedRanking) {
     $rating();
     $round = referenceCardAfterPaynesValley($this->gab, $this->manu);
 
+    $leaderboard = app(RoundLeaderboard::class)->for($round);
     $ranking = array_map(
         fn (array $row): array => [$row['name'], $row['gross'], $row['indexBeforeT'], $row['playingHandicap'], $row['net'], $row['rank']],
-        app(RoundLeaderboard::class)->for($round),
+        $leaderboard['lines'],
     );
 
-    expect(app(RoundLeaderboard::class)->rating($round))->toBe($expectedRating)
+    expect($leaderboard['rating'])->toBe($expectedRating)
         ->and($ranking)->toBe($expectedRanking);
 })->with([
     'a rating typed for BETHPAGE BLACK / Red' => [
         fn () => CourseRating::factory()->bethpageRed()->create(),
-        ['rated' => true, 'ratingT' => 714, 'slope' => 144],
+        ['ratingT' => 714, 'slope' => 144],
         [['Gab', 72, 10, 2, 70, 2], ['Manu', 88, 170, 22, 66, 1]],
     ],
     // Mutations: the round rated as soon as its row exists, whatever rating_t (a TypeError on
-    // the null rating), or the rating read in tees_read (71,4 / 144 of the tee Red, handicaps
-    // 2 and 22).
+    // the null rating), the rating read in tees_read (71,4 / 144 of the tee Red, handicaps
+    // 2 and 22), or the fallback (710 and 113) given in `rating` instead of null.
     'a proposal of 71,4 / 144 not confirmed leaves the round without rating' => [
         fn () => CourseRating::factory()->proposed()->create(),
-        ['rated' => false, 'ratingT' => 710, 'slope' => 113],
+        null,
         [['Gab', 72, 10, 1, 71, 1], ['Manu', 88, 170, 17, 71, 1]],
     ],
     // Mutation: the round rated only on a source manual, the handicaps then 1 and 17.
     'the proposal confirmed from SGT' => [
         fn () => CourseRating::factory()->confirmedFromSgt()->create(),
-        ['rated' => true, 'ratingT' => 714, 'slope' => 144],
+        ['ratingT' => 714, 'slope' => 144],
         [['Gab', 72, 10, 2, 70, 2], ['Manu', 88, 170, 22, 66, 1]],
     ],
 ]);

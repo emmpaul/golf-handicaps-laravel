@@ -30,6 +30,8 @@ const SEAN_ROUND = '0190a6b2-7c3e-7000-8000-0000000000b1';
 //   red;
 // - « SANS RATING » not linked to /courses → the unrated test goes red;
 // - the rating written « 71,4 · 144 » → the rated test goes red;
+// - the rating always written, without a look at null → the unrated test goes
+//   red;
 // - the leaderboard kept in the order of the card → the leaderboard test
 //   reads Gab first and goes red;
 // - the TOTAL row dropped → the card test finds no « TOTAL · PAR 71 »;
@@ -79,7 +81,7 @@ const round: RoundDetail = {
             rank: 1,
         },
     ],
-    rating: { rated: true, ratingT: 714, slope: 144 },
+    rating: { ratingT: 714, slope: 144 },
     card: {
         holes: HOLES,
         lines: [
@@ -107,7 +109,7 @@ const withSean: RoundVirtualMatch = {
 
 const unrated: RoundDetail = {
     ...round,
-    rating: { rated: false, ratingT: 710, slope: 113 },
+    rating: null,
 };
 
 const topRow = () =>
