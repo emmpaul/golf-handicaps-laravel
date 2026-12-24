@@ -519,3 +519,15 @@ Quand le serveur refuse une photo gardée pour elle-même (photo illisible, trop
 - **GIVEN** deux photos sont en attente et la clé d'IA a été retirée du serveur
 - **WHEN** le réseau revient
 - **THEN** l'écran affiche le refus « Lecture des photos désactivée : aucune clé d’IA n’est configurée. » avec « Saisie manuelle », et aucune photo ne reste en attente
+
+### Requirement: Miniature d'une photo introuvable
+Quand la photo d'un import ou d'une photo en attente d'envoi ne se charge pas, sa ligne SHALL garder un cadre vide de la même taille, sans l'icône d'image brisée du navigateur. L'état et les actions de la ligne ne changent pas.
+
+#### Scenario: Photo absente du serveur
+- **GIVEN** un import « À VÉRIFIER » dont la photo renvoie une erreur 404
+- **WHEN** l'utilisateur ouvre la page Importer
+- **THEN** la ligne montre un cadre vide de 56 × 42 px, la date, « À VÉRIFIER » et « Vérifier »
+
+#### Scenario: Photo présente
+- **WHEN** l'utilisateur ouvre la page Importer avec un import dont la photo existe
+- **THEN** la miniature s'affiche dans le même cadre
