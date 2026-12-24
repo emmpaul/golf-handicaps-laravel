@@ -7,7 +7,9 @@
  * - UpdateRound that sets photo_path back to null: the corrected round loses its photo;
  * - UpdateRound that keeps the former lines: Manu's scores stay next to Sean's;
  * - DeleteRound that deletes the photo before the commit: after the forced rollback the round
- *   still exists but its file is gone.
+ *   still exists but its file is gone;
+ * - RoundCardShape::card() that reads the stroke index of a hole in its distance: the reference
+ *   card is refused with IncoherentRoundCard.
  */
 
 use App\Domain\Rounds\Actions\CreateRound;
@@ -15,7 +17,7 @@ use App\Domain\Rounds\Actions\DeleteRound;
 use App\Domain\Rounds\Actions\UpdateRound;
 use App\Domain\Rounds\Exceptions\IncoherentRoundCard;
 use App\Domain\Rounds\Problem;
-use App\Domain\Rounds\RoundCard;
+use App\Domain\Rounds\RoundCardShape;
 use App\Models\Player;
 use App\Models\Round;
 use App\Models\RoundHole;
@@ -35,7 +37,7 @@ function grossOf(Round $round, Player $player): int
 }
 
 test('creating a round writes its holes, lines and scores', function () {
-    $round = app(CreateRound::class)->handle(RoundCard::fromArray(referenceCardData($this->gab->id, $this->manu->id)));
+    $round = app(CreateRound::class)->handle(RoundCardShape::card(referenceCardData($this->gab->id, $this->manu->id)));
 
     expect(Round::query()->count())->toBe(1)
         ->and($round->fresh()->played_on->toDateString())->toBe('2026-10-17')
@@ -59,7 +61,7 @@ test('an incoherent card is refused before any write', function () {
 
     $refusal = null;
     try {
-        app(CreateRound::class)->handle(RoundCard::fromArray($card));
+        app(CreateRound::class)->handle(RoundCardShape::card($card));
     } catch (IncoherentRoundCard $exception) {
         $refusal = $exception;
     }
@@ -72,12 +74,12 @@ test('an incoherent card is refused before any write', function () {
 });
 
 test('correcting a score changes the gross and keeps the photo', function () {
-    $round = app(CreateRound::class)->handle(RoundCard::fromArray(referenceCardData($this->gab->id, $this->manu->id)));
+    $round = app(CreateRound::class)->handle(RoundCardShape::card(referenceCardData($this->gab->id, $this->manu->id)));
     $round->update(['photo_path' => 'rounds/img3064.webp']);
     $card = referenceCardData($this->gab->id, $this->manu->id);
     $card['lines'][1]['strokes'][0] = 6;
 
-    app(UpdateRound::class)->handle($round, RoundCard::fromArray($card));
+    app(UpdateRound::class)->handle($round, RoundCardShape::card($card));
 
     expect(grossOf($round, $this->manu))->toBe(87)
         ->and(grossOf($round, $this->gab))->toBe(72)
@@ -88,9 +90,9 @@ test('correcting a score changes the gross and keeps the photo', function () {
 
 test('replacing a player leaves none of his scores', function () {
     $sean = Player::factory()->create(['name' => 'Sean']);
-    $round = app(CreateRound::class)->handle(RoundCard::fromArray(referenceCardData($this->gab->id, $this->manu->id)));
+    $round = app(CreateRound::class)->handle(RoundCardShape::card(referenceCardData($this->gab->id, $this->manu->id)));
 
-    app(UpdateRound::class)->handle($round, RoundCard::fromArray(referenceCardData($this->gab->id, $sean->id)));
+    app(UpdateRound::class)->handle($round, RoundCardShape::card(referenceCardData($this->gab->id, $sean->id)));
 
     expect($round->lines()->pluck('player_id')->all())->toBe([$this->gab->id, $sean->id])
         ->and(Score::query()->where('player_id', $this->manu->id)->count())->toBe(0)
@@ -98,11 +100,11 @@ test('replacing a player leaves none of his scores', function () {
 });
 
 test('an incoherent correction changes nothing', function () {
-    $round = app(CreateRound::class)->handle(RoundCard::fromArray(referenceCardData($this->gab->id, $this->manu->id)));
+    $round = app(CreateRound::class)->handle(RoundCardShape::card(referenceCardData($this->gab->id, $this->manu->id)));
     $card = referenceCardData($this->gab->id, $this->manu->id);
     $card['lines'][1]['strokes'][0] = 16;
 
-    expect(fn () => app(UpdateRound::class)->handle($round, RoundCard::fromArray($card)))
+    expect(fn () => app(UpdateRound::class)->handle($round, RoundCardShape::card($card)))
         ->toThrow(IncoherentRoundCard::class, '1 problème à corriger');
 
     expect(grossOf($round, $this->manu))->toBe(88);

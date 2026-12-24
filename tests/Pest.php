@@ -1,7 +1,7 @@
 <?php
 
 use App\Domain\Rounds\Actions\CreateRound;
-use App\Domain\Rounds\RoundCard;
+use App\Domain\Rounds\RoundCardShape;
 use App\Integrations\Ai\ScorecardPhotoReader;
 use App\Integrations\Ai\SgtScorecardReader;
 use App\Models\Player;
@@ -141,7 +141,7 @@ function referenceRoundListed(string $roundId): array
  */
 function createRoundCard(array $card): Round
 {
-    return app(CreateRound::class)->handle(RoundCard::fromArray($card));
+    return app(CreateRound::class)->handle(RoundCardShape::card($card));
 }
 
 /**

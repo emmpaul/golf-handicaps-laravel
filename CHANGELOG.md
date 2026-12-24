@@ -10,6 +10,7 @@ All notable changes to this application, version by version. The format follows 
 - Players page: one write at a time. While a player or an alias is sent, every send button of the page waits for the answer; the fields, « Modifier » and « Fermer » stay active.
 - Import page: one relaunch or deletion at a time. « Relancer la lecture » and « Supprimer » of every import wait for the answer; the links of the other imports and the sending of photos stay active.
 - Net leaderboards: the round page, the home page, the list of rounds and the virtual match share one computation of the playing handicap, the net and the rank; no displayed number changes.
+- Tests: the round cards are built by `RoundCardShape::card()`, as in the application; `RoundCard::fromArray()`, which only the tests called, is removed.
 
 ### Fixed
 

@@ -42,7 +42,7 @@
  */
 
 use App\Domain\Rounds\Actions\CreateRound;
-use App\Domain\Rounds\RoundCard;
+use App\Domain\Rounds\RoundCardShape;
 use App\Models\CourseRating;
 use App\Models\Player;
 use App\Models\Round;
@@ -64,7 +64,7 @@ function storeRoundCard(array $card, string $savedAt = '2026-10-18 10:00:00'): R
 {
     test()->travelTo(CarbonImmutable::parse($savedAt, 'UTC'));
 
-    return app(CreateRound::class)->handle(RoundCard::fromArray($card));
+    return app(CreateRound::class)->handle(RoundCardShape::card($card));
 }
 
 test('without a session every round address redirects to /login', function (string $uri) {

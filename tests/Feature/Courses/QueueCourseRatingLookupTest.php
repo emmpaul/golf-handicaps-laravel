@@ -18,7 +18,7 @@ use App\Domain\Courses\CourseRatingStatus;
 use App\Domain\Rounds\Actions\CreateRound;
 use App\Domain\Rounds\Actions\UpdateRound;
 use App\Domain\Rounds\Exceptions\IncoherentRoundCard;
-use App\Domain\Rounds\RoundCard;
+use App\Domain\Rounds\RoundCardShape;
 use App\Jobs\LookUpCourseRating;
 use App\Models\CourseRating;
 use Illuminate\Support\Facades\DB;
@@ -80,7 +80,7 @@ describe('with the queue faked', function () {
     test('a round corrected onto a new course queues its lookup and keeps the row of the former one', function () {
         $round = createRoundCard(gabAndManuCardOnCourse('PAYNES VALLEY', 'Blue'));
 
-        app(UpdateRound::class)->handle($round, RoundCard::fromArray(gabAndManuCardOnCourse('THE SANCTUARY', 'White')));
+        app(UpdateRound::class)->handle($round, RoundCardShape::card(gabAndManuCardOnCourse('THE SANCTUARY', 'White')));
 
         $sanctuary = CourseRating::query()->where('course_name', 'THE SANCTUARY')->sole();
         expect(ratingPairs())->toBe([
@@ -105,7 +105,7 @@ describe('with the queue faked', function () {
         $card = gabAndManuCardOnCourse('CALANOVA GOLF CLUB', 'Yellow');
         $card['holes'][2]['par'] = 6;
 
-        expect(fn () => app(CreateRound::class)->handle(RoundCard::fromArray($card)))
+        expect(fn () => app(CreateRound::class)->handle(RoundCardShape::card($card)))
             ->toThrow(IncoherentRoundCard::class);
 
         expect(CourseRating::query()->count())->toBe(0);

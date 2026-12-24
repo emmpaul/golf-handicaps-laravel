@@ -12,12 +12,14 @@
  * - « problèmes » without the plural rule: problemCountLabel(1) says « 1 problèmes ».
  * - the back sum compared over holes 10 to 17: « Somme retour 31 ≠ IN 35 » instead of « 34 », and
  *   the cards whose totals are right get a back sum problem;
- * - an empty read total ignored: the « total lu vide » case finds no problem.
+ * - an empty read total ignored: the « total lu vide » case finds no problem;
+ * - RoundCardShape::card() that loses the totals of the par: the « par OUT 37 » case finds no
+ *   problem.
  */
 
 use App\Domain\Rounds\Problem;
-use App\Domain\Rounds\RoundCard;
 use App\Domain\Rounds\RoundCardChecks;
+use App\Domain\Rounds\RoundCardShape;
 
 /**
  * @return array<string, array{array<string, mixed>, list<array{message: string, cells: list<string>}>}>
@@ -63,7 +65,7 @@ test('the shared table has its cases', function () {
 test('a card gets the problems of the shared table', function (array $card, array $problems) {
     $found = array_map(
         fn (Problem $problem): array => ['message' => $problem->message, 'cells' => $problem->cells],
-        RoundCardChecks::problems(RoundCard::fromArray($card)),
+        RoundCardChecks::problems(RoundCardShape::card($card)),
     );
 
     expect($found)->toBe($problems);
