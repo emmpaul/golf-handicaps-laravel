@@ -13,7 +13,9 @@ import { ComputationLink } from '@/components/handicaps/computation-help';
 import { PageTopRow } from '@/components/page-top-row';
 import { PlayerSwatch } from '@/components/player-swatch';
 import { InlineForm } from '@/components/players/inline-form';
+import type { PlayerWrites } from '@/components/players/inline-form';
 import { formatTenths, NO_VALUE } from '@/lib/format';
+import { useSingleWrite } from '@/lib/single-write';
 
 export type PlayerOverview = {
     id: string;
@@ -39,13 +41,16 @@ function indexState({ indexT, provisional }: PlayerOverview): string {
  * Pastille d'un alias (32 px) et son bouton de retrait, sans confirmation (spec `players`). La
  * croix répond sur 44 px : les rangées, « Modifier » compris, gardent 12 px entre elles. Un
  * alias long passe à la ligne dans sa pastille, qui grandit : il ne se lit qu'ici (« Alias long »).
+ * Tout envoi de la page désactive la croix ; le retrait n'affiche pas d'attente.
  */
 function AliasPill({
     player,
     alias,
+    writes: { writing, track },
 }: {
     player: PlayerOverview;
     alias: PlayerOverview['aliases'][number];
+    writes: PlayerWrites;
 }) {
     return (
         <li className="flex min-h-8 max-w-full items-center gap-1 rounded-pill bg-surface-2 py-1 pr-1 pl-2.5 font-mono text-meta-12">
@@ -56,19 +61,18 @@ function AliasPill({
                 {alias.alias}
             </span>
             <Form
+                {...track(alias.id)}
                 action={removeAlias({ player: player.id, alias: alias.id })}
                 options={{ preserveScroll: true }}
             >
-                {({ processing }) => (
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        aria-label={`Retirer l’alias ${alias.alias} de ${player.name}`}
-                        className="touch-target flex size-6 flex-none items-center justify-center rounded-full text-ink-2 press-dim focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:text-ink-3"
-                    >
-                        <XIcon aria-hidden="true" className="size-3" />
-                    </button>
-                )}
+                <button
+                    type="submit"
+                    disabled={writing !== null}
+                    aria-label={`Retirer l’alias ${alias.alias} de ${player.name}`}
+                    className="touch-target flex size-6 flex-none items-center justify-center rounded-full text-ink-2 press-dim focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:text-ink-3"
+                >
+                    <XIcon aria-hidden="true" className="size-3" />
+                </button>
             </Form>
         </li>
     );
@@ -81,10 +85,12 @@ function AliasPill({
  */
 function PlayerLine({
     player,
+    writes,
     open,
     onToggle,
 }: {
     player: PlayerOverview;
+    writes: PlayerWrites;
     open: boolean;
     onToggle: () => void;
 }) {
@@ -125,6 +131,7 @@ function PlayerLine({
                                 key={alias.id}
                                 player={player}
                                 alias={alias}
+                                writes={writes}
                             />
                         ))}
                     </ul>
@@ -147,6 +154,7 @@ function PlayerLine({
                         key={`name-${player.name}`}
                         action={updatePlayer(player.id)}
                         errorBag={`rename-${player.id}`}
+                        writes={writes}
                         field="name"
                         label={`Nom de ${player.name}`}
                         submit="Renommer"
@@ -155,6 +163,7 @@ function PlayerLine({
                     <InlineForm
                         action={storeAlias(player.id)}
                         errorBag={`alias-${player.id}`}
+                        writes={writes}
                         field="alias"
                         label={`Nouvel alias de ${player.name}`}
                         submit="Ajouter l’alias"
@@ -175,7 +184,8 @@ function PlayerLine({
  * d'alias (spec `players`) ; un seul joueur ouvert à la fois. Puis
  * l'explication du calcul. La liste arrive triée par nom sans tenir compte de
  * la casse, chaque joueur avec ses alias par ordre alphabétique ; vide, elle
- * laisse place à « Aucun joueur. ».
+ * laisse place à « Aucun joueur. ». Une écriture à la fois : la page tient
+ * l'envoi en cours, qui désactive tous ses boutons d'envoi jusqu'à la réponse.
  */
 export default function PlayersIndex({
     players,
@@ -183,6 +193,7 @@ export default function PlayersIndex({
     players: PlayerOverview[];
 }) {
     const [openId, setOpenId] = useState<string | null>(null);
+    const writes = useSingleWrite<string>();
 
     return (
         <>
@@ -193,6 +204,7 @@ export default function PlayersIndex({
                 <InlineForm
                     action={storePlayer()}
                     errorBag="addPlayer"
+                    writes={writes}
                     field="name"
                     label="Nouveau joueur"
                     submit="Ajouter"
@@ -209,6 +221,7 @@ export default function PlayersIndex({
                         <PlayerLine
                             key={player.id}
                             player={player}
+                            writes={writes}
                             open={openId === player.id}
                             onToggle={() =>
                                 setOpenId(

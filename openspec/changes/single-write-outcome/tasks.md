@@ -21,11 +21,11 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Une écriture à la fois sur la page Joueurs (design D3)
 
-- [ ] 3.1 RED : dans `tests/pages/players.test.tsx`, les quatre scénarios de « Une écriture à la fois sur la page Joueurs », joués par l'adaptateur. Ajouter le cas du formulaire refermé : renommage de Manu parti, « Fermer » touché, puis la réponse, et tous les boutons d'envoi redeviennent actifs. Mutations : un bouton désactivé par le seul `processing` de son formulaire ; l'attente affichée sous tous les formulaires ; l'attente tenue par un formulaire démonté. Preuve : ces tests échouent, les autres passent.
-- [ ] 3.2 GREEN : `useSingleWrite` dans `PlayersIndex`, branché sur `InlineForm` et `AliasPill` selon D3. Preuve : le fichier entier passe.
-- [ ] 3.3 Remplacer par l'adaptateur les rappels rejoués à la main dans `players.test.tsx`, sans changer une assertion. Preuve : `grep -nE 'on(Start|Error|Finish)\?\.' resources/js/tests/pages/players.test.tsx` ne rend rien, et le fichier passe.
-- [ ] 3.4 `DESIGN.md`, `players/inline-form` : pendant un envoi, tous les boutons d'envoi de la page sont désactivés, et l'attente ne s'affiche que sous le formulaire envoyé. `CHANGELOG.md`, `### Changed` : « Players page: one write at a time. While a player or an alias is sent, every send button of the page waits for the answer; the fields, « Modifier » and « Fermer » stay active. » Preuve : les deux lignes sont dans le diff.
-- [ ] 3.5 `make format`, puis `make check` au vert. Commiter sous `fix(ui): allow one write at a time on the players page`. Preuve : `git status` est vide.
+- [x] 3.1 RED : dans `tests/pages/players.test.tsx`, les quatre scénarios de « Une écriture à la fois sur la page Joueurs », joués par l'adaptateur. Ajouter le cas du formulaire refermé : renommage de Manu parti, « Fermer » touché, puis la réponse, et tous les boutons d'envoi redeviennent actifs. Mutations : un bouton désactivé par le seul `processing` de son formulaire ; l'attente affichée sous tous les formulaires ; l'attente tenue par un formulaire démonté. Preuve : ces tests échouent, les autres passent.
+- [x] 3.2 GREEN : `useSingleWrite` dans `PlayersIndex`, branché sur `InlineForm` et `AliasPill` selon D3. Preuve : le fichier entier passe.
+- [x] 3.3 Remplacer par l'adaptateur les rappels rejoués à la main dans `players.test.tsx`, sans changer une assertion. Preuve : `grep -nE 'on(Start|Error|Finish)\?\.' resources/js/tests/pages/players.test.tsx` ne rend rien, et le fichier passe.
+- [x] 3.4 `DESIGN.md`, `players/inline-form` : pendant un envoi, tous les boutons d'envoi de la page sont désactivés, et l'attente ne s'affiche que sous le formulaire envoyé. `CHANGELOG.md`, `### Changed` : « Players page: one write at a time. While a player or an alias is sent, every send button of the page waits for the answer; the fields, « Modifier » and « Fermer » stay active. » Preuve : les deux lignes sont dans le diff.
+- [x] 3.5 `make format`, puis `make check` au vert. Commiter sous `fix(ui): allow one write at a time on the players page`. Preuve : `git status` est vide.
 
 ## 4. Une relance ou une suppression à la fois (design D3)
 
