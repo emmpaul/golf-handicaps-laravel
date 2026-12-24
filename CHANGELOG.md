@@ -4,6 +4,10 @@ All notable changes to this application, version by version. The format follows 
 
 ## [Unreleased]
 
+### Changed
+
+- Round editor: one write at a time. While the round is saved or a player created, « Enregistrer », « Enregistrer quand même » and every « Créer » wait for the answer; the cells and fields stay editable.
+
 ### Fixed
 
 - Round editor: removing a line of players no longer moves the empty cells marked in error to another line, nor clears those of the lines that stay.

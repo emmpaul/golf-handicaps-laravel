@@ -1,6 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import type { VisitHelperOptions } from '@inertiajs/core';
-import { useMemo, useReducer, useState } from 'react';
+import { useMemo, useReducer } from 'react';
 import { store as storePlayer } from '@/actions/App/Http/Controllers/PlayerController';
 import { show } from '@/actions/App/Http/Controllers/RoundController';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -15,7 +15,7 @@ import { PLAYER_TEXT } from '@/components/player-swatch';
 import { ORB_FOR, PendingOrb } from '@/components/ui/pending';
 import { withTotals } from '@/lib/round-checks';
 import type { CellValue, HoleRow, ReadTotals } from '@/lib/round-checks';
-import { writeCallbacks } from '@/lib/single-write';
+import { useSingleWrite } from '@/lib/single-write';
 import type { WriteOutcome } from '@/lib/single-write';
 import { cn, NAME_FIELD } from '@/lib/utils';
 import type { RouteDefinition } from '@/wayfinder';
@@ -59,6 +59,9 @@ export type ImportContext = {
     readByAi: boolean;
     failure: string | null;
 };
+
+/** Les écritures de l'éditeur : la carte, ou le joueur créé depuis une ligne. */
+type EditorWrite = { kind: 'save' } | { kind: 'create'; key: string };
 
 const totals = (row: HoleRow) => ({
     out: row.out,
@@ -148,7 +151,8 @@ export function RoundEditor({
         () => formView(state, { flagUntouchedEmpty }),
         [state, flagUntouchedEmpty],
     );
-    const [saving, setSaving] = useState(false);
+    const { writing, track } = useSingleWrite<EditorWrite>();
+    const busy = writing !== null;
     // Sauvegarde automatique : correction d'un import seulement.
     const autosave = useCorrectionAutosave(
         importContext?.importId ?? null,
@@ -177,27 +181,30 @@ export function RoundEditor({
                     preserveScroll: true,
                     only: ['players'],
                     errorBag: 'linePlayer',
-                    ...writeCallbacks({
-                        onSettled: (outcome) => {
-                            if (outcome.kind === 'accepted') {
-                                const player = createdPlayer(
-                                    outcome.page.props
-                                        .players as PlayerOption[],
-                                    name,
-                                );
+                    ...track(
+                        { kind: 'create', key },
+                        {
+                            onSettled: (outcome) => {
+                                if (outcome.kind === 'accepted') {
+                                    const player = createdPlayer(
+                                        outcome.page.props
+                                            .players as PlayerOption[],
+                                        name,
+                                    );
 
-                                if (player) {
-                                    dispatch({
-                                        type: 'associate',
-                                        key,
-                                        playerId: player.id,
-                                    });
+                                    if (player) {
+                                        dispatch({
+                                            type: 'associate',
+                                            key,
+                                            playerId: player.id,
+                                        });
+                                    }
                                 }
-                            }
 
-                            resolve(outcome);
+                                resolve(outcome);
+                            },
                         },
-                    }),
+                    ),
                 },
             );
         });
@@ -209,32 +216,33 @@ export function RoundEditor({
      * jusqu'à cette page (spec loading-feedback).
      */
     function submit(force: boolean) {
-        const from = window.location.pathname;
-        let left = false;
         // Rien ne part pendant l'enregistrement du round ; la sauvegarde reprend s'il échoue.
         autosave.pause();
         const options: VisitHelperOptions = {
             preserveState: true,
             preserveScroll: true,
-            onStart: () => setSaving(true),
-            onFlash: (flash) => {
-                if (flash.duplicate) {
-                    dispatch({
-                        type: 'duplicateFound',
-                        roundId: flash.duplicate.roundId,
-                    });
-                }
-            },
-            onSuccess: (page) => {
-                left =
-                    new URL(page.url, window.location.href).pathname !== from;
-            },
-            onFinish: () => {
-                if (!left) {
-                    setSaving(false);
-                    autosave.resume();
-                }
-            },
+            ...track(
+                { kind: 'save' },
+                {
+                    onSettled: (outcome) => {
+                        if (outcome.kind === 'left') {
+                            return;
+                        }
+
+                        autosave.resume();
+
+                        if (
+                            outcome.kind === 'accepted' &&
+                            outcome.flash.duplicate
+                        ) {
+                            dispatch({
+                                type: 'duplicateFound',
+                                roundId: outcome.flash.duplicate.roundId,
+                            });
+                        }
+                    },
+                },
+            ),
         };
         const data = { ...roundCard, force };
 
@@ -362,6 +370,8 @@ export function RoundEditor({
                 lines={card.lines}
                 players={players}
                 invalid={invalid}
+                busy={busy}
+                creatingKey={writing?.kind === 'create' ? writing.key : null}
                 canAdd={card.lines.length < MAX_LINES}
                 onAssociate={(key, playerId) =>
                     dispatch({ type: 'associate', key, playerId })
@@ -404,7 +414,7 @@ export function RoundEditor({
                         </p>
                         <div className="flex flex-wrap gap-2">
                             <Button
-                                disabled={saving}
+                                disabled={busy}
                                 onClick={() => submit(true)}
                             >
                                 Enregistrer quand même
@@ -423,7 +433,8 @@ export function RoundEditor({
             ) : null}
             <EditorSaveBar
                 problems={problems}
-                saving={saving}
+                saving={writing?.kind === 'save'}
+                busy={busy}
                 onSave={() => submit(false)}
             />
         </div>

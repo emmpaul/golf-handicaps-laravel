@@ -43,7 +43,8 @@ import { playWrite } from '@/tests/writes';
 // connu », « Lignes de joueur », « Cases quittées au retrait d'une ligne »,
 // « Lignes de joueur groupées sur téléphone »,
 // « Grille de saisie sur téléphone », « Mise en page de l'éditeur »,
-// « Détection de doublon », « Marques sur le champ de date » and
+// « Détection de doublon », « Marques sur le champ de date », « Une écriture à
+// la fois dans l'éditeur » and
 // loading-feedback « Attentes de l'éditeur de round ». The router's verbs are
 // stubbed (jsdom cannot run a visit); `playWrite` plays the visit callbacks
 // they receive, in the order Inertia plays them. jsdom has no matchMedia
@@ -83,6 +84,12 @@ import { playWrite } from '@/tests/writes';
 //   of its key → the four tests of the lines removed go red;
 // - every end of a creation without a field error read as a success → the three
 //   « keeps « Julien » in its field » tests go red.
+// Mutations of « Une écriture à la fois dans l'éditeur »:
+// - « Créer » disabled by the wait of its own line alone → the creation during a
+//   save and the two players tests go red;
+// - « Enregistrer quand même » forgotten → the duplicate test goes red;
+// - « Enregistrement du round… » shown during a creation → the save during a
+//   creation test goes red.
 
 vi.mock('thinking-orbs', () => ({
     ThinkingOrb: () => <canvas data-testid="orb" />,
@@ -171,21 +178,34 @@ const visitOptions = (verb: MockInstance<typeof router.post>, call = 0) =>
 const write = (verb: MockInstance<typeof router.post>, call = 0) =>
     playWrite(visitOptions(verb, call));
 
-async function startCreatingPlayer(name: string) {
+const createButton = (line = 1) =>
+    screen.getByRole('button', { name: `Créer le joueur de la ligne ${line}` });
+
+const newPlayerField = (line = 1) =>
+    screen.getByRole('textbox', {
+        name: `Nom du nouveau joueur de la ligne ${line}`,
+    });
+
+/** Chooses « Nouveau joueur… » on a line and types the name, without sending. */
+async function typeNewPlayer(name: string, line = 1) {
     await userEvent.selectOptions(
-        screen.getByRole('combobox', { name: 'Joueur de la ligne 1' }),
+        screen.getByRole('combobox', { name: `Joueur de la ligne ${line}` }),
         'Nouveau joueur…',
     );
-    await userEvent.type(
-        screen.getByRole('textbox', {
-            name: 'Nom du nouveau joueur de la ligne 1',
-        }),
-        name,
-    );
-    await userEvent.click(
-        screen.getByRole('button', { name: 'Créer le joueur de la ligne 1' }),
-    );
+    await userEvent.type(newPlayerField(line), name);
 }
+
+async function startCreatingPlayer(name: string) {
+    await typeNewPlayer(name);
+    await userEvent.click(createButton());
+}
+
+/** The waits shown on the page, or in one of its parts. */
+const waits = (part: HTMLElement = document.body) =>
+    within(part)
+        .getAllByRole('status')
+        .map((status) => status.textContent)
+        .filter((text) => text !== '');
 
 describe('RoundEditor, fresh manual entry', () => {
     it('marks no cell in error and counts every problem on the button', () => {
@@ -493,6 +513,7 @@ describe('RoundEditor, lines of players', () => {
         render(editor());
 
         await startCreatingPlayer('Julien');
+        await write(post).start();
 
         const line = screen.getByRole('group', { name: 'Ligne 1' });
 
@@ -709,19 +730,136 @@ describe('RoundEditor, saving', () => {
         await userEvent.click(saveButton());
         await write(post).start();
 
-        const pending = () =>
-            screen
-                .getAllByRole('status')
-                .map((status) => status.textContent)
-                .filter((text) => text !== '');
-
-        expect(pending()).toEqual(['Enregistrement du round…']);
+        expect(waits()).toEqual(['Enregistrement du round…']);
         expect(saveButton()).toBeDisabled();
 
         await write(post).accept({ url: '/rounds' });
 
-        expect(pending()).toEqual(['Enregistrement du round…']);
+        expect(waits()).toEqual(['Enregistrement du round…']);
         expect(saveButton()).toBeDisabled();
+    });
+});
+
+describe('RoundEditor, one write at a time', () => {
+    const renderReferenceCard = () =>
+        render(editor({ initial: cardEditorState(REFERENCE_CARD) }));
+
+    it('sends no creation while the round is saved, the name still editable', async () => {
+        renderReferenceCard();
+        await typeNewPlayer('Julien');
+
+        await userEvent.click(saveButton());
+        await write(post).start();
+        await userEvent.type(newPlayerField(), '{Enter}');
+
+        expect(post.mock.calls.map(([action]) => action)).toEqual([
+            { url: '/rounds', method: 'post' },
+        ]);
+        expect(createButton()).toBeDisabled();
+
+        await userEvent.type(newPlayerField(), 'ne');
+
+        expect(newPlayerField()).toHaveValue('Julienne');
+    });
+
+    it('disables « Enregistrer » without its wait while a player is created, the cells still editable', async () => {
+        renderReferenceCard();
+        await startCreatingPlayer('Julien');
+        await write(post).start();
+
+        expect(saveButton().textContent).toBe('Enregistrer');
+        expect(saveButton()).toBeDisabled();
+        expect(waits()).toEqual(['Création du joueur…']);
+
+        await userEvent.clear(cell('Ligne 2 trou 1'));
+        await userEvent.type(cell('Ligne 2 trou 1'), '8');
+
+        expect(cell('Ligne 2 trou 1').value).toBe('8');
+    });
+
+    it('disables « Enregistrer quand même » while a player is created', async () => {
+        renderReferenceCard();
+        await userEvent.click(saveButton());
+        await write(post).start();
+        await write(post).accept({ flash: { duplicate: { roundId: ROUND } } });
+        const saveAnyway = screen.getByRole('button', {
+            name: 'Enregistrer quand même',
+        });
+
+        expect(saveAnyway).toBeEnabled();
+
+        await startCreatingPlayer('Julien');
+        await write(post, 1).start();
+
+        expect(saveAnyway).toBeDisabled();
+    });
+
+    it('disables both « Créer » and shows the wait beside line 1 alone', async () => {
+        renderReferenceCard();
+        await typeNewPlayer('Zoé', 2);
+        await startCreatingPlayer('Julien');
+        await write(post).start();
+
+        expect(createButton(1)).toBeDisabled();
+        expect(createButton(2)).toBeDisabled();
+        expect(waits(screen.getByRole('group', { name: 'Ligne 1' }))).toEqual([
+            'Création du joueur…',
+        ]);
+        expect(waits(screen.getByRole('group', { name: 'Ligne 2' }))).toEqual(
+            [],
+        );
+    });
+
+    it('enables « Créer » and « Enregistrer » again after a refusal, « gab » kept', async () => {
+        renderReferenceCard();
+        await startCreatingPlayer('gab');
+        await write(post).start();
+
+        expect(createButton()).toBeDisabled();
+        expect(saveButton()).toBeDisabled();
+
+        await write(post).refuse({ name: 'Ce joueur existe déjà' });
+
+        expect(createButton()).toBeEnabled();
+        expect(saveButton()).toBeEnabled();
+        expect(newPlayerField()).toHaveValue('gab');
+    });
+
+    it('enables « Enregistrer » and « Créer » again when the save gets no answer, the card kept', async () => {
+        renderReferenceCard();
+        await typeNewPlayer('Julien');
+        await userEvent.click(saveButton());
+        await write(post).start();
+
+        expect(createButton()).toBeDisabled();
+        expect(saveButton()).toBeDisabled();
+
+        await write(post).lose();
+
+        expect(createButton()).toBeEnabled();
+        expect(saveButton()).toBeEnabled();
+        expect(newPlayerField()).toHaveValue('Julien');
+        expect(cell('Parcours').value).toBe('BETHPAGE BLACK');
+        expect(holeCells('Ligne 1').map((input) => input.value)).toEqual([
+            '5',
+            '5',
+            '3',
+            '5',
+            '4',
+            '4',
+            '4',
+            '3',
+            '5',
+            '4',
+            '4',
+            '4',
+            '4',
+            '3',
+            '4',
+            '5',
+            '3',
+            '3',
+        ]);
     });
 });
 

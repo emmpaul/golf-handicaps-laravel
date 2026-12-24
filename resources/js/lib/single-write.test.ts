@@ -1,6 +1,7 @@
+import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { writeCallbacks } from '@/lib/single-write';
+import { useSingleWrite, writeCallbacks } from '@/lib/single-write';
 import type { WriteOutcome } from '@/lib/single-write';
 import { playWrite } from '@/tests/writes';
 
@@ -15,6 +16,9 @@ import { playWrite } from '@/tests/writes';
 //   round saved goes red;
 // - a callback played after `onFinish` still listened to → the late success
 //   gives a second outcome and its test goes red.
+// Design D2, the hook that holds the wait. Mutations:
+// - `writing` put back to `null` after `left` → its test goes red;
+// - `writing` kept after an end that stays on the page → its case goes red.
 
 const ROUND = '0190a6b2-7c3e-7000-8000-0000000000a1';
 const REFUSAL = 'Ce joueur existe déjà';
@@ -140,5 +144,50 @@ describe('writeCallbacks', () => {
         await visit.accept();
 
         expect(outcomes).toEqual([{ kind: 'unanswered' }]);
+    });
+});
+
+describe('useSingleWrite', () => {
+    /** The hook, and the visit of the write « save » tracked by it. */
+    function trackedHook() {
+        const { result } = renderHook(() => useSingleWrite<string>());
+
+        return { result, visit: playWrite(result.current.track('save')) };
+    }
+
+    it('holds the write from the start of its visit, not before', async () => {
+        const { result, visit } = trackedHook();
+
+        expect(result.current.writing).toBeNull();
+
+        await visit.start();
+
+        expect(result.current.writing).toBe('save');
+    });
+
+    it.each<[string, (visit: ReturnType<typeof playWrite>) => Promise<void>]>([
+        ['accepted', (visit) => visit.accept()],
+        ['refused under a field', (visit) => visit.refuse({ name: REFUSAL })],
+        ['refused by a toast', (visit) => visit.refuseByToast(REFUSAL)],
+        ['cut by the network', (visit) => visit.lose()],
+        ['interrupted by another visit', (visit) => visit.interrupt()],
+    ])('holds nothing once the write is %s', async (_, end) => {
+        const { result, visit } = trackedHook();
+
+        await visit.start();
+        await end(visit);
+
+        expect(result.current.writing).toBeNull();
+    });
+
+    // Spec loading-feedback « Attentes de l'éditeur de round »: no button comes
+    // back to life before the next page.
+    it('still holds the write when the answer opens another page', async () => {
+        const { result, visit } = trackedHook();
+
+        await visit.start();
+        await visit.accept({ url: '/rounds' });
+
+        expect(result.current.writing).toBe('save');
     });
 });

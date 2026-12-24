@@ -26,8 +26,9 @@ function groupedMessages(problems: readonly Problem[]): string[] {
  * l'enregistrement, sinon les problèmes restants, après un point ambre, en
  * Geist 500, 13 px, ambre. Une case vidée pendant l'envoi se dit donc à la fin
  * de l'attente. Puis le bouton de 56 px, rayon 14 px, bloqué tant que la carte
- * est incohérente (fond `surface-3`, texte `ink-3`) ou pendant
- * l'enregistrement. `children` : ce qui accompagne l'attente (indicateur de
+ * est incohérente (fond `surface-3`, texte `ink-3`), pendant l'enregistrement
+ * (`saving`, qui affiche l'attente) ou pendant une autre écriture de l'éditeur
+ * (`busy`, sans attente ici). `children` : ce qui accompagne l'attente (indicateur de
  * sauvegarde d'un import). Le bouton change de fond et de texte en 300 ms et
  * s'enfonce à 0,98 en 150 ms (D8).
  * Hors ligne, la pilule « Hors ligne » est posée sur le bord haut de la barre.
@@ -35,11 +36,13 @@ function groupedMessages(problems: readonly Problem[]): string[] {
 export function EditorSaveBar({
     problems,
     saving,
+    busy = false,
     onSave,
     children,
 }: {
     problems: readonly Problem[];
     saving: boolean;
+    busy?: boolean;
     onSave: () => void;
     children?: ReactNode;
 }) {
@@ -78,7 +81,7 @@ export function EditorSaveBar({
             <Button
                 size="xl"
                 className="w-full [transition:background-color_var(--dur-swap)_ease,color_var(--dur-swap)_ease,border-color_var(--dur-swap)_ease,scale_var(--dur-press)_ease-out] active:not-disabled:scale-[0.98]"
-                disabled={problems.length > 0 || saving}
+                disabled={problems.length > 0 || saving || busy}
                 onClick={onSave}
             >
                 {problems.length > 0

@@ -21,3 +21,4 @@ Une ADR par décision d'architecture, numérotée, écrite dans le même lot que
 | [0015](0015-mode-worker-octane-frankenphp.md)                 | Mode worker par Laravel Octane et FrankenPHP           | Acceptée                     |
 | [0016](0016-mode-hors-ligne-par-service-worker.md)            | Mode hors ligne par service worker écrit à la main     | Acceptée                     |
 | [0017](0017-pipeline-de-travail-ia.md)                        | Pipeline de travail IA                                 | Acceptée                     |
+| [0018](0018-une-ecriture-inertia-a-la-fois.md)                | Une écriture Inertia à la fois                         | Acceptée                     |
