@@ -19,17 +19,17 @@ drive open /handicaps/calcul
 drive click link "Manu" --in navigation --named "Choisir un joueur"
 ```
 
-État qui prouve : l'adresse gagne `?joueur=`, l'index de Manu est 18,7, et l'étape « 01 Score ajusté » de Manu montre le trou 2 plafonné, 8 ramené à 7.
+État qui prouve : l'adresse gagne `?joueur=`, l'index de Manu est 18,1, et l'étape « 01 Score ajusté » de Manu montre le trou 2 plafonné, 8 ramené à 7.
 
 ```bash
 drive open /strokes
 drive click checkbox "Gab Index −0,5"
-drive click checkbox "Manu Index 18,7"
+drive click checkbox "Manu Index 18,1"
 drive select "Parcours" "CALA NOVA / White"
 drive click radio "Complet"
 ```
 
-État qui prouve : la liste « Coups reçus » apparaît dès le deuxième joueur, et ses nombres changent avec le parcours. Sur BETHPAGE BLACK / Red, Manu reçoit 24 coups et Gab aucun.
+État qui prouve : la liste « Coups reçus » apparaît dès le deuxième joueur, et ses nombres changent avec le parcours. Sur BETHPAGE BLACK / Red, Manu reçoit 23 coups et Gab aucun.
 
 ## Gotchas
 

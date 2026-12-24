@@ -3,13 +3,14 @@
 ## Sub-features
 
 - Liste `/rounds` : du plus récent au plus ancien, scores bruts et gagnant net.
-- Page d'un round `/rounds/{round}` : classement net, carte de score, photo de la carte.
+- Page d'un round `/rounds/{round}` : classement net, suggestion d'une partie virtuelle ou lien « Comparer avec d'autres rounds », carte de score, photo de la carte.
+- Partie virtuelle `/rounds/compare` : des rounds du même parcours et des mêmes tees, joués à des jours différents, classés en net. Rien n'est enregistré.
 - Saisie manuelle `/rounds/new` et modification `/rounds/{round}/edit`, avec le même éditeur. Sous la grille, le bloc « Distances » est replié ; il s'ouvre seul quand une distance est en problème.
 - Suppression, confirmée dans une boîte de dialogue.
 
 ## How to get to it (user POV)
 
-Onglet « Rounds », puis un round de la liste. « Saisie manuelle » est en haut de la liste ; « Modifier » et « Supprimer » sont en haut de la page d'un round.
+Onglet « Rounds », puis un round de la liste. « Comparer » et « Saisie manuelle » sont en haut de la liste ; « Modifier » et « Supprimer » sont en haut de la page d'un round.
 
 ## Driving it
 
@@ -41,7 +42,19 @@ drive click button "Supprimer"
 drive click button "Supprimer" --in alertdialog --named "Supprimer ce round ?"
 ```
 
-État qui prouve : l'adresse est `/rounds`, le message « Round supprimé. » s'affiche et la liste passe de 25 à 24 rounds.
+État qui prouve : l'adresse est `/rounds`, le message « Round supprimé. » s'affiche et la liste passe de 27 à 26 rounds.
+
+Partie virtuelle, depuis le round joué seul par Gab :
+
+```bash
+drive open /rounds
+drive click link "24 octobre 2026 PAYNES VALLEY · Blue Gab 76 1ER NET Gab"
+drive click link "Voir la partie virtuelle"
+drive click button "Voir la carte combinée"
+drive click button "Retirer Manu, 25 oct. 2026"
+```
+
+État qui prouve : la page du round suggère « Manu (25 oct.) et Sean (25 oct.) ont joué ce parcours. ». La partie virtuelle annonce « ÉGALITÉ », « Manu et Sean », « 71 net », et le classement donne Manu 71, Sean 71, Gab 76, chacun avec la date de son round. La carte combinée porte cette date sous chaque nom. Sans Manu, « AURAIT GAGNÉ » nomme Sean, « 71 net · 5 coups devant Gab », et la carte reste ouverte.
 
 Saisie manuelle :
 
@@ -59,5 +72,6 @@ drive fill "Ligne 1 trou 1" "4"
 - Le nom accessible d'un round contient toute sa ligne. Le copier d'un `snapshot` : après une modification, les scores changent.
 - « Modifier » et « Supprimer » portent le même nom ailleurs ; la boîte de dialogue se vise avec `--in alertdialog`.
 - Seul le round du 17 octobre 2026 a une photo.
+- La suggestion ne vient que d'un round du même parcours et des mêmes tees à 7 jours ou moins : `make demo` n'en a que sur les rounds des 24 et 25 octobre 2026.
 - `/rounds/{round}/photo` rend une image, pas une page.
 - Le `summary` du bloc « Distances » ne se vise pas par rôle et nom : `drive click` ne peut pas l'ouvrir. Un script branché sur le même Chrome le vise par la balise `summary`.
