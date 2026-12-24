@@ -29,13 +29,13 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 2. Un propriétaire pour l'ordre des rounds (design D2, D5, D6)
 
-- [ ] 2.1 RED : écrire `tests/Feature/RoundOrderTest.php`. Cinq rounds de fabrique, à `id` et `created_at` donnés : un du 2026-10-10 enregistré en dernier ; deux du 2026-10-17 enregistrés à deux heures différentes, le plus tardif avec le plus petit `id` ; deux du 2026-10-24 enregistrés au même instant, d'`id` différents. `latestFirst` et `oldestFirst` rendent chacun la liste littérale attendue. Mutations : chacune des trois colonnes retirée du tri. Preuve : le fichier échoue parce que la classe n'existe pas.
-- [ ] 2.2 GREEN : écrire `app/Domain/RoundOrder.php` selon D2. Preuve : 2.1 passe, et chacune des trois mutations fait rougir un cas.
-- [ ] 2.3 REFACTOR : employer `RoundOrder` dans les treize fichiers des deux dernières lignes du tableau du design, à la place exacte des `orderBy` remplacés. Preuve : `make test-backend FILES="tests/Feature/Courses tests/Feature/Handicaps"`, puis avec `tests/Feature/Rounds tests/Feature/HomePageTest.php`, passent sans changer une assertion.
-- [ ] 2.4 Retirer les deux tests « même jour » du tableau de D6, dans `VirtualMatchTest` et `VirtualMatchSuggestionTest`. Avant chaque retrait, enlever l'appel à `RoundOrder` de la lecture et voir rougir le test de câblage nommé, puis remettre l'appel. Preuve : le compte rendu nomme les deux tests vus rouges.
-- [ ] 2.5 `tests/Arch/ArchitectureTest.php` : `RoundOrder` rejoint la règle de 1.6 ; un test lit les fichiers PHP d'`app/` et attend le motif du tri de D5 dans `app/Domain/RoundOrder.php` seulement. Mutation : `->orderByDesc('rounds.played_on')` remis dans `PlayerStandings`. Preuve : `make arch-test` passe, et rougit sous la mutation.
-- [ ] 2.6 `ARCHITECTURE.md` et l'ADR 0019 nomment `RoundOrder`. Preuve : `grep -n 'RoundOrder' ARCHITECTURE.md docs/adr/0019-*.md` rend une ligne au moins par fichier.
-- [ ] 2.7 `make format`, puis `make check` au vert. Commiter sous `refactor: order rounds in one place`. Preuve : `git status` est vide.
+- [x] 2.1 RED : écrire `tests/Feature/RoundOrderTest.php`. Cinq rounds de fabrique, à `id` et `created_at` donnés : un du 2026-10-10 enregistré en dernier ; deux du 2026-10-17 enregistrés à deux heures différentes, le plus tardif avec le plus petit `id` ; deux du 2026-10-24 enregistrés au même instant, d'`id` différents. `latestFirst` et `oldestFirst` rendent chacun la liste littérale attendue. Mutations : chacune des trois colonnes retirée du tri. Preuve : le fichier échoue parce que la classe n'existe pas.
+- [x] 2.2 GREEN : écrire `app/Domain/RoundOrder.php` selon D2. Preuve : 2.1 passe, et chacune des trois mutations fait rougir un cas.
+- [x] 2.3 REFACTOR : employer `RoundOrder` dans les treize fichiers des deux dernières lignes du tableau du design, à la place exacte des `orderBy` remplacés. Preuve : `make test-backend FILES="tests/Feature/Courses tests/Feature/Handicaps"`, puis avec `tests/Feature/Rounds tests/Feature/HomePageTest.php`, passent sans changer une assertion.
+- [x] 2.4 Retirer les deux tests « même jour » du tableau de D6, dans `VirtualMatchTest` et `VirtualMatchSuggestionTest`. Avant chaque retrait, enlever l'appel à `RoundOrder` de la lecture et voir rougir le test de câblage nommé, puis remettre l'appel. Preuve : le compte rendu nomme les deux tests vus rouges.
+- [x] 2.5 `tests/Arch/ArchitectureTest.php` : `RoundOrder` rejoint la règle de 1.6 ; un test lit les fichiers PHP d'`app/` et attend le motif du tri de D5 dans `app/Domain/RoundOrder.php` seulement. Mutation : `->orderByDesc('rounds.played_on')` remis dans `PlayerStandings`. Preuve : `make arch-test` passe, et rougit sous la mutation.
+- [x] 2.6 `ARCHITECTURE.md` et l'ADR 0019 nomment `RoundOrder`. Preuve : `grep -n 'RoundOrder' ARCHITECTURE.md docs/adr/0019-*.md` rend une ligne au moins par fichier.
+- [x] 2.7 `make format`, puis `make check` au vert. Commiter sous `refactor: order rounds in one place`. Preuve : `git status` est vide.
 
 ## 3. Le parcours de l'adresse (design D4, D5)
 

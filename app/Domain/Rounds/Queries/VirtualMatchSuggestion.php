@@ -3,6 +3,7 @@
 namespace App\Domain\Rounds\Queries;
 
 use App\Domain\CourseMatch;
+use App\Domain\RoundOrder;
 use App\Models\Player;
 use App\Models\Round;
 use App\Models\RoundPlayer;
@@ -41,9 +42,7 @@ final class VirtualMatchSuggestion
             ->selectRaw('distinct on (round_players.player_id) round_players.round_id, round_players.player_id, rounds.played_on')
             ->orderBy('round_players.player_id')
             ->orderByRaw('abs(rounds.played_on - ?::date)', [$playedOn])
-            ->orderByDesc('rounds.played_on')
-            ->orderByDesc('rounds.created_at')
-            ->orderByDesc('rounds.id');
+            ->tap(RoundOrder::latestFirst(...));
 
         $suggestions = DB::query()
             ->fromSub($closest, 'closest')

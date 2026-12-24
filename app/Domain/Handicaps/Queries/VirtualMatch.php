@@ -7,6 +7,7 @@ use App\Domain\Handicaps\NetRanking;
 use App\Domain\Handicaps\Pick;
 use App\Domain\Handicaps\RatedCourse;
 use App\Domain\Handicaps\Whs;
+use App\Domain\RoundOrder;
 use App\Models\CourseRating;
 use App\Models\RoundHole;
 use App\Models\RoundPlayer;
@@ -93,9 +94,7 @@ final class VirtualMatch
             ->join('rounds', 'rounds.id', '=', 'round_players.round_id')
             ->withPlayerStats()
             ->tap(CourseMatch::on('rounds', $courseName, $tees))
-            ->orderByDesc('rounds.played_on')
-            ->orderByDesc('rounds.created_at')
-            ->orderByDesc('rounds.id')
+            ->tap(RoundOrder::latestFirst(...))
             ->orderBy('round_players.position')
             ->toBase()
             ->get(['round_players.round_id', 'round_players.player_id', 'players.name', 'player_slots.color_slot', 'rounds.played_on', 'player_round_stats.gross', 'player_round_stats.index_before_t'])

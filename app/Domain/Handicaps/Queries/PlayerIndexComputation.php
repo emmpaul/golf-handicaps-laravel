@@ -4,6 +4,7 @@ namespace App\Domain\Handicaps\Queries;
 
 use App\Domain\CourseMatch;
 use App\Domain\Handicaps\Whs;
+use App\Domain\RoundOrder;
 use App\Models\PlayerRoundStat;
 use App\Models\RoundHole;
 use App\Models\Score;
@@ -73,9 +74,7 @@ final class PlayerIndexComputation
                 'player_round_stats.counts_in_current',
             ])
             ->selectSub($parTotal, 'par_total')
-            ->orderByDesc('rounds.played_on')
-            ->orderByDesc('rounds.created_at')
-            ->orderByDesc('rounds.id')
+            ->tap(RoundOrder::latestFirst(...))
             ->limit(self::WINDOW)
             ->get()
             ->map(fn (stdClass $row): array => [
@@ -112,9 +111,7 @@ final class PlayerIndexComputation
             ->whereIn('scores.round_id', $roundIds)
             ->whereRaw('scores.strokes > round_holes.par + ?', [Whs::MAX_OVER_PAR])
             ->select(['scores.hole', 'round_holes.par', 'scores.strokes'])
-            ->orderByDesc('rounds.played_on')
-            ->orderByDesc('rounds.created_at')
-            ->orderByDesc('rounds.id')
+            ->tap(RoundOrder::latestFirst(...))
             ->orderByRaw('scores.strokes - round_holes.par desc')
             ->orderBy('scores.hole')
             ->first();

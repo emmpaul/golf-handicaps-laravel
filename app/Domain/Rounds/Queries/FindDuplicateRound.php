@@ -3,6 +3,7 @@
 namespace App\Domain\Rounds\Queries;
 
 use App\Domain\CourseMatch;
+use App\Domain\RoundOrder;
 use App\Domain\Rounds\RoundCard;
 use App\Models\Round;
 
@@ -24,8 +25,7 @@ final class FindDuplicateRound
             ->where('played_on', $card->playedOn)
             ->when($except, fn ($query, Round $round) => $query->whereKeyNot($round->getKey()))
             ->with('scores')
-            ->orderBy('created_at')
-            ->orderBy('id')
+            ->tap(RoundOrder::oldestFirst(...))
             ->get();
 
         $wanted = self::signature(array_map(

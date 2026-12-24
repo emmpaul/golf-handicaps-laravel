@@ -3,6 +3,7 @@
 namespace App\Domain\Courses\Queries;
 
 use App\Domain\CourseMatch;
+use App\Domain\RoundOrder;
 use App\Models\Round;
 use App\Models\RoundHole;
 use App\Models\RoundPlayer;
@@ -25,9 +26,7 @@ final class CourseRounds
     {
         $latest = Round::query()
             ->tap(CourseMatch::on('rounds', $courseName, $tees))
-            ->orderByDesc('rounds.played_on')
-            ->orderByDesc('rounds.created_at')
-            ->orderByDesc('rounds.id')
+            ->tap(RoundOrder::latestFirst(...))
             ->value('rounds.id');
 
         return $latest === null ? null : (int) RoundHole::query()->where('round_id', $latest)->sum('par');

@@ -6,6 +6,7 @@ use App\Domain\CourseMatch;
 use App\Domain\Handicaps\CourseRating;
 use App\Domain\Handicaps\RoundDifferential;
 use App\Domain\Handicaps\Whs;
+use App\Domain\RoundOrder;
 use App\Models\Player;
 use App\Models\PlayerRoundStat;
 use App\Models\Round;
@@ -116,9 +117,7 @@ final class RecomputePlayerStats
             ->join('round_players', 'round_players.round_id', '=', 'rounds.id')
             ->leftJoin('course_ratings', CourseMatch::ratingOfRound(...))
             ->where('round_players.player_id', $playerId)
-            ->orderBy('rounds.played_on')
-            ->orderBy('rounds.created_at')
-            ->orderBy('rounds.id')
+            ->tap(RoundOrder::oldestFirst(...))
             ->get(['rounds.id', 'rounds.played_on', 'rounds.created_at', 'course_ratings.rating_t', 'course_ratings.slope'])
             ->map(fn (Round $round): array => [
                 'id' => $round->id,
