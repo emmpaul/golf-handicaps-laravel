@@ -39,7 +39,7 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Vérification
 
-- [ ] 3.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, sur le jeu de démonstration. À voir, sans erreur dans la console :
+- [x] 3.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, sur le jeu de démonstration. À voir, sans erreur dans la console :
     - la page du round du 17 octobre 2026 : la méta finit par « 71,4 / 144 », et le classement donne « 1 Manu 1ER 88 − 26 62 » puis « 2 Gab 72 − 0 72 » ;
     - `/rounds` : ce round a Manu pour « 1ER NET » ;
     - la page du round du 24 octobre 2026 : la méta finit par « SANS RATING », et « Voir la partie virtuelle » donne « sans rating (slope 113) », Manu 71, Sean 71, Gab 76 ;
@@ -47,8 +47,8 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
     - l'accueil : le dernier round, du 25 octobre 2026, donne Manu 71 et Sean 71 au rang 1.
 
   La carte `features/rounds.md` ne change pas : aucune page ne montre autre chose qu'avant. Preuve : le compte rendu cite chaque valeur lue et les captures.
-- [ ] 3.2 Relire la section « What Changes » de la proposition et nommer, pour chaque point, le test ou le fichier qui le prouve. Preuve : la liste est dans le compte rendu.
-- [ ] 3.3 `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the net computation`. Preuve : `git status` est vide.
+- [x] 3.2 Relire la section « What Changes » de la proposition et nommer, pour chaque point, le test ou le fichier qui le prouve. Preuve : la liste est dans le compte rendu.
+- [x] 3.3 `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the net computation`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 
