@@ -104,6 +104,12 @@ Reste au mainteneur, sur un vrai iPhone, ce que Chrome ne reproduit pas :
 - « Manu » puis une espace dans « Nouveau joueur » : le clavier ne corrige pas ;
 - « Choisir une photo » touchée, puis retour sans choisir : la tuile a son fond de repos.
 
+### 30. `redesign-courses-page`
+
+**Statut** : en cours. **Dépend de** : 29 (archivée).
+
+La page Parcours devient une échelle de difficulté : slope moyen du groupe, parcours à régler en tête, une ligne par parcours qui s'ouvre sur place, recherche, tri et pagination.
+
 ## Outillage
 
 ### 27. `ai-pipeline`
