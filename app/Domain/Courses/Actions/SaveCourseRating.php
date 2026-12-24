@@ -2,6 +2,7 @@
 
 namespace App\Domain\Courses\Actions;
 
+use App\Domain\CourseMatch;
 use App\Domain\Courses\Exceptions\UnknownCourse;
 use App\Domain\Courses\Queries\CourseRounds;
 use App\Domain\Handicaps\Actions\RecomputePlayerStats;
@@ -37,11 +38,12 @@ final class SaveCourseRating
             // for the same course never raise a unique violation. The row keeps its first name.
             // A rating typed by hand is confirmed, new row or row of a lookup, whose SGT columns
             // stay for a later removal (designs D1 and D7 of course-rating-sgt).
+            $key = CourseMatch::key('course_ratings');
             $now = now();
             DB::insert(
                 "insert into course_ratings (id, course_name, tees, rating_t, slope, source, status, created_at, updated_at)
                 values (?, ?, ?, ?, ?, 'manual', 'confirmed', ?, ?)
-                on conflict ((lower(trim(course_name))), (lower(trim(tees))))
+                on conflict ({$key})
                 do update set rating_t = excluded.rating_t, slope = excluded.slope, source = excluded.source,
                     status = excluded.status, updated_at = excluded.updated_at",
                 [(string) Str::uuid7(), $courseName, $tees, $ratingT, $slope, $now, $now],

@@ -4,16 +4,16 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 1. Un propriétaire pour « même parcours » (design D1, D3, D6, D7)
 
-- [ ] 1.1 RED : écrire `tests/Feature/CourseMatchTest.php`, sur des lignes de fabrique et des attendus littéraux.
+- [x] 1.1 RED : écrire `tests/Feature/CourseMatchTest.php`, sur des lignes de fabrique et des attendus littéraux.
     - `on('rounds', …)` et `on('course_ratings', …)` : «  bethpage black  » / « RED » trouve la ligne « BETHPAGE BLACK / Red » ; « BETHPAGE BLACK / Red » trouve la ligne «  Bethpage Black  » / « red  » ; « le géant » trouve « LE GÉANT » ; « BETHPAGE BLACK / Blue » et « PAYNES VALLEY / Red » ne trouvent pas « BETHPAGE BLACK / Red ».
     - `ratingOfRound` : un round sur « Bethpage Black / RED » lit 714 et 144 de « BETHPAGE BLACK / Red » ; un round sur les tees « Gold » lit deux nuls ; un round sur une ligne `pending` qui garde 720 et 130 lit 720 et 130.
     - `key('rounds')` : un `distinct on` rend une ligne pour « BETHPAGE BLACK / Red » et « bethpage black / red  », deux avec « BETHPAGE BLACK / Blue ».
 
   Mutations : `lower` retiré ; `trim` retiré ; les tees oubliés ; un filtre `status = 'confirmed'` dans la jointure. Preuve : le fichier échoue parce que la classe n'existe pas.
-- [ ] 1.2 GREEN : écrire `app/Domain/CourseMatch.php` selon D1, docblock du piège du statut compris. Preuve : 1.1 passe, et chacune des quatre mutations, essayée puis retirée, fait rougir au moins un cas.
-- [ ] 1.3 RED : dans `FindDuplicateRoundTest.php`, remplacer « course and tees are compared without case nor surrounding spaces » par un cas à deux jeux : la carte de référence sur « PAYNES VALLEY / Red », puis sur « BETHPAGE BLACK / Blue », ne trouve aucun doublon. Mutation : le filtre du parcours retiré de `FindDuplicateRound`. Le code actuel passe déjà ce cas : la preuve est qu'il rougit sous la mutation, essayée puis retirée.
-- [ ] 1.4 REFACTOR : employer `CourseMatch` aux 16 endroits du tableau du design, sans toucher aux tris. Retirer `CourseRounds::onCourse()` et les docblocks qui disent copier l'expression d'une autre classe. Preuves : `make test-backend FILES="tests/Feature/Courses tests/Feature/Handicaps"`, puis avec `tests/Feature/Rounds`, passent sans changer une assertion ; `grep -rnE 'lower\(trim\([^.]' app` ne rend que `CourseMatch.php` et `RoundController.php`, que la section 3 corrige.
-- [ ] 1.5 Compléter le câblage, puis retirer trois tests du tableau de D6.
+- [x] 1.2 GREEN : écrire `app/Domain/CourseMatch.php` selon D1, docblock du piège du statut compris. Preuve : 1.1 passe, et chacune des quatre mutations, essayée puis retirée, fait rougir au moins un cas.
+- [x] 1.3 RED : dans `FindDuplicateRoundTest.php`, remplacer « course and tees are compared without case nor surrounding spaces » par un cas à deux jeux : la carte de référence sur « PAYNES VALLEY / Red », puis sur « BETHPAGE BLACK / Blue », ne trouve aucun doublon. Mutation : le filtre du parcours retiré de `FindDuplicateRound`. Le code actuel passe déjà ce cas : la preuve est qu'il rougit sous la mutation, essayée puis retirée.
+- [x] 1.4 REFACTOR : employer `CourseMatch` aux 16 endroits du tableau du design, sans toucher aux tris. Retirer `CourseRounds::onCourse()` et les docblocks qui disent copier l'expression d'une autre classe. Preuves : `make test-backend FILES="tests/Feature/Courses tests/Feature/Handicaps"`, puis avec `tests/Feature/Rounds`, passent sans changer une assertion ; `grep -rnE 'lower\(trim\([^.]' app` ne rend que `CourseMatch.php` et `RoundController.php`, que la section 3 corrige.
+- [x] 1.5 Compléter le câblage, puis retirer trois tests du tableau de D6.
     - Ajouter d'abord deux jeux, où la seule rating de la base est celle de BETHPAGE BLACK / Blue (775 / 155). Dans `VirtualMatchTest`, au test « Manu has the same playing handicap and net… », sur le par 72 : Manu garde `[17, 71]` sur les deux pages. Dans `PlayerIndexComputationTest`, au test « the rating and slope are those of the confirmed rating… » : la rating et le slope sont nuls. Les deux jeux passent dès leur écriture ; leur preuve est la mutation.
     - Essayer ces quatre mutations une à une, chacune retirée avant la suivante, et voir rougir le test nommé :
         - `CourseMatch` retiré de `VirtualMatch::playerRounds()` : « a pick of a deleted round, of other tees… » ;
@@ -23,9 +23,9 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
     - Retirer ensuite « the rating and slope returned recompute the differential… » de `PlayerIndexComputationTest`, et le cas de casse de `VirtualMatchTest` et de `VirtualMatchSuggestionTest`.
 
   Preuve : le compte rendu nomme, par appel, le test ou le jeu vu rouge ; les trois fichiers passent après les retraits.
-- [ ] 1.6 `tests/Arch/ArchitectureTest.php` : `App\Domain\CourseMatch` n'emploie qu'`Illuminate` (`toOnlyUse`). Mutation : `use App\Models\Round` dans `CourseMatch`, appelé dans une méthode. Preuve : `make arch-test` passe, et rougit sous la mutation.
-- [ ] 1.7 Écrire `docs/adr/0019-regles-partagees-a-la-racine-du-domaine.md` au gabarit de `docs/adr/README.md`, avec les alternatives de D3, et sa ligne dans cet index. `ARCHITECTURE.md` : une ligne dans « Structure » sur les règles partagées à la racine d'`App\Domain` ; dans « Index et ratings », la phrase « Une paire se compare toujours en SQL… » nomme `CourseMatch`. Pas de ligne au `CHANGELOG.md` : aucun effet visible. Preuve : `grep -n 'CourseMatch' ARCHITECTURE.md docs/adr/0019-*.md` rend une ligne au moins par fichier.
-- [ ] 1.8 `make format`, puis `make check` au vert. Commiter sous `refactor: match courses in one place`. Preuve : `git status` est vide.
+- [x] 1.6 `tests/Arch/ArchitectureTest.php` : `App\Domain\CourseMatch` n'emploie qu'`Illuminate` (`toOnlyUse`). Mutation : `use App\Models\Round` dans `CourseMatch`, appelé dans une méthode. Preuve : `make arch-test` passe, et rougit sous la mutation.
+- [x] 1.7 Écrire `docs/adr/0019-regles-partagees-a-la-racine-du-domaine.md` au gabarit de `docs/adr/README.md`, avec les alternatives de D3, et sa ligne dans cet index. `ARCHITECTURE.md` : une ligne dans « Structure » sur les règles partagées à la racine d'`App\Domain` ; dans « Index et ratings », la phrase « Une paire se compare toujours en SQL… » nomme `CourseMatch`. Pas de ligne au `CHANGELOG.md` : aucun effet visible. Preuve : `grep -n 'CourseMatch' ARCHITECTURE.md docs/adr/0019-*.md` rend une ligne au moins par fichier.
+- [x] 1.8 `make format`, puis `make check` au vert. Commiter sous `refactor: match courses in one place`. Preuve : `git status` est vide.
 
 ## 2. Un propriétaire pour l'ordre des rounds (design D2, D5, D6)
 

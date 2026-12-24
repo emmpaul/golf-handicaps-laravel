@@ -43,6 +43,19 @@ class CourseRatingFactory extends Factory
     }
 
     /**
+     * BETHPAGE BLACK / Blue, other tees of the course of the reference card: 77,5 / 155.
+     */
+    public function bethpageBlue(): static
+    {
+        return $this->state(fn (): array => [
+            'course_name' => 'BETHPAGE BLACK',
+            'tees' => 'Blue',
+            'rating_t' => 775,
+            'slope' => 155,
+        ]);
+    }
+
+    /**
      * The lowest values accepted: 40,0 / 55.
      */
     public function bounds(): static

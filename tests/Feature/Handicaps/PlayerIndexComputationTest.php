@@ -3,16 +3,13 @@
 /*
  * Spec handicap-index, page « Calcul de l'index »: « Étape 01, score ajusté », « Étape 02,
  * différentiel », « Liste des 20 derniers rounds de l'étape 03 », « Étape 05, index »; design
- * D2 and D3 of index-computation-page.
+ * D2 of index-computation-page.
  *
  * Mutations that turn these tests red:
  * - the rounds sorted from the oldest (played_on asc): the round of 2026-10-01 comes first;
  * - limit(21) instead of 20: 21 rounds come back, the oldest of 2026-09-01 among them;
- * - the rating join without its lower(trim(...)): the round on « Bethpage Black / RED » reads no
- *   rating and the coherence test recomputes 170 instead of 130;
- * - a filter on status = 'confirmed' in the join, which RecomputePlayerStats does not have: the
- *   relaunched row, pending with its rating 72,0 / 130 still applied, reads null and the
- *   coherence test recomputes 10 instead of 0;
+ * - the rating join on true instead of CourseMatch: a round on the Red tees reads the 77,5 / 155 of
+ *   the Blue ones;
  * - the capped hole sorted by hole number alone: hole 1 at 9 instead of hole 2 at 10;
  * - the capped hole sorted by overage before the date: hole 5 (11, par 4) of 2026-10-10 instead
  *   of hole 1 of the latest round;
@@ -21,14 +18,9 @@
  * - the adjustment of the provisional case taken from the line of 3: 2 rounds give -20.
  */
 
-use App\Domain\Courses\CourseRatingStatus;
-use App\Domain\Handicaps\CourseRating as Rating;
 use App\Domain\Handicaps\Queries\PlayerIndexComputation;
-use App\Domain\Handicaps\Whs;
 use App\Models\CourseRating;
 use App\Models\Round;
-use App\Models\RoundHole;
-use App\Models\Score;
 
 /**
  * Manu's strokes of the reference card IMG_3064 (88), with the holes of $holes (hole number =>
@@ -150,6 +142,7 @@ describe('rounds', function () {
         match ($rating) {
             'confirmed' => CourseRating::factory()->bethpageRed()->create(),
             'proposed' => CourseRating::factory()->proposed()->create(),
+            'other tees' => CourseRating::factory()->bethpageBlue()->create(),
             'none' => null,
         };
         createRoundCard(referenceCardData($this->gab->id, $this->manu->id));
@@ -161,6 +154,7 @@ describe('rounds', function () {
         'no rating' => ['none', null, null],
         'confirmed' => ['confirmed', 714, 144],
         'only proposed' => ['proposed', null, null],
+        'only other tees rated' => ['other tees', null, null],
     ]);
 });
 
@@ -230,53 +224,4 @@ describe('mean and adjustment', function () {
             'adjustmentT' => 0,
         ]);
     });
-});
-
-test('the rating and slope returned recompute the differential the history saved', function () {
-    // Design D3: the join of the ratings is copied from RecomputePlayerStats::history(); this
-    // test fails when the two diverge.
-    CourseRating::factory()->bethpageRed()->create();
-    // A relaunched lookup: pending again, the confirmed rating still applied.
-    CourseRating::factory()->create([
-        'course_name' => 'SANCTUARY COVE',
-        'tees' => 'Blue',
-        'rating_t' => 720,
-        'slope' => 130,
-        'source' => 'manual',
-        'status' => CourseRatingStatus::Pending,
-    ]);
-    CourseRating::factory()->chooseTee()->create();
-
-    createRoundCard(referenceCardData($this->gab->id, $this->manu->id));
-    createManuStrokesInAnotherCase($this->manu);
-    $relaunched = referenceCardOn('2026-10-03', [[$this->gab->id, strokesOverPar(1)], [$this->manu->id, strokesOverPar(9)]]);
-    $relaunched['courseName'] = 'SANCTUARY COVE';
-    $relaunched['tees'] = 'Blue';
-    createRoundCard($relaunched);
-    $unrated = referenceCardOn('2026-10-05', [[$this->gab->id, strokesOverPar(4)], [$this->sean->id, strokesOverPar(15)]]);
-    $unrated['tees'] = 'Gold';
-    createRoundCard($unrated);
-
-    $checked = [];
-    foreach ([$this->gab, $this->manu, $this->sean] as $player) {
-        foreach (app(PlayerIndexComputation::class)->get($player->id)['rounds'] as $round) {
-            $pars = RoundHole::query()->where('round_id', $round['roundId'])->orderBy('hole')->pluck('par')->all();
-            $strokes = Score::query()->where('round_id', $round['roundId'])->where('player_id', $player->id)
-                ->orderBy('hole')->pluck('strokes')->all();
-            $rating = new Rating($round['ratingT'] ?? $round['parTotal'] * 10, $round['slope'] ?? 113);
-
-            $checked[] = [$player->name, $round['playedOn'], Whs::differentialTenths($strokes, $pars, $rating), $round['differentialT']];
-        }
-    }
-
-    // Every round of the base, each differential saved equal to the one recomputed.
-    expect($checked)->toBe([
-        ['Gab', '2026-10-17', 5, 5],
-        ['Gab', '2026-10-05', 40, 40],
-        ['Gab', '2026-10-03', 0, 0],
-        ['Manu', '2026-10-24', 130, 130],
-        ['Manu', '2026-10-17', 130, 130],
-        ['Manu', '2026-10-03', 70, 70],
-        ['Sean', '2026-10-05', 150, 150],
-    ]);
 });

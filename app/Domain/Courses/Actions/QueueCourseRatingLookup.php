@@ -2,6 +2,7 @@
 
 namespace App\Domain\Courses\Actions;
 
+use App\Domain\CourseMatch;
 use App\Jobs\LookUpCourseRating;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -21,11 +22,12 @@ final class QueueCourseRatingLookup
     {
         // PostgreSQL infers the unique index on the expression: two rounds saved at once on a
         // new pair insert one row; the row keeps the text of the first.
+        $key = CourseMatch::key('course_ratings');
         $now = now();
         $inserted = DB::selectOne(
             "insert into course_ratings (id, course_name, tees, status, created_at, updated_at)
             values (?, ?, ?, 'pending', ?, ?)
-            on conflict ((lower(trim(course_name))), (lower(trim(tees)))) do nothing
+            on conflict ({$key}) do nothing
             returning id",
             [(string) Str::uuid7(), $courseName, $tees, $now, $now],
         );

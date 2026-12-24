@@ -2,6 +2,7 @@
 
 namespace App\Domain\Handicaps\Queries;
 
+use App\Domain\CourseMatch;
 use App\Domain\Handicaps\NetRanking;
 use App\Domain\Handicaps\Pick;
 use App\Domain\Handicaps\RatedCourse;
@@ -81,8 +82,8 @@ final class VirtualMatch
     }
 
     /**
-     * Every line of a round on the course and tees, without case nor surrounding spaces, the
-     * latest round first by date of play then of saving, each round in the order of its card.
+     * Every line of a round on the course and tees, the latest round first by date of play then
+     * of saving, each round in the order of its card.
      *
      * @return list<PlayerRound>
      */
@@ -91,8 +92,7 @@ final class VirtualMatch
         return array_values(RoundPlayer::query()
             ->join('rounds', 'rounds.id', '=', 'round_players.round_id')
             ->withPlayerStats()
-            ->whereRaw('lower(trim(rounds.course_name)) = lower(trim(?))', [$courseName])
-            ->whereRaw('lower(trim(rounds.tees)) = lower(trim(?))', [$tees])
+            ->tap(CourseMatch::on('rounds', $courseName, $tees))
             ->orderByDesc('rounds.played_on')
             ->orderByDesc('rounds.created_at')
             ->orderByDesc('rounds.id')
@@ -174,16 +174,15 @@ final class VirtualMatch
     }
 
     /**
-     * The confirmed rating of the course and tees, compared in SQL as RoundLeaderboard::rating;
-     * without it, each round is rated on its own par total and 113.
+     * The confirmed rating of the course and tees; without it, each round is rated on its own par
+     * total and 113.
      *
      * @return array{rated: bool, ratingT: int|null, slope: int}
      */
     private function rating(string $courseName, string $tees): array
     {
         $confirmed = CourseRating::query()
-            ->whereRaw('lower(trim(course_name)) = lower(trim(?))', [$courseName])
-            ->whereRaw('lower(trim(tees)) = lower(trim(?))', [$tees])
+            ->tap(CourseMatch::on('course_ratings', $courseName, $tees))
             ->first(['rating_t', 'slope']);
 
         // The CHECKs of course_ratings set rating_t and slope together.

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Courses\Actions;
 
+use App\Domain\CourseMatch;
 use App\Domain\Courses\CourseRatingStatus;
 use App\Domain\Courses\Exceptions\CourseHasNoRating;
 use App\Domain\Courses\Exceptions\UnknownCourse;
@@ -34,8 +35,7 @@ final class RemoveCourseRating
             }
 
             $rating = CourseRating::query()
-                ->whereRaw('lower(trim(course_name)) = lower(trim(?))', [$courseName])
-                ->whereRaw('lower(trim(tees)) = lower(trim(?))', [$tees])
+                ->tap(CourseMatch::on('course_ratings', $courseName, $tees))
                 ->lockForUpdate()
                 ->first();
 

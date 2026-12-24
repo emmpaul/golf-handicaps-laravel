@@ -2,6 +2,7 @@
 
 namespace App\Domain\Handicaps\Queries;
 
+use App\Domain\CourseMatch;
 use App\Domain\Handicaps\NetEntry;
 use App\Domain\Handicaps\NetRanking;
 use App\Domain\Handicaps\RankedNet;
@@ -59,17 +60,15 @@ final class RoundLeaderboard
 
     /**
      * The rating used for the differentials and the leaderboard of the round, port of ratingFor:
-     * the one confirmed for its course and tees, without case nor surrounding spaces (compared in
-     * SQL), or the par total of the round and 113. A row of the lookup without confirmed value
-     * counts as no rating (design D1 of course-rating-sgt).
+     * the one confirmed for its course and tees, or the par total of the round and 113. A row of
+     * the lookup without confirmed value counts as no rating (design D1 of course-rating-sgt).
      *
      * @return array{rated: bool, ratingT: int, slope: int}
      */
     public function rating(Round $round): array
     {
         $confirmed = CourseRating::query()
-            ->whereRaw('lower(trim(course_name)) = lower(trim(?))', [$round->course_name])
-            ->whereRaw('lower(trim(tees)) = lower(trim(?))', [$round->tees])
+            ->tap(CourseMatch::on('course_ratings', $round->course_name, $round->tees))
             ->first(['rating_t', 'slope']);
 
         // The CHECKs of course_ratings set rating_t and slope together.

@@ -2,7 +2,8 @@
 
 /*
  * Mutations that turn these tests red:
- * - course and tees compared with their case: « bethpage black / RED » finds nothing;
+ * - the filter of the course and tees removed: the same card on another course or other tees finds
+ *   the reference round;
  * - the « player:gross » signature left unsorted: the lines in the other order find nothing;
  * - the except round not left out: the correction of the round finds the round itself;
  * - the gross left out of the signature: Manu at 87 finds the reference round.
@@ -28,13 +29,16 @@ test('the same card finds the saved round', function () {
     expect(app(FindDuplicateRound::class)->for($card)?->id)->toBe($this->reference->id);
 });
 
-test('course and tees are compared without case nor surrounding spaces', function () {
+test('the same card on another course or other tees finds nothing', function (string $courseName, string $tees) {
     $card = referenceCardData($this->gab->id, $this->manu->id);
-    $card['courseName'] = ' bethpage black ';
-    $card['tees'] = 'RED';
+    $card['courseName'] = $courseName;
+    $card['tees'] = $tees;
 
-    expect(app(FindDuplicateRound::class)->for(RoundCard::fromArray($card))?->id)->toBe($this->reference->id);
-});
+    expect(app(FindDuplicateRound::class)->for(RoundCard::fromArray($card)))->toBeNull();
+})->with([
+    'another course' => ['PAYNES VALLEY', 'Red'],
+    'other tees' => ['BETHPAGE BLACK', 'Blue'],
+]);
 
 test('the lines in the other order find the saved round', function () {
     $card = referenceCardData($this->gab->id, $this->manu->id);

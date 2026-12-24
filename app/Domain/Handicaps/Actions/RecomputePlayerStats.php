@@ -2,6 +2,7 @@
 
 namespace App\Domain\Handicaps\Actions;
 
+use App\Domain\CourseMatch;
 use App\Domain\Handicaps\CourseRating;
 use App\Domain\Handicaps\RoundDifferential;
 use App\Domain\Handicaps\Whs;
@@ -10,7 +11,6 @@ use App\Models\PlayerRoundStat;
 use App\Models\Round;
 use App\Models\RoundHole;
 use App\Models\Score;
-use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -106,8 +106,7 @@ final class RecomputePlayerStats
 
     /**
      * The rounds of the player in the order of the index: date of play, date of saving, then
-     * id; with the rating typed for their course and tees, without case nor surrounding spaces
-     * (the expression of the unique index of course_ratings and of KnownCourses).
+     * id; with the rating applied to their course and tees.
      *
      * @return list<array{id: string, playedOn: string, createdAt: string, ratingT: int|null, slope: int|null}>
      */
@@ -115,9 +114,7 @@ final class RecomputePlayerStats
     {
         return array_values(Round::query()
             ->join('round_players', 'round_players.round_id', '=', 'rounds.id')
-            ->leftJoin('course_ratings', fn (JoinClause $join): JoinClause => $join
-                ->whereRaw('lower(trim(course_ratings.course_name)) = lower(trim(rounds.course_name))')
-                ->whereRaw('lower(trim(course_ratings.tees)) = lower(trim(rounds.tees))'))
+            ->leftJoin('course_ratings', CourseMatch::ratingOfRound(...))
             ->where('round_players.player_id', $playerId)
             ->orderBy('rounds.played_on')
             ->orderBy('rounds.created_at')

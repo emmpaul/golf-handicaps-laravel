@@ -2,11 +2,11 @@
 
 namespace App\Domain\Courses\Queries;
 
+use App\Domain\CourseMatch;
 use App\Domain\Courses\CourseRatingStatus;
 use App\Domain\Courses\Sgt\SgtLinks;
 use App\Models\Round;
 use App\Models\RoundHole;
-use Illuminate\Database\Query\JoinClause;
 
 /**
  * The courses of the Courses page (spec course-ratings, « Page Parcours »): the known courses,
@@ -30,17 +30,14 @@ final class CourseOverview
      */
     public function get(): array
     {
-        // One query: the latest round of each course and tees (the key and order of
-        // KnownCourses) with the row of course_ratings of its pair, matched in SQL, never by a
-        // lower case of PHP. The columns of the row are aliased: rounds has an id too. The rounds
-        // of the pair are counted by a window over the same key, computed before distinct on keeps
-        // one row per pair (DO39).
-        $key = 'lower(trim(rounds.course_name)), lower(trim(rounds.tees))';
+        // One query: the latest round of each course and tees with the row of course_ratings of
+        // its pair. The columns of the row are aliased: rounds has an id too. The rounds of the
+        // pair are counted by a window over the same key, computed before distinct on keeps one
+        // row per pair (DO39).
+        $key = CourseMatch::key('rounds');
 
         return array_values(Round::query()
-            ->leftJoin('course_ratings', fn (JoinClause $join): JoinClause => $join
-                ->whereRaw('lower(trim(course_ratings.course_name)) = lower(trim(rounds.course_name))')
-                ->whereRaw('lower(trim(course_ratings.tees)) = lower(trim(rounds.tees))'))
+            ->leftJoin('course_ratings', CourseMatch::ratingOfRound(...))
             ->selectRaw("distinct on ({$key}) rounds.*, course_ratings.id as rating_id, course_ratings.rating_t,
                 course_ratings.slope, course_ratings.source as rating_source, course_ratings.status as rating_status,
                 course_ratings.note as rating_note, course_ratings.sgt_course_id, course_ratings.sgt_course_name,

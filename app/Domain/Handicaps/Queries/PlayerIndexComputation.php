@@ -2,6 +2,7 @@
 
 namespace App\Domain\Handicaps\Queries;
 
+use App\Domain\CourseMatch;
 use App\Domain\Handicaps\Whs;
 use App\Models\PlayerRoundStat;
 use App\Models\RoundHole;
@@ -44,9 +45,8 @@ final class PlayerIndexComputation
     }
 
     /**
-     * The 20 latest rounds by date of play, date of saving then id, from the latest. The rating
-     * join is the one of RecomputePlayerStats::history() (design D3): the rating typed for the
-     * course and tees, without case nor surrounding spaces.
+     * The 20 latest rounds by date of play, date of saving then id, from the latest, each with the
+     * rating applied to its course and tees.
      *
      * @return list<array{roundId: string, playedOn: string, courseName: string, gross: int, adjusted: int, parTotal: int, ratingT: int|null, slope: int|null, differentialT: int, countsInCurrent: bool}>
      */
@@ -59,9 +59,7 @@ final class PlayerIndexComputation
         return array_values(PlayerRoundStat::query()
             ->toBase()
             ->join('rounds', 'rounds.id', '=', 'player_round_stats.round_id')
-            ->leftJoin('course_ratings', fn (JoinClause $join): JoinClause => $join
-                ->whereRaw('lower(trim(course_ratings.course_name)) = lower(trim(rounds.course_name))')
-                ->whereRaw('lower(trim(course_ratings.tees)) = lower(trim(rounds.tees))'))
+            ->leftJoin('course_ratings', CourseMatch::ratingOfRound(...))
             ->where('player_round_stats.player_id', $playerId)
             ->select([
                 'rounds.id as round_id',
