@@ -16,9 +16,9 @@ Chaque section finit par `make check` au vert et un commit. Après un échec, li
 
 ## 2. Vérification
 
-- [ ] 2.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, sur le jeu de démonstration : le parcours « Modification d'un score » de `features/rounds.md`, sur le round du 17 octobre 2026. À voir, sans erreur dans la console : « Round enregistré. », et le total de Gab qui passe de 72 à 71. La carte des fonctionnalités ne change pas : aucune page ne change. Preuve : le compte rendu cite les valeurs lues et les captures.
-- [ ] 2.2 Relire la section « What Changes » de la proposition et nommer, pour chaque point, le test, la commande ou le fichier qui le prouve ; `git diff origin/main -- tests` ne montre aucun test retiré ni valeur attendue modifiée. Preuve : la liste est dans le compte rendu.
-- [ ] 2.3 `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the card construction`. Preuve : `git status` est vide.
+- [x] 2.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, sur le jeu de démonstration : le parcours « Modification d'un score » de `features/rounds.md`, sur le round du 17 octobre 2026. À voir, sans erreur dans la console : « Round enregistré. », et le total de Gab qui passe de 72 à 71. La carte des fonctionnalités ne change pas : aucune page ne change. Preuve : le compte rendu cite les valeurs lues et les captures.
+- [x] 2.2 Relire la section « What Changes » de la proposition et nommer, pour chaque point, le test, la commande ou le fichier qui le prouve ; `git diff origin/main -- tests` ne montre aucun test retiré ni valeur attendue modifiée. Preuve : la liste est dans le compte rendu.
+- [x] 2.3 `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the card construction`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 
