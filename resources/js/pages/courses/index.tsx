@@ -18,6 +18,7 @@ import {
 } from '@/lib/courses';
 import type { CourseSort } from '@/lib/courses';
 import { useEntered } from '@/lib/motion';
+import { useSingleWrite } from '@/lib/single-write';
 
 /** Un parcours connu, tel que CourseOverview l'envoie (design D6). */
 export type CourseOverview = {
@@ -157,9 +158,10 @@ function CourseList({
  * La page tient l'ouverture des lignes et l'écriture en cours (design D4) :
  * `open` est la dernière ligne ouverte ; `held`, les lignes dont une écriture
  * attend sa réponse ou n'a pas réussi, qui restent ouvertes avec leur saisie ;
- * `writing`, celle dont l'écriture attend. Une seule écriture à la fois :
- * Inertia interromprait la première, dont le refus n'arriverait jamais. Une
- * recherche, un tri ou un changement de page referme tout.
+ * `writing`, celle dont l'écriture attend. Une seule écriture à la fois
+ * (`useSingleWrite`) : Inertia interromprait la première, dont le refus
+ * n'arriverait jamais. Une recherche, un tri ou un changement de page referme
+ * tout.
  *
  * La page affichée suit le parcours confirmé que `open` désigne, et `page` la
  * prend aussitôt : refermer la ligne part de la page à l'écran. Une ligne de
@@ -174,9 +176,9 @@ export default function CoursesIndex({
 }) {
     const [open, setOpen] = useState<RowId | null>(null);
     const [held, setHeld] = useState<RowId[]>([]);
-    const [writing, setWriting] = useState<
-        (RowId & { kind: CourseWriteKind }) | null
-    >(null);
+    const { writing, track } = useSingleWrite<
+        RowId & { kind: CourseWriteKind }
+    >();
     const [query, setQuery] = useState('');
     const [sort, setSort] = useState<CourseSort>('difficulty');
     const [page, setPage] = useState(1);
@@ -315,18 +317,28 @@ export default function CoursesIndex({
                             ? writing.kind
                             : null,
                     busy: writing !== null,
-                    onStart: (kind) => {
-                        setWriting({ ...row, kind });
-                        setHeld((rows) => [
-                            ...rows.filter(({ key }) => key !== row.key),
-                            row,
-                        ]);
-                    },
-                    onAccepted: () => release(row),
-                    onFinish: () => {
-                        answered.current = row;
-                        setWriting(null);
-                    },
+                    visitOptions: (kind) => ({
+                        preserveScroll: true,
+                        ...track(
+                            { ...row, kind },
+                            {
+                                onStart: () =>
+                                    setHeld((rows) => [
+                                        ...rows.filter(
+                                            ({ key }) => key !== row.key,
+                                        ),
+                                        row,
+                                    ]),
+                                onSettled: (outcome) => {
+                                    answered.current = row;
+
+                                    if (outcome.kind === 'accepted') {
+                                        release(row);
+                                    }
+                                },
+                            },
+                        ),
+                    }),
                 }}
             />
         );

@@ -14,13 +14,15 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { formatShortPlayedOn } from '@/lib/format';
+import { useSingleWrite } from '@/lib/single-write';
 
 /**
  * Suppression d'un round après confirmation (spec `rounds`, « Suppression d'un
  * round ») : « Supprimer » de la rangée du haut ouvre la feuille, qui rappelle
  * le parcours et la date ; sa photo part avec lui, ses joueurs restent. Le
  * serveur ouvre la liste des rounds avec « Round supprimé. » ; l'attente reste
- * affichée jusqu'à la page suivante.
+ * affichée jusqu'à la page suivante. Sans réponse, la feuille reste ouverte et
+ * « Supprimer » redevient actif.
  */
 export function DeleteRound({
     roundId,
@@ -32,13 +34,11 @@ export function DeleteRound({
     playedOn: string;
 }) {
     const [open, setOpen] = useState(false);
-    const [deleting, setDeleting] = useState(false);
+    const { writing, track } = useSingleWrite<'delete'>();
+    const deleting = writing !== null;
 
     function remove() {
-        router.delete(destroy.url(roundId), {
-            onStart: () => setDeleting(true),
-            onFinish: () => setDeleting(false),
-        });
+        router.delete(destroy.url(roundId), track('delete'));
     }
 
     return (

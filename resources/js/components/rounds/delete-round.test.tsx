@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import type { MockInstance } from 'vite-plus/test';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
     afterEach,
@@ -15,25 +15,27 @@ import { DeleteRound } from '@/components/rounds/delete-round';
 import { ROUND } from '@/tests/reference-round';
 import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 import { LLANFAIR_COURSE } from '@/tests/worst-case';
+import { playWrite } from '@/tests/writes';
 
 // Spec rounds « Suppression d'un round » (« Texte de la feuille »,
 // « Suppression annulée ») and loading-feedback « Attentes des joueurs et des
-// rounds ». The router's delete verb is stubbed (jsdom cannot run a visit); the
-// visit callbacks it receives drive the sheet's own state. The orb paints on a
-// canvas jsdom cannot draw.
+// rounds ». The router's delete verb is stubbed (jsdom cannot run a visit), and
+// `playWrite` plays the visit callbacks it receives, in the order Inertia plays
+// them. The orb paints on a canvas jsdom cannot draw.
 // Mutations:
 // - the date of the sheet written « 17 octobre 2026 » (formatPlayedOn) → the
 //   text test goes red;
 // - « Annuler » wired to the delete visit → the cancel test goes red;
 // - « Annuler » put before « Supprimer » → the text test goes red;
 // - the pending label without « … » → the deleting test goes red;
-// - the action left enabled while deleting → the deleting test goes red.
+// - the action left enabled while deleting → the deleting test goes red;
+// - the wait cut by any end of the visit → the test of the round deleted goes
+//   red;
+// - the wait kept whatever the end → the test of the lost network goes red.
 
 vi.mock('thinking-orbs', () => ({
     ThinkingOrb: () => <canvas data-testid="orb" />,
 }));
-
-type VisitOptions = { onStart?: (visit: unknown) => void };
 
 let remove: MockInstance<typeof router.delete>;
 
@@ -59,6 +61,19 @@ async function openSheet() {
     await userEvent.click(screen.getByRole('button', { name: 'Supprimer' }));
 
     return screen.getByRole('alertdialog');
+}
+
+/** Confirms the deletion: its visit starts, then waits for the test to end it. */
+async function startDeleting(dialog: HTMLElement) {
+    await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Supprimer' }),
+    );
+    const deletion = playWrite(
+        remove.mock.lastCall?.[1] as Parameters<typeof playWrite>[0],
+    );
+    await deletion.start();
+
+    return deletion;
 }
 
 describe('DeleteRound', () => {
@@ -101,18 +116,11 @@ describe('DeleteRound', () => {
     });
 
     it('shows « Suppression du round… » and disables « Supprimer » while deleting', async () => {
-        remove.mockImplementation((_url, options) => {
-            (options as VisitOptions).onStart?.({});
-        });
         sheet();
 
         const dialog = await openSheet();
 
-        await act(async () => {
-            await userEvent.click(
-                within(dialog).getByRole('button', { name: 'Supprimer' }),
-            );
-        });
+        await startDeleting(dialog);
 
         expect(remove).toHaveBeenCalledTimes(1);
         expect(remove.mock.calls[0][0]).toBe(`/rounds/${ROUND}`);
@@ -122,6 +130,36 @@ describe('DeleteRound', () => {
         expect(
             within(dialog).getByRole('button', { name: 'Supprimer' }),
         ).toBeDisabled();
+    });
+
+    it('keeps the wait and « Supprimer » disabled once the round is deleted, until the list opens', async () => {
+        sheet();
+        const dialog = await openSheet();
+        const deletion = await startDeleting(dialog);
+
+        await deletion.accept({ url: '/rounds' });
+
+        expect(within(dialog).getByRole('status').textContent).toBe(
+            'Suppression du round…',
+        );
+        expect(
+            within(dialog).getByRole('button', { name: 'Supprimer' }),
+        ).toBeDisabled();
+    });
+
+    it('leaves the sheet open, « Supprimer » active again, when the network drops', async () => {
+        sheet();
+        const dialog = await openSheet();
+        const deletion = await startDeleting(dialog);
+
+        await deletion.lose();
+
+        expect(screen.getByRole('alertdialog')).toBe(dialog);
+        expect(dialog).not.toHaveAttribute('data-ending-style');
+        expect(within(dialog).getByRole('status').textContent).toBe('');
+        expect(
+            within(dialog).getByRole('button', { name: 'Supprimer' }),
+        ).toBeEnabled();
     });
 
     // Spec loading-feedback « Attente et refus sans décalage », « Feuilles de

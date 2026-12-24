@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import type { MockInstance } from 'vite-plus/test';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
     afterEach,
@@ -21,6 +21,7 @@ import type { PollReload } from '@/tests/poll';
 import { STROKE_INDEXES } from '@/tests/reference-round';
 import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 import { LLANFAIR_PLACE, LONG_TEE } from '@/tests/worst-case';
+import { playWrite } from '@/tests/writes';
 import CoursesIndex from '@/pages/courses/index';
 import type { CourseWithLookup } from '@/pages/courses/index';
 
@@ -31,8 +32,8 @@ import type { CourseWithLookup } from '@/pages/courses/index';
 // d'une rating ».
 // Each open row submits through its own useForm, hence through the Inertia
 // router; only the router's verbs are stubbed (jsdom cannot run a visit), and
-// the visit callbacks they receive (onStart, onFlash, onSuccess, onError,
-// onFinish) drive the page. Head needs the head manager of createInertiaApp
+// `playWrite` plays the visit callbacks they receive, in the order Inertia
+// plays them. Head needs the head manager of createInertiaApp
 // and renders nothing here; the orb paints on a canvas jsdom cannot draw.
 // Mutations: accessible names without the tees (« Rating de BETHPAGE BLACK »)
 // → the naming test goes red; « Retirer la rating » shown on a row without
@@ -215,26 +216,31 @@ const paynesConfirmed: CourseWithLookup = {
 type VisitOptions = {
     data?: Record<string, string>;
     preserveScroll?: boolean;
-    onStart?: (visit: unknown) => void;
-    onFlash?: (flash: {
-        toast?: { type: 'error' | 'success'; message: string };
-    }) => void;
-    onSuccess?: (page: unknown) => unknown;
-    onError?: (errors: Record<string, string>) => void;
-    onFinish?: (visit: unknown) => void;
 };
 
 let put: MockInstance<typeof router.put>;
 let remove: MockInstance<typeof router.delete>;
 let post: MockInstance<typeof router.post>;
 let reload: PollReload;
+/** The last write sent, whatever its verb; the test plays its start and its end. */
+let write: ReturnType<typeof playWrite>;
 
 beforeEach(() => {
+    const hold = (options: unknown) => {
+        write = playWrite(options as Parameters<typeof playWrite>[0]);
+    };
+
     queueFrames();
-    post = vi.spyOn(router, 'post').mockImplementation(() => {});
     reload = spyOnPollReload();
-    put = vi.spyOn(router, 'put').mockImplementation(() => {});
-    remove = vi.spyOn(router, 'delete').mockImplementation(() => {});
+    post = vi
+        .spyOn(router, 'post')
+        .mockImplementation((_url, _data, options) => hold(options));
+    put = vi
+        .spyOn(router, 'put')
+        .mockImplementation((_url, _data, options) => hold(options));
+    remove = vi
+        .spyOn(router, 'delete')
+        .mockImplementation((_url, options) => hold(options));
 });
 
 afterEach(() => {
@@ -313,25 +319,19 @@ const slope = (label: string) => screen.getByLabelText(`Slope de ${label}`);
 const saveButton = (label: string) =>
     within(row(label)).getByRole('button', { name: 'Enregistrer' });
 
-/** Options of the write under way, set by holdWrites(). */
-let visit: VisitOptions;
-
-/** Every write starts, then waits for the test to play its answer. */
-function holdWrites(): void {
-    const start = (options: unknown) => {
-        visit = options as VisitOptions;
-        visit.onStart?.({});
-    };
-
-    put.mockImplementation((_url, _data, options) => start(options));
-    post.mockImplementation((_url, _data, options) => start(options));
-    remove.mockImplementation((_url, options) => start(options));
+/** Touches a send button: its write starts, then waits for its answer. */
+async function send(button: HTMLElement): Promise<void> {
+    await userEvent.click(button);
+    await write.start();
 }
 
+/** The same for a send button of the page, by its name. */
+const pressSend = (name: string) => send(screen.getByRole('button', { name }));
+
 /**
- * The answer of the server with its toast, in the order of Inertia: the new
- * courses are rendered first, then onFlash, onSuccess and onFinish. A business
- * refusal comes this way too, with an `error` toast and no onError.
+ * The answer of the server with its toast: the new courses are rendered first,
+ * as Inertia does. A business refusal comes this way too, with an `error`
+ * toast and no field error.
  */
 async function answer(
     type: 'success' | 'error',
@@ -339,20 +339,15 @@ async function answer(
     update: () => void = () => {},
 ): Promise<void> {
     update();
-    await act(async () => {
-        visit.onFlash?.({ toast: { type, message } });
-        await visit.onSuccess?.({});
-        visit.onFinish?.({});
-    });
+    await (type === 'error'
+        ? write.refuseByToast(message)
+        : write.accept({ flash: { toast: { type, message } } }));
 }
 
-/** The answer to a refused field: onError, then onFinish. */
-function refuseSlope(update: () => void = () => {}): void {
+/** The answer to a refused slope, its message under the field. */
+async function refuseSlope(update: () => void = () => {}): Promise<void> {
     update();
-    act(() => {
-        visit.onError?.({ slope: 'Slope entre 55 et 155' });
-        visit.onFinish?.({});
-    });
+    await write.refuse({ slope: 'Slope entre 55 et 155' });
 }
 
 async function fill(field: HTMLElement, value: string): Promise<void> {
@@ -633,27 +628,21 @@ describe('Courses page', () => {
     });
 
     it('shows « Enregistrement de la rating… » on the sent row, its button disabled', async () => {
-        holdWrites();
         render(<CoursesIndex courses={courses} lookupPending={false} />);
         touch(BETHPAGE);
 
-        await userEvent.click(saveButton(BETHPAGE));
+        await send(saveButton(BETHPAGE));
 
         expect(waitOf(BETHPAGE)).toBe('Enregistrement de la rating…');
         expect(saveButton(BETHPAGE)).toBeDisabled();
     });
 
     it('shows « Slope entre 55 et 155 » tied to the slope field of its row', async () => {
-        put.mockImplementation((_url, _data, options) => {
-            (options as VisitOptions).onError?.({
-                slope: 'Slope entre 55 et 155',
-            });
-        });
-
         render(<CoursesIndex courses={courses} lookupPending={false} />);
         touch(BETHPAGE);
 
-        await userEvent.click(saveButton(BETHPAGE));
+        await send(saveButton(BETHPAGE));
+        await refuseSlope();
 
         const alert = screen.getByRole('alert');
 
@@ -681,18 +670,13 @@ describe('Courses page', () => {
             }),
         );
 
-        await userEvent.click(saveButton(BETHPAGE));
-        const visit = put.mock.calls[0][2] as VisitOptions;
-        act(() => visit.onStart?.({}));
+        await send(saveButton(BETHPAGE));
 
         expect(block.textContent).toBe('Enregistrement de la rating…');
 
-        act(() => {
-            visit.onError?.({
-                rating: 'Rating entre 40,0 et 90,0',
-                slope: 'Slope entre 55 et 155',
-            });
-            visit.onFinish?.({});
+        await write.refuse({
+            rating: 'Rating entre 40,0 et 90,0',
+            slope: 'Slope entre 55 et 155',
         });
 
         expect(
@@ -718,17 +702,16 @@ describe('Courses page', () => {
     ])(
         'clears the slope error of its row when a $write starts',
         async ({ button, wait }) => {
-            holdWrites();
             render(<CoursesIndex courses={courses} lookupPending={false} />);
             touch(BETHPAGE);
 
-            await userEvent.click(saveButton(BETHPAGE));
-            refuseSlope();
+            await send(saveButton(BETHPAGE));
+            await refuseSlope();
             expect(screen.getByRole('alert').textContent).toBe(
                 'Slope entre 55 et 155',
             );
 
-            await press(button);
+            await pressSend(button);
 
             expect(waitOf(BETHPAGE)).toBe(wait);
             expect(screen.queryByRole('alert')).toBeNull();
@@ -779,11 +762,10 @@ describe('Courses page', () => {
     });
 
     it('shows « Retrait de la rating… » and disables both buttons of the row while removing', async () => {
-        holdWrites();
         render(<CoursesIndex courses={courses} lookupPending={false} />);
         touch(BETHPAGE);
 
-        await press(REMOVE_BETHPAGE);
+        await pressSend(REMOVE_BETHPAGE);
 
         expect(waitOf(BETHPAGE)).toBe('Retrait de la rating…');
         expect(saveButton(BETHPAGE)).toBeDisabled();
@@ -1197,16 +1179,12 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         label: string,
         name: string,
     ): Promise<void> {
-        post.mockImplementation((_url, _data, options) => {
-            (options as VisitOptions).onStart?.({});
-        });
-
         render(
             <CoursesIndex courses={[proposed, failed]} lookupPending={false} />,
         );
         touch(label);
 
-        await userEvent.click(screen.getByRole('button', { name }));
+        await pressSend(name);
     }
 
     it('posts « Confirmer » on its Wayfinder action, « Confirmation de la rating… » on its row, its send buttons disabled', async () => {
@@ -1236,7 +1214,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         // The one that opens the row stays active.
         expect(toggle(BETHPAGE)).toBeEnabled();
 
-        act(() => (post.mock.calls[0][2] as VisitOptions).onFinish?.({}));
+        await write.lose();
         expect(within(sent).getByRole('status')).toBeEmptyDOMElement();
         expect(
             within(sent).getByRole('button', { name: 'Enregistrer' }),
@@ -1477,8 +1455,6 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
 //   scaleX(0) in « Confirmés »: its test goes red;
 // - `entered` always true → the bars at arrival go red.
 describe('Courses page, opening a row', () => {
-    beforeEach(holdWrites);
-
     it('opens one row at a time, none when the page opens, each with its own fields', () => {
         render(<CoursesIndex courses={courses} lookupPending={false} />);
 
@@ -1517,7 +1493,7 @@ describe('Courses page, opening a row', () => {
         const focus = vi.spyOn(title(), 'focus');
         touch(PAYNES);
 
-        await press(CONFIRM_PAYNES);
+        await pressSend(CONFIRM_PAYNES);
         expect(title()).not.toHaveFocus();
         await answer('success', 'Rating confirmée.', () =>
             update([bethpage, paynesConfirmed]),
@@ -1533,7 +1509,7 @@ describe('Courses page, opening a row', () => {
     it('leaves « 70 » and the focus in « Rating » of BETHPAGE BLACK when the confirmation of PAYNES VALLEY arrives', async () => {
         const update = show([paynesProposed, bethpage]);
         touch(PAYNES);
-        await press(CONFIRM_PAYNES);
+        await pressSend(CONFIRM_PAYNES);
         await userEvent.click(toggle(BETHPAGE));
         await fill(rating(BETHPAGE), '70');
 
@@ -1553,7 +1529,7 @@ describe('Courses page, opening a row', () => {
         await fill(rating(BETHPAGE), '70,0');
         await fill(slope(BETHPAGE), '130');
 
-        await userEvent.click(saveButton(BETHPAGE));
+        await send(saveButton(BETHPAGE));
         await answer('success', 'Rating enregistrée.', () =>
             update([{ ...bethpage, ratingT: 700, slope: 130 }]),
         );
@@ -1643,13 +1619,11 @@ describe('Courses page, opening a row', () => {
 // - every toast taken for a refusal → the correction accepted after another
 //   row opened goes red.
 describe('Courses page, writes', () => {
-    beforeEach(holdWrites);
-
     /** Opens BETHPAGE BLACK, types the slope 160 and sends it. */
     async function send160(): Promise<void> {
         await userEvent.click(toggle(BETHPAGE));
         await fill(slope(BETHPAGE), '160');
-        await userEvent.click(saveButton(BETHPAGE));
+        await send(saveButton(BETHPAGE));
     }
 
     function expectRefused160(): void {
@@ -1665,7 +1639,7 @@ describe('Courses page, writes', () => {
         await userEvent.click(toggle(PAYNES));
         expect(openRows()).toEqual([PAYNES_ROW, BETHPAGE_ROW]);
 
-        refuseSlope();
+        await refuseSlope();
 
         expect(openRows()).toEqual([PAYNES_ROW, BETHPAGE_ROW]);
         expectRefused160();
@@ -1678,7 +1652,7 @@ describe('Courses page, writes', () => {
         await userEvent.click(toggle(BETHPAGE));
         expect(openRows()).toEqual([BETHPAGE_ROW]);
 
-        refuseSlope();
+        await refuseSlope();
 
         expect(openRows()).toEqual([BETHPAGE_ROW]);
         expectRefused160();
@@ -1687,7 +1661,7 @@ describe('Courses page, writes', () => {
     it('closes when touched after the refusal, and opens again on 71,4 and 144 without message', async () => {
         render(page([bethpage]));
         await send160();
-        refuseSlope();
+        await refuseSlope();
 
         await userEvent.click(toggle(BETHPAGE));
         expect(openRows()).toEqual([]);
@@ -1701,12 +1675,12 @@ describe('Courses page, writes', () => {
     it('keeps « 160 » and its message while PAYNES VALLEY is saved', async () => {
         const update = show([paynesProposed, bethpage]);
         await send160();
-        refuseSlope();
+        await refuseSlope();
         await userEvent.click(toggle(PAYNES));
         await fill(rating(PAYNES), '72,0');
         await fill(slope(PAYNES), '130');
 
-        await userEvent.click(saveButton(PAYNES));
+        await send(saveButton(PAYNES));
         await answer('success', 'Rating enregistrée.', () =>
             update([bethpage, paynesConfirmed]),
         );
@@ -1721,7 +1695,7 @@ describe('Courses page, writes', () => {
         await userEvent.click(toggle(BETHPAGE));
         await fill(rating(BETHPAGE), '70,0');
         await fill(slope(BETHPAGE), '130');
-        await userEvent.click(saveButton(BETHPAGE));
+        await send(saveButton(BETHPAGE));
         await userEvent.click(toggle(PAYNES));
 
         await answer('success', 'Rating enregistrée.', () =>
@@ -1737,10 +1711,10 @@ describe('Courses page, writes', () => {
         await userEvent.click(toggle(BETHPAGE));
         await fill(rating(BETHPAGE), '70,0');
         await fill(slope(BETHPAGE), '130');
-        await userEvent.click(saveButton(BETHPAGE));
+        await send(saveButton(BETHPAGE));
         await userEvent.click(toggle(PAYNES));
 
-        act(() => visit.onFinish?.({}));
+        await write.lose();
 
         expect(openRows()).toEqual([PAYNES_ROW, BETHPAGE_ROW]);
         expect(rating(BETHPAGE)).toHaveValue('70,0');
@@ -1752,7 +1726,7 @@ describe('Courses page, writes', () => {
         const update = show([paynesProposed, bethpage]);
         await userEvent.click(toggle(PAYNES));
         await fill(rating(PAYNES), '70');
-        await press(CONFIRM_PAYNES);
+        await pressSend(CONFIRM_PAYNES);
         await userEvent.click(toggle(BETHPAGE));
 
         // Its lookup was relaunched from another phone.
@@ -1781,7 +1755,7 @@ describe('Courses page, writes', () => {
     it('closes in « À régler » when « Parcours déjà sans rating » refuses the removal of a confirmed course', async () => {
         const update = show([bethpage]);
         await userEvent.click(toggle(BETHPAGE));
-        await press(REMOVE_BETHPAGE);
+        await pressSend(REMOVE_BETHPAGE);
 
         await answer('error', 'Parcours déjà sans rating', () =>
             update([
@@ -1807,7 +1781,7 @@ describe('Courses page, writes', () => {
             paynesProposed,
         ]);
         await userEvent.click(toggle(BETHPAGE));
-        await press(REMOVE_BETHPAGE);
+        await pressSend(REMOVE_BETHPAGE);
         await userEvent.click(toggle(PAYNES));
 
         await answer('error', 'Parcours déjà sans rating', () =>
@@ -1823,7 +1797,9 @@ describe('Courses page, writes', () => {
         const update = show([bethpage]);
         await send160();
 
-        refuseSlope(() => update([{ ...bethpage, ratingT: 700, slope: 130 }]));
+        await refuseSlope(() =>
+            update([{ ...bethpage, ratingT: 700, slope: 130 }]),
+        );
 
         expect(openRows()).toEqual([BETHPAGE_ROW]);
         expect(within(row(BETHPAGE)).getByText('130')).toBeInTheDocument();
@@ -1869,7 +1845,7 @@ describe('Courses page, writes', () => {
         async ({ sender, button, wait, other, sends }) => {
             render(page([bethpage, chooseTee, paynesProposed, chooseCourse]));
             await userEvent.click(toggle(sender));
-            await press(button);
+            await pressSend(button);
 
             await userEvent.click(toggle(other));
             await fill(rating(other), '72,0');
@@ -1892,7 +1868,7 @@ describe('Courses page, writes', () => {
             expect(waitOf(sender)).toBe(wait);
             expect(waitOf(other)).toBe('');
 
-            act(() => visit.onFinish?.({}));
+            await write.lose();
 
             for (const send of [
                 ...sendButtons(sender),
@@ -1967,7 +1943,7 @@ function stubScrollIntoView() {
 async function sendSlope(label: string, value: string): Promise<void> {
     await userEvent.click(toggle(label));
     await fill(slope(label), value);
-    await userEvent.click(saveButton(label));
+    await send(saveButton(label));
 }
 
 // Spec course-ratings « Tri des parcours confirmés », « Recherche dans la page
@@ -1988,7 +1964,6 @@ describe('Courses page, search, sort and pages', () => {
     let scrollIntoView: ReturnType<typeof stubScrollIntoView>;
 
     beforeEach(() => {
-        holdWrites();
         scrollIntoView = stubScrollIntoView();
     });
 
@@ -2133,7 +2108,7 @@ describe('Courses page, search, sort and pages', () => {
         async ({ act: play }) => {
             render(page(twentyFive));
             await sendSlope(BETHPAGE, '160');
-            refuseSlope();
+            await refuseSlope();
             await userEvent.click(toggle(PAYNES));
             expect(openRows()).toEqual([BETHPAGE_ROW, PAYNES_ROW]);
 
@@ -2266,7 +2241,7 @@ describe('Courses page, search, sort and pages', () => {
             expect(control).toBeDisabled();
         }
 
-        refuseSlope();
+        await refuseSlope();
 
         for (const control of controls()) {
             expect(control).toBeEnabled();
@@ -2294,7 +2269,6 @@ describe('Courses page, search, sort and pages', () => {
 // - the title focused each time a row closes → the last test goes red.
 describe('Courses page, page of the open row', () => {
     beforeEach(() => {
-        holdWrites();
         stubScrollIntoView();
     });
 
@@ -2359,7 +2333,7 @@ describe('Courses page, page of the open row', () => {
         const update = show([notFound, ...twentyFive]);
         await correctTo100(BETHPAGE, update);
 
-        await press(REMOVE_BETHPAGE);
+        await pressSend(REMOVE_BETHPAGE);
         await answer('success', 'Rating retirée.', () =>
             update([
                 {
@@ -2383,7 +2357,7 @@ describe('Courses page, page of the open row', () => {
     it('keeps the refused BETHPAGE BLACK above « 21–25 sur 25 » until it closes, then focuses « Parcours »', async () => {
         const update = show([notFound, ...twentyFive]);
         await sendSlope(BETHPAGE, '160');
-        refuseSlope();
+        await refuseSlope();
 
         await correctTo100(PAYNES, update);
 
@@ -2419,7 +2393,7 @@ describe('Courses page, page of the open row', () => {
         expect(range()).toBe('11–11 sur 11');
         await userEvent.click(toggle('COURSE 01 / White'));
 
-        await press('Retirer la rating de COURSE 01 / White');
+        await pressSend('Retirer la rating de COURSE 01 / White');
         await answer('success', 'Rating retirée.', () =>
             update([
                 { ...last, status: 'manual', ratingT: null, slope: null },
@@ -2439,7 +2413,7 @@ describe('Courses page, page of the open row', () => {
         await userEvent.type(search(), 'farmingdale');
         await userEvent.click(toggle(BETHPAGE));
 
-        await press('Relancer la recherche pour BETHPAGE BLACK / Red');
+        await pressSend('Relancer la recherche pour BETHPAGE BLACK / Red');
         await answer('success', 'Recherche relancée.', () =>
             update([pending, notFound]),
         );
