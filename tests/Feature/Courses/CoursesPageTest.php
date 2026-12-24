@@ -26,6 +26,10 @@
  * - the rounds counted by course name only (tees ignored): BETHPAGE BLACK / Red reads 4 with the
  *   round on its tees Gold.
  *
+ * Redesign-courses-page, design D3 (the date of the latest round):
+ * - the date of the oldest round of the pair (min(played_on) over it): BETHPAGE BLACK / Red
+ *   reads 2026-03-02 instead of 2026-10-17.
+ *
  * Course-rating-sgt, design D8:
  * - the The Course View link taken from the name of the round (« THE SANCTUARY ») instead of the
  *   SGT name (« Sanctuary »): the-sanctuary instead of sanctuary;
@@ -131,11 +135,11 @@ describe('with a session', function () {
                     ->where('courses', [
                         [
                             'courseName' => 'BETHPAGE BLACK', 'tees' => 'Red', 'par' => 71, 'ratingT' => 714, 'slope' => 144, 'strokeIndexes' => BETHPAGE_RED_STROKE_INDEXES,
-                            'roundCount' => 1,
+                            'roundCount' => 1, 'lastPlayedOn' => '2026-10-17',
                             ...withoutLookup(),
                             'id' => $this->rating->id, 'status' => 'confirmed', 'label' => 'Confirmé', 'source' => 'manual',
                         ],
-                        ['courseName' => 'PAYNES VALLEY', 'tees' => 'Blue', 'par' => 72, 'ratingT' => null, 'slope' => null, 'strokeIndexes' => BETHPAGE_RED_STROKE_INDEXES, 'roundCount' => 1, ...withoutLookup()],
+                        ['courseName' => 'PAYNES VALLEY', 'tees' => 'Blue', 'par' => 72, 'ratingT' => null, 'slope' => null, 'strokeIndexes' => BETHPAGE_RED_STROKE_INDEXES, 'roundCount' => 1, 'lastPlayedOn' => '2026-10-24', ...withoutLookup()],
                     ])
                     ->where('lookupPending', false));
         });
@@ -169,6 +173,15 @@ describe('with a session', function () {
 
         $this->get('/courses')->assertInertia(fn (Assert $page) => $page
             ->where('courses.0.strokeIndexes', [8, 16, 18, 2, 4, 10, 6, 14, 12, 9, 11, 7, 3, 17, 1, 5, 13, 15]));
+    });
+
+    test('the last played date of a course is that of its latest round', function () {
+        createRoundCard(referenceCardOnCourse($this->gab->id, 'BETHPAGE BLACK', 'Red', '2026-10-17'));
+        createRoundCard(referenceCardOnCourse($this->gab->id, 'BETHPAGE BLACK', 'Red', '2026-03-02'));
+
+        $this->get('/courses')->assertInertia(fn (Assert $page) => $page
+            ->has('courses', 1)
+            ->where('courses.0.lastPlayedOn', '2026-10-17'));
     });
 
     test('each course counts its rounds on its name and tees, whatever the case and the spaces around', function () {
@@ -290,7 +303,7 @@ describe('with a session', function () {
             $this->get('/courses')->assertInertia(fn (Assert $page) => $page
                 ->where('courses', [[
                     'courseName' => 'BETHPAGE BLACK', 'tees' => 'Red', 'par' => 71, 'ratingT' => null, 'slope' => null,
-                    'strokeIndexes' => BETHPAGE_RED_STROKE_INDEXES, 'roundCount' => 1,
+                    'strokeIndexes' => BETHPAGE_RED_STROKE_INDEXES, 'roundCount' => 1, 'lastPlayedOn' => '2026-10-17',
                     'id' => $rating->id, 'status' => 'proposed', 'label' => 'Proposition à confirmer', 'note' => null, 'source' => null,
                     'sgtCourseName' => 'Bethpage Black', 'sgtCourseLocation' => 'Farmingdale, NY',
                     'proposal' => ['name' => 'Red', 'ratingT' => 714, 'slope' => 144],

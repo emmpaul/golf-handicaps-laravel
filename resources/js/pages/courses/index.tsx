@@ -61,6 +61,8 @@ export type SgtCandidate = {
 export type CourseWithLookup = CourseOverview & {
     /** Rounds joués sur ce parcours et ces tees (« 3 rounds », D14). */
     roundCount: number;
+    /** Date du dernier round joué, `yyyy-mm-dd` (design D3 de redesign-courses-page). */
+    lastPlayedOn: string;
     id: string | null;
     status: CourseRatingStatus | null;
     label: string | null;

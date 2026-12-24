@@ -92,6 +92,7 @@ function course(
         slope: null,
         strokeIndexes: STROKE_INDEXES,
         roundCount: 1,
+        lastPlayedOn: '2026-10-17',
         id: null,
         status: null,
         label: null,
