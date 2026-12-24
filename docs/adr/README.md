@@ -22,3 +22,4 @@ Une ADR par décision d'architecture, numérotée, écrite dans le même lot que
 | [0016](0016-mode-hors-ligne-par-service-worker.md)            | Mode hors ligne par service worker écrit à la main     | Acceptée                     |
 | [0017](0017-pipeline-de-travail-ia.md)                        | Pipeline de travail IA                                 | Acceptée                     |
 | [0018](0018-une-ecriture-inertia-a-la-fois.md)                | Une écriture Inertia à la fois                         | Acceptée                     |
+| [0019](0019-regles-partagees-a-la-racine-du-domaine.md)       | Règles partagées à la racine du domaine                | Acceptée                     |

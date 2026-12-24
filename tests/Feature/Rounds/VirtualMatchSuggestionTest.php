@@ -10,8 +10,7 @@
  * - the date of saving left out of the tie-break: of two rounds of Gab on 2026-11-18, the one
  *   saved first, of the greater id, is kept;
  * - the players of the card not left out: Sean of 2026-11-18 is suggested;
- * - the tees compared without lower(trim()), or left out: Gab on « Blue » is suggested, or Gab
- *   on « red » is not;
+ * - the rounds read without CourseMatch: Gab on « Blue » and Sean on PAYNES VALLEY are suggested;
  * - the suggestions sorted by name only: Sean of 2026-11-17 comes after Gab of 2026-11-18.
  */
 
@@ -143,13 +142,6 @@ test('a round on other tees or another course is not suggested', function () {
     suggestionRound('2026-11-18', [$this->sean], courseName: 'PAYNES VALLEY');
 
     expect(suggested($round))->toBe([]);
-});
-
-test('course and tees are compared without case nor surrounding spaces', function () {
-    $round = suggestionRound('2026-11-19', [$this->manu]);
-    suggestionRound('2026-11-18', [$this->gab], tees: ' red ', courseName: 'Bethpage Black');
-
-    expect(suggested($round))->toBe([['Gab', '2026-11-18']]);
 });
 
 test('the suggestion is one query', function () {

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Rounds\Queries;
 
+use App\Domain\CourseMatch;
 use App\Models\Round;
 use App\Models\RoundHole;
 
@@ -17,7 +18,7 @@ final class KnownCourses
      */
     public function get(): array
     {
-        $key = 'lower(trim(course_name)), lower(trim(tees))';
+        $key = CourseMatch::key('rounds');
 
         return array_values(Round::query()
             ->selectRaw("distinct on ({$key}) *")

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Rounds\Queries;
 
+use App\Domain\CourseMatch;
 use App\Models\Player;
 use App\Models\Round;
 use App\Models\RoundPlayer;
@@ -30,8 +31,7 @@ final class VirtualMatchSuggestion
         $closest = RoundPlayer::query()
             ->toBase()
             ->join('rounds', 'rounds.id', '=', 'round_players.round_id')
-            ->whereRaw('lower(trim(rounds.course_name)) = lower(trim(?))', [$round->course_name])
-            ->whereRaw('lower(trim(rounds.tees)) = lower(trim(?))', [$round->tees])
+            ->tap(CourseMatch::on('rounds', $round->course_name, $round->tees))
             ->where('rounds.id', '!=', $round->id)
             ->whereRaw('abs(rounds.played_on - ?::date) <= ?', [$playedOn, self::WINDOW_DAYS])
             ->whereNotIn('round_players.player_id', RoundPlayer::query()

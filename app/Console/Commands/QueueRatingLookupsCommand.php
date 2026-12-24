@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Domain\CourseMatch;
 use App\Domain\Courses\Actions\QueueCourseRatingLookup;
 use App\Models\Round;
 use Illuminate\Console\Attributes\Description;
@@ -21,7 +22,7 @@ class QueueRatingLookupsCommand extends Command
 {
     public function handle(QueueCourseRatingLookup $queueCourseRatingLookup): int
     {
-        $key = 'lower(trim(course_name)), lower(trim(tees))';
+        $key = CourseMatch::key('rounds');
 
         /** @var list<array{course_name: string, tees: string}> $pairs */
         $pairs = Round::query()

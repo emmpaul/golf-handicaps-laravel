@@ -38,6 +38,11 @@ arch('demo seeders refuse to run in production')
     ->expect('Database\Seeders')->classes()->toExtend(DemoSeeder::class)
     ->ignoring(DemoSeeder::class);
 
+// ADR 0019: a rule shared by several domains sits at the root of App\Domain and depends on none.
+// Mutation that turns this test red: `use App\Models\Round` in CourseMatch, called in a method.
+arch('the rules shared by the domains depend on the framework only')
+    ->expect('App\Domain\CourseMatch')->toOnlyUse('Illuminate');
+
 // Whs, NetRanking and their values: everything of App\Domain\Handicaps but the Actions and
 // the Queries, which read and write the base.
 // Mutation that turns this test red: `use Illuminate\Support\Facades\DB` in Whs, called in a method.

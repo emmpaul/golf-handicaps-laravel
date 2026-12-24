@@ -2,6 +2,7 @@
 
 namespace App\Domain\Rounds\Queries;
 
+use App\Domain\CourseMatch;
 use App\Domain\Handicaps\NetEntry;
 use App\Domain\Handicaps\NetRanking;
 use App\Domain\Handicaps\RatedCourse;
@@ -9,7 +10,6 @@ use App\Models\PlayerRoundStat;
 use App\Models\Round;
 use App\Models\RoundPlayer;
 use App\Models\Score;
-use Illuminate\Database\Query\JoinClause;
 use stdClass;
 
 /**
@@ -65,9 +65,9 @@ final class RoundList
 
     /**
      * The course of every round with a line in player_round_stats, keyed by round: its par
-     * total, the rating typed for its course and tees (compared in SQL without case nor
-     * surrounding spaces, null without) and the gross and index before the round of each
-     * player, keyed by player. One query, restricted to $roundIds when given.
+     * total, the rating applied to its course and tees (null without) and the gross and index
+     * before the round of each player, keyed by player. One query, restricted to $roundIds when
+     * given.
      *
      * @param  array<int, int|string>|null  $roundIds
      * @return array<string, array{par: int, ratingT: int|null, slope: int|null, entries: array<string, NetEntry>}>
@@ -77,9 +77,7 @@ final class RoundList
         $rows = PlayerRoundStat::query()
             ->toBase()
             ->join('rounds', 'rounds.id', '=', 'player_round_stats.round_id')
-            ->leftJoin('course_ratings', fn (JoinClause $join): JoinClause => $join
-                ->whereRaw('lower(trim(course_ratings.course_name)) = lower(trim(rounds.course_name))')
-                ->whereRaw('lower(trim(course_ratings.tees)) = lower(trim(rounds.tees))'))
+            ->leftJoin('course_ratings', CourseMatch::ratingOfRound(...))
             ->select([
                 'player_round_stats.round_id',
                 'player_round_stats.player_id',

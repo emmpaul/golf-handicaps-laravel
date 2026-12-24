@@ -2,6 +2,7 @@
 
 namespace App\Domain\Rounds\Queries;
 
+use App\Domain\CourseMatch;
 use App\Domain\Rounds\RoundCard;
 use App\Models\Round;
 
@@ -18,8 +19,7 @@ final class FindDuplicateRound
     public function for(RoundCard $card, ?Round $except = null): ?Round
     {
         $candidates = Round::query()
-            ->whereRaw('lower(trim(course_name)) = lower(trim(?))', [(string) $card->courseName])
-            ->whereRaw('lower(trim(tees)) = lower(trim(?))', [(string) $card->tees])
+            ->tap(CourseMatch::on('rounds', (string) $card->courseName, (string) $card->tees))
             // Without a date (an incoherent card), where() becomes whereNull(): no candidate.
             ->where('played_on', $card->playedOn)
             ->when($except, fn ($query, Round $round) => $query->whereKeyNot($round->getKey()))
