@@ -1,4 +1,9 @@
-import { EMPTY, MAX_PLAYERS, UNASSIGNED } from '@/lib/round-checks';
+import {
+    checkRoundCard,
+    EMPTY,
+    MAX_PLAYERS,
+    UNASSIGNED,
+} from '@/lib/round-checks';
 import type {
     CellValue,
     Problem,
@@ -29,7 +34,7 @@ export type PlayerOption = { id: string; name: string; colorSlot: number };
  */
 export type EditorLine = RoundCardLine & { key: string };
 
-/** État local de l'éditeur (design D9) : la carte, ses lignes avec leur `key`. */
+/** La carte en cours d'édition (design D9), ses lignes avec leur `key`. */
 export type EditorState = Omit<RoundCard, 'lines'> & { lines: EditorLine[] };
 
 export type TextField = 'courseName' | 'tees' | 'playedOn';
@@ -46,6 +51,25 @@ export type EditorAction =
     | { type: 'addLine' }
     | { type: 'removeLine'; key: string }
     | { type: 'course'; course: KnownCourse };
+
+/**
+ * État de l'éditeur : la carte, les cases quittées au moins une fois et le
+ * round existant que le serveur a signalé en doublon. Une case se nomme comme à
+ * l'écran : une case de joueur par la `key` de sa ligne (`<key>:3`), jamais par
+ * sa position (`player0:3`), réservée aux problèmes de `checkRoundCard`.
+ */
+export type FormState = {
+    card: EditorState;
+    leftCells: ReadonlySet<string>;
+    duplicateOf: string | null;
+};
+
+/** Ce que l'écran envoie : une modification de la carte, ou un geste qui n'y touche pas. */
+export type FormGesture =
+    | EditorAction
+    | { type: 'leave'; cell: string }
+    | { type: 'duplicateFound'; roundId: string }
+    | { type: 'duplicateDismissed' };
 
 /** Case du joueur d'une ligne, nommée par la `key` de la ligne. */
 export const playerCell = (key: string) => `${key}:player`;
@@ -199,10 +223,7 @@ function applyCourse(state: EditorState, course: KnownCourse): EditorState {
     };
 }
 
-export function editorReducer(
-    state: EditorState,
-    action: EditorAction,
-): EditorState {
+function editorReducer(state: EditorState, action: EditorAction): EditorState {
     switch (action.type) {
         case 'field':
             return { ...state, [action.field]: action.value };
@@ -234,6 +255,34 @@ export function editorReducer(
                 : state;
         case 'course':
             return applyCourse(state, action.course);
+    }
+}
+
+/** L'éditeur à l'ouverture : aucune case quittée, aucun doublon signalé. */
+export function openForm(card: EditorState): FormState {
+    return { card, leftCells: new Set(), duplicateOf: null };
+}
+
+/** Toute modification de la carte efface l'avertissement de doublon ; quitter une case, non. */
+export function formReducer(state: FormState, gesture: FormGesture): FormState {
+    switch (gesture.type) {
+        case 'leave':
+            return state.leftCells.has(gesture.cell)
+                ? state
+                : {
+                      ...state,
+                      leftCells: new Set(state.leftCells).add(gesture.cell),
+                  };
+        case 'duplicateFound':
+            return { ...state, duplicateOf: gesture.roundId };
+        case 'duplicateDismissed':
+            return { ...state, duplicateOf: null };
+        default:
+            return {
+                ...state,
+                card: editorReducer(state.card, gesture),
+                duplicateOf: null,
+            };
     }
 }
 
@@ -281,23 +330,16 @@ const shownCell = (cell: string, lines: readonly EditorLine[]) =>
 /**
  * Cases à marquer en erreur (spec « Saisie manuelle neuve sans alerte »). Un
  * contrôle en défaut marque toujours ses cases. Une case obligatoire vide (ou
- * une ligne sans joueur) ne l'est qu'une fois quittée (`touched`), sauf si
+ * une ligne sans joueur) ne l'est qu'une fois quittée, sauf si
  * `flagUntouchedEmpty` (round enregistré) : elle l'est alors dès l'ouverture.
  * Le compte des problèmes, lui, ne change pas. Une case de joueur est nommée
- * par la `key` de sa ligne, dans `touched` comme dans le résultat : retirer une
- * ligne ne déplace aucune marque.
+ * par la `key` de sa ligne, dans `leftCells` comme dans le résultat : retirer
+ * une ligne ne déplace aucune marque.
  */
-export function shownInvalidCells(
+function shownInvalidCells(
     problems: readonly Problem[],
-    {
-        lines,
-        touched,
-        flagUntouchedEmpty,
-    }: {
-        lines: readonly EditorLine[];
-        touched: ReadonlySet<string>;
-        flagUntouchedEmpty: boolean;
-    },
+    { card, leftCells }: FormState,
+    flagUntouchedEmpty: boolean,
 ): Set<string> {
     const shown = new Set<string>();
 
@@ -305,13 +347,32 @@ export function shownInvalidCells(
         const toFill = message === EMPTY || message === UNASSIGNED;
 
         for (const problemCell of cells) {
-            const cell = shownCell(problemCell, lines);
+            const cell = shownCell(problemCell, card.lines);
 
-            if (!toFill || flagUntouchedEmpty || touched.has(cell)) {
+            if (!toFill || flagUntouchedEmpty || leftCells.has(cell)) {
                 shown.add(cell);
             }
         }
     }
 
     return shown;
+}
+
+/**
+ * Ce que l'écran lit de l'état : la carte à envoyer, ses problèmes et les cases
+ * à marquer en erreur. `flagUntouchedEmpty` reste une option : sur l'écran d'un
+ * import, elle change quand la page est relue.
+ */
+export function formView(
+    state: FormState,
+    { flagUntouchedEmpty }: { flagUntouchedEmpty: boolean },
+): { roundCard: RoundCard; problems: Problem[]; invalid: ReadonlySet<string> } {
+    const roundCard = toRoundCard(state.card);
+    const problems = checkRoundCard(roundCard);
+
+    return {
+        roundCard,
+        problems,
+        invalid: shownInvalidCells(problems, state, flagUntouchedEmpty),
+    };
 }

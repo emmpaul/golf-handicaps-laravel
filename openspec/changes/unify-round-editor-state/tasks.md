@@ -17,7 +17,7 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 2. Un seul module d'état (design D2, D4, D5)
 
-- [ ] 2.1 RED : écrire `form-state.test.ts`, sans rendu, sur `openForm`, `formReducer` et `formView`, avec les cartes de `@/tests/reference-round` et des valeurs attendues en littéraux. Les `key` se lisent dans `state.card.lines`. Cas et mutations nommées :
+- [x] 2.1 RED : écrire `form-state.test.ts`, sans rendu, sur `openForm`, `formReducer` et `formView`, avec les cartes de `@/tests/reference-round` et des valeurs attendues en littéraux. Les `key` se lisent dans `state.card.lines`. Cas et mutations nommées :
     - marques : `emptyEditorState('2026-10-17')` a 57 problèmes et aucune case marquée ; après `leave` de `par:1`, `invalid` vaut `par:1` seul et les problèmes restent 57 ; avec `flagUntouchedEmpty`, 57 cases marquées sans aucun `leave` ; un score de 16 au trou 2 est marqué sans `leave` (mutation : un contrôle en défaut traité comme une case vide) ;
     - doublon : `duplicateFound` le retient, `leave` le garde, `duplicateDismissed` l'efface, et chacun des sept types d'`EditorAction` l'efface aussi (mutation : la remise à `null` oubliée) ;
     - lignes : `addLine` sur 4 lignes en laisse 4, `removeLine` sur la seule ligne la garde (mutation : une garde retirée) ;
@@ -26,10 +26,10 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
     - carte envoyée : `roundCard` ouvert sur `REFERENCE_CARD` égale `REFERENCE_CARD`, sans `key`.
 
   Preuve : `make test-frontend FILES=resources/js/components/round-editor/form-state.test.ts` échoue, parce que ces trois fonctions n'existent pas.
-- [ ] 2.2 GREEN : écrire `FormState`, `FormGesture`, `openForm`, `formReducer` et `formView` dans `form-state.ts`, et brancher `RoundEditor` dessus, selon D2. Retirer l'export d'`editorReducer` et de `shownInvalidCells`. Preuves : `form-state.test.ts` passe ; `round-editor.test.tsx`, `autosave.test.ts` et les tests de `resources/js/tests/pages/` passent sans modification ; `grep -nw 'touched\|setDuplicateOf\|checkRoundCard' resources/js/components/round-editor/round-editor.tsx` ne rend rien.
-- [ ] 2.3 Vérifier deux mutations de 2.1, la remise à `null` du doublon et la garde de la dernière ligne : casser le code, voir le test rouge, rétablir. Preuve : le compte rendu nomme le test rouge de chacune, et `git diff` ne garde aucune trace.
-- [ ] 2.4 Documentation. `DESIGN.md`, « Éditeur (`round-editor/*`) » : `form-state` tient l'état et rend les problèmes et les cases à marquer, `round-editor` dessine et envoie. `ARCHITECTURE.md`, « Joueurs et rounds », après « Contrôles doubles » : une ligne sur `form-state.ts` (carte, cases quittées, doublon ; à l'écran, une case de joueur se nomme par la clé stable de sa ligne ; `player<n>` reste le format des contrôles). Pas de ligne au `CHANGELOG.md` pour ce regroupement, qui n'a aucun effet visible. Preuve : `grep -n 'form-state' DESIGN.md ARCHITECTURE.md` montre les deux lignes.
-- [ ] 2.5 `make format`, puis `make check` au vert. Commiter sous `refactor(ui): gather the round editor state in one module`. Preuve : `git status` est vide.
+- [x] 2.2 GREEN : écrire `FormState`, `FormGesture`, `openForm`, `formReducer` et `formView` dans `form-state.ts`, et brancher `RoundEditor` dessus, selon D2. Retirer l'export d'`editorReducer` et de `shownInvalidCells`. Preuves : `form-state.test.ts` passe ; `round-editor.test.tsx`, `autosave.test.ts` et les tests de `resources/js/tests/pages/` passent sans modification ; `grep -nw 'touched\|setDuplicateOf\|checkRoundCard' resources/js/components/round-editor/round-editor.tsx` ne rend rien.
+- [x] 2.3 Vérifier deux mutations de 2.1, la remise à `null` du doublon et la garde de la dernière ligne : casser le code, voir le test rouge, rétablir. Preuve : le compte rendu nomme le test rouge de chacune, et `git diff` ne garde aucune trace.
+- [x] 2.4 Documentation. `DESIGN.md`, « Éditeur (`round-editor/*`) » : `form-state` tient l'état et rend les problèmes et les cases à marquer, `round-editor` dessine et envoie. `ARCHITECTURE.md`, « Joueurs et rounds », après « Contrôles doubles » : une ligne sur `form-state.ts` (carte, cases quittées, doublon ; à l'écran, une case de joueur se nomme par la clé stable de sa ligne ; `player<n>` reste le format des contrôles). Pas de ligne au `CHANGELOG.md` pour ce regroupement, qui n'a aucun effet visible. Preuve : `grep -n 'form-state' DESIGN.md ARCHITECTURE.md` montre les deux lignes.
+- [x] 2.5 `make format`, puis `make check` au vert. Commiter sous `refactor(ui): gather the round editor state in one module`. Preuve : `git status` est vide.
 
 ## 3. Vérification
 
