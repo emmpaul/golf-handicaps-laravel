@@ -8,6 +8,7 @@ import {
     NativeSelect,
     NativeSelectOption,
 } from '@/components/ui/native-select';
+import type { WriteOutcome } from '@/lib/single-write';
 import { cn, NAME_FIELD } from '@/lib/utils';
 import { playerCell } from './form-state';
 import type { EditorLine, PlayerOption } from './form-state';
@@ -15,18 +16,15 @@ import type { EditorLine, PlayerOption } from './form-state';
 /** Valeur de l'option « Nouveau joueur… » du choix du joueur. */
 const NEW_PLAYER = 'new';
 
-/** Crée un joueur ; renvoie le message de refus, ou `null` si la ligne lui est associée. */
-export type CreatePlayer = (
-    key: string,
-    name: string,
-) => Promise<string | null>;
+/** Crée un joueur ; rend l'issue de l'envoi, `accepted` si la ligne lui est associée. */
+export type CreatePlayer = (key: string, name: string) => Promise<WriteOutcome>;
 
 function NewPlayerForm({
     number,
     onCreate,
 }: {
     number: number;
-    onCreate: (name: string) => Promise<string | null>;
+    onCreate: (name: string) => Promise<WriteOutcome>;
 }) {
     const [error, setError] = useState<string | null>(null);
     const [pending, setPending] = useState(false);
@@ -38,7 +36,15 @@ function NewPlayerForm({
         setPending(true);
 
         try {
-            setError(await onCreate(typeof name === 'string' ? name : ''));
+            const outcome = await onCreate(
+                typeof name === 'string' ? name : '',
+            );
+
+            setError(
+                outcome.kind === 'refused'
+                    ? (outcome.errors.name ?? null)
+                    : null,
+            );
         } finally {
             setPending(false);
         }
@@ -104,13 +110,14 @@ function LinePlayer({
     const number = position + 1;
 
     async function create(name: string) {
-        const error = await onCreate(line.key, name);
+        const outcome = await onCreate(line.key, name);
 
-        if (error === null) {
+        // Toute autre issue garde le formulaire, et le nom tapé.
+        if (outcome.kind === 'accepted') {
             setCreating(false);
         }
 
-        return error;
+        return outcome;
     }
 
     // Une rangée par ligne (spec « Lignes de joueur groupées sur téléphone ») :

@@ -36,6 +36,7 @@ import {
 } from '@/tests/reference-round';
 import { holeCells } from '@/tests/grid-cells';
 import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
+import { playWrite } from '@/tests/writes';
 
 // Spec rounds « Saisie manuelle neuve sans alerte », « Contrôles de
 // cohérence », « Totaux calculés », « Pré-remplissage depuis un parcours
@@ -44,8 +45,8 @@ import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 // « Grille de saisie sur téléphone », « Mise en page de l'éditeur »,
 // « Détection de doublon », « Marques sur le champ de date » and
 // loading-feedback « Attentes de l'éditeur de round ». The router's verbs are
-// stubbed (jsdom cannot run a visit); the visit callbacks they receive are
-// played by hand, in the order Inertia plays them. jsdom has no matchMedia
+// stubbed (jsdom cannot run a visit); `playWrite` plays the visit callbacks
+// they receive, in the order Inertia plays them. jsdom has no matchMedia
 // (read by the orb for reduced motion); the orb paints on a canvas jsdom
 // cannot draw.
 // Mutations of the layout (task 6.1):
@@ -79,7 +80,9 @@ import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 // - the added line put first (`[newLine(), ...state.lines]`) → line 3 is
 //   Manu's, the forgotten line test reads 3 lines in another order and goes red;
 // - the cells left kept by the position of their line (`player<n>:3`) instead
-//   of its key → the four tests of the lines removed go red.
+//   of its key → the four tests of the lines removed go red;
+// - every end of a creation without a field error read as a success → the three
+//   « keeps « Julien » in its field » tests go red.
 
 vi.mock('thinking-orbs', () => ({
     ThinkingOrb: () => <canvas data-testid="orb" />,
@@ -164,21 +167,9 @@ async function openDistances() {
 const visitOptions = (verb: MockInstance<typeof router.post>, call = 0) =>
     verb.mock.calls[call][2] as VisitHelperOptions;
 
-/** Plays the callbacks of a finished visit, as Inertia does, and lets the awaiting form settle. */
-async function finish(
-    options: VisitHelperOptions,
-    {
-        url,
-        flash = {},
-        props = {},
-    }: { url: string; flash?: object; props?: object },
-) {
-    await act(async () => {
-        options.onFlash?.(flash as never);
-        options.onSuccess?.({ url, props } as never);
-        options.onFinish?.({} as never);
-    });
-}
+/** The n-th visit sent by a stubbed router verb, ready to be played. */
+const write = (verb: MockInstance<typeof router.post>, call = 0) =>
+    playWrite(visitOptions(verb, call));
 
 async function startCreatingPlayer(name: string) {
     await userEvent.selectOptions(
@@ -480,11 +471,9 @@ describe('RoundEditor, lines of players', () => {
 
         const reloaded = [...PLAYERS, JULIEN];
 
+        await write(post).start();
         view.rerender(editor({ players: reloaded }));
-        await finish(visitOptions(post), {
-            url: '/rounds/new',
-            props: { players: reloaded },
-        });
+        await write(post).accept({ props: { players: reloaded } });
 
         const select = screen.getByRole('combobox', {
             name: 'Joueur de la ligne 1',
@@ -539,12 +528,10 @@ describe('RoundEditor, lines of players', () => {
                 name: 'Créer le joueur de la ligne 1',
             }),
         );
+        await write(post).start();
         expect(block.textContent).toBe('Création du joueur…');
 
-        await act(async () => {
-            visitOptions(post).onError?.({ name: 'Ce joueur existe déjà' });
-            visitOptions(post).onFinish?.({} as never);
-        });
+        await write(post).refuse({ name: 'Ce joueur existe déjà' });
 
         expect(block.textContent).toBe('Ce joueur existe déjà');
         expect(block).toContainElement(within(line).getByRole('alert'));
@@ -556,10 +543,8 @@ describe('RoundEditor, lines of players', () => {
         await userEvent.type(cell('Ligne 1 trou 1'), '5');
         await startCreatingPlayer('gab');
 
-        await act(async () => {
-            visitOptions(post).onError?.({ name: 'Ce joueur existe déjà' });
-            visitOptions(post).onFinish?.({} as never);
-        });
+        await write(post).start();
+        await write(post).refuse({ name: 'Ce joueur existe déjà' });
 
         const line = screen.getByRole('group', { name: 'Ligne 1' });
 
@@ -574,6 +559,39 @@ describe('RoundEditor, lines of players', () => {
                 }) as HTMLSelectElement
             ).value,
         ).toBe('new');
+    });
+
+    // Spec offline-mode « Nouveau joueur saisi hors ligne depuis l'éditeur ».
+    it.each<[string, (visit: ReturnType<typeof playWrite>) => Promise<void>]>([
+        ['cut by the network', (visit) => visit.lose()],
+        ['interrupted by another visit', (visit) => visit.interrupt()],
+        [
+            'refused by a toast',
+            (visit) =>
+                visit.refuseByToast('Ce joueur existe déjà', {
+                    props: { players: PLAYERS },
+                }),
+        ],
+    ])('keeps « Julien » in its field when « Créer » is %s', async (_, end) => {
+        render(editor());
+        await startCreatingPlayer('Julien');
+
+        await write(post).start();
+        await end(write(post));
+
+        const line = screen.getByRole('group', { name: 'Ligne 1' });
+
+        expect(
+            within(line).getByRole('textbox', {
+                name: 'Nom du nouveau joueur de la ligne 1',
+            }),
+        ).toHaveValue('Julien');
+        expect(
+            within(line).getByRole('button', {
+                name: 'Créer le joueur de la ligne 1',
+            }),
+        ).toBeEnabled();
+        expect(within(line).queryByRole('alert')).toBeNull();
     });
 });
 
@@ -648,9 +666,8 @@ describe('RoundEditor, saving', () => {
             force: false,
         });
 
-        act(() => visitOptions(post).onStart?.({} as never));
-        await finish(visitOptions(post), {
-            url: '/rounds/new',
+        await write(post).start();
+        await write(post).accept({
             flash: { duplicate: { roundId: ROUND } },
         });
 
@@ -690,7 +707,7 @@ describe('RoundEditor, saving', () => {
         render(editor({ initial: cardEditorState(REFERENCE_CARD) }));
 
         await userEvent.click(saveButton());
-        act(() => visitOptions(post).onStart?.({} as never));
+        await write(post).start();
 
         const pending = () =>
             screen
@@ -701,7 +718,7 @@ describe('RoundEditor, saving', () => {
         expect(pending()).toEqual(['Enregistrement du round…']);
         expect(saveButton()).toBeDisabled();
 
-        await finish(visitOptions(post), { url: '/rounds' });
+        await write(post).accept({ url: '/rounds' });
 
         expect(pending()).toEqual(['Enregistrement du round…']);
         expect(saveButton()).toBeDisabled();
