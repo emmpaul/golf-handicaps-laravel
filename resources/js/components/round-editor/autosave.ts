@@ -1,6 +1,7 @@
-import { router } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ImportCorrectionController from '@/actions/App/Http/Controllers/ImportCorrectionController';
+import { fetchWrite } from '@/lib/fetch-write';
+import type { FetchWriteOutcome } from '@/lib/fetch-write';
 import { toRoundCard } from './form-state';
 import type { EditorState } from './form-state';
 
@@ -21,7 +22,6 @@ type AutosaveOptions = {
     importId: string;
     /** État d'ouverture : tant que l'écran n'en diffère pas, rien ne part. */
     initial: EditorState;
-    fetch: (url: string, init: RequestInit) => Promise<Response>;
     window: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
     document: Pick<EventTarget, 'addEventListener' | 'removeEventListener'> & {
         visibilityState: DocumentVisibilityState;
@@ -33,15 +33,34 @@ type AutosaveOptions = {
 const serialize = (state: EditorState) =>
     JSON.stringify({ version: 1, card: toRoundCard(state) });
 
+/** Texte affiché quand la sauvegarde s'arrête : celui du serveur pour un 409. */
+function refusal(
+    outcome: Extract<FetchWriteOutcome, { kind: 'login' | 'refused' }>,
+): string {
+    if (outcome.kind === 'login' || outcome.status !== 409) {
+        return NOT_SAVED;
+    }
+
+    const { reply } = outcome;
+    const error =
+        typeof reply === 'object' && reply !== null && 'error' in reply
+            ? reply.error
+            : null;
+
+    return typeof error === 'string' ? error : NOT_SAVED;
+}
+
 /**
  * Sauvegarde différée de la correction d'un import (design D7) : un `PUT` 1 s
  * après la dernière modification, un seul envoi à la fois, et un envoi
  * immédiat avec `keepalive` quand la page se cache ou se ferme. Une erreur
  * réseau ou une 5xx réessaie 5 s plus tard ; une 409 (message du serveur), une
- * 401, une 404 ou une 422 arrêtent la sauvegarde.
+ * 401, une 404 ou une 422 arrêtent la sauvegarde. Sur un 419, `fetchWrite`
+ * renouvelle le jeton et renvoie la dernière carte une fois, même écran quitté ;
+ * un second 419 se traite comme une 5xx (ADR 0020).
  */
 export function createCorrectionAutosave(options: AutosaveOptions) {
-    const url = ImportCorrectionController.url(options.importId);
+    const action = ImportCorrectionController(options.importId);
     let latest = serialize(options.initial);
     let saved = latest;
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -73,44 +92,27 @@ export function createCorrectionAutosave(options: AutosaveOptions) {
         options.onStatus({ message, error: true });
     }
 
-    async function refusal(response: Response): Promise<string> {
-        if (response.status !== 409) {
-            return NOT_SAVED;
-        }
-
-        const reply: unknown = await response.json().catch(() => null);
-        const error =
-            typeof reply === 'object' && reply !== null && 'error' in reply
-                ? reply.error
-                : null;
-
-        return typeof error === 'string' ? error : NOT_SAVED;
-    }
-
-    async function settle(body: string, response: Response | null) {
+    function settle(body: string, outcome: FetchWriteOutcome) {
         inFlight = false;
 
         if (stopped) {
             return;
         }
 
-        if (response === null || response.status >= 500) {
+        if (outcome.kind === 'failed') {
             options.onStatus({ message: NOT_SAVED, error: true });
             schedule(RETRY_MS);
 
             return;
         }
 
-        if (!response.ok) {
-            stop(await refusal(response));
+        if (outcome.kind !== 'accepted') {
+            stop(refusal(outcome));
 
             return;
         }
 
         saved = body;
-        // La correction a changé côté serveur : les pages préchargées sont
-        // oubliées (spec « Correction enregistrée automatiquement », D5).
-        router.flushAll();
         options.onStatus({ message: 'Enregistré', error: false });
 
         if (queued) {
@@ -130,23 +132,14 @@ export function createCorrectionAutosave(options: AutosaveOptions) {
             return;
         }
 
-        const body = latest;
+        // Le texte du dernier envoi : après un 419, le renvoi relit `latest`.
+        let sent = latest;
         inFlight = true;
         options.onStatus({ message: SAVING, error: false });
-        options
-            .fetch(url, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                },
-                body,
-                keepalive,
-            })
-            .then(
-                (response) => settle(body, response),
-                () => settle(body, null),
-            );
+        void fetchWrite(action, {
+            body: () => (sent = latest),
+            keepalive,
+        }).then((outcome) => settle(sent, outcome));
     }
 
     /** Sortie de page : l'envoi en attente part tout de suite, sans attendre le délai. */
@@ -221,15 +214,6 @@ export function createCorrectionAutosave(options: AutosaveOptions) {
     };
 }
 
-/** Jeton CSRF du cookie `XSRF-TOKEN` posé par Laravel, attendu dans `X-XSRF-TOKEN`. */
-function xsrfToken(): string {
-    const cookie = document.cookie
-        .split('; ')
-        .find((part) => part.startsWith('XSRF-TOKEN='));
-
-    return cookie ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)) : '';
-}
-
 /**
  * Branche la sauvegarde différée sur l'état de l'éditeur. `importId` à `null` :
  * désactivée (saisie manuelle, correction d'un round). `pause` : avant
@@ -253,16 +237,6 @@ export function useCorrectionAutosave(
         const autosave = createCorrectionAutosave({
             importId,
             initial: opening.current,
-            fetch: (url, init) => {
-                const headers = new Headers(init.headers);
-                headers.set('X-XSRF-TOKEN', xsrfToken());
-
-                return fetch(url, {
-                    ...init,
-                    credentials: 'same-origin',
-                    headers,
-                });
-            },
             window,
             document,
             onStatus: setStatus,
