@@ -10,6 +10,7 @@ All notable changes to this application, version by version. The format follows 
 - Players page: one write at a time. While a player or an alias is sent, every send button of the page waits for the answer; the fields, « Modifier » and « Fermer » stay active.
 - Import page: one relaunch or deletion at a time. « Relancer la lecture » and « Supprimer » of every import wait for the answer; the links of the other imports and the sending of photos stay active.
 - Net leaderboards: the round page, the home page, the list of rounds and the virtual match share one computation of the playing handicap, the net and the rank; no displayed number changes.
+- Writes sent with `fetch`: one module holds the security token, its renewal, the reading of the answer and the forgetting of the prefetched pages.
 - Tests: the round cards are built by `RoundCardShape::card()`, as in the application; `RoundCard::fromArray()`, which only the tests called, is removed.
 
 ### Fixed
@@ -17,6 +18,7 @@ All notable changes to this application, version by version. The format follows 
 - Round editor: removing a line of players no longer moves the empty cells marked in error to another line, nor clears those of the lines that stay.
 - Round editor: the name of a new player stays in its field when « Créer » gets no answer, offline for example.
 - Virtual match page: the course of the address is matched as everywhere else, so the link of a round saved as « istanbul » opens « İSTANBUL » with its players instead of the first course.
+- Import page: a photo kept on the device and sent from another page now shows up; the prefetched pages are forgotten as after any other write.
 
 ## [0.5.0] - 2026-12-24
 

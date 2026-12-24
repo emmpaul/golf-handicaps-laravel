@@ -16,16 +16,14 @@ import { resetIndexedDb } from '@/tests/indexeddb';
 // time, oldest first; a photo leaves the device only once the server created
 // or refused it. `fetch` is the only collaborator replaced; IndexedDB is
 // fake-indexeddb, BroadcastChannel is Node's. Each test loads a fresh module,
-// as a page load would. Mutations:
+// as a page load would. The headers, the token and its renewal after a 419 are
+// tested on `fetchWrite`, in `fetch-write.test.ts`. Mutations:
 // - list read in key order instead of `takenAt` order → the order test and the
 //   flush order test go red (the keys below sort the other way round);
 // - photo deleted before the response → the 401, 500, network error and
 //   timeout tests go red;
 // - 422 keeps the photo, or the `error` field ignored → the refusal test goes
 //   red;
-// - `Accept: application/json` dropped → the request test goes red;
-// - no GET before the 419 retry, or the token read once per flush → the 419
-//   test goes red; retry without limit → the second 419 test goes red;
 // - timeout constant other than 60 s → the timeout test goes red;
 // - second flush of the tab not chained → the « two flushes » test goes red;
 //   lock not requested → the « two tabs » test goes red;
@@ -253,11 +251,6 @@ describe('flush', () => {
         expect(fetchMock).toHaveBeenCalledTimes(2);
         expect(call(0).url).toBe('/imports');
         expect(call(0).init.method).toBe('POST');
-        expect(call(0).init.headers).toEqual({
-            Accept: 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-XSRF-TOKEN': 'tok=en',
-        });
         expect(await sentPhoto(0)).toEqual({
             uploadKey: K1,
             name: 'carte.jpg',
@@ -395,57 +388,6 @@ describe('flush', () => {
         expect(signal.aborted).toBe(true);
         expect(await outcome).toEqual({ ...NOTHING_SENT, stopped: true });
         expect(await keys(queue)).toEqual([K1, K2]);
-    });
-
-    it('retries once after a 419, with the token renewed by a GET of the page', async () => {
-        const queue = await loadQueue();
-        await enqueueAt(queue, T1, 'first');
-        fetchMock
-            .mockResolvedValueOnce(json(419, { message: 'Page Expired' }))
-            .mockImplementationOnce(() => {
-                document.cookie = 'XSRF-TOKEN=fresh%3Dtoken; path=/';
-
-                return Promise.resolve(new Response('<html></html>'));
-            })
-            .mockResolvedValueOnce(json(201, { id: 7 }));
-
-        expect(await queue.flush()).toEqual({
-            sent: 1,
-            sentKeys: [K1],
-            rejected: [],
-            login: false,
-            stopped: false,
-        });
-        expect(fetchMock).toHaveBeenCalledTimes(3);
-        expect(call(1).url).toBe('http://localhost:3000/');
-        expect(call(1).init.method).toBe('GET');
-        expect(call(2).url).toBe('/imports');
-        expect(call(2).init.headers).toEqual({
-            Accept: 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-XSRF-TOKEN': 'fresh=token',
-        });
-        expect(await sentPhoto(2)).toEqual({
-            uploadKey: K1,
-            name: 'carte.jpg',
-            content: 'first',
-        });
-    });
-
-    it('stops and keeps the photo when the retry after a 419 gets a 419 again', async () => {
-        const queue = await loadQueue();
-        await enqueueAt(queue, T1, 'first');
-        // Two 419, then a 201 that only a second retry would reach.
-        fetchMock
-            .mockResolvedValueOnce(json(419, { message: 'Page Expired' }))
-            .mockResolvedValueOnce(new Response('<html></html>'))
-            .mockResolvedValueOnce(json(419, { message: 'Page Expired' }))
-            .mockResolvedValueOnce(new Response('<html></html>'))
-            .mockResolvedValueOnce(json(201, { id: 7 }));
-
-        expect(await queue.flush()).toEqual({ ...NOTHING_SENT, stopped: true });
-        expect(fetchMock).toHaveBeenCalledTimes(3);
-        expect(await keys(queue)).toEqual([K1]);
     });
 
     it('two flushes at the same time send each photo once', async () => {

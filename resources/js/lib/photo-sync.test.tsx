@@ -27,11 +27,15 @@ import { resetIndexedDb } from '@/tests/indexeddb';
 // - the send made on /login too → the « on /login » test goes red;
 // - « N photos envoyées. » always singular → the two-photo test goes red;
 // - the list of imports not reloaded on /import → the two-photo test goes red;
-// - refusals not kept → the 422 test goes red.
+// - refusals not kept → the 422 test goes red;
+// - the prefetched pages forgotten on /import only → the « sent from the home
+//   page » test goes red (spec app-shell « Photo gardée partie depuis
+//   l'accueil »).
 
 const inertia = vi.hoisted(() => ({
     visit: vi.fn(),
     reload: vi.fn(),
+    flushAll: vi.fn(),
     handlers: new Map<string, (event: unknown) => unknown>(),
 }));
 
@@ -39,6 +43,7 @@ vi.mock('@inertiajs/react', () => ({
     router: {
         visit: inertia.visit,
         reload: inertia.reload,
+        flushAll: inertia.flushAll,
         on: (type: string, handler: (event: unknown) => unknown) => {
             inertia.handlers.set(type, handler);
 
@@ -116,6 +121,7 @@ beforeEach(() => {
     vi.stubGlobal('fetch', fetchMock);
     inertia.visit.mockReset();
     inertia.reload.mockReset();
+    inertia.flushAll.mockReset();
     inertia.handlers.clear();
     window.history.replaceState({}, '', '/');
     render(<Toaster />);
@@ -252,6 +258,32 @@ describe('outcome of a send', () => {
 
         expect(await screen.findByText('1 photo envoyée.')).toBeInTheDocument();
         expect(inertia.reload).not.toHaveBeenCalled();
+    });
+
+    it('forgets the prefetched pages once after a photo sent from the home page', async () => {
+        const { sync, queue } = await load();
+        await enqueueAt(queue, T1);
+        fetchMock.mockResolvedValueOnce(json(201, { id: 'a' }));
+
+        await act(async () => {
+            await sync.sendPendingPhotos();
+        });
+
+        expect(inertia.flushAll).toHaveBeenCalledTimes(1);
+        expect(inertia.reload).not.toHaveBeenCalled();
+    });
+
+    it('keeps the prefetched pages when the server fails to take the photo', async () => {
+        const { sync, queue } = await load();
+        await enqueueAt(queue, T1);
+        fetchMock.mockResolvedValueOnce(json(500, { message: 'Server Error' }));
+
+        await act(async () => {
+            await sync.sendPendingPhotos();
+        });
+
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(inertia.flushAll).not.toHaveBeenCalled();
     });
 
     it('keeps the refusal of a 422 to show it, and sends the next photo', async () => {
