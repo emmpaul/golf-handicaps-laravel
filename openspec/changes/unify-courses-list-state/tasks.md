@@ -45,13 +45,13 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Vérification
 
-- [ ] 3.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, à 390 px, sur le jeu de démonstration. Preuves : captures relues sous `reports/captures/unify-courses-list-state/`, et la console de chaque étape au compte rendu.
+- [x] 3.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, à 390 px, sur le jeu de démonstration. Preuves : captures relues sous `reports/captures/unify-courses-list-state/`, et la console de chaque étape au compte rendu.
     - Les commandes `/courses` de `features/courses-and-players.md`, telles quelles, donnent les états écrits dans cette carte.
     - Juste après « Confirmer 72,9 / 131 pour PAYNES VALLEY / Blue », le parcours est dans « Confirmés », refermé, et `document.activeElement` est le titre « Parcours ». C'est la preuve de l'ordre décrit en D3, avec la vraie bibliothèque.
     - Slope 160 enregistré sur « BETHPAGE BLACK · Red », puis une ligne de « À régler » ouverte : les deux lignes sont ouvertes, avec « 160 » et « Slope entre 55 et 155 ». Un tri referme tout.
-- [ ] 3.2 Pagination, que la démonstration ne montre pas : un script jetable sous `reports/`, non versionné et sans écriture en base, avec `playwright-core` sur le Chrome de `make browser`, remplace les props de `/courses` par 25 parcours confirmés. « Page suivante » deux fois donne « 21–25 sur 25 », le focus sur « Confirmés » et ce titre en haut de l'écran ; une lettre dans la recherche ramène à la première page. À jouer pendant la passe de 3.1, avant le nettoyage. Preuve : capture et valeurs lues au compte rendu.
-- [ ] 3.3 Relire les huit exigences que cite la proposition et nommer, pour chacun de leurs scénarios, le test ou la capture qui le prouve. La carte `features/courses-and-players.md` ne change pas, puisque la page montre la même chose. Preuve : la liste est au compte rendu, sans scénario oublié.
-- [ ] 3.4 `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the courses list state`. Preuve : `git status` est vide.
+- [x] 3.2 Pagination, que la démonstration ne montre pas : un script jetable sous `reports/`, non versionné et sans écriture en base, avec `playwright-core` sur le Chrome de `make browser`, remplace les props de `/courses` par 25 parcours confirmés. « Page suivante » deux fois donne « 21–25 sur 25 », le focus sur « Confirmés » et ce titre en haut de l'écran ; une lettre dans la recherche ramène à la première page. À jouer pendant la passe de 3.1, avant le nettoyage. Preuve : capture et valeurs lues au compte rendu.
+- [x] 3.3 Relire les huit exigences que cite la proposition et nommer, pour chacun de leurs scénarios, le test ou la capture qui le prouve. La carte `features/courses-and-players.md` ne change pas, puisque la page montre la même chose. Preuve : la liste est au compte rendu, sans scénario oublié.
+- [x] 3.4 `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the courses list state`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 
