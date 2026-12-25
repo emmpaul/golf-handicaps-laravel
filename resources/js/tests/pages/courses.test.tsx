@@ -11,6 +11,20 @@ import {
     vi,
 } from 'vite-plus/test';
 
+import {
+    BETHPAGE_ID,
+    PAYNES_ID,
+    bethpage,
+    confirmed,
+    course,
+    failed,
+    notFound,
+    numbered,
+    paynesConfirmed,
+    paynesLatest,
+    paynesProposed,
+    twentyFive,
+} from '@/tests/courses';
 import { nextFrame, queueFrames, reduceMotion } from '@/tests/frames';
 import {
     advancePoll,
@@ -18,7 +32,6 @@ import {
     spyOnPollReload,
 } from '@/tests/poll';
 import type { PollReload } from '@/tests/poll';
-import { STROKE_INDEXES } from '@/tests/reference-round';
 import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 import { LLANFAIR_PLACE, LONG_TEE } from '@/tests/worst-case';
 import { playWrite } from '@/tests/writes';
@@ -65,11 +78,8 @@ vi.mock('thinking-orbs', () => ({
     ThinkingOrb: () => <canvas data-testid="orb" />,
 }));
 
-const BETHPAGE_ID = '0190a6b2-7c3e-7000-8000-0000000000d1';
-const PAYNES_ID = '0190a6b2-7c3e-7000-8000-0000000000d2';
 const GOLD_ID = '0190a6b2-7c3e-7000-8000-0000000000d3';
 const SANCTUARY_ID = '0190a6b2-7c3e-7000-8000-0000000000d4';
-const CALA_ID = '0190a6b2-7c3e-7000-8000-0000000000d5';
 
 /** The five tees of the SGT card 30 (tests/fixtures/sgt/scorecard_30.jpg). */
 const TEES_30 = [
@@ -80,69 +90,12 @@ const TEES_30 = [
     { name: 'PAR3', ratingT: 540, slope: 120 },
 ];
 
-/** A course without row of course_ratings: no lookup, no SGT course. */
-function course(
-    courseName: string,
-    tees: string,
-    overrides: Partial<CourseWithLookup> = {},
-): CourseWithLookup {
-    return {
-        courseName,
-        tees,
-        par: 71,
-        ratingT: null,
-        slope: null,
-        strokeIndexes: STROKE_INDEXES,
-        roundCount: 1,
-        lastPlayedOn: '2026-10-17',
-        id: null,
-        status: null,
-        label: null,
-        note: null,
-        source: null,
-        sgtCourseName: null,
-        sgtCourseLocation: null,
-        proposal: null,
-        teesRead: [],
-        candidates: [],
-        scorecardUrl: null,
-        courseViewUrl: null,
-        ...overrides,
-    };
-}
-
-/** BETHPAGE BLACK / Red, confirmed by hand at 71,4 / 144. */
-const bethpage = course('BETHPAGE BLACK', 'Red', {
-    id: BETHPAGE_ID,
-    status: 'confirmed',
-    label: 'Confirmé',
-    ratingT: 714,
-    slope: 144,
-    source: 'manual',
-    roundCount: 3,
-});
 const courses = [bethpage, course('PAYNES VALLEY', 'Blue', { par: 72 })];
 
 const pending = course('BETHPAGE BLACK', 'Red', {
     id: BETHPAGE_ID,
     status: 'pending',
     label: 'Recherche en cours',
-});
-const confirmed = course('PAYNES VALLEY', 'Blue', {
-    id: PAYNES_ID,
-    par: 72,
-    status: 'confirmed',
-    label: 'Confirmé',
-    ratingT: 714,
-    slope: 144,
-    source: 'sgt',
-});
-const failed = course('PAYNES VALLEY', 'Blue', {
-    id: PAYNES_ID,
-    par: 72,
-    status: 'failed',
-    label: 'Recherche échouée',
-    note: 'SGT injoignable',
 });
 const proposed = course('BETHPAGE BLACK', 'Red', {
     id: BETHPAGE_ID,
@@ -191,27 +144,7 @@ const chooseCourse = course('SANCTUARY COVE', 'Blue', {
         },
     ],
 });
-const notFound = course('CALA NOVA', 'White', {
-    id: CALA_ID,
-    par: 72,
-    status: 'not_found',
-    label: 'Introuvable sur SGT',
-});
 const withoutRow = course('PAYNES VALLEY', 'White', { par: 72 });
-
-/** PAYNES VALLEY / Blue with a proposal at 72,0 / 130, then once confirmed. */
-const paynesProposed: CourseWithLookup = {
-    ...failed,
-    status: 'proposed',
-    label: 'Proposition à confirmer',
-    note: null,
-    proposal: { name: 'Blue', ratingT: 720, slope: 130 },
-};
-const paynesConfirmed: CourseWithLookup = {
-    ...confirmed,
-    ratingT: 720,
-    slope: 130,
-};
 
 type VisitOptions = {
     data?: Record<string, string>;
@@ -1884,28 +1817,6 @@ describe('Courses page, writes', () => {
 });
 
 const CALA = 'CALA NOVA / White';
-
-/** COURSE 01 to COURSE 23, White: the higher the number, the harder and the longer ago. */
-const numbered = Array.from({ length: 23 }, (_, index) =>
-    course(`COURSE ${String(index + 1).padStart(2, '0')}`, 'White', {
-        status: 'confirmed',
-        label: 'Confirmé',
-        ratingT: 700,
-        slope: 105 + index,
-        lastPlayedOn: `2026-03-${String(28 - index).padStart(2, '0')}`,
-    }),
-);
-
-const paynesLatest: CourseWithLookup = {
-    ...paynesConfirmed,
-    lastPlayedOn: '2026-12-20',
-};
-
-/**
- * 25 confirmed courses, by name as the server sends them. « Difficulté » gives
- * BETHPAGE BLACK (144), PAYNES VALLEY (130), then COURSE 23 (127) to 01 (105).
- */
-const twentyFive = [bethpage, ...numbered, paynesLatest];
 
 /** The rows « COURSE 05 / White » of these numbers. */
 const rowsOf = (...numbers: string[]) =>

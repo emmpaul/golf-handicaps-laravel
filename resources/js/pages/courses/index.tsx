@@ -1,21 +1,21 @@
 import { Head, usePoll } from '@inertiajs/react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useReducer, useRef } from 'react';
 import type { ReactNode, Ref } from 'react';
 import type { CourseWriteKind } from '@/components/courses/course-action';
 import { CourseRow } from '@/components/courses/course-row';
 import { CourseSearch } from '@/components/courses/course-search';
 import { ListPager } from '@/components/courses/list-pager';
+import {
+    listReducer,
+    listView,
+    openList,
+} from '@/components/courses/list-state';
+import type { ListRow, RowId } from '@/components/courses/list-state';
 import { ComputationLink } from '@/components/handicaps/computation-help';
 import { PageTopRow } from '@/components/page-top-row';
 import { SectionLabel } from '@/components/section-label';
 import { SegmentedControl } from '@/components/segmented-control';
-import {
-    averageSlope,
-    isConfirmed,
-    matchesSearch,
-    pageOf,
-    sortCourses,
-} from '@/lib/courses';
+import { averageSlope } from '@/lib/courses';
 import type { CourseSort } from '@/lib/courses';
 import { useEntered } from '@/lib/motion';
 import { useSingleWrite } from '@/lib/single-write';
@@ -88,23 +88,6 @@ const SORTS = [
     { value: 'name', label: 'Nom' },
 ] as const satisfies readonly { value: CourseSort; label: string }[];
 
-/** « À régler » ou « Confirmés ». */
-type CourseGroup = 'to-settle' | 'confirmed';
-
-/**
- * Une ligne de la page : un parcours dans son groupe. Un parcours qui change
- * de groupe donne une autre ligne, donc fermée (design D4).
- */
-type RowId = { key: string; group: CourseGroup };
-
-const rowOf = (course: CourseWithLookup): RowId => ({
-    key: `${course.courseName} / ${course.tees}`,
-    group: isConfirmed(course) ? 'confirmed' : 'to-settle',
-});
-
-const isSameRow = (a: RowId | null, b: RowId) =>
-    a !== null && a.key === b.key && a.group === b.group;
-
 /**
  * Un groupe de lignes sous son libellé et son nombre, toutes pages comprises ;
  * rien s'il est vide.
@@ -155,17 +138,12 @@ function CourseList({
  * section, l'onglet « Parcours » : rangée du haut « Golf », sans lien de retour
  * (design D3).
  *
- * La page tient l'ouverture des lignes et l'écriture en cours (design D4) :
- * `open` est la dernière ligne ouverte ; `held`, les lignes dont une écriture
- * attend sa réponse ou n'a pas réussi, qui restent ouvertes avec leur saisie ;
- * `writing`, celle dont l'écriture attend. Une seule écriture à la fois
- * (`useSingleWrite`) : Inertia interromprait la première, dont le refus
- * n'arriverait jamais. Une recherche, un tri ou un changement de page referme
- * tout.
- *
- * La page affichée suit le parcours confirmé que `open` désigne, et `page` la
- * prend aussitôt : refermer la ligne part de la page à l'écran. Une ligne de
- * `held` s'affiche à son rang en plus des dix, pour ne pas démonter un refus.
+ * Les règles de la liste (lignes ouvertes, recherche, tri, pages, demande de
+ * focus) sont dans `components/courses/list-state.ts`. La page garde le dessin,
+ * la relecture, l'envoi des écritures et l'application du focus et du
+ * défilement. `writing` est la ligne dont l'écriture attend et la nature de
+ * cette écriture. Une seule à la fois (`useSingleWrite`) : Inertia
+ * interromprait la première, dont le refus n'arriverait jamais.
  */
 export default function CoursesIndex({
     courses,
@@ -174,20 +152,11 @@ export default function CoursesIndex({
     courses: CourseWithLookup[];
     lookupPending: boolean;
 }) {
-    const [open, setOpen] = useState<RowId | null>(null);
-    const [held, setHeld] = useState<RowId[]>([]);
-    const { writing, track } = useSingleWrite<
-        RowId & { kind: CourseWriteKind }
-    >();
-    const [query, setQuery] = useState('');
-    const [sort, setSort] = useState<CourseSort>('difficulty');
-    const [page, setPage] = useState(1);
-    /** La ligne dont la réponse vient d'arriver, jusqu'au rendu qui la suit. */
-    const answered = useRef<RowId | null>(null);
-    /** La ligne qu'on vient de refermer, jusqu'au rendu qui la suit. */
-    const closed = useRef<RowId | null>(null);
-    /** Une flèche vient de changer la page, jusqu'au rendu qui la suit. */
-    const turned = useRef(false);
+    const [state, dispatch] = useReducer(listReducer, courses, openList);
+    const { writing, track } = useSingleWrite<{
+        row: RowId;
+        kind: CourseWriteKind;
+    }>();
     const title = useRef<HTMLHeadingElement>(null);
     const confirmedTitle = useRef<HTMLHeadingElement>(null);
     // Un seul pour la page : une barre montée plus tard est entière (design D6).
@@ -207,142 +176,60 @@ export default function CoursesIndex({
         }
     }, [lookupPending, start, stop]);
 
-    // Une ligne qui n'est plus là est oubliée : elle ne se rouvre pas seule si
-    // son parcours revient dans le groupe.
-    const isGone = (row: RowId) =>
-        !courses.some((course) => isSameRow(rowOf(course), row));
-
-    if (open !== null && isGone(open)) {
-        setOpen(null);
+    // Pendant le rendu, et non dans un effet, qui montrerait une image avec
+    // l'ancienne liste (design D2 de unify-courses-list-state).
+    if (courses !== state.courses) {
+        dispatch({ type: 'receive', courses });
     }
 
-    if (held.some(isGone)) {
-        setHeld(held.filter((row) => !isGone(row)));
-    }
+    const { query, sort, page, focus } = state;
+    const { toSettle, confirmed } = listView(state);
 
-    const isOpen = (row: RowId) =>
-        [open, ...held].some((other) => isSameRow(other, row));
-
-    const found = courses.filter((course) => matchesSearch(course, query));
-    const toSettle = found.filter((course) => !isConfirmed(course));
-    const confirmed = sortCourses(found.filter(isConfirmed), sort);
-    const openIndex = confirmed.findIndex((course) =>
-        isSameRow(open, rowOf(course)),
-    );
-    const lastPage = Math.max(1, pageOf(confirmed.length - 1));
-    const shownPage =
-        openIndex === -1 ? Math.min(page, lastPage) : pageOf(openIndex);
-
-    if (shownPage !== page) {
-        setPage(shownPage);
-    }
-
-    const confirmedShown = confirmed.filter(
-        (course, index) =>
-            pageOf(index) === shownPage ||
-            held.some((row) => isSameRow(row, rowOf(course))),
-    );
-
-    // Une ligne refermée par sa réponse, ou qui quitte la page en se refermant,
-    // emporte le focus : il passe au titre, sauf si un autre élément le tient.
-    // Une page changée donne le sien à « Confirmés », en haut de l'écran.
+    // Une fois par demande : chacune est un objet neuf. Le titre laisse le
+    // focus à l'élément qui le tient ; « Confirmés » le prend toujours, et vient
+    // en haut de l'écran.
     useEffect(() => {
-        const isShown = (row: RowId) =>
-            [...toSettle, ...confirmedShown].some((course) =>
-                isSameRow(row, rowOf(course)),
-            );
-        let focusLost = false;
-
-        if (closed.current !== null) {
-            focusLost = !isShown(closed.current);
-            closed.current = null;
-        }
-
-        if (answered.current !== null && writing === null) {
-            focusLost ||=
-                !isOpen(answered.current) || !isShown(answered.current);
-            answered.current = null;
-        }
-
-        if (focusLost && document.activeElement === document.body) {
+        if (focus?.on === 'title' && document.activeElement === document.body) {
             title.current?.focus({ preventScroll: true });
         }
 
-        if (turned.current) {
-            turned.current = false;
+        if (focus?.on === 'confirmed') {
             confirmedTitle.current?.focus({ preventScroll: true });
             confirmedTitle.current?.scrollIntoView({
                 block: 'start',
                 behavior: 'instant',
             });
         }
-    });
+    }, [focus]);
 
-    /** Une recherche, un tri ou une page : toutes les lignes se referment. */
-    function goTo(next: number) {
-        setPage(next);
-        setOpen(null);
-        setHeld([]);
-    }
-
-    function release(row: RowId) {
-        setHeld((rows) => rows.filter((other) => !isSameRow(other, row)));
-    }
-
-    function toggle(row: RowId) {
-        if (!isOpen(row)) {
-            setOpen(row);
-        } else if (!isSameRow(writing, row)) {
-            // Fermée pendant son attente, elle perdrait la saisie et le refus.
-            setOpen((current) => (isSameRow(current, row) ? null : current));
-            release(row);
-            closed.current = row;
-        }
-    }
-
-    function renderRow(course: CourseWithLookup) {
-        const row = rowOf(course);
-
-        return (
-            <CourseRow
-                key={row.key}
-                course={course}
-                open={isOpen(row)}
-                entered={entered}
-                dated={sort === 'recent' && row.group === 'confirmed'}
-                onToggle={() => toggle(row)}
-                writes={{
-                    sending:
-                        writing !== null && isSameRow(writing, row)
-                            ? writing.kind
-                            : null,
-                    busy: writing !== null,
-                    visitOptions: (kind) => ({
-                        preserveScroll: true,
-                        ...track(
-                            { ...row, kind },
-                            {
-                                onStart: () =>
-                                    setHeld((rows) => [
-                                        ...rows.filter(
-                                            ({ key }) => key !== row.key,
-                                        ),
-                                        row,
-                                    ]),
-                                onSettled: (outcome) => {
-                                    answered.current = row;
-
-                                    if (outcome.kind === 'accepted') {
-                                        release(row);
-                                    }
-                                },
-                            },
-                        ),
-                    }),
-                }}
-            />
-        );
-    }
+    const renderRow = ({ id, course, open }: ListRow, dated: boolean) => (
+        <CourseRow
+            key={id}
+            course={course}
+            open={open}
+            entered={entered}
+            dated={dated}
+            onToggle={() => dispatch({ type: 'toggle', row: id })}
+            writes={{
+                sending: writing?.row === id ? writing.kind : null,
+                busy: writing !== null,
+                visitOptions: (kind) => ({
+                    preserveScroll: true,
+                    ...track(
+                        { row: id, kind },
+                        {
+                            onStart: () => dispatch({ type: 'send', row: id }),
+                            onSettled: (outcome) =>
+                                dispatch({
+                                    type: 'settle',
+                                    outcome: outcome.kind,
+                                }),
+                        },
+                    ),
+                }),
+            }}
+        />
+    );
 
     return (
         <>
@@ -367,17 +254,16 @@ export default function CoursesIndex({
             ) : (
                 <CourseSearch
                     query={query}
-                    found={found.length}
+                    found={toSettle.count + confirmed.count}
                     disabled={writing !== null}
-                    onChange={(next) => {
-                        setQuery(next);
-                        goTo(1);
-                    }}
+                    onChange={(next) =>
+                        dispatch({ type: 'search', query: next })
+                    }
                 />
             )}
             <CourseList
                 label="À régler"
-                count={toSettle.length}
+                count={toSettle.count}
                 tone="accent"
                 intro={
                     <p className="mt-2.5 text-body-13 text-ink-2">
@@ -386,11 +272,11 @@ export default function CoursesIndex({
                     </p>
                 }
             >
-                {toSettle.map(renderRow)}
+                {toSettle.rows.map((row) => renderRow(row, false))}
             </CourseList>
             <CourseList
                 label="Confirmés"
-                count={confirmed.length}
+                count={confirmed.count}
                 titleRef={confirmedTitle}
                 intro={
                     <div className="mt-3.5">
@@ -400,26 +286,24 @@ export default function CoursesIndex({
                             options={SORTS}
                             value={sort}
                             disabled={writing !== null}
-                            onChange={(next) => {
-                                setSort(next);
-                                goTo(1);
-                            }}
+                            onChange={(next) =>
+                                dispatch({ type: 'sort', sort: next })
+                            }
                         />
                     </div>
                 }
                 pager={
                     <ListPager
-                        page={shownPage}
-                        total={confirmed.length}
+                        page={page}
+                        total={confirmed.count}
                         disabled={writing !== null}
-                        onTurn={(next) => {
-                            goTo(next);
-                            turned.current = true;
-                        }}
+                        onTurn={(next) =>
+                            dispatch({ type: 'turn', page: next })
+                        }
                     />
                 }
             >
-                {confirmedShown.map(renderRow)}
+                {confirmed.rows.map((row) => renderRow(row, sort === 'recent'))}
             </CourseList>
             <div className="mt-7">
                 <ComputationLink />
