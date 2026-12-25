@@ -8,8 +8,8 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 1. L'état de la liste dans son module (design D1 à D4, D6)
 
-- [ ] 1.1 Créer `resources/js/tests/courses.ts` et y déplacer, depuis les tests de la page, la fabrique `course` et les parcours dont 1.2 a besoin : `bethpage`, `notFound`, `paynesProposed`, `paynesConfirmed`, `numbered`, `paynesLatest`, `twentyFive`, avec les constantes dont ils dépendent. Preuve : les tests de la page donnent 96 cas verts, et leur diff ne montre que des déclarations déplacées et des imports.
-- [ ] 1.2 RED : écrire `list-state.test.ts`, sans rendu, sur `openList`, `listReducer` et `listView`. Valeurs attendues en littéraux, mutations nommées dans le commentaire de tête. La liste `[bethpage, notFound, ...numbered, paynesLatest]` compte 25 parcours confirmés ; sous « Difficulté », BETHPAGE BLACK (144) vient avant PAYNES VALLEY (130).
+- [x] 1.1 Créer `resources/js/tests/courses.ts` et y déplacer, depuis les tests de la page, la fabrique `course` et les parcours dont 1.2 a besoin : `bethpage`, `notFound`, `paynesProposed`, `paynesConfirmed`, `numbered`, `paynesLatest`, `twentyFive`, avec les constantes dont ils dépendent. Preuve : les tests de la page donnent 96 cas verts, et leur diff ne montre que des déclarations déplacées et des imports.
+- [x] 1.2 RED : écrire `list-state.test.ts`, sans rendu, sur `openList`, `listReducer` et `listView`. Valeurs attendues en littéraux, mutations nommées dans le commentaire de tête. La liste `[bethpage, notFound, ...numbered, paynesLatest]` compte 25 parcours confirmés ; sous « Difficulté », BETHPAGE BLACK (144) vient avant PAYNES VALLEY (130).
     - Les onze lignes du tableau de D5, avec ses valeurs.
     - Page suivie : Bethpage ouvert, corrigé à 100 et accepté donne la page 3, « COURSE 04 » à « COURSE 01 » puis « BETHPAGE BLACK », encore ouvert, sans focus demandé (mutation : la page seulement bornée).
     - Ligne retenue : Bethpage refusé, PAYNES VALLEY ouvert puis corrigé à 100 donne la page 3 avec Bethpage en tête, en plus des cinq. Refermé, Bethpage quitte la page, qui reste 3, et le focus est demandé sur le titre (mutation : `held` ignorée par la vue).
@@ -18,16 +18,16 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
     - Demande de focus : après `turn`, un `receive` des mêmes parcours garde le même objet `focus`, comparé par `toBe` ; un second `turn` en donne un autre.
 
   Preuve : le fichier échoue, parce que le module n'existe pas.
-- [ ] 1.3 GREEN : écrire `list-state.ts` selon D1 et D3, puis y brancher la page selon D2 et D4. Le commentaire de `CoursesIndex` dit ce que la page garde et renvoie au module pour les règles. Preuves :
+- [x] 1.3 GREEN : écrire `list-state.ts` selon D1 et D3, puis y brancher la page selon D2 et D4. Le commentaire de `CoursesIndex` dit ce que la page garde et renvoie au module pour les règles. Preuves :
     - `list-state.test.ts` passe ;
     - les 96 cas des tests de la page passent sans modification depuis 1.1 ;
     - `grep -nE 'useState|answered|closed\.current|turned|setHeld|setPage' resources/js/pages/courses/index.tsx` ne rend rien ;
     - `git diff --stat main -- resources/js/lib resources/js/components/courses` ne montre que les deux fichiers du module.
-- [ ] 1.4 Documentation. Preuve : `grep -n 'list-state' ARCHITECTURE.md DESIGN.md` montre les deux passages, et la ligne du changelog est dans le diff.
+- [x] 1.4 Documentation. Preuve : `grep -n 'list-state' ARCHITECTURE.md DESIGN.md` montre les deux passages, et la ligne du changelog est dans le diff.
     - `ARCHITECTURE.md`, « Index et ratings », après « Actions de la page Parcours » : une ligne sur `list-state.ts` (parcours reçus, recherche, tri, page, lignes ouvertes et retenues, demande de focus ; testé sans rendu ; `useSingleWrite` garde l'écriture en cours ; `lib/courses.ts` garde les fonctions pures).
     - `DESIGN.md`, « Parcours » de la liste des composants : `courses/list-state` tient l'état de la liste, la page dessine, envoie et applique le focus.
     - `CHANGELOG.md`, sous `## [Unreleased]`, `### Changed` : « Courses page: the rules of the list (open rows, search, sort, pages, focus) live in one module tested without a render; nothing changes on screen. »
-- [ ] 1.5 `make format`, puis `make check` au vert. Commiter sous `refactor(ui): gather the state of the courses list in one module`. Preuve : `git status` est vide.
+- [x] 1.5 `make format`, puis `make check` au vert. Commiter sous `refactor(ui): gather the state of the courses list in one module`. Preuve : `git status` est vide.
 
 ## 2. Les règles testées une seule fois (design D5)
 
