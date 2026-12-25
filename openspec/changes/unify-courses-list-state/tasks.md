@@ -31,7 +31,7 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 2. Les règles testées une seule fois (design D5)
 
-- [ ] 2.1 Essayer dans `list-state.ts` les mutations suivantes et noter le test de `list-state.test.ts` que chacune fait rougir. Preuve : la liste mutation → test rouge est dans le compte rendu, et `git diff` ne garde aucune trace dans le module.
+- [x] 2.1 Essayer dans `list-state.ts` les mutations suivantes et noter le test de `list-state.test.ts` que chacune fait rougir. Preuve : la liste mutation → test rouge est dans le compte rendu, et `git diff` ne garde aucune trace dans le module.
     - une ligne `open` disparue n'est plus oubliée ; de même pour `held` ;
     - `search`, puis `sort`, ne revient plus à la page 1 ;
     - `search`, `sort`, puis `turn` ne referme plus les lignes ;
@@ -39,9 +39,9 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
     - « À régler » coupé par pages, puis trié comme « Confirmés » ;
     - une ligne refermée par sa réponse n'est plus cherchée à l'écran, seulement parmi les lignes ouvertes ;
     - le titre est demandé à chaque ligne refermée.
-- [ ] 2.2 Retirer des tests de la page les onze tests du tableau de D5, et eux seuls. Dans les commentaires de tête, retirer les mutations que seuls ces tests attrapaient et renvoyer à `list-state.test.ts`. Retirer les aides devenues inutiles. Preuves : les tests de la page donnent 81 cas verts ; `git diff` ne change aucune assertion des tests qui restent.
-- [ ] 2.3 Vérifier que les tests qui restent gardent le branchement de la page. Dans la page, une mutation à la fois : `receive` jamais envoyé ; `settle` toujours envoyé avec `accepted` ; l'effet du focus retiré ; la garde sur `document.activeElement` retirée. Preuve : chacune fait rougir au moins un cas des tests de la page, nommé dans le compte rendu.
-- [ ] 2.4 `make format`, puis `make check` au vert. Commiter sous `test(ui): test the rules of the courses list without a render`. Preuve : `git status` est vide.
+- [x] 2.2 Retirer des tests de la page les onze tests du tableau de D5, et eux seuls. Dans les commentaires de tête, retirer les mutations que seuls ces tests attrapaient et renvoyer à `list-state.test.ts`. Retirer les aides devenues inutiles. Preuves : les tests de la page donnent 81 cas verts ; `git diff` ne change aucune assertion des tests qui restent.
+- [x] 2.3 Vérifier que les tests qui restent gardent le branchement de la page. Dans la page, une mutation à la fois : `receive` jamais envoyé ; `settle` toujours envoyé avec `accepted` ; l'effet du focus retiré ; la garde sur `document.activeElement` retirée. Preuve : chacune fait rougir au moins un cas des tests de la page, nommé dans le compte rendu.
+- [x] 2.4 `make format`, puis `make check` au vert. Commiter sous `test(ui): test the rules of the courses list without a render`. Preuve : `git status` est vide.
 
 ## 3. Vérification
 
