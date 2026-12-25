@@ -21,7 +21,6 @@ import {
     notFound,
     numbered,
     paynesConfirmed,
-    paynesLatest,
     paynesProposed,
     twentyFive,
 } from '@/tests/courses';
@@ -1377,13 +1376,12 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
 });
 
 // Spec course-ratings « Ouverture de la ligne d'un parcours », « Focus d'une
-// ligne refermée », « Barre de slope » (design D4 to D6).
+// ligne refermée », « Barre de slope » (design D4 to D6). The rules of the list
+// themselves are in components/courses/list-state.test.ts.
 // Mutations:
 // - the open row known by its course alone, without its group → a confirmed
 //   course stays open in « Confirmés »: the confirmation test goes red;
 // - the title focused whatever holds the focus → the typing test goes red;
-// - the open row not forgotten once its course has left the group → it opens
-//   by itself when it comes back: the last opening test goes red;
 // - `useEntered` called in each row → the bar of PAYNES VALLEY starts at
 //   scaleX(0) in « Confirmés »: its test goes red;
 // - `entered` always true → the bars at arrival go red.
@@ -1485,17 +1483,6 @@ describe('Courses page, opening a row', () => {
 
         expect(openRows()).toEqual([BETHPAGE_ROW]);
         expect(rating(BETHPAGE)).toHaveValue('70');
-    });
-
-    it('does not open by itself a row whose course left the group and came back', () => {
-        const update = show([bethpage]);
-        touch(BETHPAGE);
-
-        update([proposed]);
-        expect(openRows()).toEqual([]);
-
-        update([bethpage]);
-        expect(openRows()).toEqual([]);
     });
 
     describe('bars', () => {
@@ -1859,16 +1846,12 @@ async function sendSlope(label: string, value: string): Promise<void> {
 
 // Spec course-ratings « Tri des parcours confirmés », « Recherche dans la page
 // Parcours », « Pagination des parcours confirmés », « Slope moyen des
-// parcours » and « Une écriture à la fois » (design D8 and D9).
+// parcours » and « Une écriture à la fois » (design D8 and D9). The first page
+// and the rows closed after each gesture, and « À régler » without pages nor
+// sort, are in components/courses/list-state.test.ts.
 // Mutations:
 // - the average taken on the courses found → « 144 » in place of « 132 »;
-// - the page not back to 1 after the search, or after the sort → « back to the
-//   first page » goes red;
-// - « À régler » cut in pages → its test of 11 courses goes red;
-// - `held` not emptied by the search, by the sort, or by the pages → the test
-//   of that gesture goes red;
 // - the focus left on the arrow → the test of « Confirmés » goes red;
-// - the sort applied to both groups → « À régler » in name order goes red;
 // - the number of a group taken before the filter → the count test goes red;
 // - the date written in both groups → the « Récents » test goes red.
 describe('Courses page, search, sort and pages', () => {
@@ -1958,19 +1941,6 @@ describe('Courses page, search, sort and pages', () => {
         expect(pager()).toBeNull();
     });
 
-    it('never cuts « À régler » in pages', () => {
-        render(
-            page(
-                Array.from({ length: 11 }, (_, index) =>
-                    course(`COURSE ${index + 1}`, 'White'),
-                ),
-            ),
-        );
-
-        expect(groupRows('À régler')).toHaveLength(11);
-        expect(pager()).toBeNull();
-    });
-
     it('gives the focus to « Confirmés », brought to the top at once, when the page turns', async () => {
         render(page(twentyFive));
         const focus = vi.spyOn(confirmedTitle(), 'focus');
@@ -1985,49 +1955,6 @@ describe('Courses page, search, sort and pages', () => {
             behavior: 'instant',
         });
     });
-
-    it.each([
-        {
-            gesture: 'a key typed',
-            act: () => userEvent.type(search(), 'w'),
-            shown: '1–10 sur 23',
-        },
-        {
-            gesture: 'a sort',
-            act: () => sortBy('Nom'),
-            shown: '1–10 sur 25',
-        },
-    ])(
-        'comes back to the first page after $gesture',
-        async ({ act: play, shown }) => {
-            render(page(twentyFive));
-            await press(NEXT);
-            await press(NEXT);
-
-            await play();
-
-            expect(range()).toBe(shown);
-        },
-    );
-
-    it.each([
-        { gesture: 'a key typed', act: () => userEvent.type(search(), 'a') },
-        { gesture: 'a sort', act: () => sortBy('Nom') },
-        { gesture: 'a page turned', act: () => press(NEXT) },
-    ])(
-        'closes the open row and the refused one after $gesture',
-        async ({ act: play }) => {
-            render(page(twentyFive));
-            await sendSlope(BETHPAGE, '160');
-            await refuseSlope();
-            await userEvent.click(toggle(PAYNES));
-            expect(openRows()).toEqual([BETHPAGE_ROW, PAYNES_ROW]);
-
-            await play();
-
-            expect(openRows()).toEqual([]);
-        },
-    );
 
     it('keeps the search, the sort and the page when the page reloads', async () => {
         const update = show(twentyFive);
@@ -2109,30 +2036,6 @@ describe('Courses page, search, sort and pages', () => {
         expect(screen.getByText('132')).toHaveClass('text-display-xl');
     });
 
-    it('keeps « À régler » by name under the three sorts', async () => {
-        const relaunched = { status: 'proposed', ratingT: 700 } as const;
-        render(
-            page([
-                bethpage,
-                course('CALA NOVA', 'White', {
-                    ...relaunched,
-                    slope: 110,
-                    lastPlayedOn: '2026-01-04',
-                }),
-                course('SANCTUARY COVE', 'Blue', {
-                    ...relaunched,
-                    slope: 140,
-                    lastPlayedOn: '2026-12-20',
-                }),
-            ]),
-        );
-
-        for (const sort of ['Difficulté', 'Récents', 'Nom']) {
-            await sortBy(sort);
-            expect(groupRows('À régler')).toEqual([CALA, SANCTUARY]);
-        }
-    });
-
     it('disables the search, the sorts and the arrows during a write, until the answer', async () => {
         render(page(twentyFive));
         await userEvent.type(search(), 'white');
@@ -2169,15 +2072,13 @@ describe('Courses page, search, sort and pages', () => {
 });
 
 // Spec course-ratings « Page affichée et parcours ouvert » and « Focus d'une
-// ligne refermée » (design D4).
+// ligne refermée » (design D4). The page kept once the row closes, the last
+// page emptied and the other requests of the focus are in
+// components/courses/list-state.test.ts.
 // Mutations:
 // - the page only kept within the last one, without following the open row →
 //   the corrected row leaves the page: every test of the correction goes red;
-// - the page followed not written back to `page` → « 1–10 sur 25 » once the
-//   row is closed: the two tests of the closed row and the arrow go red;
-// - only a closed row looked at once answered → the relaunch test goes red;
-// - a row of `held` left out of the page → the refused row test goes red;
-// - the title focused each time a row closes → the last test goes red.
+// - a row of `held` left out of the page → the refused row test goes red.
 describe('Courses page, page of the open row', () => {
     beforeEach(() => {
         stubScrollIntoView();
@@ -2212,59 +2113,6 @@ describe('Courses page, page of the open row', () => {
         expect(openRows()).toEqual([BETHPAGE_ROW]);
     });
 
-    it.each([
-        { gesture: 'its row closes', touched: BETHPAGE, open: [] },
-        {
-            gesture: 'a row of « À régler » opens',
-            touched: CALA,
-            open: ['CALA NOVA · White'],
-        },
-    ])('stays on « 21–25 sur 25 » when $gesture', async ({ touched, open }) => {
-        const update = show([notFound, ...twentyFive]);
-        await correctTo100(BETHPAGE, update);
-
-        await userEvent.click(toggle(touched));
-
-        expect(openRows()).toEqual(open);
-        expect(range()).toBe('21–25 sur 25');
-        expect(groupRows('Confirmés')).toEqual(LAST_PAGE);
-    });
-
-    it('goes to « 11–20 sur 25 » by « Page précédente »', async () => {
-        const update = show([notFound, ...twentyFive]);
-        await correctTo100(BETHPAGE, update);
-
-        await press(PREVIOUS);
-
-        expect(range()).toBe('11–20 sur 25');
-        expect(openRows()).toEqual([]);
-    });
-
-    it('shows « 21–24 sur 24 » once its rating is removed', async () => {
-        const update = show([notFound, ...twentyFive]);
-        await correctTo100(BETHPAGE, update);
-
-        await pressSend(REMOVE_BETHPAGE);
-        await answer('success', 'Rating retirée.', () =>
-            update([
-                {
-                    ...bethpage,
-                    status: 'manual',
-                    label: 'Saisie manuelle',
-                    ratingT: null,
-                    slope: null,
-                },
-                notFound,
-                ...numbered,
-                paynesLatest,
-            ]),
-        );
-
-        expect(range()).toBe('21–24 sur 24');
-        expect(groupRows('À régler')).toEqual([BETHPAGE, CALA]);
-        expect(openRows()).toEqual([]);
-    });
-
     it('keeps the refused BETHPAGE BLACK above « 21–25 sur 25 » until it closes, then focuses « Parcours »', async () => {
         const update = show([notFound, ...twentyFive]);
         await sendSlope(BETHPAGE, '160');
@@ -2294,53 +2142,5 @@ describe('Courses page, page of the open row', () => {
         expect(range()).toBe('21–25 sur 25');
         expect(title()).toHaveFocus();
         expect(focus).toHaveBeenCalledWith({ preventScroll: true });
-    });
-
-    it('gives back the first 10 when the second page of 11 is emptied', async () => {
-        const last = numbered[0];
-        const others = numbered.slice(1, 11);
-        const update = show([last, ...others]);
-        await press(NEXT);
-        expect(range()).toBe('11–11 sur 11');
-        await userEvent.click(toggle('COURSE 01 / White'));
-
-        await pressSend('Retirer la rating de COURSE 01 / White');
-        await answer('success', 'Rating retirée.', () =>
-            update([
-                { ...last, status: 'manual', ratingT: null, slope: null },
-                ...others,
-            ]),
-        );
-
-        expect(groupRows('Confirmés')).toEqual(
-            rowsOf('11', '10', '09', '08', '07', '06', '05', '04', '03', '02'),
-        );
-        expect(pager()).toBeNull();
-    });
-
-    // The place of the SGT course goes with the relaunch, and the row with it.
-    it('focuses « Parcours » when a relaunch takes its row out of the search', async () => {
-        const update = show([proposed, notFound]);
-        await userEvent.type(search(), 'farmingdale');
-        await userEvent.click(toggle(BETHPAGE));
-
-        await pressSend('Relancer la recherche pour BETHPAGE BLACK / Red');
-        await answer('success', 'Recherche relancée.', () =>
-            update([pending, notFound]),
-        );
-
-        expect(groupRows('À régler')).toBeNull();
-        expect(title()).toHaveFocus();
-    });
-
-    // Safari gives no focus to a touched button: `body` holds it then.
-    it('leaves the focus alone when a closed row stays on the page', () => {
-        render(page(twentyFive));
-
-        touch(BETHPAGE);
-        touch(BETHPAGE);
-
-        expect(openRows()).toEqual([]);
-        expect(title()).not.toHaveFocus();
     });
 });
