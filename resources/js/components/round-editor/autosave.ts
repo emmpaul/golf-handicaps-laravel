@@ -62,7 +62,8 @@ function refusal(
 export function createCorrectionAutosave(options: AutosaveOptions) {
     const action = ImportCorrectionController(options.importId);
     let latest = serialize(options.initial);
-    let saved = latest;
+    // Dernière carte acceptée ; `null` après un échec, où le serveur a pu la recevoir ou non.
+    let saved: string | null = latest;
     let timer: ReturnType<typeof setTimeout> | null = null;
     let inFlight = false;
     // Une modification attend la fin de l'envoi en cours.
@@ -100,6 +101,7 @@ export function createCorrectionAutosave(options: AutosaveOptions) {
         }
 
         if (outcome.kind === 'failed') {
+            saved = null;
             options.onStatus({ message: NOT_SAVED, error: true });
             schedule(RETRY_MS);
 
@@ -122,13 +124,18 @@ export function createCorrectionAutosave(options: AutosaveOptions) {
     }
 
     function send(keepalive: boolean) {
-        if (stopped || paused || latest === saved) {
+        if (stopped || paused) {
             return;
         }
 
+        // Avant la comparaison : l'envoi en cours va changer ce que garde le serveur.
         if (inFlight && !keepalive) {
             queued = true;
 
+            return;
+        }
+
+        if (latest === saved && !inFlight) {
             return;
         }
 
