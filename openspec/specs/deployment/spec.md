@@ -213,53 +213,6 @@ La stack SHALL lire `SGT_LOOKUP` dans l'environnement du conteneur, `on` par dé
 - **WHEN** le service `migrate` met en file la recherche de 6 parcours
 - **THEN** ni `migrate` ni `web` ne font de requête vers `simulatorgolftour.com`
 
-### Requirement: Bascule depuis l'application Next documentée
-`docs/deployment.md` SHALL décrire, commande par commande, le passage de l'application Next à la stack Laravel en deux temps : une phase parallèle, où Next reste en production et seule source de vérité pendant que la stack Laravel tourne sur un domaine temporaire avec une copie importée par `golf:import-sqlite`, avec la comparaison des index et des rounds ; puis le déménagement sur le domaine principal et son retour arrière. La procédure MUST marquer chaque étape du mainteneur.
-
-#### Scenario: Copie d'une base en WAL
-- **GIVEN** la base SQLite de Next en mode WAL
-- **WHEN** l'opérateur lit l'étape de copie de `docs/deployment.md`
-- **THEN** elle copie la base par `VACUUM INTO` et vérifie son intégrité, au lieu de copier le seul fichier `app.db`
-
-#### Scenario: Base qui a déjà les joueurs initiaux
-- **GIVEN** la stack Laravel, dont le service `migrate` a créé les joueurs de `INITIAL_PLAYERS`
-- **WHEN** l'opérateur suit l'étape d'import
-- **THEN** la commande documentée passe `--force` dans un terminal interactif (`docker exec -it`) et dit de répondre oui à la confirmation qui nomme `players` et `player_aliases`
-
-#### Scenario: Domaine temporaire
-- **WHEN** l'opérateur installe la stack Laravel pour la phase parallèle
-- **THEN** la procédure règle `APP_URL` sur `https://golf2.emmanuelpaul.com` et relie ce domaine au service `web` dans Dokploy, sans toucher au domaine ni aux applications de Next
-
-#### Scenario: Saisie pendant la phase parallèle
-- **GIVEN** la phase parallèle en cours
-- **WHEN** l'opérateur lit la procédure
-- **THEN** elle dit de ne rien saisir sur le domaine temporaire, parce que le réimport suivant vide la base Laravel, et de continuer à tout saisir dans Next
-
-#### Scenario: Recherche des ratings pendant la phase parallèle
-- **GIVEN** la phase parallèle en cours
-- **WHEN** l'opérateur règle les variables de la stack sur le domaine temporaire
-- **THEN** la procédure met `SGT_LOOKUP=off`, et le remet à `on` au déménagement avant le dernier import
-
-#### Scenario: Copie rafraîchie
-- **GIVEN** des rounds saisis dans Next après le dernier import
-- **WHEN** l'opérateur veut les comparer
-- **THEN** la procédure efface les copies précédentes, refait la copie et l'import avec `--force`, sans arrêter Next
-
-#### Scenario: Comparaison des index et des rounds
-- **GIVEN** un import terminé sur le domaine temporaire
-- **WHEN** l'opérateur suit l'étape de comparaison
-- **THEN** elle nomme, pour chaque joueur, ce qui doit être identique entre Next et la stack Laravel (index actuel, nombre de rounds, date, parcours, brut et différentiel des derniers rounds) et ce qui peut différer (rounds saisis dans Next après la copie, recherches de rating)
-
-#### Scenario: Déménagement
-- **GIVEN** la comparaison réussie
-- **WHEN** l'opérateur déménage
-- **THEN** il arrête les saisies sur Next, refait une copie fraîche et l'import avec `--force`, passe `APP_URL` et le domaine principal à la stack Laravel, retire le domaine temporaire, et garde Next arrêté avec son volume
-
-#### Scenario: Retour arrière
-- **GIVEN** le déménagement fait depuis moins de 30 jours
-- **WHEN** l'opérateur suit la section de retour arrière
-- **THEN** il rend le domaine principal à Next et redémarre ses applications, dont le volume a été gardé, sans toucher à la stack Laravel
-
 ### Requirement: Application gardée en mémoire par le web
 Le service `web` SHALL garder l'application chargée en mémoire entre les requêtes, au lieu de la reconstruire à chaque requête. Il MUST relancer ses processus après un nombre fixé de requêtes, et un processus tombé MUST être remplacé sans que le service cesse de répondre.
 
@@ -299,3 +252,37 @@ Une requête servie par le web SHALL voir seulement sa propre session, ses propr
 - **GIVEN** `APP_PASSCODE` a changé et l'opérateur a redéployé
 - **WHEN** un navigateur dont la session a été ouverte avec l'ancien code demande `/`
 - **THEN** il est redirigé vers `/login`, comme avant ce changement
+
+### Requirement: Aucun import de la base Next
+L'application MUST NOT fournir de commande, de page ni de route qui importe une base de l'application Next, ou qui vide les données du groupe pour les remplacer par elle.
+
+#### Scenario: Commande retirée
+- **GIVEN** une base qui contient des joueurs et des rounds
+- **WHEN** l'opérateur lance `php artisan golf:import-sqlite /tmp/app.db --force`
+- **THEN** la commande est inconnue, elle sort avec un code différent de 0, et la base garde les mêmes joueurs et les mêmes rounds
+
+#### Scenario: Commandes proposées à l'opérateur
+- **WHEN** l'opérateur liste les commandes `golf` de l'application
+- **THEN** aucune ne parle d'import, de SQLite ni de Next
+
+### Requirement: Données de Next gardées avant la suppression du volume
+`docs/deployment.md` SHALL décrire, commande par commande, comment garder hors du serveur une copie de la base et des photos de l'application Next, tant que son volume `golf-data` existe. La suppression du volume MUST venir après la vérification de cette copie.
+
+#### Scenario: Volume encore présent
+- **GIVEN** le volume `golf-data` sur le serveur, avec une base en mode WAL et des photos
+- **WHEN** l'opérateur suit la procédure
+- **THEN** il obtient hors du serveur une copie de la base prise par `VACUUM INTO`, dont `integrity_check` vaut `ok`, et toutes les photos, et la procédure ne supprime le volume qu'ensuite
+
+#### Scenario: Volume déjà supprimé
+- **GIVEN** un serveur sans volume `golf-data`
+- **WHEN** l'opérateur lance la première commande de la procédure
+- **THEN** elle n'affiche rien, et la procédure dit qu'il n'y a rien à copier ni à supprimer
+
+#### Scenario: Copie abîmée pendant le transfert
+- **GIVEN** une copie sortie du serveur dont une photo diffère de l'original
+- **WHEN** l'opérateur vérifie les empreintes
+- **THEN** la vérification nomme ce fichier en échec, et la procédure dit de garder le volume et de refaire le transfert
+
+#### Scenario: Copie gardée en privé
+- **WHEN** l'opérateur a vérifié la copie sortie du serveur
+- **THEN** la procédure lui fait effacer la copie restée sur le serveur, et dit de garder l'autre hors du dépôt et de tout dossier partagé
