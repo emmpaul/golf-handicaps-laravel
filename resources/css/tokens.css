@@ -201,9 +201,10 @@
     --column: 390px;
     --z-base: 1;
     --z-raised: 10;
-    --z-dropdown: 100;
     --z-sticky: 200;
     --z-sticky-nav: 300;
+    /* Au-dessus de la barre d'onglets : une liste ouverte peut descendre jusqu'à elle. */
+    --z-dropdown: 350;
     --z-modal: 400;
     --z-toast: 500;
     --z-tooltip: 600;
