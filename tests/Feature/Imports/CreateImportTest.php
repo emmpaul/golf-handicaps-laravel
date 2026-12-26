@@ -26,7 +26,8 @@
  * - the orientation not applied (autoOrientation: false on the ImageManager): the stored photo
  *   is 200×400, red on the left;
  * - the job pushed before the commit (afterCommit() dropped): the job runs inside the
- *   transaction that is then rolled back.
+ *   transaction that is then rolled back;
+ * - the result of the write on the disk ignored: the import of a photo nobody has is created.
  */
 
 use App\Domain\Imports\Actions\CreateImport;
@@ -113,6 +114,28 @@ describe('with a session', function () {
         expect(Import::query()->count())->toBe(0)
             ->and(Storage::disk('photos')->allFiles())->toBe([]);
         Queue::assertNothingPushed();
+    });
+
+    // Spec scorecard-import « Photo non écrite par le serveur »: sent as the queue of the phone
+    // does, which keeps its photo on a 500 and erases it on a 422.
+    test('a photo the disk does not take is a server error without import, and the same key passes later', function () {
+        $disk = Storage::disk('photos');
+        $disk->makeDirectory('imports');
+        chmod($disk->path('imports'), 0555);
+        $send = fn (): TestResponse => $this->postJson('/imports', [
+            'photo' => scorecardUpload('gspro-img3064.jpg'),
+            'upload_key' => '0195f3a2-7c4e-7b1a-9d2f-3e8c1a5b6d72',
+        ]);
+
+        $send()->assertStatus(500);
+
+        expect(Import::query()->count())->toBe(0);
+        Queue::assertNothingPushed();
+
+        chmod($disk->path('imports'), 0755);
+        $send()->assertCreated();
+
+        expect($disk->allFiles())->toBe([Import::query()->sole()->photo_path]);
     });
 
     test('a photo over 20 MB is refused with the limit', function () {
