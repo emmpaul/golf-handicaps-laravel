@@ -119,7 +119,7 @@ Monolithe Laravel 13 + Inertia 3 + React 19, PostgreSQL 18, monté selon le sque
 - TLS chez Traefik (Dokploy). `AddSecurityHeaders` pose `Strict-Transport-Security: max-age=31536000` sur toute réponse servie en HTTPS, d'après `isSecure()` lu après les mandataires de confiance. Le témoin de session est `Secure` par défaut quand `APP_ENV=production` (`config/session.php`). `TRUSTED_PROXIES` vaut en production le sous-réseau du proxy de Dokploy, jamais `*`.
 - L'image installe `imagick` (conversion des photos en WebP) et `docker/php/uploads.ini` (envoi jusqu'à 20 Mo). `ANTHROPIC_API_KEY`, `AI_MODEL`, `AI_MONTHLY_BUDGET_USD` et `AI_BUDGET_TIME_ZONE` arrivent par l'environnement de `migrate`, `web` et `worker`, jamais par l'image.
 - Journaux sur la sortie d'erreur du conteneur (`LOG_CHANNEL=stderr`), gardés et tournés par Docker.
-- Procédures (installation, version, santé, sauvegarde, restauration, retour arrière, bascule depuis Next, fermeture des sessions) : `docs/deployment.md`.
+- Procédures (installation, version, santé, sauvegarde, restauration, retour arrière, volume de l'application Next, fermeture des sessions) : `docs/deployment.md`.
 
 ## Frontend (ADR 0006, ADR 0016, ADR 0018, ADR 0020)
 
