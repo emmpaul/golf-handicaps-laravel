@@ -29,7 +29,11 @@ import { resetIndexedDb } from '@/tests/indexeddb';
 //   lock not requested → the « two tabs » test goes red;
 // - persistence asked on every enqueue → the persistence test goes red;
 // - channel message dropped, or sent without the key being sent → the
-//   « other tab » test goes red.
+//   « other tab » test goes red;
+// - rejected opening of the database kept → the « fails to open once » test
+//   goes red;
+// - closed database not opened again → the « closes the database » test goes
+//   red.
 
 type Queue = typeof import('@/lib/photo-queue');
 
@@ -211,6 +215,39 @@ describe('photo queue on the device', () => {
         await queue.remove(K1);
 
         expect(await keys(queue)).toEqual([K2]);
+    });
+
+    // Spec scorecard-import « Base locale rouverte ».
+    it('keeps the next photo after the database fails to open once', async () => {
+        const queue = await loadQueue();
+        vi.spyOn(indexedDB, 'open').mockImplementationOnce(() => {
+            const request = {
+                error: new DOMException('Disk failure', 'UnknownError'),
+            } as IDBOpenDBRequest;
+            queueMicrotask(() => request.onerror?.(new Event('error')));
+
+            return request;
+        });
+
+        await expect(enqueueAt(queue, T1, 'first')).rejects.toThrow(
+            'Disk failure',
+        );
+        await enqueueAt(queue, T2, 'second');
+
+        expect((await queue.list()).map((photo) => photo.takenAt)).toEqual([
+            T2,
+        ]);
+    });
+
+    it('keeps the photos when the browser closes the database between two of them', async () => {
+        const queue = await loadQueue();
+        const open = vi.spyOn(indexedDB, 'open');
+        await enqueueAt(queue, T1, 'first');
+
+        (open.mock.results[0].value as IDBOpenDBRequest).result.close();
+        await enqueueAt(queue, T2, 'second');
+
+        expect(await keys(queue)).toEqual([K1, K2]);
     });
 
     it('asks the browser once to keep its storage', async () => {

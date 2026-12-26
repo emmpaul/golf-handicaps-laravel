@@ -83,18 +83,35 @@ function open(): Promise<IDBDatabase> {
                 .createIndex(BY_TAKEN_AT, 'takenAt');
         };
         request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
+        request.onerror = () => {
+            // Une ouverture ratée n'est pas gardée : le prochain appel rouvre la base.
+            database = null;
+            reject(request.error);
+        };
     });
 
     return database;
 }
 
-/** Lance `work` dans une transaction et rend son résultat une fois la transaction terminée. */
+/**
+ * Lance `work` dans une transaction et rend son résultat une fois la transaction
+ * terminée. Le navigateur peut fermer la base en arrière-plan : `transaction()`
+ * lève alors avant d'avoir commencé, et la base est rouverte une fois.
+ */
 async function transact<T>(
     mode: IDBTransactionMode,
     work: (photos: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T> {
-    const transaction = (await open()).transaction(STORE, mode);
+    const opened = await open();
+    let transaction: IDBTransaction;
+
+    try {
+        transaction = opened.transaction(STORE, mode);
+    } catch {
+        database = null;
+        transaction = (await open()).transaction(STORE, mode);
+    }
+
     const request = work(transaction.objectStore(STORE));
 
     return new Promise((resolve, reject) => {
