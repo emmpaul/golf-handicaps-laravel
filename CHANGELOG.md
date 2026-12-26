@@ -22,6 +22,10 @@ All notable changes to this application, version by version. The format follows 
 - Import page: a photo kept on the device and sent from another page now shows up; the prefetched pages are forgotten as after any other write.
 - Correction of an import: a cell corrected just before leaving the screen is no longer overwritten when the import is opened again.
 - Correction of an import: when the security token has expired, the automatic save renews it and sends the correction again instead of stopping for good.
+- Import of a card: when the server cannot write the photo, it answers with an error instead of creating an import without photo, and the phone keeps the photo to send it again.
+- Correction of an import: a score put back to its saved value while a save is on its way, or after a failed one, is now sent; the server no longer keeps the value in between.
+- Photos kept on the phone: the local database is opened again after a failed opening or after the browser closed it, without reloading the application.
+- Virtual match page: the « + Ajouter » list opens above the tab bar instead of behind it.
 
 ## [0.5.0] - 2026-12-24
 

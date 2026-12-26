@@ -97,4 +97,5 @@ drive click button "Retirer la ligne 1"
 - Seul le round du 17 octobre 2026 a une photo.
 - La suggestion ne vient que d'un round du même parcours et des mêmes tees à 7 jours ou moins : `make demo` n'en a que sur les rounds des 24 et 25 octobre 2026.
 - `/rounds/{round}/photo` rend une image, pas une page.
+- Sur `/rounds/compare` sans choix, à 390 × 667, la liste « + Ajouter » descend jusqu'à la barre d'onglets et passe par-dessus : toucher un joueur-round à cette hauteur l'ajoute, sans ouvrir d'onglet. `drive viewport 390 667` donne cette taille.
 - Le `summary` du bloc « Distances » ne se vise pas par rôle et nom : `drive click` ne peut pas l'ouvrir. Un script branché sur le même Chrome le vise par la balise `summary`.
