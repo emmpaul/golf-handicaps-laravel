@@ -11,6 +11,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 use SplFileInfo;
 use Throwable;
 
@@ -27,6 +28,7 @@ final class CreateImport
 {
     /**
      * @throws UnreadablePhoto before any write
+     * @throws RuntimeException when the disk does not take the photo: no import is created
      */
     public function handle(SplFileInfo $photo, string $uploadKey): Import
     {
@@ -41,7 +43,14 @@ final class CreateImport
         $id = (string) Str::uuid7();
         $path = "imports/{$id}.webp";
         $disk = Storage::disk('photos');
-        $disk->put($path, $webp);
+
+        // The photos disk returns false instead of throwing. Not a DomainException: the phone
+        // erases its photo on a 422 and keeps it on a 500.
+        if (! $disk->put($path, $webp)) {
+            $disk->delete($path);
+
+            throw new RuntimeException("Photo not written on the photos disk: {$path}");
+        }
 
         try {
             return DB::transaction(function () use ($id, $path, $uploadKey): Import {
