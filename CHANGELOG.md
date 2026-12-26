@@ -30,6 +30,7 @@ All notable changes to this application, version by version. The format follows 
 ### Removed
 
 - `golf:import-sqlite` and its code: the one-time import of the Next.js base is done.
+- Cutover procedure of `docs/deployment.md`, replaced by a short section that keeps a copy of the Next.js base and photos off the server before its volume is deleted.
 
 ## [0.5.0] - 2026-12-24
 
