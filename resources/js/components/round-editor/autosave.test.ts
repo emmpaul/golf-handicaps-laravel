@@ -30,7 +30,11 @@ import { GAB_STROKES, HOLES, MANU_STROKES } from '@/tests/reference-round';
 //   changed » test sees a PUT and goes red;
 // - no new try after a network error, or after 4 s → the retry test goes red;
 // - the 409 retried as a network error, or its message replaced → the 409
-//   test goes red.
+//   test goes red;
+// - the card compared with the last accepted one before the send in flight is
+//   looked at → the two « put back during a send » tests go red;
+// - the last accepted card kept after a failure → the « put back after a
+//   failed send » test goes red.
 
 const IMPORT = '0190a6b2-7c3e-7000-8000-0000000000c1';
 
@@ -221,6 +225,55 @@ describe('autosave of the correction of an import', () => {
         await server.reply(0, new Response(null, { status: 204 }));
         expect(server.calls).toHaveLength(2);
         expect(manuHole1(server.calls[1])).toBe(4);
+    });
+
+    // Spec scorecard-import « Retour à la valeur enregistrée »: Manu has 7 at hole 1.
+    it('sends the saved score put back during a send, at its end', async () => {
+        const { server, statuses, autosave } = setup();
+
+        autosave.change(withManuHole1(6));
+        await vi.advanceTimersByTimeAsync(1000);
+        autosave.change(withManuHole1(7));
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(server.calls).toHaveLength(1);
+
+        await server.reply(0, accepted());
+        expect(server.calls).toHaveLength(2);
+        expect(manuHole1(server.calls[1])).toBe(7);
+
+        await server.reply(1, accepted());
+        expect(statuses.at(-1)).toBe('Enregistré');
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(server.calls).toHaveLength(2);
+    });
+
+    it('sends the saved score put back during a send at once when the screen is left', async () => {
+        const { server, autosave } = setup();
+
+        autosave.change(withManuHole1(6));
+        await vi.advanceTimersByTimeAsync(1000);
+        autosave.change(withManuHole1(7));
+        await vi.advanceTimersByTimeAsync(300);
+        autosave.dispose();
+
+        expect(server.calls).toHaveLength(2);
+        expect(server.calls[1].init.keepalive).toBe(true);
+        expect(manuHole1(server.calls[1])).toBe(7);
+    });
+
+    it('sends the saved score put back after a failed send', async () => {
+        const { server, statuses, autosave } = setup();
+
+        autosave.change(withManuHole1(6));
+        await vi.advanceTimersByTimeAsync(1000);
+        await server.fail(0);
+        autosave.change(withManuHole1(7));
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(server.calls).toHaveLength(2);
+        expect(manuHole1(server.calls[1])).toBe(7);
+
+        await server.reply(1, accepted());
+        expect(statuses.at(-1)).toBe('Enregistré');
     });
 
     it('sends at once with keepalive on pagehide', () => {
