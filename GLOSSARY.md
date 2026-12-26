@@ -172,7 +172,3 @@ Le nom que la lecture a déchiffré sur une ligne, tel quel, avant son associati
 **Correction d'import** :
 La carte d'un import telle que l'utilisateur l'a retouchée, gardée jusqu'à l'enregistrement du round.
 _À éviter_ : brouillon (pour une carte retouchée), correction (seule, qui est aussi la modification d'un round enregistré)
-
-**Import SQLite** :
-La reprise unique des données de l'ancienne application. Il n'a rien d'un import de carte.
-_À éviter_ : import (seul), migration

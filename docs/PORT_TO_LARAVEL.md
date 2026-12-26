@@ -16,8 +16,8 @@ Plan du passage de l'application Next.js actuelle à une application Laravel 13 
 | 8   | Tests                | **Pas de Playwright, ni de tests navigateur.** Pest pour le back, Vitest pour le front. La passe navigateur de fin d'apply (`browser-use`) reste un outil d'agent, pas une suite de tests.                                                                                                                                                               |
 | 9   | Photos               | Disque Laravel local sur un volume nommé. Conversion WebP via `intervention/image` (driver Imagick). Les photos importées, déjà en WebP, sont copiées telles quelles.                                                                                                                                                                                    |
 | 10  | Déploiement          | Une stack **docker-compose** Dokploy. Image unique publiée sur GHCR par la CI. Services `web`, `worker` (`queue:work`), `migrate` (one-shot) et `pgsql` 18 avec volume.                                                                                                                                                                                  |
-| 11  | Import SQLite        | Commande artisan one-shot stricte, avec vérification (voir plus bas).                                                                                                                                                                                                                                                                                    |
-| 12  | Cutover              | Mise en route en parallèle, sans bascule franche : la stack Laravel tourne d'abord sur `golf2.emmanuelpaul.com` avec une copie importée, Next reste en production ; puis déménagement sur le domaine principal. L'ancien volume est gardé 30 jours pour le retour arrière.                                                                               |
+| 11  | Import SQLite        | Commande artisan one-shot stricte, avec vérification. Fait le 2026-10-29, commande retirée (ADR 0014).                                                                                                                                                                                                                                                   |
+| 12  | Cutover              | Mise en route en parallèle, sans bascule franche : la stack Laravel tourne d'abord sur `golf2.emmanuelpaul.com` avec une copie importée, Next reste en production ; puis déménagement sur le domaine principal. L'ancien volume est gardé 30 jours pour le retour arrière. Fait le 2026-10-29, commande retirée (ADR 0014).                              |
 | 13  | Couches sautées      | Fortify (retiré du kit), access-control (spatie/permission, `/admin`), audit-trail (activitylog), Mailpit/SMTP.                                                                                                                                                                                                                                          |
 | 14  | Découpage            | 11 changements OpenSpec, plus le bootstrap hors OpenSpec.                                                                                                                                                                                                                                                                                                |
 | 15  | Ordre du déploiement | Tôt : le changement de déploiement vient juste après app-access. Staging Dokploy dès la première page protégée.                                                                                                                                                                                                                                          |
@@ -94,44 +94,11 @@ Recherche SGT par le worker : liste des parcours (cache 24 h), image de carte, l
 
 ### 10. `sqlite-import-command`
 
-Commande `php artisan golf:import-sqlite {db} {--uploads=} {--force} {--dry-run}` (contrat plus bas).
+Commande artisan qui importe une fois la base SQLite de Next et ses photos. Fait le 2026-10-29, commande retirée (ADR 0014).
 
 - Capacité : `legacy-import`.
 
-Puis le **cutover** (procédure plus bas), et un archivage final du repo Next.
-
-## Commande d'import SQLite
-
-```
-php artisan golf:import-sqlite /chemin/app.db --uploads=/chemin/uploads [--force] [--dry-run]
-```
-
-- Ouvre le fichier SQLite en lecture seule (connexion `legacy` déclarée à la volée).
-- Refuse si une table métier Postgres contient déjà des lignes. `--force` les vide d'abord, après confirmation interactive.
-- Fait tout dans **une seule transaction** Postgres. Une erreur annule l'import entier.
-- `--dry-run` fait tout puis annule, et affiche le rapport.
-
-Correspondance des tables :
-
-| SQLite               | Postgres         | Traitement                                                                                                                                                          |
-| -------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `players`            | `players`        | Nouvel UUID, `created_at` ms → `timestamp(0)` UTC, millisecondes tronquées (UUID triés dans l'ordre SQLite pour garder l'ordre de création).                        |
-| `player_aliases`     | `player_aliases` | FK remappée.                                                                                                                                                        |
-| `rounds`             | `rounds`         | Nouvel UUID, `played_on` → `date`, photo copiée.                                                                                                                    |
-| `round_holes`        | `round_holes`    | FK remappée.                                                                                                                                                        |
-| `round_players`      | `round_players`  | FK remappées.                                                                                                                                                       |
-| `scores`             | `scores`         | FK remappées.                                                                                                                                                       |
-| `player_round_stats` | —                | **Non copiée** : recalculée par le code PHP, puis comparée ligne à ligne aux valeurs SQLite. Un écart fait échouer l'import.                                        |
-| `course_ratings`     | `course_ratings` | Copiée. Les statuts non terminaux (`pending`) sont remis en file après le commit.                                                                                   |
-| `imports`            | `imports`        | `draft` et `correction` copiés. `corners`, `corners_source` et `ai_cells` abandonnés. `queued` / `reading` → `failed`, note « Import interrompu par la migration ». |
-| `ai_usage`           | `ai_usage`       | Copiée (le budget du mois en cours reste juste).                                                                                                                    |
-| `jobs`               | —                | Ignorée. La file Next est vidée avant le cutover.                                                                                                                   |
-
-Photos : chaque `photo_path` (`uploads/<uuid>.webp`) est copié une fois vers `imports/<uuid>.webp` du disque `photos`, chemin partagé par le round et son import. Une photo qui n'est pas en WebP est convertie. Une photo absente fait échouer l'import et la commande liste les chemins manquants.
-
-Rapport final : nombre de lignes par table (source → cible), photos copiées et nombre de stats comparées identiques.
-
-Tests Pest : une fixture `app.db` construite à la main (schéma Drizzle 0000 → 0004 appliqué, quelques rounds dont les stats sont connues) importée, puis assertions sur les comptes, les UUID remappés, le recalcul identique, le refus sur une base non vide et le rollback sur une photo manquante.
+Puis le **cutover**, et un archivage final du repo Next.
 
 ## Topologie de production
 
@@ -145,16 +112,6 @@ volumes: pgdata, storage (photos, monté sur migrate, web et worker)
 ```
 
 Les variables vivent dans l'environnement Dokploy : `APP_KEY`, `APP_PASSCODE`, `ANTHROPIC_API_KEY`, `AI_MONTHLY_BUDGET_USD`, `AI_BUDGET_TIME_ZONE`, `SGT_LOOKUP`, `INITIAL_PLAYERS`, `TRUSTED_PROXIES`, `DB_*`. Aucun secret n'est dans l'image.
-
-## Cutover
-
-Procédure détaillée, commande par commande : `docs/deployment.md`, « Bascule depuis Next ». Pas de bascule franche (changement `parallel-run-cutover`).
-
-1. Phase parallèle : Next reste en production sur le domaine principal et seule source de vérité. La stack Laravel est installée sur `golf2.emmanuelpaul.com`, avec `SGT_LOOKUP=off`, et reçoit une copie de la base Next et de `uploads/` (`VACUUM INTO`, `golf:import-sqlite --force`, d'abord avec `--dry-run`). Rien n'est saisi sur `golf2` : chaque réimport vide la base Laravel. Les noms des conteneurs de Next sont à relever dans Dokploy : `golf-web` et `golf-worker` ne sont pas ceux du serveur, où le script de sauvegarde du mainteneur trouve un seul conteneur `golfhandicaps-app-*`.
-2. Comparaison par le mainteneur : pour chaque joueur, index actuel, nombre de rounds, et date, parcours, brut et différentiel de quelques rounds. Pour comparer des rounds récents, réimporter une copie fraîche avec `--force`, sans arrêter Next.
-3. Déménagement : arrêter le web de Next, attendre que la file du worker soit vide, arrêter le worker ; dernière copie ; `APP_URL` du domaine principal et `SGT_LOOKUP=on` sur la stack Laravel ; dernier import. La base a déjà les joueurs de `INITIAL_PLAYERS` ou l'import précédent : la commande passe `--force` dans un terminal interactif (`docker exec -it`) et l'opérateur répond oui à la question qui nomme les tables à vider.
-4. Passer le domaine principal à la stack Laravel, retirer `golf2`, et vérifier `/login`, l'accueil et les handicaps.
-5. Garder le volume `golf-data` et les deux applications Dokploy arrêtées pendant 30 jours. Pour revenir en arrière, rendre le domaine principal à Next et redémarrer les deux applications.
 
 ## Défauts retenus sans question (à contester au besoin)
 
