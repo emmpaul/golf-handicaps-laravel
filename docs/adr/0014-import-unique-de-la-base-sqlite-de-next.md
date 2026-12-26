@@ -4,6 +4,8 @@
 
 Acceptée, 2026-10-29 (changement OpenSpec `sqlite-import-command`). Modifiée le 2026-10-29 par le changement `parallel-run-cutover` : le cutover n'est plus une bascule franche après une répétition sur le staging, mais une mise en route en parallèle sur `golf2.emmanuelpaul.com`, Next restant en production, puis un déménagement sur le domaine principal. La commande et ses décisions ne changent pas.
 
+Retirée le 2026-12-26 par le changement `remove-sqlite-import` : le dépôt Next est archivé ou supprimé, la condition posée plus bas est donc remplie, et la commande quitte le code avec son domaine. Le tag et l'image `v0.5.0` l'ont encore.
+
 ## Contexte
 
 Le groupe joue sur l'application Next.js depuis des mois : joueurs, alias, rounds, photos des cartes, ratings en cours de recherche, imports et consommation IA vivent dans une base SQLite en WAL et un dossier de photos, sur le volume `golf-data`. Le cutover (décision 12 de `docs/PORT_TO_LARAVEL.md`) doit les reprendre en une fois dans PostgreSQL, sans perte, et la nouvelle application doit afficher les mêmes index que l'ancienne. `ARCHITECTURE.md` veut que toute écriture passe par une Action du domaine. Les Actions d'écriture (`CreateRound`, `AddPlayer`, `AssignAlias`…) rejouent des contrôles que Next n'avait pas tous, recalculent l'historique à chaque round et mettent une recherche SGT en file par paire parcours et tees. La base réelle a deux joueurs créés dans la même milliseconde, une distance 0 hors du `CHECK` de la cible, et les colonnes de date de la cible sont à la seconde.

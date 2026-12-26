@@ -25,7 +25,6 @@
  *   the tables differs.
  */
 
-use App\Domain\LegacyImport\TargetTables;
 use App\Models\Round;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -53,9 +52,14 @@ function compareRoundCard(string $courseName, string $tees, string $playedOn, ar
  */
 function domainTablesSnapshot(): array
 {
-    return array_combine(TargetTables::TABLES, array_map(
+    $tables = [
+        'players', 'player_aliases', 'rounds', 'round_holes', 'round_players', 'scores',
+        'player_round_stats', 'course_ratings', 'imports', 'ai_usage',
+    ];
+
+    return array_combine($tables, array_map(
         fn (string $table): array => DB::table($table)->orderBy('id')->get()->map(fn (stdClass $row): array => (array) $row)->all(),
-        TargetTables::TABLES,
+        $tables,
     ));
 }
 

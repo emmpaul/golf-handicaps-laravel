@@ -27,6 +27,10 @@ All notable changes to this application, version by version. The format follows 
 - Photos kept on the phone: the local database is opened again after a failed opening or after the browser closed it, without reloading the application.
 - Virtual match page: the « + Ajouter » list opens above the tab bar instead of behind it.
 
+### Removed
+
+- `golf:import-sqlite` and its code: the one-time import of the Next.js base is done.
+
 ## [0.5.0] - 2026-12-24
 
 ### Added
