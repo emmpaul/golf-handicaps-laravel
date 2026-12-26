@@ -22,7 +22,7 @@ Chaque section finit par `make check` au vert et un commit. Après un échec, li
 
 ## 3. Vérification
 
-- [ ] 3.1 Passe navigateur courte avec le skill `verify-golf-handicaps`, du lancement au nettoyage, sur le jeu de démonstration : l'accueil, un round, `/courses`, `/imports` et `/rounds/compare` s'ouvrent sans erreur dans la console. La carte `features/` ne change pas : aucune page ne change. Preuve : le compte rendu nomme chaque page vue et ses captures.
+- [ ] 3.1 Passe navigateur courte avec le skill `verify-golf-handicaps`, du lancement au nettoyage, sur le jeu de démonstration : l'accueil, un round, `/courses`, `/import` et `/rounds/compare` s'ouvrent sans erreur dans la console. La carte `features/` ne change pas : aucune page ne change. Preuve : le compte rendu nomme chaque page vue et ses captures.
 - [ ] 3.2 Relire chaque scénario du delta `deployment` et chaque point de « What Changes », et nommer la commande, le test ou le passage de la documentation qui le prouve. Preuve : la liste est dans le compte rendu.
 - [ ] 3.3 `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the import removal`. Preuve : `git status` est vide.
 
