@@ -58,11 +58,16 @@ Quand la seconde tentative d'une recherche échoue sur une erreur de l'IA, ou d�
 - **THEN** la note est « SGT injoignable »
 
 ### Requirement: Nom de parcours impossible à comparer
-Un nom sans lettre latine ni chiffre SHALL ne correspondre à aucun autre, qu'il vienne du round ou de la liste de Simulator Golf Tour. Un tel parcours finit en « Introuvable sur SGT », sans candidat ; la saisie à la main reste possible.
+Un nom sans lettre latine ni chiffre SHALL ne correspondre à aucun autre, qu'il vienne du round ou de la liste de Simulator Golf Tour. Un « & » MUST NOT compter comme une lettre, même s'il se compare comme « and » dans les autres noms. Un tel parcours finit en « Introuvable sur SGT », sans candidat ; la saisie à la main reste possible.
 
 #### Scenario: Round au nom non latin
 - **GIVEN** Simulator Golf Tour liste plusieurs parcours par 72
 - **WHEN** la recherche porte sur « 東京 / White », par 72
+- **THEN** le parcours est « Introuvable sur SGT », sans parcours à choisir
+
+#### Scenario: Round au nom non latin avec « & »
+- **GIVEN** Simulator Golf Tour liste « Diamond Hawk Golf Course & Pub », par 72
+- **WHEN** la recherche porte sur « 東京 & 大阪 / White », par 72
 - **THEN** le parcours est « Introuvable sur SGT », sans parcours à choisir
 
 #### Scenario: Round au nom fait de ponctuation
@@ -73,3 +78,8 @@ Un nom sans lettre latine ni chiffre SHALL ne correspondre à aucun autre, qu'il
 - **GIVEN** Simulator Golf Tour liste un parcours « 東京 », par 72
 - **WHEN** la recherche porte sur « CALA NOVA / White », par 72, sans nom égal ni qui se contient
 - **THEN** le parcours est « Introuvable sur SGT », et « 東京 » n'est pas proposé
+
+#### Scenario: Parcours SGT au nom non latin avec « & »
+- **GIVEN** Simulator Golf Tour liste un parcours « 東京 & 大阪 », par 72
+- **WHEN** la recherche porte sur « HIGHLAND LINKS / White », par 72, sans nom égal ni qui se contient
+- **THEN** le parcours est « Introuvable sur SGT », et « 東京 & 大阪 » n'est pas proposé

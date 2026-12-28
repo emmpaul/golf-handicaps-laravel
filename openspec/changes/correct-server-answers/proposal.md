@@ -24,7 +24,7 @@ Réponses et messages :
 
 Recherche et tri :
 
-- **Nom de parcours sans lettre latine ni chiffre (BUG-11).** « 東京 » finit en « Introuvable sur SGT » au lieu de proposer dix parcours sans rapport.
+- **Nom de parcours sans lettre latine ni chiffre (BUG-11).** « 東京 » finit en « Introuvable sur SGT » au lieu de proposer dix parcours sans rapport. « 東京 & 大阪 » aussi : « & » se compare comme « and », mais ne suffit pas à rendre un nom comparable.
 - **Suggestion de partie virtuelle (BUG-16).** À date égale, les joueurs sont triés par nom sans tenir compte de la casse, comme sur la page Joueurs.
 
 Données et sauvegardes :
