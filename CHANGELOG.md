@@ -43,6 +43,7 @@ All notable changes to this application, version by version. The format follows 
 - Correction of an import: when the import is deleted while the correction is being saved, the server answers « Import introuvable » (404) instead of « Lecture en cours » (409).
 - Round page: the players suggested for a virtual match on the same date are sorted by name without regard to case, as on the players page.
 - Demonstration data: `DemoRoundsSeeder` and `DemoImportsSeeder` run alone refuse a base that already has a round or an import instead of erasing its photos; `make demo` is unchanged.
+- Backups: each pass of the `backup` service first removes the `.partial` files left by interrupted dumps, which stayed in the volume forever.
 
 ### Removed
 
