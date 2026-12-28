@@ -34,17 +34,17 @@ Panne du stockage dans un test : `vi.spyOn(IDBObjectStore.prototype, 'delete')` 
 
 ## 2. Lecture et retrait ratés sur l'écran Importer (design D4)
 
-- [ ] 2.1 RED : dans `components/import/pending-photos.test.tsx` :
+- [x] 2.1 RED : dans `components/import/pending-photos.test.tsx` :
     - lecture ratée à l'ouverture : une alerte « Photos en attente illisibles sur ce téléphone. Recharge la page. », pas de section ;
     - photos de 21:04 et 21:06 affichées, puis une mise en file dont la relecture échoue : l'alerte s'affiche et les deux heures restent ;
     - seconde lecture ratée après `toast.dismiss()` : aucune nouvelle alerte ; écran démonté puis remonté : l'alerte revient ;
     - « Retirer » raté : « Photo non retirée. Réessaie. », la photo reste avec « Retirer » actif ; second toucher réussi : la photo part.
 
   Mutations : le `catch` de la lecture retiré ; la liste vidée sur une erreur ; le message montré à chaque lecture ratée ; le `catch` de « Retirer » retiré. Preuve : ces tests échouent sur le code actuel.
-- [ ] 2.2 GREEN : les deux messages et l'export de `showError` dans `lib/photo-sync.ts`, puis `pending-photos.tsx` selon D4. Preuves : 2.1 passe, et chaque mutation fait rougir un test au moins.
-- [ ] 2.3 Dans `tests/pages/import-index.test.tsx`, lecture ratée à l'ouverture avec un import « Prêt à vérifier » : l'alerte s'affiche, le champ « Photo de la carte » et « Vérifier » sont actifs. Preuve : le test passe, et devient rouge si le `catch` de la lecture part.
-- [ ] 2.4 Documentation : `DESIGN.md`, « Messages de l'écran Importer », les deux textes ; `CHANGELOG.md`, une ligne. Preuve : les lignes sont dans le diff.
-- [ ] 2.5 `make format`, puis `make check` au vert. Commiter sous `fix(ui): say when the waiting photos cannot be read or removed`. Preuve : `git status` est vide.
+- [x] 2.2 GREEN : les deux messages et l'export de `showError` dans `lib/photo-sync.ts`, puis `pending-photos.tsx` selon D4. Preuves : 2.1 passe, et chaque mutation fait rougir un test au moins.
+- [x] 2.3 Dans `tests/pages/import-index.test.tsx`, lecture ratée à l'ouverture avec un import « Prêt à vérifier » : l'alerte s'affiche, le champ « Photo de la carte » et « Vérifier » sont actifs. Preuve : le test passe, et devient rouge si le `catch` de la lecture part.
+- [x] 2.4 Documentation : `DESIGN.md`, « Messages de l'écran Importer », les deux textes ; `CHANGELOG.md`, une ligne. Preuve : les lignes sont dans le diff.
+- [x] 2.5 `make format`, puis `make check` au vert. Commiter sous `fix(ui): say when the waiting photos cannot be read or removed`. Preuve : `git status` est vide.
 
 ## 3. Envoi suivi d'un onglet à l'autre, onglet fermé compris (design D5)
 

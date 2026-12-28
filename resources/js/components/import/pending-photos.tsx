@@ -5,7 +5,14 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { formatClockTime } from '@/lib/format';
 import { list, remove, sendingKey, subscribe } from '@/lib/photo-queue';
-import { clearRefusals, subscribeSync, syncSnapshot } from '@/lib/photo-sync';
+import {
+    clearRefusals,
+    NOT_REMOVED_MESSAGE,
+    showError,
+    subscribeSync,
+    syncSnapshot,
+    UNREADABLE_MESSAGE,
+} from '@/lib/photo-sync';
 import { PhotoThumbnail } from './photo-thumbnail';
 import { ManualEntryLink } from './unreadable-photo';
 
@@ -19,7 +26,9 @@ const sendingLabel = (count: number) =>
 /**
  * Photos gardées sur l'appareil, lues dans la file et relues à chaque
  * changement (dans cet onglet ou un autre). Les adresses des miniatures sont
- * libérées dès qu'une nouvelle lecture les remplace, et au démontage.
+ * libérées dès qu'une nouvelle lecture les remplace, et au démontage. Une
+ * lecture ratée laisse les photos affichées et montre « Photos en attente
+ * illisibles… », une fois par ouverture de l'écran.
  */
 function usePendingPhotos(): ShownPhoto[] {
     const [photos, setPhotos] = useState<ShownPhoto[]>([]);
@@ -28,25 +37,36 @@ function usePendingPhotos(): ShownPhoto[] {
         let active = true;
         let latest = 0;
         let shown: string[] = [];
+        let failureShown = false;
 
         const load = () => {
             const reading = (latest += 1);
+            const outdated = () => !active || reading !== latest;
 
-            void list().then((items) => {
-                if (!active || reading !== latest) {
-                    return;
-                }
+            list()
+                .then((items) => {
+                    if (outdated()) {
+                        return;
+                    }
 
-                const next = items.map((photo) => ({
-                    key: photo.key,
-                    takenAt: photo.takenAt,
-                    src: URL.createObjectURL(photo.blob),
-                }));
+                    const next = items.map((photo) => ({
+                        key: photo.key,
+                        takenAt: photo.takenAt,
+                        src: URL.createObjectURL(photo.blob),
+                    }));
 
-                shown.forEach((src) => URL.revokeObjectURL(src));
-                shown = next.map((photo) => photo.src);
-                setPhotos(next);
-            });
+                    shown.forEach((src) => URL.revokeObjectURL(src));
+                    shown = next.map((photo) => photo.src);
+                    setPhotos(next);
+                })
+                .catch(() => {
+                    if (outdated() || failureShown) {
+                        return;
+                    }
+
+                    failureShown = true;
+                    showError(UNREADABLE_MESSAGE);
+                });
         };
 
         load();
@@ -60,6 +80,11 @@ function usePendingPhotos(): ShownPhoto[] {
     }, []);
 
     return photos;
+}
+
+/** Efface la photo de l'appareil ; un effacement raté la laisse dans la liste et le dit. */
+function removePhoto(key: string): void {
+    remove(key).catch(() => showError(NOT_REMOVED_MESSAGE));
 }
 
 /**
@@ -118,7 +143,7 @@ export function PendingPhotos() {
                                     size="sm"
                                     className="ml-auto font-medium"
                                     disabled={photo.key === sending}
-                                    onClick={() => void remove(photo.key)}
+                                    onClick={() => removePhoto(photo.key)}
                                 >
                                     Retirer
                                 </Button>

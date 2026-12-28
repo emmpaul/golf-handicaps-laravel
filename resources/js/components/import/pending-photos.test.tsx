@@ -38,6 +38,15 @@ import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 // - the refusal shown without « Saisie manuelle » → the 422 test goes red;
 // - the photo sent by the upload tiles listed too → the « uploading » test
 //   goes red.
+// Mutations of « Photos en attente illisibles » and « Photo non retirée »
+// (design D4 of surface-silent-failures):
+// - the `catch` of the reading removed → the three « cannot be read » tests go
+//   red;
+// - the list emptied on an error → the « keeps the photos » test goes red;
+// - the message shown at every failed reading → the « once » test goes red;
+// - the message shown for a reading that ends after the screen is closed → the
+//   « closed » test goes red;
+// - the `catch` of « Retirer » removed → the « not removed » test goes red.
 
 vi.mock('thinking-orbs', () => ({
     ThinkingOrb: () => <canvas data-testid="orb" />,
@@ -60,6 +69,10 @@ const K1 = '7f3c1a52-0d4e-4b8a-9c61-2e5f8a9b0c11';
 const K2 = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
 const T1 = '2026-10-31T01:04:00.000Z';
 const T2 = '2026-10-31T01:06:00.000Z';
+const T3 = '2026-10-31T01:09:00.000Z';
+const UNREADABLE =
+    'Photos en attente illisibles sur ce téléphone. Recharge la page.';
+const NOT_REMOVED = 'Photo non retirée. Réessaie.';
 const DISABLED =
     'Lecture des photos désactivée : aucune clé d’IA n’est configurée.';
 
@@ -79,12 +92,30 @@ async function show() {
     const { PendingPhotos } =
         await import('@/components/import/pending-photos');
 
-    render(
+    return render(
         <>
             <PendingPhotos />
             <Toaster />
         </>,
     );
+}
+
+function diskFailure(): never {
+    throw new DOMException('Disk failure', 'UnknownError');
+}
+
+/** The device reads no photo any more, until the returned spy is restored. */
+function failEveryRead() {
+    return vi
+        .spyOn(IDBIndex.prototype, 'getAll')
+        .mockImplementation(diskFailure);
+}
+
+/** Lets the readings under way end and their toasts show. */
+async function settleToasts(): Promise<void> {
+    await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+    });
 }
 
 async function enqueueAt(queue: Queue, at: string, content: string) {
@@ -404,5 +435,99 @@ describe('section « EN ATTENTE D’ENVOI »', () => {
             await upload;
         });
         expect(section()).toBeNull();
+    });
+});
+
+// Spec scorecard-import « Photos en attente illisibles ».
+describe('photos that cannot be read', () => {
+    it('says so when the screen opens, without the section', async () => {
+        const { queue } = await load();
+        await enqueueAt(queue, T1, 'first');
+        failEveryRead();
+
+        await show();
+
+        expect((await screen.findByRole('alert')).textContent).toBe(UNREADABLE);
+        expect(section()).toBeNull();
+    });
+
+    it('says so when a later reading fails, and keeps the photos of 21:04 and 21:06', async () => {
+        const { queue } = await load();
+        await enqueueAt(queue, T1, 'first');
+        await enqueueAt(queue, T2, 'second');
+        await show();
+        await waitFor(() => expect(times()).toEqual(['21:04', '21:06']));
+        failEveryRead();
+
+        await act(async () => {
+            await enqueueAt(queue, T3, 'third');
+        });
+
+        expect((await screen.findByRole('alert')).textContent).toBe(UNREADABLE);
+        expect(times()).toEqual(['21:04', '21:06']);
+    });
+
+    it('says so once while the screen is open, and again once it is opened again', async () => {
+        const { queue } = await load();
+        const reading = failEveryRead();
+        const screenOpen = await show();
+        await screen.findByRole('alert');
+        act(() => {
+            toast.dismiss();
+        });
+        await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+
+        await act(async () => {
+            await enqueueAt(queue, T1, 'first');
+        });
+        await waitFor(() => expect(reading).toHaveBeenCalledTimes(2));
+        await settleToasts();
+        expect(screen.queryByRole('alert')).toBeNull();
+
+        screenOpen.unmount();
+        await show();
+
+        expect((await screen.findByRole('alert')).textContent).toBe(UNREADABLE);
+    });
+
+    it('says nothing when the reading fails after the screen is closed', async () => {
+        await load();
+        const reading = failEveryRead();
+        const screenOpen = await show();
+        screenOpen.rerender(<Toaster />);
+        expect(reading).not.toHaveBeenCalled();
+
+        await waitFor(() => expect(reading).toHaveBeenCalledTimes(1));
+        await settleToasts();
+
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+});
+
+// Spec scorecard-import « Photo non retirée ».
+describe('photo that cannot be removed', () => {
+    it('« Retirer » says the photo is not removed and keeps it, then removes it at the second touch', async () => {
+        const { queue } = await load();
+        await enqueueAt(queue, T1, 'first');
+        await show();
+        await waitFor(() => expect(times()).toEqual(['21:04']));
+        vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementationOnce(
+            diskFailure,
+        );
+        const removeButton = () =>
+            within(items()[0]).getByRole('button', { name: 'Retirer' });
+
+        await userEvent.click(removeButton());
+
+        expect((await screen.findByRole('alert')).textContent).toBe(
+            NOT_REMOVED,
+        );
+        expect(times()).toEqual(['21:04']);
+        expect(removeButton()).toBeEnabled();
+
+        await userEvent.click(removeButton());
+
+        await waitFor(() => expect(section()).toBeNull());
+        expect(await queue.list()).toEqual([]);
     });
 });

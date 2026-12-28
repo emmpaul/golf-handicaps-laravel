@@ -23,6 +23,9 @@ export const QUEUED_MESSAGE =
 export const KEPT_MESSAGE =
     'Photo gardée sur le téléphone. Elle partira au retour du réseau.';
 export const UNSAVED_MESSAGE = 'Photo non gardée sur le téléphone. Réessaie.';
+export const UNREADABLE_MESSAGE =
+    'Photos en attente illisibles sur ce téléphone. Recharge la page.';
+export const NOT_REMOVED_MESSAGE = 'Photo non retirée. Réessaie.';
 
 /** « 1 photo envoyée. », « 2 photos envoyées. » */
 export function sentMessage(count: number): string {
@@ -91,7 +94,7 @@ function showSuccess(message: string): void {
     );
 }
 
-function showError(message: string): void {
+export function showError(message: string): void {
     toast.custom(
         (id) => createElement(ToastPill, { id, type: 'error', message }),
         { id: message },
