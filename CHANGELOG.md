@@ -52,6 +52,7 @@ All notable changes to this application, version by version. The format follows 
 - Round page: the players suggested for a virtual match on the same date are sorted by name without regard to case, as on the players page.
 - Demonstration data: `DemoRoundsSeeder` and `DemoImportsSeeder` run alone refuse a base that already has a round or an import instead of erasing its photos; `make demo` is unchanged.
 - Backups: each pass of the `backup` service first removes the `.partial` files left by interrupted dumps, which stayed in the volume forever.
+- Development: `make test-frontend`, `make test` and `make check` no longer make the pages served by a running `make dev` lose their fonts; Vitest loads the Vite configuration without them.
 
 ### Removed
 
