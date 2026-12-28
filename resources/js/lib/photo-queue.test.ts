@@ -12,7 +12,7 @@ import { resetIndexedDb } from '@/tests/indexeddb';
 // Spec scorecard-import « Photo gardée hors ligne », « Envoi au retour du
 // réseau », « Envoi interrompu », « Envoi sans doublon », « Reprise de l'envoi
 // après la saisie du code », « Photo refusée à l'envoi », « Photo reçue mais
-// pas effacée du téléphone », and design D7: the photos wait in IndexedDB
+// pas effacée du téléphone », « Onglet fermé pendant un envoi », and design D7: the photos wait in IndexedDB
 // (`golf-offline`, store `photos`) and leave one at a time, oldest first; a
 // photo leaves the device only once the server created or refused it.
 // `fetch` is the only collaborator replaced; IndexedDB is fake-indexeddb,
@@ -40,7 +40,17 @@ import { resetIndexedDb } from '@/tests/indexeddb';
 // - key of a photo the device failed to delete not held during the pass → it
 //   is sent again and the three « fails to delete » tests go red;
 // - pass stopped at the first failed delete → the same three tests go red;
-// - failed read of the queue not caught → the « fails to read » test goes red.
+// - failed read of the queue not caught → the « fails to read » test goes red;
+// - lock not requested by the tab that hears of a send → the two « closed »
+//   tests go red;
+// - lock requested for the first send only → the first « closed » test goes
+//   red;
+// - photo sent elsewhere forgotten as soon as the message arrives → the four
+//   « several tabs » tests go red;
+// - `ask` not published when the channel opens → the « opened during the
+//   send » test goes red;
+// - `enqueue()` and `remove()` publishing the photo being sent → the « third
+//   tab » test goes red.
 
 type Queue = typeof import('@/lib/photo-queue');
 
@@ -58,6 +68,9 @@ const DISABLED =
     'Lecture des photos désactivée : aucune clé d’IA n’est configurée.';
 
 const fetchMock = vi.fn<typeof fetch>();
+
+/** Channels opened during a test, by every tab it loads. */
+let channels: BroadcastChannel[] = [];
 
 async function loadQueue(): Promise<Queue> {
     vi.resetModules();
@@ -128,17 +141,29 @@ async function sentPhoto(index: number) {
     };
 }
 
-/** Same-origin lock manager: one holder per name, the others wait in turn. */
+/**
+ * Same-origin lock manager: one holder per name, the others wait in turn.
+ * `closeHolder` frees the lock of its current holder, as the browser does when
+ * the tab closes.
+ */
 function fakeLocks() {
     const tails = new Map<string, Promise<unknown>>();
+    let closeHolder = () => {};
 
     return {
+        closeHolder: () => closeHolder(),
         request: vi.fn(
             (name: string, callback: (lock: unknown) => Promise<unknown>) => {
                 const previous = tails.get(name) ?? Promise.resolve();
-                const run = previous.then(() =>
-                    callback({ name, mode: 'exclusive' }),
-                );
+                const run = previous.then(() => {
+                    const closed = deferred<void>();
+                    closeHolder = () => closed.resolve();
+
+                    return Promise.race([
+                        callback({ name, mode: 'exclusive' }),
+                        closed.promise,
+                    ]);
+                });
 
                 tails.set(
                     name,
@@ -149,6 +174,21 @@ function fakeLocks() {
             },
         ),
     };
+}
+
+function installLocks() {
+    const locks = fakeLocks();
+    Object.defineProperty(navigator, 'locks', {
+        value: locks,
+        configurable: true,
+    });
+
+    return locks;
+}
+
+/** Leaves the messages between tabs the time to arrive. */
+function settle() {
+    return new Promise((resolve) => setTimeout(resolve, 50));
 }
 
 function diskFailure(): never {
@@ -179,10 +219,22 @@ beforeEach(() => {
         .mockReturnValueOnce(K3);
     fetchMock.mockReset();
     vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal(
+        'BroadcastChannel',
+        class extends BroadcastChannel {
+            constructor(name: string) {
+                super(name);
+                channels.push(this);
+            }
+        },
+    );
     document.cookie = 'XSRF-TOKEN=tok%3Den; path=/';
 });
 
 afterEach(() => {
+    // The tabs of a test would otherwise hear the next ones, and ask for their lock.
+    channels.forEach((channel) => channel.close());
+    channels = [];
     vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -552,11 +604,7 @@ describe('flush', () => {
     });
 
     it('two tabs flushing at the same time send each photo once', async () => {
-        const locks = fakeLocks();
-        Object.defineProperty(navigator, 'locks', {
-            value: locks,
-            configurable: true,
-        });
+        const locks = installLocks();
         const tab = await loadQueue();
         const otherTab = await loadQueue();
         await twoPhotos(tab);
@@ -649,5 +697,122 @@ describe('changes', () => {
         await enqueueAt(queue, T2, 'second');
 
         expect(listener).toHaveBeenCalledTimes(1);
+    });
+});
+
+// Spec scorecard-import « Onglet fermé pendant un envoi » (design D5 of
+// surface-silent-failures): every tab knows which photo leaves, and when the
+// send is over, even if the tab that sends it closes.
+describe('several tabs', () => {
+    /** Key being sent, as the tab sees it at each change it is told of. */
+    function watch(queue: Queue) {
+        const seen: (string | null)[] = [];
+        queue.subscribe(() => seen.push(queue.sendingKey()));
+
+        return seen;
+    }
+
+    /** K1 waits in the queue, and the second tab watches it. */
+    async function twoTabs() {
+        const locks = installLocks();
+        const tab = await loadQueue();
+        const otherTab = await loadQueue();
+        await enqueueAt(tab, T1, 'first');
+
+        return { locks, tab, otherTab, seen: watch(otherTab) };
+    }
+
+    it('forgets the photo sent by a tab once that tab is closed', async () => {
+        const { locks, tab, otherTab, seen } = await twoTabs();
+        const unanswered = holdNextFetch();
+
+        void tab.flush();
+        await unanswered.called;
+        await vi.waitFor(() => expect(otherTab.sendingKey()).toBe(K1));
+        await settle();
+        expect(otherTab.sendingKey()).toBe(K1);
+
+        locks.closeHolder();
+
+        await vi.waitFor(() => expect(otherTab.sendingKey()).toBeNull());
+        expect(seen.at(-1)).toBeNull();
+
+        // The next tab that sends it and closes is forgotten too.
+        const nextTab = await loadQueue();
+        const unansweredAgain = holdNextFetch();
+        void nextTab.flush();
+        await unansweredAgain.called;
+        await vi.waitFor(() => expect(otherTab.sendingKey()).toBe(K1));
+
+        locks.closeHolder();
+
+        await vi.waitFor(() => expect(otherTab.sendingKey()).toBeNull());
+    });
+
+    it('keeps the photo of a closed tab, no longer being sent, when the next tab gets a 500', async () => {
+        const { locks, tab, otherTab, seen } = await twoTabs();
+        const unanswered = holdNextFetch();
+        fetchMock.mockResolvedValueOnce(json(500, { message: 'Server Error' }));
+
+        void tab.flush();
+        const outcome = otherTab.flush();
+        await unanswered.called;
+        await vi.waitFor(() => expect(otherTab.sendingKey()).toBe(K1));
+
+        locks.closeHolder();
+
+        expect(await outcome).toEqual({ ...NOTHING_SENT, stopped: true });
+        await vi.waitFor(() => expect(otherTab.sendingKey()).toBeNull());
+        expect(seen.at(-1)).toBeNull();
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(await keys(otherTab)).toEqual([K1]);
+    });
+
+    it('tells a tab opened during the send which photo is leaving, then that it left', async () => {
+        installLocks();
+        const tab = await loadQueue();
+        await enqueueAt(tab, T1, 'first');
+        const first = holdNextFetch();
+        const outcome = tab.flush();
+        await first.called;
+
+        const otherTab = await loadQueue();
+        const seen = watch(otherTab);
+
+        await vi.waitFor(() => expect(otherTab.sendingKey()).toBe(K1));
+        expect(seen.at(-1)).toBe(K1);
+
+        first.respond(json(201, { id: 7 }));
+        await outcome;
+
+        await vi.waitFor(() => expect(otherTab.sendingKey()).toBeNull());
+        expect(seen.at(-1)).toBeNull();
+    });
+
+    it('still knows the photo being sent after a third tab keeps then removes another one', async () => {
+        installLocks();
+        const tab = await loadQueue();
+        const otherTab = await loadQueue();
+        const thirdTab = await loadQueue();
+        await enqueueAt(tab, T1, 'first');
+        const listener = vi.fn();
+        otherTab.subscribe(listener);
+        thirdTab.subscribe(() => {});
+        const unanswered = holdNextFetch();
+
+        void tab.flush();
+        await unanswered.called;
+        await settle();
+        listener.mockClear();
+
+        await enqueueAt(thirdTab, T2, 'second');
+        await settle();
+        expect(otherTab.sendingKey()).toBe(K1);
+        expect(listener).toHaveBeenCalledTimes(1);
+
+        await thirdTab.remove(K2);
+        await settle();
+        expect(otherTab.sendingKey()).toBe(K1);
+        expect(listener).toHaveBeenCalledTimes(2);
     });
 });
