@@ -4,6 +4,12 @@ All notable changes to this application, version by version. The format follows 
 
 ## [Unreleased]
 
+### Added
+
+- `make pipeline ISSUE=<n>`: starts from the title and body of an open issue of the maintainer; the pull request closes it when merged.
+- `make factory`: takes the open issues of the maintainer labelled `factory` one by one, by number, to a merged pull request: pipeline without questions, wait for the CI, follow-up issue for the minor points, rebase merge; it stops at the first failure with a desktop notice and resumes where it stopped; see ADR 0021.
+- Pipeline: the questions the factory answers with the recommended answer are listed in the pull request.
+
 ### Changed
 
 - Round editor: one write at a time. While the round is saved or a player created, « Enregistrer », « Enregistrer quand même » and every « Créer » wait for the answer; the cells and fields stay editable.
@@ -13,6 +19,8 @@ All notable changes to this application, version by version. The format follows 
 - Writes sent with `fetch`: one module holds the security token, its renewal, the reading of the answer and the forgetting of the prefetched pages.
 - Tests: the round cards are built by `RoundCardShape::card()`, as in the application; `RoundCard::fromArray()`, which only the tests called, is removed.
 - Courses page: the rules of the list (open rows, search, sort, pages, focus) live in one module tested without a render; nothing changes on screen.
+- Pipeline: a session that stops on a question also gives the answer it recommends, or says it has none; the stop message shows both.
+- Pipeline review: a `medium` bug or security flaw is now corrected like a `high` one, instead of ending as a minor point; the category comes from a closed list.
 
 ### Fixed
 

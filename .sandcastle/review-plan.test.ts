@@ -106,14 +106,14 @@ describe('unreadFiles', () => {
 });
 
 describe('reviewReport', () => {
-    const finding = (path: string) => ({
+    const finding = (path: string, category = 'bug') => ({
         files: [{ path: 'a.php', status: 'reviewed' }],
         findings: [
             {
                 path,
                 start_line: 3,
                 end_line: 4,
-                category: 'bug',
+                category,
                 severity: 'high',
                 content: 'Division par zéro',
             },
@@ -127,14 +127,31 @@ describe('reviewReport', () => {
         expect(schema.safeParse(finding('a.php')).success).toBe(true);
         expect(schema.safeParse(finding('b.php')).success).toBe(false);
     });
+
+    it('refuse une catégorie hors de la liste', () => {
+        const schema = reviewReport(['a.php']);
+
+        expect(schema.safeParse(finding('a.php', 'security')).success).toBe(
+            true,
+        );
+        expect(schema.safeParse(finding('a.php', 'bogue')).success).toBe(false);
+    });
 });
 
 describe('isBlocking', () => {
-    it('bloque sur critical et high, pas sur medium ni low', () => {
-        expect(
-            (['critical', 'high', 'medium', 'low'] as const).map((severity) =>
-                isBlocking({ severity }),
-            ),
-        ).toEqual([true, true, false, false]);
-    });
+    // Design D6 d'issue-factory. Mutation nommée : tout `medium` bloquant.
+    it.each([
+        ['critical', 'other', true],
+        ['high', 'test', true],
+        ['medium', 'bug', true],
+        ['medium', 'security', true],
+        ['medium', 'test', false],
+        ['medium', 'performance', false],
+        ['low', 'bug', false],
+    ] as const)(
+        'un problème %s de catégorie %s bloque : %s',
+        (severity, category, expected) => {
+            expect(isBlocking({ severity, category })).toBe(expected);
+        },
+    );
 });

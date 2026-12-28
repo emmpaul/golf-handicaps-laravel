@@ -1,54 +1,15 @@
-import { resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { createAgent } from './agent.ts';
+import {
+    listenForInterruption,
+    ROOT,
+    runLocked,
+    RUNS,
+    say,
+} from './command-line.ts';
 import { createHost } from './host.ts';
 import type { Terminal } from './pipeline.ts';
 import { parseRequest, runPipeline, USAGE } from './pipeline.ts';
-import type { Lock } from './state.ts';
-import { acquireLock } from './state.ts';
-
-const ROOT = resolve(import.meta.dirname, '..');
-const RUNS = 'reports/pipeline';
-const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
-
-// Un terminal fermé ou un tube coupé n'arrête pas le processus avant la restauration des données.
-for (const stream of [process.stdout, process.stderr]) {
-    stream.on('error', () => {});
-}
-
-const say = (text: string): void => {
-    process.stdout.write(`${text}\n`);
-};
-
-/** Le signal coupé par Ctrl+C. Un second Ctrl+C ne fait rien : la restauration est en cours. */
-function listenForInterruption(): AbortSignal {
-    const interruption = new AbortController();
-    const interrupt = (): void => {
-        if (!interruption.signal.aborted) {
-            interruption.abort();
-            say(
-                '\nInterruption : arrêt de la session et retour des données locales…',
-            );
-        }
-    };
-
-    for (const signal of SIGNALS) {
-        process.on(signal, interrupt);
-    }
-
-    // Sandcastle quitte le processus dès le premier SIGINT, avant la restauration des données. Ses
-    // écouteurs sont retirés aussitôt posés : c'est l'AbortSignal qui arrête ses sessions.
-    process.on('newListener', (event, listener) => {
-        if (
-            SIGNALS.some((signal) => signal === event) &&
-            listener !== interrupt
-        ) {
-            queueMicrotask(() => process.removeListener(event, listener));
-        }
-    });
-
-    return interruption.signal;
-}
 
 function createTerminal(signal: AbortSignal): Terminal {
     return {
@@ -74,10 +35,22 @@ function createTerminal(signal: AbortSignal): Terminal {
     };
 }
 
+/** Sous la factory, `process.send` existe : la raison d'un arrêt y part avant la fin du processus. */
+function tellFactory(reason: string): Promise<void> {
+    return new Promise((done) => {
+        if (process.send === undefined) {
+            done();
+        } else {
+            process.send(reason, () => done());
+        }
+    });
+}
+
 async function main(): Promise<number> {
     const request = parseRequest({
         IDEA: process.env.PIPELINE_IDEA,
         CHANGE: process.env.PIPELINE_CHANGE,
+        ISSUE: process.env.PIPELINE_ISSUE,
         TYPE: process.env.PIPELINE_TYPE,
     });
 
@@ -87,36 +60,36 @@ async function main(): Promise<number> {
         return 2;
     }
 
-    // Les `make` lancés d'ici ne reçoivent pas les variables de `make pipeline`.
-    for (const name of ['MAKEFLAGS', 'MAKEOVERRIDES', 'MFLAGS', 'MAKELEVEL']) {
-        delete process.env[name];
+    const { change, issue } = request;
+    let reason: string | undefined;
+    const onStop = (text: string): void => {
+        reason = text;
+    };
+    const code = await runLocked(
+        RUNS,
+        change ?? (issue ? `issue #${issue}` : 'nouvelle idée'),
+        (lock) => {
+            const signal = listenForInterruption(
+                'Interruption : arrêt de la session et retour des données locales…',
+            );
+
+            return runPipeline(request, {
+                agent: createAgent(ROOT),
+                host: createHost(ROOT, RUNS, lock),
+                terminal: createTerminal(signal),
+                signal,
+                isUnattended: process.env.PIPELINE_UNATTENDED === '1',
+                onStop,
+            });
+        },
+        onStop,
+    );
+
+    if (reason !== undefined) {
+        await tellFactory(reason);
     }
 
-    let lock: Lock;
-
-    try {
-        lock = acquireLock(
-            resolve(ROOT, RUNS),
-            request.change ?? 'nouvelle idée',
-        );
-    } catch (error) {
-        say(`✗ ${error instanceof Error ? error.message : String(error)}`);
-
-        return 1;
-    }
-
-    const signal = listenForInterruption();
-
-    try {
-        return await runPipeline(request, {
-            agent: createAgent(ROOT),
-            host: createHost(ROOT, RUNS, lock),
-            terminal: createTerminal(signal),
-            signal,
-        });
-    } finally {
-        lock.release();
-    }
+    return code;
 }
 
 process.exit(await main());

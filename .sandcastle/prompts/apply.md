@@ -4,6 +4,10 @@ Le changement est dans `{{PLAN}}/`. Ta section :
 
 {{SECTION}}
 
+Questions déjà tranchées en cours de route, avec la réponse à suivre :
+
+{{DECISIONS}}
+
 - État du travail : {{PARTIAL}}
 - Navigateur : {{BROWSER}}.
 - La base et les photos du mainteneur sont déjà à l'abri : `make demo` est permis, `make data-save` et `make data-restore` sont à sauter.
@@ -20,7 +24,7 @@ Une tâche peut rester ouverte pour deux raisons :
 
 La nommer alors dans `open` par son numéro.
 
-Rendre `blocked` avec la question, en laissant les fichiers en place, dans les cas où `AGENTS.md` arrête l'apply, et quand une commande nécessaire est refusée (citer la commande).
+Rendre `blocked` avec la question, en laissant les fichiers en place, dans les cas où `AGENTS.md` arrête l'apply, et quand une commande nécessaire est refusée (citer la commande). `recommended` donne la réponse que tu appliquerais, prête à être suivie sans toi. Il vaut `null` quand il n'y en a pas à donner : commande refusée, geste du mainteneur, ou réponse qui changerait le plan approuvé.
 
 Finir la réponse par l'une de ces sorties :
 
@@ -28,4 +32,6 @@ Finir la réponse par l'une de ces sorties :
 
 <report>{ "status": "done", "open": [{ "task": "5.2", "reason": "browser" }] }</report>
 
-<report>{ "status": "blocked", "question": "Un ex æquo compte-t-il pour une victoire ?" }</report>
+<report>{ "status": "blocked", "question": "Un ex æquo compte-t-il pour une victoire ?", "recommended": "Non, un ex æquo ne compte pour personne." }</report>
+
+<report>{ "status": "blocked", "question": "Commande refusée : docker volume rm golf_pgsql. La lancer à la main ?", "recommended": null }</report>

@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -36,6 +36,30 @@ describe('state', () => {
         writeState(directory, state);
 
         expect(readState(directory, 'virtual-match')).toEqual(state);
+    });
+
+    // Design D5 et D7 d'issue-factory. Mutation nommée : la valeur par défaut de `decisions` retirée.
+    it("garde l'issue, les décisions, la pull request et l'issue de suivi", () => {
+        const state = {
+            ...newState('active-tab', 'fix', 'abc123'),
+            issue: 88,
+            decisions: [{ question: 'Un ex æquo gagne ?', answer: 'Non' }],
+            pullRequest: 'https://github.com/x/y/pull/102',
+            followUp: 'https://github.com/x/y/issues/103',
+        };
+        writeState(directory, state);
+
+        expect(readState(directory, 'active-tab')).toEqual(state);
+    });
+
+    it("lit une liste vide de décisions dans un état écrit avant qu'elles existent", () => {
+        mkdirSync(join(directory, 'virtual-match'));
+        writeFileSync(
+            join(directory, 'virtual-match', 'state.json'),
+            '{ "change": "virtual-match", "type": "feat", "base": "abc123" }',
+        );
+
+        expect(readState(directory, 'virtual-match')?.decisions).toEqual([]);
     });
 
     it("n'a pas d'état pour un changement jamais lancé", () => {
@@ -123,8 +147,16 @@ describe('acquireLock', () => {
             expect(retry).not.toThrow();
         });
 
+        // Design D3 d'issue-factory. Mutation nommée : la recherche de `main.ts` seul.
+        it("refuse celui d'une factory vivante", async () => {
+            const child = idle('.sandcastle/factory-main.ts');
+            await once(child, 'spawn');
+
+            expect(take(child.pid)).toThrow('virtual-match');
+        });
+
         it('reprend celui dont le PID sert à un autre programme', async () => {
-            const child = idle();
+            const child = idle('resources/js/factory-main.ts');
             await once(child, 'spawn');
 
             expect(take(child.pid)).not.toThrow();

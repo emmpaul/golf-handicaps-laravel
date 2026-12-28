@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import type { AnySession, World } from './fake-world.ts';
 import { createWorld } from './fake-world.ts';
+import type { Request } from './pipeline.ts';
 import { parseRequest, runPipeline } from './pipeline.ts';
 
 // Spec ai-pipeline, de l'entrée à la pull request, avec de faux ports (design D3, D5, D7).
@@ -22,11 +23,15 @@ const objection = (severity: 'blocking' | 'minor', problem = 'Borne') => ({
     ],
 });
 
-const finding = (severity: 'critical' | 'high' | 'medium', path: string) => ({
+const finding = (
+    severity: 'critical' | 'high' | 'medium',
+    path: string,
+    category: 'bug' | 'test' = 'bug',
+) => ({
     path,
     start_line: 3,
     end_line: 4,
-    category: 'bug',
+    category,
     severity,
     content: `Bogue de ${path}`,
 });
@@ -53,7 +58,11 @@ function leaveBrowserTaskOpen(): void {
 function failSection(section: string): void {
     world.handlers.apply = (session, nth) => {
         if (session.args.SECTION.startsWith(`## ${section}`)) {
-            return { status: 'blocked', question: 'Un ex æquo gagne-t-il ?' };
+            return {
+                status: 'blocked',
+                question: 'Un ex æquo gagne-t-il ?',
+                recommended: 'Non',
+            };
         }
 
         return world.defaults.apply(session, nth);
@@ -80,6 +89,99 @@ describe('parseRequest', () => {
         expect(parseRequest({ CHANGE: 'x', TYPE: 'feature' })).toBeNull();
         expect(parseRequest({ IDEA: 'x', TYPE: 'fix' })).toBeNull();
         expect(parseRequest({ CHANGE: '../main' })).toBeNull();
+    });
+});
+
+// Spec ai-pipeline « Démarrage par une idée ou un changement », design D8 d'issue-factory.
+// Mutations nommées : `ISSUE` et `CHANGE` acceptés ensemble ; l'auteur non vérifié.
+describe('départ par une issue', () => {
+    const body = "Garder l'onglet, `!`date`` et $(date) compris.\r\n\r\n- Fin";
+
+    beforeEach(() => {
+        world.changesOnMain = [];
+        world.issues.set(88, {
+            title: "Corriger l'onglet actif",
+            body,
+            author: 'mainteneur',
+            isOpen: true,
+        });
+    });
+
+    it('accepte ISSUE seul, et un numéro seulement', () => {
+        expect(parseRequest({ ISSUE: '88' })).toEqual({ issue: 88 });
+        expect(parseRequest({ ISSUE: '88', IDEA: 'une idée' })).toBeNull();
+        expect(parseRequest({ ISSUE: '88', CHANGE: 'x' })).toBeNull();
+        expect(parseRequest({ ISSUE: '88', TYPE: 'fix' })).toBeNull();
+
+        for (const ISSUE of ['0', '-1', 'abc', '8.5', '088']) {
+            expect(parseRequest({ ISSUE })).toBeNull();
+        }
+    });
+
+    it("donne le titre et le corps tels quels à l'intake, et garde le numéro", async () => {
+        expect(await runPipeline({ issue: 88 }, world.ports)).toBe(0);
+        expect(world.find('intake')[0].args.IDEA).toBe(
+            `Corriger l'onglet actif\n\n${body}`,
+        );
+        expect(world.state()?.issue).toBe(88);
+    });
+
+    it.each([
+        [
+            'fermée',
+            () => {
+                world.issues.get(88)!.isOpen = false;
+            },
+            "L'issue #88 est fermée",
+        ],
+        [
+            'inconnue',
+            () => {
+                world.issues.clear();
+            },
+            'Could not resolve to an issue',
+        ],
+        [
+            "d'un autre compte",
+            () => {
+                world.issues.get(88)!.author = 'inconnu';
+            },
+            'inconnu',
+        ],
+    ])(
+        'refuse une issue %s, sans session ni branche',
+        async (_name, prepare, message) => {
+            prepare();
+
+            expect(await runPipeline({ issue: 88 }, world.ports)).toBe(1);
+            expect(world.said.at(-1)).toContain(message);
+            expect(world.events).toEqual([]);
+        },
+    );
+
+    it('refuse une issue déjà commencée, en indiquant comment la reprendre', async () => {
+        world.handlers.propose = () => {
+            throw new Error('Session muette');
+        };
+        await runPipeline({ issue: 88 }, world.ports);
+        world.events.length = 0;
+
+        expect(await runPipeline({ issue: 88 }, world.ports)).toBe(1);
+        expect(world.said.at(-1)).toContain(
+            'make pipeline CHANGE=virtual-match',
+        );
+        expect(world.events).toEqual([]);
+    });
+
+    it('recommence une issue dont la branche a été supprimée', async () => {
+        world.handlers.propose = () => {
+            throw new Error('Session muette');
+        };
+        await runPipeline({ issue: 88 }, world.ports);
+        world.branches.delete('feat/virtual-match');
+        world.handlers = {};
+
+        expect(await runPipeline({ issue: 88 }, world.ports)).toBe(0);
     });
 });
 
@@ -213,6 +315,7 @@ describe('intake', () => {
         world.handlers.propose = () => ({
             status: 'blocked',
             question: 'Un round de 9 trous compte-t-il ?',
+            recommended: null,
         });
         await runPipeline({ idea: 'un match' }, world.ports);
         delete world.handlers.propose;
@@ -397,6 +500,7 @@ describe('apply', () => {
         expect(await start()).toBe(1);
         expect(world.labels().slice(3)).toEqual(['apply-1', 'apply-2']);
         expect(world.said.at(-1)).toContain('Un ex æquo gagne-t-il ?');
+        expect(world.said.at(-1)).toContain('Recommandé : Non');
     });
 
     it('dit à la session si un navigateur est disponible', async () => {
@@ -541,9 +645,9 @@ describe('revue', () => {
         world.reviewFiles = files.map((path) => ({ path, lines: 10 }));
     });
 
-    it('ne corrige pas un problème moyen, et le met dans la pull request', async () => {
+    it('ne corrige pas un test faible de gravité moyenne, et le met dans la pull request', async () => {
         world.handlers.review = (session) => ({
-            ...reviewed(session, [finding('medium', 'app/Round.php')]),
+            ...reviewed(session, [finding('medium', 'app/Round.php', 'test')]),
             impacts: ['Un match garde sa photo.'],
         });
 
@@ -552,6 +656,18 @@ describe('revue', () => {
         expect(world.published[0]).toMatchObject({ draft: false });
         expect(world.published[0].body).toContain('Bogue de app/Round.php');
         expect(world.published[0].body).toContain('Un match garde sa photo.');
+    });
+
+    it('corrige un bogue moyen, puis relit son fichier', async () => {
+        world.handlers.review = (session, nth) =>
+            reviewed(
+                session,
+                nth === 1 ? [finding('medium', 'app/Round.php')] : [],
+            );
+
+        expect(await start()).toBe(0);
+        expect(world.find('fix')).toHaveLength(1);
+        expect(paths(world.find('review')[1])).toContain('app/Round.php');
     });
 
     it('relit seulement les fichiers corrigés et ceux qui portent le problème', async () => {
@@ -635,7 +751,7 @@ describe('revue', () => {
                       ],
                       findings: [
                           finding('high', 'app/Match.php'),
-                          finding('medium', 'app/Round.php'),
+                          finding('medium', 'app/Round.php', 'test'),
                       ],
                       impacts: [],
                   }
@@ -704,6 +820,64 @@ describe('archivage et pull request', () => {
         expect(world.said.join('\n')).toContain(
             'https://github.com/x/y/pull/7',
         );
+    });
+
+    // Design D7 d'issue-factory. Mutation nommée : `Closes` écrit seulement si la session l'a mis.
+    it("finit le texte par les décisions et la fermeture de l'issue, et garde son adresse", async () => {
+        world.changesOnMain = [];
+        world.issues.set(88, {
+            title: 'Match',
+            body: '',
+            author: 'mainteneur',
+            isOpen: true,
+        });
+        world.handlers.intake = () => ({
+            name: 'virtual-match',
+            type: 'feat',
+            summary: 'Un match',
+            questions: [
+                { question: 'Un ex æquo gagne-t-il ?', recommended: 'Non' },
+                { question: 'Combien de joueurs ?', recommended: 'Deux' },
+            ],
+        });
+        world.handlers['pull-request'] = () => ({
+            title: 'feat: virtual match',
+            body: '## Pourquoi\n\nUn match.',
+        });
+
+        expect(
+            await runPipeline(
+                { issue: 88 },
+                { ...world.ports, isUnattended: true },
+            ),
+        ).toBe(0);
+        expect(world.published[0].body).toBe(
+            `## Pourquoi
+
+Un match.
+
+## Décisions prises sans toi
+
+- Un ex æquo gagne-t-il ?
+  Réponse appliquée : Non
+- Combien de joueurs ?
+  Réponse appliquée : Deux
+
+Closes #88`,
+        );
+        expect(world.state()?.pullRequest).toBe(
+            'https://github.com/x/y/pull/7',
+        );
+    });
+
+    it('publie le texte de la session tel quel sans issue ni décision', async () => {
+        world.handlers['pull-request'] = () => ({
+            title: 'feat: virtual match',
+            body: '## Pourquoi\n\nUn match.',
+        });
+
+        expect(await start()).toBe(0);
+        expect(world.published[0].body).toBe('## Pourquoi\n\nUn match.');
     });
 
     it('garde le changement actif et ouvre un brouillon pour une tâche ouverte', async () => {
@@ -788,6 +962,7 @@ describe('reprise', () => {
         world.handlers.fix = () => ({
             status: 'blocked',
             question: 'Lequel ?',
+            recommended: 'Le premier',
         });
         await start();
         world.sessions.length = 0;
@@ -810,6 +985,7 @@ describe('reprise', () => {
             archive: () => ({
                 status: 'blocked',
                 question: 'Laquelle garder ?',
+                recommended: null,
             }),
         };
         await start();
@@ -834,6 +1010,7 @@ describe('reprise', () => {
             archive: () => ({
                 status: 'blocked',
                 question: 'Laquelle garder ?',
+                recommended: null,
             }),
         };
         await start();
@@ -939,6 +1116,198 @@ describe('reprise', () => {
         expect(world.published.map(({ draft }) => draft)).toEqual([
             true,
             false,
+        ]);
+    });
+});
+
+// Spec ai-pipeline « Exécution sans mainteneur », design D5 d'issue-factory.
+// Mutation nommée : la limite de décisions retirée.
+describe('sous la factory', () => {
+    const unattended = (request: Request = { change: 'virtual-match' }) =>
+        runPipeline(request, { ...world.ports, isUnattended: true });
+
+    /** La première session de l'étape pose ces questions, une par lancement. */
+    function askFirst(step: 'propose' | 'apply' | 'repair', count: number) {
+        world.handlers[step] = (session, nth) =>
+            nth <= count
+                ? {
+                      status: 'blocked',
+                      question: `Question ${nth} ?`,
+                      recommended: `Réponse ${nth}`,
+                  }
+                : world.defaults[step](session, nth);
+    }
+
+    it("applique les réponses recommandées de l'intake sans rien demander, même sans terminal", async () => {
+        world.changesOnMain = [];
+        world.interactive = false;
+        world.handlers.intake = () => ({
+            name: 'virtual-match',
+            type: 'feat',
+            summary: 'Un match',
+            questions: [
+                { question: 'Un ex æquo gagne-t-il ?', recommended: 'Non' },
+                { question: 'Combien de joueurs ?', recommended: 'Deux' },
+            ],
+        });
+
+        expect(await unattended({ idea: 'un match' })).toBe(0);
+        expect(world.events.join()).not.toContain('question');
+        expect(world.find('propose')[0].args.ANSWERS).toBe(
+            'Un ex æquo gagne-t-il ?\nRéponse : Non\n\nCombien de joueurs ?\nRéponse : Deux',
+        );
+        expect(world.state()?.decisions).toEqual([
+            { question: 'Un ex æquo gagne-t-il ?', answer: 'Non' },
+            { question: 'Combien de joueurs ?', answer: 'Deux' },
+        ]);
+    });
+
+    it('relance la section bloquée avec la décision et le travail partiel', async () => {
+        askFirst('apply', 1);
+
+        expect(await unattended()).toBe(0);
+        expect(world.labels().slice(3, 6)).toEqual([
+            'apply-1',
+            'apply-1',
+            'apply-2',
+        ]);
+        const [first, second] = world.find('apply');
+        expect(first.args).toMatchObject({
+            DECISIONS: 'Aucun.',
+            PARTIAL: 'Aucun travail commencé.',
+        });
+        expect(second.args.DECISIONS).toBe(
+            '- Question 1 ?\n  Réponse appliquée : Réponse 1',
+        );
+        expect(second.args.PARTIAL).toContain('fichiers non commités');
+        expect(world.find('conformity')[0].args.DECISIONS).toContain(
+            'Réponse 1',
+        );
+        expect(world.find('review')[0].args.DECISIONS).toContain('Réponse 1');
+    });
+
+    it('relance la réparation bloquée, sans la compter comme un échec', async () => {
+        world.failures = { check: 2 };
+        askFirst('repair', 1);
+
+        expect(await unattended()).toBe(0);
+        expect(world.labels().slice(3, 8)).toEqual([
+            'apply-1',
+            'apply-1-reparation-1',
+            'apply-1-reparation-1',
+            'apply-1-reparation-2',
+            'apply-2',
+        ]);
+        expect(world.find('repair')[1].args.DECISIONS).toContain('Réponse 1');
+    });
+
+    it('ajoute la décision aux réponses de la proposition qui repart', async () => {
+        world.changesOnMain = [];
+        askFirst('propose', 1);
+
+        expect(await unattended({ idea: 'un match' })).toBe(0);
+        expect(world.find('propose')[1].args.ANSWERS).toBe(
+            'Question 1 ?\nRéponse : Réponse 1',
+        );
+    });
+
+    it('arrête sans recommandation, en affichant la commande refusée', async () => {
+        world.handlers.apply = () => ({
+            status: 'blocked',
+            question: 'Commande refusée : docker volume rm',
+            recommended: null,
+        });
+
+        expect(await unattended()).toBe(1);
+        expect(world.find('apply')).toHaveLength(1);
+        expect(world.said.at(-1)).toContain('docker volume rm');
+        expect(world.state()?.decisions).toEqual([]);
+    });
+
+    it("arrête à la quatrième question d'une étape, réparations comprises", async () => {
+        world.failures = { check: 1 };
+        askFirst('apply', 2);
+        world.handlers.repair = (session, nth) =>
+            nth > 5
+                ? world.defaults.repair(session, nth)
+                : {
+                      status: 'blocked',
+                      question: `Question ${nth + 2} ?`,
+                      recommended: 'Oui',
+                  };
+
+        expect(await unattended()).toBe(1);
+        expect(world.labels().slice(3)).toEqual([
+            'apply-1',
+            'apply-1',
+            'apply-1',
+            'apply-1-reparation-1',
+            'apply-1-reparation-1',
+        ]);
+        expect(world.said.at(-1)).toContain('Question 4 ?');
+        expect(world.state()?.decisions).toHaveLength(3);
+    });
+
+    it("rend la raison de l'arrêt à la factory, et rien après un succès", async () => {
+        const reasons: string[] = [];
+        const run = () =>
+            runPipeline(
+                { change: 'virtual-match' },
+                {
+                    ...world.ports,
+                    isUnattended: true,
+                    onStop: (reason) => void reasons.push(reason),
+                },
+            );
+        world.handlers.apply = () => ({
+            status: 'blocked',
+            question: 'Un ex æquo gagne-t-il ?',
+            recommended: null,
+        });
+        await run();
+        expect(reasons).toEqual([
+            expect.stringContaining('Un ex æquo gagne-t-il ?'),
+        ]);
+
+        world.handlers = {};
+        expect(await run()).toBe(0);
+        expect(reasons).toHaveLength(1);
+    });
+
+    it('laisse trois questions à chaque étape', async () => {
+        world.handlers.apply = (session, nth) =>
+            nth % 4 === 0
+                ? world.defaults.apply(session, nth)
+                : {
+                      status: 'blocked',
+                      question: `Question ${nth} ?`,
+                      recommended: 'Oui',
+                  };
+
+        expect(await unattended()).toBe(0);
+        expect(world.state()?.decisions).toHaveLength(9);
+    });
+
+    it('repose ses questions à la reprise à la main, sans perdre la décision déjà prise', async () => {
+        world.handlers.apply = (session, nth) =>
+            nth === 1
+                ? {
+                      status: 'blocked',
+                      question: 'Question 1 ?',
+                      recommended: 'Oui',
+                  }
+                : {
+                      status: 'blocked',
+                      question: 'Commande refusée ?',
+                      recommended: nth === 2 ? null : 'Non',
+                  };
+        await unattended();
+
+        expect(await start()).toBe(1);
+        expect(world.find('apply')).toHaveLength(3);
+        expect(world.find('apply')[2].args.DECISIONS).toContain('Question 1 ?');
+        expect(world.state()?.decisions).toEqual([
+            { question: 'Question 1 ?', answer: 'Oui' },
         ]);
     });
 });

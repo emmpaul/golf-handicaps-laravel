@@ -6,6 +6,10 @@ Tâches restées ouvertes :
 
 {{OPEN_TASKS}}
 
+Décisions prises en cours de route, absentes du plan ; les suivre n'est pas un écart :
+
+{{DECISIONS}}
+
 1. Lister les titres `#### Scenario:` de tous les deltas de `specs/`, puis les tâches cochées de `tasks.md`.
 2. Pour chaque scénario, ouvrir le code qui le réalise et le test ou la commande qui le prouve. Une preuve est un test que la règle fausse ferait échouer, une commande lancée maintenant, ou une capture de `reports/captures/` que tu as ouverte. Le nom d'un test ne suffit pas : lire ses assertions. Un scénario repris sans changement de la spec principale se prouve par le test ou le réglage qui le porte déjà.
 3. Pour chaque tâche cochée, constater son résultat dans le dépôt.

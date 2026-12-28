@@ -4,6 +4,15 @@ export type ChangedFile = { path: string; lines: number };
 export type RuleGroup = { rule: string; files: string[] };
 export type Batch = { rule: string; files: string[] };
 
+const CATEGORIES = [
+    'bug',
+    'security',
+    'performance',
+    'test',
+    'rule',
+    'other',
+] as const;
+
 const MAX_FILES = 15;
 const MAX_LINES = 800;
 
@@ -60,7 +69,7 @@ export function reviewReport(files: string[]) {
                 path,
                 start_line: z.int().positive(),
                 end_line: z.int().positive(),
-                category: z.string().min(1),
+                category: z.enum(CATEGORIES),
                 severity: z.enum(['critical', 'high', 'medium', 'low']),
                 content: z.string().min(1),
             }),
@@ -93,6 +102,15 @@ export function unreadFiles(
     });
 }
 
-export function isBlocking({ severity }: Pick<Finding, 'severity'>): boolean {
-    return severity === 'critical' || severity === 'high';
+/** Un bogue ou une faille bloque dès `medium` ; un test faible de même gravité, non. */
+export function isBlocking({
+    severity,
+    category,
+}: Pick<Finding, 'severity' | 'category'>): boolean {
+    return (
+        severity === 'critical' ||
+        severity === 'high' ||
+        (severity === 'medium' &&
+            (category === 'bug' || category === 'security'))
+    );
 }

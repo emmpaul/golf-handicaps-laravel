@@ -17,10 +17,10 @@ Ses réponses, qui tranchent :
 5. Lancer `make openspec ARGS="validate --all --strict"` et corriger jusqu'au vert.
 6. Commiter sous `docs(openspec): propose {{CHANGE}}`. Terminé quand `git status` est vide.
 
-Une règle métier que ni l'idée, ni les réponses, ni le dépôt ne tranchent appartient au mainteneur : rendre `blocked` avec la question.
+Une règle métier que ni l'idée, ni les réponses, ni le dépôt ne tranchent appartient au mainteneur : rendre `blocked` avec la question. `recommended` donne la réponse que tu appliquerais, prête à être suivie sans toi. Il vaut `null` quand il n'y en a pas à donner : commande refusée, geste du mainteneur.
 
 Finir la réponse par l'une de ces sorties :
 
 <report>{ "status": "done" }</report>
 
-<report>{ "status": "blocked", "question": "Un round de 9 trous compte-t-il dans l'historique ?" }</report>
+<report>{ "status": "blocked", "question": "Un round de 9 trous compte-t-il dans l'historique ?", "recommended": "Oui, sans compter dans l'index." }</report>
