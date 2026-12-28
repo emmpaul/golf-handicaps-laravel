@@ -6,7 +6,7 @@
  *
  * Mutations that turn these tests red:
  * - input and output prices swapped (in the formula or in config/golf.php): 3 000 / 1 200 on
- *   Sonnet costs 42 000 instead of 18 000;
+ *   Sonnet costs 32 400 instead of 18 000;
  * - the maximal call cost computed on the output bound only: 40 000 instead of 52 000;
  * - max_input_tokens left at 4 000, under the 4 306 tokens measured on IMG_3064: 48 000
  *   instead of 52 000;
