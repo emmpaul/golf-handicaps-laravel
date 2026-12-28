@@ -11,9 +11,10 @@ Voir `proposal.md` pour le besoin. Chaque constat a été vérifié le 2026-12-2
 - `POST /players` avec `name[]=Gab` : 500 « Array to string conversion ». Laravel passe à la règle `uniqueName` même quand `string` a échoué.
 - Les six écritures sur `/rounds/12` et `/imports/12` : 405. Une route sans `whereUuid()` répond 404 avec une session, 401 en JSON sans session, et `missing()` rend « Import introuvable » aussi pour « 12 ». Les routes `/courses/ratings/{courseRating}` font déjà ainsi.
 - `SaveImportCorrection` sur un import supprimé lève `ImportBeingRead`.
-- `SgtCourseMatcher` : « 東京 » se normalise en `''`, que `str_contains` trouve partout. Dans l'autre sens, un parcours SGT « 東京 » est proposé pour tout nom de même par.
+- `SgtCourseMatcher` : « 東京 » se normalise en `''`, que `str_contains` trouve partout. Dans l'autre sens, un parcours SGT « 東京 » est proposé pour tout nom de même par. « 東京 & 大阪 » et « & » se normalisent en `and`, parce que « & » devient « and » avant le retrait des autres caractères : au par 72, la liste de référence leur propose « Diamond Hawk Golf Course & Pub », et un parcours SGT « 東京 & 大阪 » est proposé pour « HIGHLAND LINKS ».
 - `VirtualMatchSuggestion` trie « Gab » avant « alex ».
 - `DemoRoundsSeeder` et `DemoImportsSeeder` vident leur dossier de photos sans regarder la base.
+- Les trois imports de `DemoImportsSeeder` n'ont pas de round : supprimer les rounds ne les supprime pas.
 - Service `backup` tué pendant un dump : `golf-<horodatage>.dump.partial` reste après le redémarrage et la sauvegarde suivante.
 
 ## Goals / Non-Goals
@@ -65,9 +66,11 @@ Dans `LookUpCourseRating::failed()` :
 
 Quand l'`UPDATE` ne touche aucune ligne, `SaveImportCorrection` relit l'import par `findOrFail()`, comme `SaveImportedRound` et `RetryImportReading`. `missing()` ne couvre que la liaison de route : `ImportCorrectionController` attrape donc `ModelNotFoundException` et répond 404 « Import introuvable ». L'`UPDATE` reste conditionnel, sans verrou. L'écran arrête déjà la sauvegarde sur un 404, avec « Modifications non enregistrées ».
 
-### D6. Un nom vide après normalisation ne correspond à rien
+### D6. Un nom sans lettre latine ni chiffre ne correspond à rien
 
-`SgtCourseMatcher::match()` rend `SgtMatch::none()` quand le nom cherché est vide, et ignore les parcours SGT dont le nom est vide. Écarté : comparer les noms non latins tels quels ; les noms GSPro et SGT sont en alphabet latin, et la saisie à la main suffit pour l'exception.
+Un nom est impossible à comparer quand, une fois les accents retirés et la casse réduite, il ne garde aucune lettre de a à z ni aucun chiffre. Ce contrôle porte sur le nom avant le remplacement de « & » par « and » : le « and » ajouté n'est pas une lettre du nom. `SgtCourseMatcher::match()` rend `SgtMatch::none()` quand le nom cherché est impossible à comparer, et ignore les parcours SGT dont le nom l'est. `normalizeName()` rend les mêmes noms qu'aujourd'hui : « & » reste égal à « and » dans un nom qui a des lettres.
+
+Écarté : une garde sur le seul nom normalisé vide, qui laisse passer « 東京 & 大阪 » ; comparer les noms non latins tels quels ; les noms GSPro et SGT sont en alphabet latin, et la saisie à la main suffit pour l'exception.
 
 ### D7. Tri de la suggestion
 
@@ -75,7 +78,7 @@ Quand l'`UPDATE` ne touche aucune ligne, `SaveImportCorrection` relit l'import p
 
 ### D8. Garde des seeders avant tout effacement
 
-- `DemoDatabaseSeeder` refuse aussi une base qui a un import. Sans cela, la garde de `DemoImportsSeeder` échouerait après l'écriture des rounds.
+- `DemoDatabaseSeeder` refuse aussi une base qui a un import. Sans cela, la garde de `DemoImportsSeeder` échouerait après l'écriture des rounds. Une base vidée à la main doit donc l'être aussi de ses imports : le test « two runs on an emptied base write the same rounds » les supprime entre ses deux passes. `make demo` recrée la base et n'est pas touché.
 - `DemoRoundsSeeder` refuse quand un `Round` existe. Il ne refuse pas les joueurs : il en a besoin.
 - `DemoImportsSeeder` refuse quand un `Import` existe. Cela couvre les rounds venus d'un import, dont la photo est sous `imports/` : l'import vit aussi longtemps que son round.
 
