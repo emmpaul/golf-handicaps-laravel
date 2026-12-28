@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { inSection } from '@/lib/sections';
 
-// Spec app-shell, « Section courante indiquée ».
+// Spec app-shell, « Section courante indiquée » et « Fragment d'adresse ignoré ».
 // Mutation: `path.startsWith(prefix)` without the trailing `/` in inSection →
-// `/roundsx` falls in Rounds and the « Préfixe sans barre oblique » case goes red.
+// `/roundsx` falls in Rounds and the « Préfixe sans barre oblique » case goes red;
+// `pagePath` cutting at `?` only → `/rounds#x` goes red; `pagePath` cutting at
+// `?` and `#` but keeping the origin → `http://localhost/rounds#x` goes red.
 const SECTION_HREFS = [
     '/import',
     '/rounds',
@@ -26,6 +28,9 @@ describe('inSection', () => {
         ['/roundsx', []],
         ['/coursesx', []],
         ['/handicaps?x=1', ['/handicaps']],
+        ['/rounds#x', ['/rounds']],
+        ['http://localhost/rounds#x', ['/rounds']],
+        ['/roundsx#y', []],
     ])('places %s in %j', (url, expected) => {
         expect(sectionsOf(url)).toEqual(expected);
     });

@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { pagePath } from '@/lib/sections';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 
@@ -25,7 +26,7 @@ export function PageTopRow({
     meta?: ReactNode;
 }) {
     const { url } = usePage();
-    const onHome = url.split(/[?#]/, 1)[0] === home.url();
+    const onHome = pagePath(url) === home.url();
 
     return (
         <div

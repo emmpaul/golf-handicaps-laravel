@@ -7,6 +7,7 @@ import { OfflinePill, OfflineStatus } from '@/components/offline-banner';
 import { Toaster } from '@/components/ui/toaster';
 import { showFlashToast } from '@/lib/flash-toast';
 import { pageEnterStyle, useEntered, useReducedMotion } from '@/lib/motion';
+import { pagePath } from '@/lib/sections';
 
 /**
  * Cadre commun de toutes les pages, posé par défaut dans `app.tsx` (D3, D4).
@@ -18,11 +19,12 @@ import { pageEnterStyle, useEntered, useReducedMotion } from '@/lib/motion';
  * dernier enfant de `main`, reste visible au-dessus. `chrome="editor"`
  * (éditeur de round) retire la barre d'onglets et le bouton Importer. Le
  * toast, monté une fois, affiche la donnée flash `toast` de chaque réponse.
- * `main` joue l'entrée de page (D8) à chaque changement d'adresse hors
- * requête : changer de joueur ne la rejoue pas. Le bandeau « Hors ligne »
- * (polish-mobile-feel, D5) est hors de `main` : son annonce (`OfflineStatus`)
- * toujours au même endroit, sa pilule (`OfflinePill`) à côté de la barre
- * d'onglets ; dans l'éditeur, la barre d'enregistrement porte la pilule.
+ * `main` joue l'entrée de page (D8) à chaque changement de chemin
+ * (`pagePath`) : ni changer de joueur ni un fragment `#` ne la rejouent. Le
+ * bandeau « Hors ligne » (polish-mobile-feel, D5) est hors de `main` : son
+ * annonce (`OfflineStatus`) toujours au même endroit, sa pilule (`OfflinePill`)
+ * à côté de la barre d'onglets ; dans l'éditeur, la barre d'enregistrement
+ * porte la pilule.
  */
 export default function AppLayout({
     children,
@@ -34,7 +36,7 @@ export default function AppLayout({
     const { url, props } = usePage();
     const { app } = props;
     const reduced = useReducedMotion();
-    const entered = useEntered(url.split('?')[0]);
+    const entered = useEntered(pagePath(url));
 
     useEffect(
         () =>

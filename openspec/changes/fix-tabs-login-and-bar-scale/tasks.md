@@ -17,16 +17,16 @@ Un test visé se lance par `make test-frontend FILES=<chemin>`. Les chemins de c
 
 ## 2. Fragment d'adresse ignoré (BUG-36, design D2)
 
-- [ ] 2.1 RED :
+- [x] 2.1 RED :
     - `tests/motion.test.tsx`, onglet Rounds touché sur `/rounds#x` : défilement vers le haut en `smooth`, aucune visite, événement annulé. Sur `/rounds/0190a6b2-7c3e-7000-8000-000000000001#x` : une visite, aucun défilement. Sur `http://localhost/rounds#x`, l'adresse que l'historique rend après un fragment tapé : défilement, aucune visite ;
     - même fichier, « page entrance » : de `/handicaps#x` à `/handicaps?joueur=<Manu>`, `main` garde l'opacité `1`. De même de `/rounds` à `http://localhost/rounds#x` ;
     - `components/app-nav.test.tsx`, « AppNav prefetch » : sur `/players#x`, les préchargements visent `/rounds`, `/handicaps`, `/courses` et `/import`, dans cet ordre ;
     - `lib/sections.test.ts` : `/rounds#x` et `http://localhost/rounds#x` sont dans Rounds, `/roundsx#y` dans aucune section.
 
   Mutations : `pagePath` qui coupe à `?` seul ; `pagePath` qui coupe à `?` et à `#` sans retirer l'origine ; `onOwnPage` remplacé par `current` (la sous-page ne s'ouvrirait plus). Preuve : l'onglet sur `/rounds#x`, les deux cas d'entrée de page, le préchargement et les cas `http://localhost/rounds#x` échouent ; la sous-page, `/rounds#x` et `/roundsx#y` dans `sections.test.ts` passent déjà et gardent la règle.
-- [ ] 2.2 GREEN : exporter de `lib/sections.ts` `pagePath`, qui rend `new URL(url, 'http://localhost').pathname` selon D2, et l'employer dans `inSection`, `nav-link.tsx`, `app-layout.tsx` et `page-top-row.tsx`, avec les docblocks d'`inSection`, de `NavLink` et d'`AppLayout`. Preuves : 2.1 passe, chaque mutation fait rougir un test, `components/page-top-row.test.tsx` et `layouts/app-layout.test.tsx` passent sans modification, et `grep -rnF "url.split(" resources/js --include='*.ts' --include='*.tsx'` ne rend que `offline-banner.tsx`.
-- [ ] 2.3 Documentation : `ARCHITECTURE.md`, ligne « Section courante », `pagePath` et ses emplois ; `CHANGELOG.md`, une ligne. Preuve : les lignes sont dans le diff.
-- [ ] 2.4 `make format`, puis `make check` au vert. Commiter sous `fix(ui): ignore the fragment when a tab looks for its own page`. Preuve : `git status` est vide.
+- [x] 2.2 GREEN : exporter de `lib/sections.ts` `pagePath`, qui rend `new URL(url, 'http://localhost').pathname` selon D2, et l'employer dans `inSection`, `nav-link.tsx`, `app-layout.tsx` et `page-top-row.tsx`, avec les docblocks d'`inSection`, de `NavLink` et d'`AppLayout`. Preuves : 2.1 passe, chaque mutation fait rougir un test, `components/page-top-row.test.tsx` et `layouts/app-layout.test.tsx` passent sans modification, et `grep -rnF "url.split(" resources/js --include='*.ts' --include='*.tsx'` ne rend que `offline-banner.tsx`.
+- [x] 2.3 Documentation : `ARCHITECTURE.md`, ligne « Section courante », `pagePath` et ses emplois ; `CHANGELOG.md`, une ligne. Preuve : les lignes sont dans le diff.
+- [x] 2.4 `make format`, puis `make check` au vert. Commiter sous `fix(ui): ignore the fragment when a tab looks for its own page`. Preuve : `git status` est vide.
 
 ## 3. Champ du code pendant l'attente (BUG-52, design D3)
 

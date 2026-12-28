@@ -55,6 +55,7 @@ All notable changes to this application, version by version. The format follows 
 - Development: `make test-frontend`, `make test` and `make check` no longer make the pages served by a running `make dev` lose their fonts; Vitest loads the Vite configuration without them.
 - Handicaps page and index computation page: choosing a player also reloads the players, so the index, its trend and « PROVISOIRE » match the rounds shown when another member has just saved one.
 - Handicaps page: the bars of the differentials are scaled on the 20 rounds drawn; an older, greater differential no longer flattens them.
+- Tabs: on an address with a fragment, `/rounds#x` for example, touching the tab of the page scrolls it back to the top instead of loading it again, the page is no longer prefetched for itself nor its entrance replayed, and the tab stays current when the history leads back to a typed fragment.
 
 ### Removed
 

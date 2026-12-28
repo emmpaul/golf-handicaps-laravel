@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { prefersReducedMotion } from '@/lib/motion';
 import { prefetchPage } from '@/lib/prefetch';
-import { inSection } from '@/lib/sections';
+import { inSection, pagePath } from '@/lib/sections';
 
 /**
  * Lien de section qui porte `aria-current="page"` sur sa section et ses
@@ -11,7 +11,8 @@ import { inSection } from '@/lib/sections';
  * dépend pas du libellé visible, que la barre d'onglets referme hors de
  * l'onglet courant. `className` et `children` reçoivent l'état courant.
  * Touché sur la page même de sa section, il remonte en haut par un défilement
- * doux, sans visite ni entrée de page (spec « Même onglet touché »).
+ * doux, sans visite ni entrée de page (spec « Même onglet touché »). Sa propre
+ * page se reconnaît au chemin seul (`pagePath`) : `/rounds#x` est `/rounds`.
  * Hors de sa propre page, il précharge sa page dès l'affichage (spec « Sections
  * préchargées », design D5) : fraîche 30 s, puis affichée et rechargée en
  * arrière-plan jusqu'à 5 min. Il repart à chaque page affichée : la barre
@@ -38,7 +39,7 @@ export function NavLink({
     const page = usePage();
     const { url } = page;
     const current = inSection(url, href);
-    const onOwnPage = url.split('?')[0] === href;
+    const onOwnPage = pagePath(url) === href;
 
     useEffect(() => {
         if (onOwnPage) {

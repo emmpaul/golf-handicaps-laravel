@@ -351,6 +351,20 @@ describe('AppNav prefetch', () => {
         ]);
     });
 
+    // Spec « Fragment d'adresse ignoré ». Mutation: `pagePath` cutting at `?`
+    // only → /players is prefetched from its own page, red.
+    it('does not prefetch /players on /players#x', async () => {
+        url = '/players#x';
+        render(<AppNav />);
+
+        expect(await prefetched()).toEqual([
+            ['/rounds', GET, FRESH_THEN_STALE],
+            ['/handicaps', GET, FRESH_THEN_STALE],
+            ['/courses', GET, FRESH_THEN_STALE],
+            ['/import', GET, FRESH_THEN_STALE],
+        ]);
+    });
+
     it('does not prefetch /import on /import', async () => {
         url = '/import';
         render(<AppNav />);
