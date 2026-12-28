@@ -22,7 +22,6 @@ use App\Console\Commands\PerfProbeCommand;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -33,12 +32,20 @@ const PERF_REPORT = 'reports/perf/2026-11-02-golf.emmanuelpaul.com.md';
 beforeEach(function () {
     putenv('PERF_PASSCODE=code-de-test');
     $this->travelTo('2026-11-02 15:00:00');
-    File::delete(base_path(PERF_REPORT));
+
+    // The command writes under base_path(): a temporary one keeps the real reports out of reach.
+    $this->temporaryBasePath = sys_get_temp_dir().'/perf-probe-test-'.getmypid().'-'.bin2hex(random_bytes(4));
+    $this->app->setBasePath($this->temporaryBasePath);
 });
 
+// From the property, never from base_path(): if beforeEach failed before setBasePath(), that
+// would be the repository.
 afterEach(function () {
     putenv('PERF_PASSCODE');
-    File::delete(base_path(PERF_REPORT));
+    @unlink($this->temporaryBasePath.'/'.PERF_REPORT);
+    @rmdir($this->temporaryBasePath.'/reports/perf');
+    @rmdir($this->temporaryBasePath.'/reports');
+    @rmdir($this->temporaryBasePath);
 });
 
 /**

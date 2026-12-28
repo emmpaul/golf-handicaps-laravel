@@ -74,10 +74,12 @@ abstract class TestCase extends BaseTestCase
      */
     public function loadConfigUnder(string $name, array $environment): void
     {
-        $saved = [];
+        $savedEnv = $_ENV;
+        $savedServer = $_SERVER;
+        $savedGetenv = [];
 
         foreach ($environment as $key => $value) {
-            $saved[$key] = [getenv($key), $_ENV[$key] ?? null, $_SERVER[$key] ?? null];
+            $savedGetenv[$key] = getenv($key);
             putenv("{$key}={$value}");
             $_ENV[$key] = $_SERVER[$key] = $value;
         }
@@ -85,10 +87,11 @@ abstract class TestCase extends BaseTestCase
         try {
             config([$name => require config_path("{$name}.php")]);
         } finally {
-            foreach ($saved as $key => [$getenv, $env, $server]) {
-                putenv($getenv === false ? $key : "{$key}={$getenv}");
-                $_ENV[$key] = $env;
-                $_SERVER[$key] = $server;
+            $_ENV = $savedEnv;
+            $_SERVER = $savedServer;
+
+            foreach ($savedGetenv as $key => $value) {
+                putenv($value === false ? $key : "{$key}={$value}");
             }
         }
     }
