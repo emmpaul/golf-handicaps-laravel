@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { createContext, use } from 'react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
@@ -30,6 +31,12 @@ const formState = vi.hoisted(() => ({
     processing: false,
 }));
 
+// The state of the form given through a context, so that it can change on a
+// mounted page: the React Compiler keeps the <Form> element of Login from one
+// `rerender` to the next, and a new `formState` alone would change nothing on
+// screen. The tests that render one state only write `formState`.
+const FormShown = createContext<typeof formState | null>(null);
+
 vi.mock('@inertiajs/react', async (importOriginal) => {
     const inertia = await importOriginal<typeof import('@inertiajs/react')>();
     const RealForm = inertia.Form;
@@ -44,19 +51,19 @@ vi.mock('@inertiajs/react', async (importOriginal) => {
         Form: ({
             children,
             ...props
-        }: React.ComponentProps<typeof RealForm>) => (
-            <RealForm {...props}>
-                {(slot) =>
-                    typeof children === 'function'
-                        ? children({
-                              ...slot,
-                              errors: formState.errors,
-                              processing: formState.processing,
-                          })
-                        : children
-                }
-            </RealForm>
-        ),
+        }: React.ComponentProps<typeof RealForm>) => {
+            const { errors, processing } = use(FormShown) ?? formState;
+
+            return (
+                <RealForm {...props}>
+                    {(slot) =>
+                        typeof children === 'function'
+                            ? children({ ...slot, errors, processing })
+                            : children
+                    }
+                </RealForm>
+            );
+        },
     };
 });
 
@@ -65,10 +72,14 @@ vi.mock('thinking-orbs', () => ({
 }));
 
 /** The page inside the layout it declares, as Inertia mounts it. */
-function renderPage() {
+function page() {
     const layout = Login.layout as (page: ReactNode) => ReactNode;
 
-    return render(layout(<Login />));
+    return layout(<Login />);
+}
+
+function renderPage() {
+    return render(page());
 }
 
 beforeEach(() => {
@@ -185,6 +196,47 @@ describe('Login page', () => {
 
         expect(screen.getByRole('status').textContent).toBe('Connexion…');
         expect(screen.getByRole('button', { name: 'Entrer' })).toBeDisabled();
+    });
+
+    // Spec loading-feedback « Attente de l'ouverture de session », « Nouvel
+    // envoi après un refus » and « Second refus »: Inertia keeps the errors of
+    // the former answer while it sends again.
+    // Mutations: `aria-invalid` read on `errors.passcode` → red at the wait;
+    // `aria-describedby` read on `errors.passcode` → red at the wait.
+    it('drops the error marks of the field while sending again, and puts them back at the second refusal', () => {
+        const shown = (processing: boolean) => (
+            <FormShown
+                value={{ errors: { passcode: 'Code incorrect' }, processing }}
+            >
+                {page()}
+            </FormShown>
+        );
+        const { rerender } = render(shown(false));
+        const field = screen.getByLabelText("Code d'accès");
+
+        const expectRefused = () => {
+            const alert = screen.getByRole('alert');
+
+            expect(alert.textContent).toBe('Code incorrect');
+            expect(alert.id).not.toBe('');
+            expect(screen.getByLabelText("Code d'accès")).toBe(field);
+            expect(field.getAttribute('aria-invalid')).toBe('true');
+            expect(field.getAttribute('aria-describedby')).toBe(alert.id);
+        };
+
+        expectRefused();
+
+        rerender(shown(true));
+
+        expect(screen.getByRole('status').textContent).toBe('Connexion…');
+        expect(screen.queryByRole('alert')).toBeNull();
+        expect(screen.getByLabelText("Code d'accès")).toBe(field);
+        expect(field.getAttribute('aria-invalid')).toBeNull();
+        expect(field.getAttribute('aria-describedby')).toBeNull();
+
+        rerender(shown(false));
+
+        expectRefused();
     });
 
     // Spec loading-feedback « Attente et refus sans décalage », « Code
