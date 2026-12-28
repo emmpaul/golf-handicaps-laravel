@@ -5,6 +5,7 @@ import type { StepArgs, StepName } from './config.ts';
 import { LIMITS } from './config.ts';
 import type {
     ApplyReport,
+    Blocked,
     ChangeType,
     ConformityReport,
     Gap,
@@ -38,8 +39,8 @@ import {
     reviewReport,
     unreadFiles,
 } from './review-plan.ts';
-import type { AcceptedStep, PendingWrite, State } from './state.ts';
-import { ACCEPTED_STEPS, newState, NO_COUNT } from './state.ts';
+import type { AcceptedStep, Decision, PendingWrite, State } from './state.ts';
+import { ACCEPTED_STEPS, findIssueRun, newState, NO_COUNT } from './state.ts';
 import type { Section } from './tasks-file.ts';
 import {
     allTasks,
@@ -50,7 +51,19 @@ import {
     taskId,
 } from './tasks-file.ts';
 
-export type Request = { idea?: string; change?: string; type?: ChangeType };
+export type Request = {
+    idea?: string;
+    change?: string;
+    issue?: number;
+    type?: ChangeType;
+};
+
+export type Issue = {
+    title: string;
+    body: string;
+    author: string;
+    isOpen: boolean;
+};
 
 export type Session<T> = {
     step: StepName;
@@ -96,7 +109,11 @@ export type Host = CheckHost & {
     reviewRules(base: string, paths: string[]): Promise<RuleGroup[]>;
     /** Pousse la branche, ouvre ou met à jour sa pull request et rend son adresse. */
     publish(pullRequest: PullRequest): Promise<string>;
+    /** Le compte `gh` connecté. */
+    account(): Promise<string>;
+    readIssue(number: number): Promise<Issue>;
     readState(change: string): State | null;
+    readStates(): State[];
     writeState(state: State): void;
     /** Donne au verrou le nom que l'intake a retenu. */
     nameRun(change: string): void;
@@ -109,9 +126,14 @@ export type Ports = {
     terminal: Terminal;
     /** Coupé par Ctrl+C. */
     signal: AbortSignal;
+    /** Sous la factory : la réponse recommandée s'applique, personne n'est là pour répondre. */
+    isUnattended?: boolean;
+    /** Reçoit la raison d'un arrêt, que la factory reprend dans son message. */
+    onStop?: (reason: string) => void;
 };
 
 export const USAGE = `Usage : make pipeline IDEA="<texte>"
+        make pipeline ISSUE=<numéro>
         make pipeline CHANGE=<nom> [TYPE=<${CHANGE_TYPES.join('|')}>]`;
 
 const NOTHING = 'Aucun.';
@@ -123,11 +145,19 @@ export function parseRequest(
 ): Request | null {
     const idea = env.IDEA?.trim() ?? '';
     const change = env.CHANGE?.trim() ?? '';
+    const issue = env.ISSUE?.trim() ?? '';
     const typeName = env.TYPE?.trim() ?? '';
     const type = CHANGE_TYPES.find((name) => name === typeName);
 
     if (typeName !== '' && type === undefined) {
         return null;
+    }
+
+    if (issue !== '') {
+        return /^[1-9]\d*$/.test(issue) &&
+            [idea, change, typeName].every((other) => other === '')
+            ? { issue: Number(issue) }
+            : null;
     }
 
     if (idea !== '') {
@@ -137,23 +167,36 @@ export function parseRequest(
     return CHANGE_NAME.test(change) ? { change, ...(type && { type }) } : null;
 }
 
-/** Un arrêt voulu, avec sa raison. */
-class Stop extends Error {}
+/** Un arrêt voulu, avec sa raison et, si ce n'est pas la reprise habituelle, la suite à faire. */
+class Stop extends Error {
+    readonly next: string | undefined;
 
-const list = (lines: string[]): string =>
+    constructor(message: string, next?: string) {
+        super(message);
+        this.next = next;
+    }
+}
+
+export const list = (lines: string[]): string =>
     lines.length === 0 ? NOTHING : lines.map((line) => `- ${line}`).join('\n');
 
-const describeObjection = ({ file, problem, fix }: Objection): string =>
+export const describeObjection = ({ file, problem, fix }: Objection): string =>
     `${file} : ${problem} Correction proposée : ${fix}`;
 
 const describeGap = ({ subject, evidence }: Gap): string =>
     `${subject} — ${evidence}`;
 
-const describeFinding = (finding: Finding): string =>
+export const describeFinding = (finding: Finding): string =>
     `${finding.path}:${finding.start_line}-${finding.end_line} [${finding.severity}, ${finding.category}] ${finding.content}`;
 
 const describeOpenTask = ({ task, reason }: OpenTask): string =>
     `${task} : ${reason === 'browser' ? 'navigateur indisponible' : 'geste du mainteneur'}`;
+
+const describeDecision = ({ question, answer }: Decision): string =>
+    `${question}\n  Réponse appliquée : ${answer}`;
+
+const describeAnswer = ({ question, answer }: Decision): string =>
+    `${question}\nRéponse : ${answer}`;
 
 const describeProofs = ({ scenarios }: ConformityReport): string[] =>
     scenarios.map(
@@ -316,7 +359,7 @@ class Run {
         }
     }
 
-    async open({ idea, change, type = 'feat' }: Request): Promise<void> {
+    async open({ idea, change, issue, type = 'feat' }: Request): Promise<void> {
         const { host } = this.ports;
         const problem = await host.environmentProblem();
 
@@ -330,7 +373,9 @@ class Run {
             );
         }
 
-        if (change === undefined) {
+        if (issue !== undefined) {
+            await this.openIssue(issue);
+        } else if (change === undefined) {
             await this.openIdea(idea ?? '');
         } else if (!(await this.resume(change))) {
             await this.openChange(change, type);
@@ -370,8 +415,35 @@ class Run {
         this.current = newState(change, type, base);
     }
 
-    private async openIdea(idea: string): Promise<void> {
-        const { host, terminal } = this.ports;
+    /** Le dépôt est public : seul un texte du mainteneur entre dans une session (design D8). */
+    private async openIssue(number: number): Promise<void> {
+        const { host } = this.ports;
+        const { title, body, author, isOpen } = await host.readIssue(number);
+
+        if (!isOpen) {
+            throw new Stop(`L'issue #${number} est fermée.`);
+        }
+
+        if (author !== (await host.account())) {
+            throw new Stop(
+                `L'issue #${number} a pour auteur « ${author} », pas le compte gh connecté.`,
+            );
+        }
+
+        const started = await findIssueRun(number, host);
+
+        if (started !== null) {
+            throw new Stop(
+                `L'issue #${number} est déjà commencée.`,
+                `Reprendre : make pipeline CHANGE=${started.change}`,
+            );
+        }
+
+        await this.openIdea(`${title}\n\n${body}`, number);
+    }
+
+    private async openIdea(idea: string, issue?: number): Promise<void> {
+        const { host, terminal, isUnattended } = this.ports;
         await this.requireCleanTree();
         const { name, type, summary, questions } = await this.readOnly(
             'intake',
@@ -391,7 +463,7 @@ class Run {
 
         terminal.say(`${type}/${name} : ${summary}`);
 
-        if (questions.length > 0 && !terminal.isInteractive) {
+        if (questions.length > 0 && !isUnattended && !terminal.isInteractive) {
             throw new Stop(
                 `L'idée laisse des questions ouvertes, et il n'y a pas de terminal pour y répondre :\n${list(
                     questions.map(
@@ -402,19 +474,24 @@ class Run {
             );
         }
 
-        const answers: string[] = [];
+        const answers: Decision[] = [];
 
         for (const { question, recommended } of questions) {
-            const answer = await terminal.ask(question, recommended);
-            answers.push(
-                `${question}\nRéponse : ${answer.trim() || recommended}`,
-            );
+            const answer = isUnattended
+                ? ''
+                : await terminal.ask(question, recommended);
+            answers.push({ question, answer: answer.trim() || recommended });
         }
 
         await this.createBranch(name, type, base);
         host.nameRun(name);
         this.save({
-            idea: { text: idea, answers: answers.join('\n\n') || NOTHING },
+            issue,
+            idea: {
+                text: idea,
+                answers: answers.map(describeAnswer).join('\n\n') || NOTHING,
+            },
+            decisions: isUnattended ? answers : [],
         });
     }
 
@@ -616,6 +693,7 @@ class Run {
                         PLAN: plan.directory,
                         BASE: this.state.base,
                         OPEN_TASKS: this.openTaskList(),
+                        DECISIONS: this.decisionList(),
                     },
                     conformityReport,
                 ),
@@ -693,6 +771,7 @@ class Run {
                                     )
                                     .map(describeFinding),
                             ),
+                            DECISIONS: this.decisionList(),
                         },
                         reviewReport(batch.files),
                         shared,
@@ -794,6 +873,23 @@ class Run {
         return list(this.state.openTasks.map(describeOpenTask));
     }
 
+    private decisionList(): string {
+        return list(this.state.decisions.map(describeDecision));
+    }
+
+    /** Le script ajoute ces lignes : un oubli de la session laisserait l'issue ouverte. */
+    private pullRequestBody(body: string): string {
+        const { decisions, issue } = this.state;
+
+        return [
+            body,
+            ...(decisions.length === 0
+                ? []
+                : [`## Décisions prises sans toi\n\n${this.decisionList()}`]),
+            ...(issue === undefined ? [] : [`Closes #${issue}`]),
+        ].join('\n\n');
+    }
+
     private async pullRequest(): Promise<void> {
         const { host, terminal } = this.ports;
         const { base, change, type, minorObjections, proofs } = this.state;
@@ -838,11 +934,11 @@ class Run {
         const url = await host.publish({
             branch: `${type}/${change}`,
             title,
-            body,
+            body: this.pullRequestBody(body),
             draft:
                 undone.length > 0 || blocking.length > 0 || unread.length > 0,
         });
-        this.save({ head: await host.head() });
+        this.save({ head: await host.head(), pullRequest: url });
         terminal.say(`Pull request : ${url}`);
     }
 
@@ -877,21 +973,33 @@ class Run {
             await this.protectData();
         }
 
-        let report = await this.writeSession(
-            pending,
-            label,
-            isResumed
-                ? `Une session précédente s'est arrêtée avant la fin. Ses commits depuis ${from} et ses fichiers non commités sont en place.`
-                : NOTHING_STARTED,
+        let decisionsLeft: number = LIMITS.decisions;
+        /** Relance la même session tant que la factory peut répondre à sa question. */
+        const settle = async (
+            launch: (isRetry: boolean) => Promise<OutcomeReport | ApplyReport>,
+        ) => {
+            for (let isRetry = false; ; isRetry = true) {
+                const result = await launch(isRetry);
+
+                if (result.status === 'done') {
+                    return result;
+                }
+
+                this.decide(step, result, decisionsLeft--);
+            }
+        };
+
+        let report = await settle((isRetry) =>
+            this.writeSession(
+                pending,
+                label,
+                isResumed || isRetry
+                    ? `Une session précédente s'est arrêtée avant la fin. Ses commits depuis ${from} et ses fichiers non commités sont en place.`
+                    : NOTHING_STARTED,
+            ),
         );
 
         for (let repairs = 0; ; repairs++) {
-            if (report.status === 'blocked') {
-                throw new Stop(
-                    `La session demande une décision du mainteneur :\n${report.question}`,
-                );
-            }
-
             const open =
                 step === 'fix'
                     ? this.state.openTasks
@@ -918,19 +1026,60 @@ class Run {
                 );
             }
 
-            report = await this.session(
-                'repair',
-                `${label}-reparation-${repairs + 1}`,
-                {
-                    PLAN: await this.planDirectory(),
-                    SCOPE: await this.scope(pending),
-                    CHECK: failure.check,
-                    OUTPUT: output,
-                    OPEN_TASKS: list(open.map(describeOpenTask)),
-                },
-                applyReport,
+            report = await settle(async () =>
+                this.session(
+                    'repair',
+                    `${label}-reparation-${repairs + 1}`,
+                    {
+                        PLAN: await this.planDirectory(),
+                        SCOPE: await this.scope(pending),
+                        CHECK: failure.check,
+                        OUTPUT: output,
+                        OPEN_TASKS: list(open.map(describeOpenTask)),
+                        DECISIONS: this.decisionList(),
+                    },
+                    applyReport,
+                ),
             );
         }
+    }
+
+    /** Applique la réponse recommandée sous la factory ; sinon, arrête sur la question. */
+    private decide(
+        step: PendingWrite['step'],
+        { question, recommended }: Blocked,
+        decisionsLeft: number,
+    ): void {
+        const { isUnattended, terminal } = this.ports;
+
+        if (!isUnattended || recommended === null || decisionsLeft === 0) {
+            throw new Stop(
+                `La session demande une décision du mainteneur :\n${question}\n${
+                    recommended === null
+                        ? 'Aucune réponse recommandée.'
+                        : `Recommandé : ${recommended}`
+                }`,
+            );
+        }
+
+        const decision = { question, answer: recommended };
+        const { decisions, idea } = this.state;
+        this.save({ decisions: [...decisions, decision] });
+
+        // La proposition d'origine lit ses réponses dans ANSWERS, pas dans DECISIONS.
+        if (step === 'propose' && idea !== undefined) {
+            const answers = idea.answers === NOTHING ? [] : [idea.answers];
+            this.save({
+                idea: {
+                    ...idea,
+                    answers: [...answers, describeAnswer(decision)].join(
+                        '\n\n',
+                    ),
+                },
+            });
+        }
+
+        terminal.say(`↪ ${describeDecision(decision)}`);
     }
 
     /** Le dossier du changement, même si la proposition ne l'a pas encore écrit. */
@@ -966,6 +1115,7 @@ class Run {
         const { change, idea } = this.state;
         const PLAN = await this.planDirectory();
         const problems = pending.problems ?? NOTHING;
+        const DECISIONS = this.decisionList();
 
         switch (pending.step) {
             case 'propose':
@@ -991,6 +1141,7 @@ class Run {
                             ? 'disponible'
                             : 'indisponible',
                         PARTIAL,
+                        DECISIONS,
                     },
                     applyReport,
                 );
@@ -998,14 +1149,14 @@ class Run {
                 return this.session(
                     'archive',
                     label,
-                    { CHANGE: change, PLAN, PARTIAL },
+                    { CHANGE: change, PLAN, PARTIAL, DECISIONS },
                     outcomeReport,
                 );
             default:
                 return this.session(
                     pending.step,
                     label,
-                    { PLAN, PROBLEMS: problems, PARTIAL },
+                    { PLAN, PROBLEMS: problems, PARTIAL, DECISIONS },
                     outcomeReport,
                 );
         }
@@ -1102,6 +1253,7 @@ export async function runPipeline(
 ): Promise<number> {
     const run = new Run(ports);
     let reason: string | null = null;
+    let next: string | undefined;
     let restoration: string | null = null;
 
     try {
@@ -1109,6 +1261,7 @@ export async function runPipeline(
         await run.advance();
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
+        next = error instanceof Stop ? error.next : undefined;
         reason = ports.signal.aborted ? 'Interruption au clavier.' : message;
     } finally {
         restoration = await run.restoreData();
@@ -1118,16 +1271,19 @@ export async function runPipeline(
         return 0;
     }
 
+    const reasons = [reason, restoration].filter((line) => line !== null);
+    ports.onStop?.(reasons.join('\n'));
     const type = run.change === undefined && request.type;
     const change = run.change ?? request.change;
     ports.terminal.say(
         [
             `✗ Arrêt à l'étape « ${run.step} »`,
-            ...[reason, restoration].filter((line) => line !== null),
+            ...reasons,
             ...(run.log === undefined ? [] : [`Journal : ${run.log}`]),
-            change === undefined
-                ? "Aucune branche n'a été créée : relancer la même commande."
-                : `Reprendre : make pipeline CHANGE=${change}${type ? ` TYPE=${type}` : ''}`,
+            next ??
+                (change === undefined
+                    ? "Aucune branche n'a été créée : relancer la même commande."
+                    : `Reprendre : make pipeline CHANGE=${change}${type ? ` TYPE=${type}` : ''}`),
         ].join('\n'),
     );
 

@@ -2,6 +2,7 @@ import {
     existsSync,
     linkSync,
     mkdirSync,
+    readdirSync,
     readFileSync,
     renameSync,
     rmSync,
@@ -42,6 +43,9 @@ export type ReviewNotes = {
     unread: UnreadFile[];
 };
 
+/** Une question à laquelle la factory a répondu par la réponse recommandée. */
+export type Decision = { question: string; answer: string };
+
 export type Counters = { revisions: number; conformity: number };
 
 export const NO_COUNT: Counters = { revisions: 0, conformity: 0 };
@@ -57,12 +61,19 @@ export type State = {
     /** Le plan approuvé par le council, fichier par fichier. */
     approvedPlan?: Fingerprints;
     pending?: PendingWrite;
+    /** L'issue d'où part l'exécution, que la pull request ferme. */
+    issue?: number;
     idea?: { text: string; answers: string };
+    decisions: Decision[];
     minorObjections: Objection[];
     openTasks: OpenTask[];
     /** Ce que le contrôle de conformité a prouvé, pour la pull request. */
     proofs: string[];
     review?: ReviewNotes;
+    /** L'adresse de la pull request publiée. */
+    pullRequest?: string;
+    /** L'adresse de l'issue de suivi, gardée avant la fusion pour ne pas en créer deux. */
+    followUp?: string;
     counters: Counters;
 };
 
@@ -75,6 +86,7 @@ export function newState(
         change,
         type,
         base,
+        decisions: [],
         minorObjections: [],
         openTasks: [],
         proofs: [],
@@ -98,15 +110,49 @@ export function writeState(root: string, state: State): void {
 export function readState(root: string, change: string): State | null {
     const file = stateFile(root, change);
 
-    return existsSync(file)
-        ? (JSON.parse(readFileSync(file, 'utf8')) as State)
-        : null;
+    if (!existsSync(file)) {
+        return null;
+    }
+
+    // Un état écrit avant issue-factory n'a pas de décisions.
+    return {
+        decisions: [],
+        ...(JSON.parse(readFileSync(file, 'utf8')) as Omit<State, 'decisions'>),
+    };
+}
+
+export function readStates(root: string): State[] {
+    return existsSync(root)
+        ? readdirSync(root)
+              .map((change) => readState(root, change))
+              .filter((state) => state !== null)
+        : [];
+}
+
+/** L'exécution partie de cette issue, si sa branche existe encore : sans elle, tout recommence. */
+export async function findIssueRun(
+    issue: number,
+    runs: {
+        readStates(): State[];
+        branchExists(branch: string): Promise<boolean>;
+    },
+): Promise<State | null> {
+    for (const state of runs.readStates()) {
+        if (
+            state.issue === issue &&
+            (await runs.branchExists(`${state.type}/${state.change}`))
+        ) {
+            return state;
+        }
+    }
+
+    return null;
 }
 
 export type Lock = { rename(change: string): void; release(): void };
 
-/** Un PID repris par un autre programme ne tient pas le verrou : Linux dit ce qu'il exécute. */
-function isPipelineAlive(pid: number): boolean {
+/** Pipeline ou factory. Un PID repris par un autre programme ne tient pas le verrou : Linux dit ce qu'il exécute. */
+function isRunAlive(pid: number): boolean {
     try {
         process.kill(pid, 0);
     } catch {
@@ -117,7 +163,9 @@ function isPipelineAlive(pid: number): boolean {
 
     return (
         !existsSync(commandLine) ||
-        readFileSync(commandLine, 'utf8').includes('.sandcastle/main.ts')
+        /\.sandcastle\/(factory-)?main\.ts/.test(
+            readFileSync(commandLine, 'utf8'),
+        )
     );
 }
 
@@ -153,7 +201,7 @@ export function acquireLock(
     change: string,
     {
         pid = process.pid,
-        isAlive = isPipelineAlive,
+        isAlive = isRunAlive,
     }: { pid?: number; isAlive?: (pid: number) => boolean } = {},
 ): Lock {
     const file = join(root, 'lock.json');

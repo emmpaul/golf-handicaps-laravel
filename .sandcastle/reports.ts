@@ -48,7 +48,12 @@ export const intakeReport = z.object({
     questions: z.array(z.object({ question: text, recommended: text })).max(5),
 });
 
-const blocked = z.object({ status: z.literal('blocked'), question: text });
+/** `recommended` est toujours là : `null` dit que seul le mainteneur peut répondre. */
+const blocked = z.object({
+    status: z.literal('blocked'),
+    question: text,
+    recommended: text.nullable(),
+});
 
 export const outcomeReport = z.discriminatedUnion('status', [
     z.object({ status: z.literal('done') }),
@@ -119,6 +124,7 @@ export function pullRequestReport(mentions: string[]) {
 }
 
 export type IntakeReport = z.infer<typeof intakeReport>;
+export type Blocked = z.infer<typeof blocked>;
 export type OutcomeReport = z.infer<typeof outcomeReport>;
 export type ApplyReport = z.infer<typeof applyReport>;
 export type CouncilReport = z.infer<typeof councilReport>;

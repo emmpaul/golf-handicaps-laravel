@@ -4,6 +4,10 @@ Le changement est dans `{{PLAN}}/`. Une relecture a rendu ces objections bloquan
 
 {{PROBLEMS}}
 
+Questions déjà tranchées en cours de route, avec la réponse à suivre :
+
+{{DECISIONS}}
+
 État du travail : {{PARTIAL}}
 
 1. Lire tout le changement, puis le code ou la spec que cite chaque objection.
@@ -12,10 +16,10 @@ Le changement est dans `{{PLAN}}/`. Une relecture a rendu ces objections bloquan
 4. Lancer `make openspec ARGS="validate --all --strict"` et corriger jusqu'au vert.
 5. Commiter sous `docs(openspec): …`, avec un sujet qui dit ce qui a été tranché. Terminé quand `git status` est vide.
 
-Une objection qui demande de choisir une règle métier appartient au mainteneur : rendre `blocked` avec la question.
+Une objection qui demande de choisir une règle métier appartient au mainteneur, sauf si une question tranchée y répond : rendre `blocked` avec la question. `recommended` donne la réponse que tu appliquerais, prête à être suivie sans toi. Il vaut `null` quand il n'y en a pas à donner : commande refusée, geste du mainteneur.
 
 Finir la réponse par l'une de ces sorties :
 
 <report>{ "status": "done" }</report>
 
-<report>{ "status": "blocked", "question": "Un ex æquo compte-t-il pour une victoire ?" }</report>
+<report>{ "status": "blocked", "question": "Un ex æquo compte-t-il pour une victoire ?", "recommended": "Non, un ex æquo ne compte pour personne." }</report>

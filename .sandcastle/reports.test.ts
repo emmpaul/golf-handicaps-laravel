@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
 import {
+    applyReport,
     blockingObjections,
     conformityGaps,
     hasAiAttribution,
     intakeReport,
+    outcomeReport,
     pullRequestReport,
     readScenarios,
 } from './reports.ts';
@@ -230,5 +232,29 @@ describe('pullRequestReport', () => {
                 body: `${body}\n\nGenerated with [Claude Code](https://claude.com)`,
             }).success,
         ).toBe(false);
+    });
+});
+
+// Spec ai-pipeline « Décision réservée au mainteneur », design D5 d'issue-factory.
+// Mutation nommée : `recommended` rendu facultatif.
+describe('session bloquée', () => {
+    it.each([
+        ['outcomeReport', outcomeReport],
+        ['applyReport', applyReport],
+    ])('doit dire ce que %s recommande, même rien', (_name, schema) => {
+        const blocked = { status: 'blocked', question: 'Un ex æquo gagne ?' };
+
+        expect(schema.parse({ ...blocked, recommended: 'Non' })).toEqual({
+            status: 'blocked',
+            question: 'Un ex æquo gagne ?',
+            recommended: 'Non',
+        });
+        expect(
+            schema.safeParse({ ...blocked, recommended: null }).success,
+        ).toBe(true);
+        expect(schema.safeParse(blocked).success).toBe(false);
+        expect(schema.safeParse({ ...blocked, recommended: ' ' }).success).toBe(
+            false,
+        );
     });
 });

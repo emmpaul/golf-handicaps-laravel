@@ -1,4 +1,4 @@
-import type { Agent, Host, PullRequest, Session } from './pipeline.ts';
+import type { Agent, Host, Issue, PullRequest, Session } from './pipeline.ts';
 import type { StepName } from './config.ts';
 import type { Commit } from './checks.ts';
 import type { State } from './state.ts';
@@ -70,6 +70,7 @@ export function createWorld() {
         backup: false,
         browser: false,
         environmentProblem: null as string | null,
+        issues: new Map<number, Issue>(),
         /** Combien de fois de suite chaque commande échoue, par sa première partie. */
         failures: {} as Record<string, number>,
         reviewFiles: [{ path: 'app/Match.php', lines: 40 }],
@@ -276,7 +277,19 @@ export function createWorld() {
 
             return 'https://github.com/x/y/pull/7';
         },
+        account: async () => 'mainteneur',
+        readIssue: async (number) => {
+            const issue = world.issues.get(number);
+
+            if (issue === undefined) {
+                throw new Error('Could not resolve to an issue');
+            }
+
+            return issue;
+        },
         readState: (change) => world.state(change),
+        readStates: () =>
+            [...states.values()].map((state) => JSON.parse(state) as State),
         writeState: (state) => {
             states.set(state.change, JSON.stringify(state));
         },

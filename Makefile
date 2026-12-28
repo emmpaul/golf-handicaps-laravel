@@ -21,7 +21,7 @@ COMPOSER_BOOTSTRAP_IMAGE := laravelsail/php84-composer:latest
 .PHONY: help setup passcode-check up down dev dev-stop browser build migrate fresh demo data-save data-restore \
 	openspec \
 	lint format analyse duplicates arch-test test-backend test-frontend test update-shards check \
-	pipeline commitlint changed-code wayfinder image image-smoke image-tags perf-probe
+	pipeline factory commitlint changed-code wayfinder image image-smoke image-tags perf-probe
 
 help: ## Affiche cette aide
 	@echo "Usage : make <cible>"
@@ -273,17 +273,27 @@ perf-probe: ## Mesure une adresse en lecture seule (URL=https://…, RUNS=20) ; 
 
 ##@ Pipeline de travail
 
+define REQUIRE_NODE
+@node -e 'process.exit(process.features.typescript ? 0 : 1)' \
+	|| { echo "Node 22.18 ou plus récent est requis sur l'hôte, trouvé : $$(node -v)" >&2; exit 1; }
+endef
+
 # Sur l'hôte, sans Sail : le script pilote Docker, claude et gh (design D2 d'ai-pipeline).
 # $(value …) garde le texte tel quel : sans lui, make développerait un « $(date) » de l'idée.
 # unexport : make développe aussi, et exécuterait, les variables reçues en ligne de commande.
-unexport IDEA CHANGE TYPE
+# PIPELINE_UNATTENDED appartient à la factory : ici, le pipeline pose ses questions.
+unexport IDEA CHANGE TYPE ISSUE PIPELINE_UNATTENDED
 pipeline: export PIPELINE_IDEA = $(value IDEA)
 pipeline: export PIPELINE_CHANGE = $(value CHANGE)
 pipeline: export PIPELINE_TYPE = $(value TYPE)
-pipeline: ## Mène un changement jusqu'à sa pull request ; IDEA="texte", ou CHANGE=nom (TYPE=feat), qui reprend aussi
-	@node -e 'process.exit(process.features.typescript ? 0 : 1)' \
-		|| { echo "Node 22.18 ou plus récent est requis sur l'hôte, trouvé : $$(node -v)" >&2; exit 1; }
+pipeline: export PIPELINE_ISSUE = $(value ISSUE)
+pipeline: ## Mène un changement jusqu'à sa pull request ; IDEA="texte", ISSUE=88, ou CHANGE=nom (TYPE=feat), qui reprend aussi
+	$(REQUIRE_NODE)
 	@node .sandcastle/main.ts
+
+factory: ## Mène chaque issue étiquetée factory jusqu'à sa fusion, une à la fois (ADR 0021) ; reprend aussi
+	$(REQUIRE_NODE)
+	@node .sandcastle/factory-main.ts
 
 ##@ Git et CI
 

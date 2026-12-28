@@ -1,13 +1,12 @@
-import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import type { Plan } from './checks.ts';
+import { createCommands } from './command.ts';
+import { createGitHub } from './github.ts';
 import type { Host } from './pipeline.ts';
 import type { Lock } from './state.ts';
-import { readState, writeState } from './state.ts';
-
-type Result = { ok: boolean; stdout: string; output: string };
+import { readState, readStates, writeState } from './state.ts';
 
 const OCR = 'node_modules/.bin/ocr';
 
@@ -31,54 +30,8 @@ const pullRequestsSchema = z.array(
 
 /** L'hôte du pipeline : `git`, `make`, `gh` et `ocr`, toujours sans shell. */
 export function createHost(root: string, runs: string, lock: Lock): Host {
-    function execute(
-        command: string,
-        args: string[],
-        { input = '', ownGroup = false } = {},
-    ): Promise<Result> {
-        return new Promise((done) => {
-            const child = spawn(command, args, {
-                cwd: root,
-                // Sans OCR_NO_UPDATE, ocr peut chercher une version plus récente que la nôtre.
-                env: { ...process.env, OCR_NO_UPDATE: '1' },
-                detached: ownGroup,
-            });
-            let stdout = '';
-            let output = '';
-            child.stdout.setEncoding('utf8').on('data', (text: string) => {
-                stdout += text;
-                output += text;
-            });
-            child.stderr.setEncoding('utf8').on('data', (text: string) => {
-                output += text;
-            });
-            child.on('error', ({ message }) =>
-                done({ ok: false, stdout, output: message }),
-            );
-            child.on('close', (code) =>
-                done({ ok: code === 0, stdout, output }),
-            );
-            child.stdin.on('error', () => {});
-            child.stdin.end(input);
-        });
-    }
-
-    async function read(
-        command: string,
-        args: string[],
-        input?: string,
-    ): Promise<string> {
-        const { ok, stdout, output } = await execute(command, args, { input });
-
-        if (!ok) {
-            throw new Error(
-                `${command} ${args.slice(0, 3).join(' ')} a échoué :\n${output.trim()}`,
-            );
-        }
-
-        return stdout.trim();
-    }
-
+    const { execute, read } = createCommands(root);
+    const github = createGitHub(root);
     const git = (...args: string[]) =>
         read('git', ['-c', 'core.quotePath=false', ...args]);
     const succeeds = async (command: string, ...args: string[]) =>
@@ -307,7 +260,10 @@ export function createHost(root: string, runs: string, lock: Lock): Host {
             return open.url;
         },
 
+        account: () => github.account(),
+        readIssue: (number) => github.readIssue(number),
         readState: (change) => readState(join(root, runs), change),
+        readStates: () => readStates(join(root, runs)),
         writeState: (state) => writeState(join(root, runs), state),
         nameRun: (change) => lock.rename(change),
         logFile(change, label) {
