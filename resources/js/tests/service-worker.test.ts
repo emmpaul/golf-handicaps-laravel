@@ -10,7 +10,8 @@ import '../../../public/sw.js';
 // `globalThis.offlineServiceWorker`. The wiring to the real Cache Storage and
 // fetch events is checked by the browser pass (task 6.3).
 // Mutations: `/login` stored (removed from the excluded paths) → the « login »
-// case goes red; the `X-Inertia` suffix dropped from cacheKey → the Inertia
+// case goes red; `/build/` removed from them → the « compiled asset » case goes
+// red; the `X-Inertia` suffix dropped from cacheKey → the Inertia
 // key cases go red; the 401 body check dropped → « 401 for another reason »
 // goes red; the assets bound written 3000 → the 301-entries case goes red; the
 // 503 fallback answered for a document → the document fallback goes red.
@@ -84,7 +85,9 @@ describe('shouldStore', () => {
         ['the health check', '/up'],
         ['the photo of a round', `/rounds/${ROUND}/photo`],
         ['the photo of an import', `/imports/${ROUND}/photo`],
-        ['a compiled asset', '/build/assets/app-Cx1.js'],
+        // Without a dot: with one, the rule of the static files would refuse
+        // it and hide the loss of the `/build/` rule.
+        ['a compiled asset', '/build/assets/app-Cx1'],
         ['the service worker', '/sw.js'],
         ['a static file of public/', '/manifest.webmanifest'],
     ])('never stores %s', (_label, path) => {

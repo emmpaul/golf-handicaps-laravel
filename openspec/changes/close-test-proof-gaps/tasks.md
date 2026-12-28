@@ -27,12 +27,12 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Preuves du frontend
 
-- [ ] 3.1 BUG-39 (design D6), `resources/js/components/round-editor/round-editor.test.tsx`, « paints a score under par in `signal`, a score at par on `surface-1` » : rendu de `cardEditorState(REFERENCE_CARD)`, trou 7 inchangé, trou 3 au lieu du trou 2, avec un commentaire « Gab's 3 at hole 3, par 3: at par. ». Preuve : avant / après avec `strokes <= holePar` dans `scoreClass` de `score-grid.tsx`.
-- [ ] 3.2 BUG-53, `resources/js/tests/pages/strokes.test.tsx`, « draws the row of Gab at 52 px… » : `toHaveClass('text-meta', 'text-ink-2')` sur « Index 1,0 ». Preuve : avant / après avec chacune des deux mutations du span de l'index dans `strokes-planner.tsx`, `text-ink-2` retiré puis `text-meta` devenu `text-meta-12`.
-- [ ] 3.3 BUG-54, même fichier, « gives Gab at 0,6 no stroke and no grid in « Écart »… » : le texte de `strokes-count` dans le bloc de Gab vaut `'0'`. Preuve : avant / après avec `strokes[i] || ''` dans le span `strokes-count`.
-- [ ] 3.4 BUG-55, `resources/js/tests/service-worker.test.ts` : l'adresse du cas « a compiled asset » de `shouldStore` devient `/build/assets/app-Cx1`, sans point, avec un commentaire qui dit pourquoi. Les cas `/sw.js` et `/manifest.webmanifest` tiennent déjà la règle du point. Preuve : avant / après avec `path.startsWith('/build/')` retiré de `isPageRequest` dans `public/sw.js`.
-- [ ] 3.5 `CHANGELOG.md`, `### Fixed`, à la suite de la ligne de 1.6 : « Tests: the score at par of the round editor, the index and the large « 0 » of the strokes page, and the `/build/` rule of the service worker are now checked. » Preuve : la ligne est dans le diff.
-- [ ] 3.6 `make format`, puis `make check` au vert. Commiter sous `test(ui): make the page tests prove what they announce`. Preuves : `git status` est vide ; le commit ne contient aucun fichier de production.
+- [x] 3.1 BUG-39 (design D6), `resources/js/components/round-editor/round-editor.test.tsx`, « paints a score under par in `signal`, a score at par on `surface-1` » : rendu de `cardEditorState(REFERENCE_CARD)`, trou 7 inchangé, trou 3 au lieu du trou 2, avec un commentaire « Gab's 3 at hole 3, par 3: at par. ». Preuve : avant / après avec `strokes <= holePar` dans `scoreClass` de `score-grid.tsx`.
+- [x] 3.2 BUG-53, `resources/js/tests/pages/strokes.test.tsx`, « draws the row of Gab at 52 px… » : `toHaveClass('text-meta', 'text-ink-2')` sur « Index 1,0 ». Preuve : avant / après avec chacune des deux mutations du span de l'index dans `strokes-planner.tsx`, `text-ink-2` retiré puis `text-meta` devenu `text-meta-12`.
+- [x] 3.3 BUG-54, même fichier, « gives Gab at 0,6 no stroke and no grid in « Écart »… » : le texte de `strokes-count` dans le bloc de Gab vaut `'0'`. Preuve : avant / après avec `strokes[i] || ''` dans le span `strokes-count`.
+- [x] 3.4 BUG-55, `resources/js/tests/service-worker.test.ts` : l'adresse du cas « a compiled asset » de `shouldStore` devient `/build/assets/app-Cx1`, sans point, avec un commentaire qui dit pourquoi. Les cas `/sw.js` et `/manifest.webmanifest` tiennent déjà la règle du point. Preuve : avant / après avec `path.startsWith('/build/')` retiré de `isPageRequest` dans `public/sw.js`.
+- [x] 3.5 `CHANGELOG.md`, `### Fixed`, à la suite de la ligne de 1.6 : « Tests: the score at par of the round editor, the index and the large « 0 » of the strokes page, and the `/build/` rule of the service worker are now checked. » Preuve : la ligne est dans le diff.
+- [x] 3.6 `make format`, puis `make check` au vert. Commiter sous `test(ui): make the page tests prove what they announce`. Preuves : `git status` est vide ; le commit ne contient aucun fichier de production.
 
 ## 4. Vérification
 

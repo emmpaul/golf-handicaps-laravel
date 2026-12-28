@@ -172,6 +172,8 @@ describe('Strokes page', () => {
         ).toBe(checkbox('Sean'));
     });
 
+    // Mutations: `text-ink-2` dropped from the index → red; `text-meta-12`
+    // instead of `text-meta` → red.
     it('draws the row of Gab at 52 px with the box of 22 px, his swatch and « Index 1,0 » in grey', async () => {
         render(<StrokesIndex players={players} courses={courses} />);
 
@@ -189,8 +191,9 @@ describe('Strokes page', () => {
             row.querySelector('.bg-player-1[aria-hidden="true"]'),
         ).not.toBeNull();
         expect(within(row).getByText('Gab').className).toContain('text-label');
-        expect(within(row).getByText('Index 1,0').className).toContain(
+        expect(within(row).getByText('Index 1,0')).toHaveClass(
             'text-meta',
+            'text-ink-2',
         );
     });
 
@@ -546,7 +549,8 @@ describe('Strokes page', () => {
     // Spec « Total des coups d'un joueur », scenario « Le meilleur joueur en
     // mode Écart »: Gab at 0,6, Manu and Sean, in « Écart ». Mutation: the gap
     // taken from 0 instead of the lowest playing handicap (`lowest = 0` in
-    // matchStrokes) → « Gab reçoit 1 coup » with a grid and this test goes red.
+    // matchStrokes) → « Gab reçoit 1 coup » with a grid and this test goes red;
+    // the large « 0 » left empty (`strokes[i] || ''`) → red.
     it('gives Gab at 0,6 no stroke and no grid in « Écart » with Manu and Sean', async () => {
         render(
             <StrokesIndex
@@ -566,6 +570,9 @@ describe('Strokes page', () => {
             'Manu reçoit 16 coups',
             'Sean reçoit 12 coups',
         ]);
+        expect(
+            within(result('Gab')).getByTestId('strokes-count').textContent,
+        ).toBe('0');
         expect(within(result('Gab')).queryByTestId('strokes-holes')).toBeNull();
     });
 

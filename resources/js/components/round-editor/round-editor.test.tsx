@@ -1212,30 +1212,18 @@ describe('RoundEditor, layout of the design', () => {
         expect(cell('Par TOT').value).toBe('71');
     });
 
+    // Mutation: a score at par taken as under par (`strokes <= holePar` in
+    // scoreClass) → hole 3 is painted in `signal` and this test goes red.
     it('paints a score under par in `signal`, a score at par on `surface-1`', () => {
-        render(
-            editor({
-                initial: cardEditorState({
-                    ...REFERENCE_CARD,
-                    lines: [
-                        {
-                            playerId: GAB,
-                            strokes: [
-                                null,
-                                ...REFERENCE_CARD.lines[0].strokes.slice(1),
-                            ],
-                        },
-                    ],
-                }),
-            }),
-        );
+        render(editor({ initial: cardEditorState(REFERENCE_CARD) }));
 
         // Gab's 4 at hole 7, par 5: under par.
         expect(cell('Ligne 1 trou 7')).toHaveClass(
             'bg-signal/22',
             'border-signal/50',
         );
-        expect(cell('Ligne 1 trou 2')).toHaveClass(
+        // Gab's 3 at hole 3, par 3: at par.
+        expect(cell('Ligne 1 trou 3')).toHaveClass(
             'bg-surface-1',
             'border-rule',
         );
