@@ -10,6 +10,10 @@
  * - latestRound taken on the latest round saved (Round::query()->latest()->first()): the round
  *   of 2026-10-10, saved after the reference card, comes back instead of BETHPAGE BLACK of
  *   2026-10-17;
+ * - LatestRound sorted by played_on alone (->latest('played_on')): of two rounds of the same day,
+ *   BETHPAGE BLACK, written first, comes back instead of PAYNES VALLEY (« inserted last »);
+ * - LatestRound sorted without created_at (played_on then id): BETHPAGE BLACK, with the greater
+ *   id, comes back instead of PAYNES VALLEY (« inserted first »);
  * - the home route served without HomeController (Route::inertia('/', 'home') again): the page
  *   receives no players nor latestRound.
  *
@@ -25,6 +29,7 @@
 
 use App\Models\Import;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('without a session the home page redirects to /login and shows no player', function () {
@@ -104,6 +109,24 @@ describe('with a session', function () {
                 ])
                 ->where('pendingImports', 1));
     });
+
+    test('of two rounds played the same day, the home page shows the one saved last', function (array $savedAt) {
+        createPlayersOnTest('Gab', 'Manu');
+        foreach ($savedAt as $courseName => $time) {
+            $this->travelTo(CarbonImmutable::parse("2026-10-18 {$time}", 'UTC'));
+            createRoundCard(['courseName' => $courseName] + referenceCardData($this->gab->id, $this->manu->id));
+        }
+        // Read through its index on (played_on, created_at), the table gives the right round even
+        // to a query sorted by played_on alone. The setting ends with the transaction of the test.
+        DB::statement('set local enable_indexscan = off');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('latestRound.courseName', 'PAYNES VALLEY'));
+    })->with([
+        'inserted last' => [['BETHPAGE BLACK' => '11:00:00', 'PAYNES VALLEY' => '12:00:00']],
+        'inserted first' => [['PAYNES VALLEY' => '12:00:00', 'BETHPAGE BLACK' => '11:00:00']],
+    ]);
 
     test('the players come by index, by name whatever the case at an equal index, those without index last', function () {
         createPlayersOnTest('Gab', 'Manu', 'Sean', 'alice', 'Bob');

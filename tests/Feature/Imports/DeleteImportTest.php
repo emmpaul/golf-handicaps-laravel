@@ -6,6 +6,7 @@
  * Mutations that turn these tests red:
  * - the photo erased before the commit (Storage delete in the transaction, without
  *   DB::afterCommit): the rolled back deletion loses the photo of an import that still exists;
+ * - DeleteImport::handle() that returns at once: the import is still there before the rollback;
  * - the refusal of an import being read removed: the import being read is deleted;
  * - the refusal of a saved import removed: the cascade is not involved, the import is deleted
  *   and the photo of its round erased;
@@ -78,14 +79,10 @@ test('a saved import is not deleted', function () {
 test('the photo is erased only once the deletion is committed', function () {
     $import = Import::factory()->failed('Lecture IA indisponible')->withPhoto()->create();
 
-    try {
-        DB::transaction(function () use ($import): void {
-            app(DeleteImport::class)->handle($import);
-
-            throw new RuntimeException('rollback');
-        });
-    } catch (RuntimeException) {
-    }
+    DB::beginTransaction();
+    app(DeleteImport::class)->handle($import);
+    expect(Import::query()->count())->toBe(0);
+    DB::rollBack();
 
     expect(Import::query()->pluck('id')->all())->toBe([$import->id])
         ->and(Storage::disk('photos')->exists($import->photo_path))->toBeTrue();
