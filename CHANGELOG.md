@@ -41,6 +41,8 @@ All notable changes to this application, version by version. The format follows 
 - Players: a name sent as a list, when adding or renaming a player, is a validation error (422) instead of a server error (500).
 - Rounds and imports: a write on an identifier that is not a UUID, `/rounds/12` for example, answers 404 as the page does, instead of 405.
 - Correction of an import: when the import is deleted while the correction is being saved, the server answers « Import introuvable » (404) instead of « Lecture en cours » (409).
+- Round page: the players suggested for a virtual match on the same date are sorted by name without regard to case, as on the players page.
+- Demonstration data: `DemoRoundsSeeder` and `DemoImportsSeeder` run alone refuse a base that already has a round or an import instead of erasing its photos; `make demo` is unchanged.
 
 ### Removed
 

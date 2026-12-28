@@ -14,8 +14,8 @@ use stdClass;
  * The players absent from the card of a round who played its course and tees (without case nor
  * surrounding spaces) within 7 days before or after it (spec virtual-match, « Suggestion sur la
  * page d'un round »; design D3). For each player, the closest round in date, then the latest by
- * date of play, of saving and id. Sorted by date of play, then by name. One query, nothing
- * written; played_on is a date, so no time zone is involved.
+ * date of play, of saving and id. Sorted by date of play, then by name without regard to case, as
+ * PlayerList. One query, nothing written; played_on is a date, so no time zone is involved.
  */
 final class VirtualMatchSuggestion
 {
@@ -49,7 +49,7 @@ final class VirtualMatchSuggestion
             ->join('players', 'players.id', '=', 'closest.player_id')
             ->joinSub(Player::colorSlots(), 'player_slots', 'player_slots.id', '=', 'closest.player_id')
             ->orderBy('closest.played_on')
-            ->orderBy('players.name')
+            ->orderByRaw('lower(players.name)')
             ->get(['closest.round_id as roundId', 'closest.player_id as playerId', 'players.name', 'player_slots.color_slot as colorSlot', 'closest.played_on as playedOn'])
             ->map(fn (stdClass $suggestion): array => [
                 'roundId' => (string) $suggestion->roundId,

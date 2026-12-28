@@ -25,4 +25,15 @@ abstract class DemoSeeder extends Seeder
 
         return parent::__invoke($parameters);
     }
+
+    /**
+     * Refuses a base that already has what the seeder writes. Called before anything is written
+     * or erased, so that the photos of the existing rows stay (design D8 of correct-server-answers).
+     */
+    protected function refuseBaseWhen(bool $alreadyFilled): void
+    {
+        if ($alreadyFilled) {
+            throw new RuntimeException('Le jeu de démonstration ne s’écrit que sur une base sans joueur, round ni import : lancer make demo.');
+        }
+    }
 }

@@ -10,7 +10,9 @@
  *   instead of 2026-11-21;
  * - the players of the card not left out: Sean of 2026-11-18 is suggested;
  * - the rounds read without CourseMatch: Gab on « Blue » and Sean on PAYNES VALLEY are suggested;
- * - the suggestions sorted by name only: Sean of 2026-11-17 comes after Gab of 2026-11-18.
+ * - the suggestions sorted by name only: Sean of 2026-11-17 comes after Gab of 2026-11-18;
+ * - orderBy('players.name') instead of lower(players.name): Gab comes before « alex » of the same
+ *   date.
  */
 
 use App\Domain\Rounds\Queries\VirtualMatchSuggestion;
@@ -64,6 +66,24 @@ test('the players of the same date are sorted by name', function () {
     suggestionRound('2026-11-18', [$this->sean, $this->gab]);
 
     expect(suggested($round))->toBe([['Gab', '2026-11-18'], ['Sean', '2026-11-18']]);
+});
+
+// Spec rounds, « Ordre des joueurs suggérés »; design D7 of correct-server-answers.
+test('the players of the same date are sorted by name without regard to case', function () {
+    createPlayersOnTest('alex');
+    $round = suggestionRound('2026-11-19', [$this->manu]);
+    suggestionRound('2026-11-18', [$this->gab, $this->alex]);
+
+    expect(suggested($round))->toBe([['alex', '2026-11-18'], ['Gab', '2026-11-18']]);
+});
+
+test('the date of play comes before the name without regard to case', function () {
+    createPlayersOnTest('alex');
+    $round = suggestionRound('2026-11-19', [$this->manu]);
+    suggestionRound('2026-11-18', [$this->alex]);
+    suggestionRound('2026-11-17', [$this->gab]);
+
+    expect(suggested($round))->toBe([['Gab', '2026-11-17'], ['alex', '2026-11-18']]);
 });
 
 test('the date of play comes before the name', function () {

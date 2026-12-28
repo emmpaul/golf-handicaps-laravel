@@ -10,7 +10,9 @@
  * - the usage month taken in UTC instead of the budget time zone: on 2026-11-01 02:30 UTC the
  *   three rows land in 2026-11 instead of 2026-10;
  * - the imports directory not emptied first: the stale file stays on the disk;
- * - DemoImportsSeeder not called by DemoDatabaseSeeder: no import at all.
+ * - DemoImportsSeeder not called by DemoDatabaseSeeder: no import at all;
+ * - the guard of DemoImportsSeeder removed: run alone, it writes its imports next to the existing
+ *   one; placed after deleteDirectory(): the photo of the existing import is gone.
  */
 
 use App\Domain\Imports\ImportStatus;
@@ -19,6 +21,7 @@ use App\Models\AiUsage;
 use App\Models\Import;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoDatabaseSeeder;
+use Database\Seeders\DemoImportsSeeder;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
@@ -66,4 +69,17 @@ test('the demonstration counts three readings in the current month of the budget
 
     expect(AiUsage::query()->pluck('month')->all())->toBe(['2026-10', '2026-10', '2026-10'])
         ->and(AiUsage::query()->pluck('cost_micro_usd')->all())->toBe([18000, 18000, 18000]);
+});
+
+// Spec development-seed-data, « Imports de démonstration lancés seuls »; design D8 of
+// correct-server-answers.
+test('the demonstration imports run alone refuse a base that has an import and keep its photo', function () {
+    $import = Import::factory()->withPhoto()->create();
+
+    expect(fn () => $this->seed(DemoImportsSeeder::class))
+        ->toThrow(RuntimeException::class, 'Le jeu de démonstration ne s’écrit que sur une base sans joueur, round ni import : lancer make demo.');
+
+    expect(Storage::disk('photos')->exists($import->photo_path))->toBeTrue()
+        ->and(Import::query()->pluck('id')->all())->toBe([$import->id])
+        ->and(AiUsage::query()->count())->toBe(0);
 });
