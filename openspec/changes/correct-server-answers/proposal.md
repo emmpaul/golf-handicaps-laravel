@@ -17,7 +17,7 @@ Les neuf bogues ont été reproduits ou relus sur le code actuel avant d'écrire
 Réponses et messages :
 
 - **Carte incohérente (BUG-19).** Le refus du serveur donne les problèmes précis, comme la barre de l'éditeur : « Par 6 hors de 3 à 5 », plusieurs messages joints par « · », les identiques regroupés (« Case vide (×18) »). Le bouton de l'éditeur garde le compte.
-- **Panne de l'IA (BUG-18).** Une recherche de rating qui échoue à cause de l'IA finit en « Recherche échouée » avec la note « Lecture IA indisponible ». « Relancer la recherche » et la saisie à la main restent possibles.
+- **Panne de l'IA (BUG-18).** Une recherche de rating qui échoue à cause de l'IA finit en « Recherche échouée » avec la note « Lecture IA indisponible ». « Relancer la recherche » et la saisie à la main restent possibles. Une carte SGT qui n'est pas une image JPEG, comme une page de maintenance, reste une panne de SGT : elle ne part plus à l'IA.
 - **Nom de joueur envoyé en tableau (BUG-17).** Erreur de validation au lieu d'une erreur 500, à l'ajout et au renommage.
 - **Identifiant qui n'est pas un UUID (BUG-57).** Une écriture sur `/rounds/12` ou `/imports/12` répond 404, comme la lecture, au lieu de 405.
 - **Import supprimé pendant une sauvegarde (BUG-13).** 404 « Import introuvable » au lieu de 409 « Lecture en cours ».
@@ -49,14 +49,14 @@ Aucune.
 
 - `rounds` : deux exigences nouvelles, « Refus du serveur détaillé » et « Ordre des joueurs suggérés ». La seconde est ici et non dans `virtual-match`, dont la spec principale n'existe pas avant son archivage. « Round introuvable » gagne les scénarios des écritures.
 - `scorecard-import` : « Import introuvable » couvre aussi la relance et montre les écritures ; « Correction refusée hors vérification » dit ce que reçoit une correction quand l'import vient d'être supprimé.
-- `course-ratings` : deux exigences nouvelles, « IA en panne pendant une recherche » et « Nom de parcours impossible à comparer ».
+- `course-ratings` : deux exigences nouvelles, « IA en panne pendant une recherche » et « Nom de parcours impossible à comparer ». « Simulator Golf Tour injoignable » dit que la note se décide à la seconde tentative et gagne le scénario d'une image illisible.
 - `players` : une exigence nouvelle, « Nom de joueur d'une autre forme ».
 - `development-seed-data` : « Démonstration sur une base vide seulement » compte aussi les imports ; une exigence nouvelle, « Photos gardées par un seeder lancé seul ».
 - `deployment` : une exigence nouvelle, « Fichier partiel retiré ».
 
 ## Impact
 
-- Serveur : `RoundCardChecks`, `IncoherentRoundCard`, `LookUpCourseRating`, `SgtCourseMatcher`, `PlayerNameRequest`, `routes/web.php`, `SaveImportCorrection`, `ImportCorrectionController`, `VirtualMatchSuggestion`.
+- Serveur : `RoundCardChecks`, `IncoherentRoundCard`, `LookUpCourseRating`, `SgtClient`, `SgtCourseMatcher`, `PlayerNameRequest`, `routes/web.php`, `SaveImportCorrection`, `ImportCorrectionController`, `VirtualMatchSuggestion`.
 - Développement et déploiement : `DemoDatabaseSeeder`, `DemoRoundsSeeder`, `DemoImportsSeeder`, `docker-compose.yml`.
 - Front : un commentaire. Les écrans affichent déjà le texte que le serveur envoie.
 - Documentation : `ARCHITECTURE.md`, `docs/deployment.md`, `CHANGELOG.md` et la carte du skill `verify-golf-handicaps`.

@@ -24,13 +24,16 @@ Un test visé se lance par `make test-backend FILES=<chemin>` ou `make test-fron
     - IA en erreur, puis carte SGT en 503 : « SGT injoignable » ;
     - liste SGT en 503, puis IA en erreur : « Lecture IA indisponible » ;
     - `failed()` appelé avec une `TimeoutExceededException` : « Lecture IA indisponible » ;
-    - `failed()` appelé avec une `RuntimeException` quelconque : « SGT injoignable ».
+    - `failed()` appelé avec une `RuntimeException` quelconque : « SGT injoignable » ;
+    - liste SGT normale, puis carte SGT en 200 avec une page HTML aux deux tentatives, l'IA simulée levant une `RequestException` de statut 400 : `Failed`, « SGT injoignable », et `SgtScorecardReader::assertNeverPrompted()`.
 
-  Mutations : `RequestException` retirée de la règle ; `TimeoutExceededException` retirée ; la note de l'IA écrite pour toute exception. Preuve : les cas qui attendent « Lecture IA indisponible » échouent avec « SGT injoignable » ; les autres passent déjà et gardent la règle.
-- [ ] 2.2 GREEN : choisir la note dans `LookUpCourseRating` selon D2, avec la docblock. Preuves : 2.1 passe, « through the queue, two 503 end the lookup in failure » passe sans modification, et chaque mutation fait rougir un test au moins.
+  Dans `tests/Feature/Integrations/SgtClientTest.php` : `scorecard(30)` lève `SgtUnavailable` pour un corps 200 qui est une page HTML, et pour un corps vide. « a missing scorecard is unavailable » sert maintenant l'image de référence avec le statut 404 : avec « Not Found », le contrôle du JPEG le ferait passer même sans `throw()`.
+
+  Mutations : `RequestException` retirée de la règle ; `TimeoutExceededException` retirée ; la note de l'IA écrite pour toute exception ; le contrôle du JPEG retiré de `SgtClient::scorecard()` ; `throw()` retiré de `SgtClient`. Preuve : les cas qui attendent « Lecture IA indisponible » échouent avec « SGT injoignable » ; le cas de la page HTML échoue parce que l'IA est appelée ; les deux corps illisibles de `SgtClientTest.php` échouent, faute d'exception ; les autres passent déjà et gardent la règle.
+- [ ] 2.2 GREEN : choisir la note dans `LookUpCourseRating` et contrôler la signature JPEG dans `SgtClient::scorecard()` selon D2, avec leurs docblocks et celle de `SgtUnavailable`. Preuves : 2.1 passe, « the scorecard of a course comes back as served » et « through the queue, two 503 end the lookup in failure » passent sans modification, et chaque mutation fait rougir un test au moins.
 - [ ] 2.3 RED : dans `tests/Unit/Courses/SgtCourseMatcherTest.php`, « 東京 » et « — » au par 72 sur la liste de référence donnent `none` ; une liste qui contient un parcours « 東京 » par 72 donne `none` pour « CALA NOVA ». Dans `LookUpCourseRatingTest.php`, un round sur « 東京 / White » par 72 finit en `NotFound`, sans candidat. Mutations : la garde sur le nom cherché retirée ; la garde sur le nom SGT retirée. Preuve : les quatre cas échouent en rendant des candidats.
 - [ ] 2.4 GREEN : corriger `SgtCourseMatcher::match()` selon D6, avec la docblock. Preuves : 2.3 et le reste du fichier passent, `make arch-test` passe, et chaque mutation fait rougir un test.
-- [ ] 2.5 Documentation : `ARCHITECTURE.md`, « Recherche par le worker » (quelle panne donne quelle note) et « Correspondance pure » (nom vide) ; `CHANGELOG.md`, deux lignes. Preuve : les lignes sont dans le diff.
+- [ ] 2.5 Documentation : `ARCHITECTURE.md`, « Recherche par le worker » (quelle panne donne quelle note), « Intégration Simulator Golf Tour » (une carte qui n'est pas un JPEG lève `SgtUnavailable`) et « Correspondance pure » (nom vide) ; `CHANGELOG.md`, trois lignes : la note, la carte illisible qui ne part plus à l'IA, le nom vide. Preuve : les lignes sont dans le diff.
 - [ ] 2.6 `make format`, puis `make check` au vert. Commiter sous `fix: blame the right service when a rating lookup fails`. Preuve : `git status` est vide.
 
 ## 3. Requêtes mal formées et import supprimé (BUG-17, BUG-57 et BUG-13, design D3, D4, D5)

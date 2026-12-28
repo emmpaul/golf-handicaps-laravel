@@ -6,6 +6,7 @@ Voir `proposal.md` pour le besoin. Chaque constat a été vérifié le 2026-12-2
 
 - `IncoherentRoundCard` porte déjà la liste des `Problem`, mais son message est `RoundCardChecks::problemCountLabel()`. `bootstrap/app.php` rend ce message, en toast ou en `{ "error" }`. `groupedMessages()` (`editor-save-bar.tsx`) fait le regroupement de l'éditeur.
 - Deux erreurs 529 de l'IA à travers la file donnent `failed`, « SGT injoignable ». `failed()` reçoit l'exception de la dernière tentative. `SgtClient` enveloppe toutes ses erreurs HTTP dans `SgtUnavailable`. Le SDK d'IA lève une `Laravel\Ai\Exceptions\AiException` (réseau, 402, 429, 502 à 504, 529) ou laisse passer une `Illuminate\Http\Client\RequestException` (400, 401, 500).
+- `SgtClient::scorecard()` rend tout corps reçu en 200 sans le contrôler : une page HTML de maintenance part à l'IA comme un JPEG, et le refus de l'API, une erreur 400, sort en `RequestException`. La liste, elle, est contrôlée par `SgtCoursesPage`.
 - Les deux requêtes vers SGT prennent 40 s au plus. L'appel à l'IA prend 60 s, mais le SDK le refait une fois quand `Retry-After` vaut 10 s ou moins : lui seul peut mener la recherche aux 120 s.
 - `POST /players` avec `name[]=Gab` : 500 « Array to string conversion ». Laravel passe à la règle `uniqueName` même quand `string` a échoué.
 - Les six écritures sur `/rounds/12` et `/imports/12` : 405. Une route sans `whereUuid()` répond 404 avec une session, 401 en JSON sans session, et `missing()` rend « Import introuvable » aussi pour « 12 ». Les routes `/courses/ratings/{courseRating}` font déjà ainsi.
@@ -42,9 +43,11 @@ Dans `LookUpCourseRating::failed()` :
 | `SgtUnavailable` et toute autre | « SGT injoignable » |
 
 - Le texte vient de `ReadingFailure::AI_UNAVAILABLE`, la constante de la lecture d'une photo.
-- `RequestException` désigne l'IA parce que `SgtClient` n'en laisse sortir aucune.
+- `RequestException` désigne l'IA parce que `SgtClient` n'en laisse sortir aucune et, avec le contrôle ci-dessous, ne lui donne plus une réponse de SGT qui n'est pas une image.
 - Le délai dépassé désigne l'IA parce que SGT ne peut pas occuper plus de 40 des 120 secondes.
-- Les autres pannes (base de données, worker tué) gardent la note d'aujourd'hui, faute de texte décidé. Le journal garde l'exception.
+- Les autres pannes (base de données, worker tué) gardent la note d'aujourd'hui, faute de texte décidé ; la spec le dit. Le journal garde l'exception.
+
+`SgtClient::scorecard()` lève `SgtUnavailable` quand le corps ne commence pas par la signature d'un JPEG, les octets `FF D8 FF`. La file réessaie, puis la note est « SGT injoignable », et aucun appel à l'IA n'est fait. Le contrôle porte sur les octets et non sur `Content-Type`, que le serveur peut mal annoncer. Une image JPEG qui n'est pas une carte passe : l'IA le dit, et la recherche finit en « Lecture IA impossible », comme aujourd'hui.
 
 Écarté : une exception `AiUnavailable` autour de l'appel, une classe de plus pour la même décision ; noter l'étape en cours sur la ligne, qui demanderait une colonne.
 
@@ -91,6 +94,7 @@ Aucune ADR : aucune de ces décisions ne change l'architecture.
 - [Une carte forgée avec beaucoup de valeurs fausses donne un toast long] → l'éditeur bloque l'enregistrement avant l'envoi, et le regroupement réduit le cas courant des cases vides.
 - [Le regroupement diverge entre PHP et TypeScript] → les mêmes textes en littéraux dans les tests des deux côtés.
 - [Une mise à jour du SDK change ses exceptions] → un test fait passer une erreur 529 et une erreur 401 par la file.
+- [Un JPEG abîmé après sa signature passe le contrôle, et le refus de l'IA donne « Lecture IA indisponible »] → accepté : une réponse coupée avant la longueur annoncée est déjà une erreur de connexion, et décoder l'image entière n'apporterait que ce cas.
 - [Un fichier partiel reste jusqu'à la passe suivante] → un redémarrage lance une passe tout de suite ; sinon 24 h au plus.
 
 ## Migration Plan
