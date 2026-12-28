@@ -4,8 +4,9 @@
  * The lookup job, one case per outcome (spec course-ratings « Correspondance sur la liste
  * Simulator Golf Tour », « Proposition lue sur la carte SGT », « Lecture de la carte sous le
  * budget IA », « Données envoyées pour une recherche », « Simulator Golf Tour injoignable »,
- * « Recherche désactivée »; spec worker-health « Recherche de rating bornée dans le temps »;
- * design D5, D11). SGT_LOOKUP is set to on, Http::fake serves the copies of tests/fixtures/sgt and
+ * « IA en panne pendant une recherche », « Nom de parcours impossible à comparer », « Recherche
+ * désactivée »; spec worker-health « Recherche de rating bornée dans le temps »; design D5, D11;
+ * correct-server-answers D2, D6). SGT_LOOKUP is set to on, Http::fake serves the copies of tests/fixtures/sgt and
  * the agent is faked: no test reaches Simulator Golf Tour nor Anthropic. The rating row is made
  * before the round: CreateRound then finds a row for the pair and queues nothing.
  *
@@ -22,7 +23,15 @@
  *   Manu go to 0,5 and 13,0 before any confirmation;
  * - failed() that logs nothing, or without the id of the row: no warning names the row;
  * - $timeout at 420: the bounds of the job are 420 / 2 / 30;
- * - the ConnectionException of SgtClient let through: the delay passed is not SgtUnavailable.
+ * - the ConnectionException of SgtClient let through: the delay passed is not SgtUnavailable;
+ * - RequestException out of the rule of failed(): two 401 of the AI blame SGT;
+ * - TimeoutExceededException out of that rule: a lookup stopped at 120 s blames SGT;
+ * - the note of the AI written for any exception: two 503 of SGT, or a RuntimeException, blame
+ *   the AI;
+ * - the check of the JPEG removed from SgtClient::scorecard(): the maintenance page of SGT is
+ *   sent to the AI;
+ * - the guard of SgtCourseMatcher on the round name removed, or reduced to an empty normalised
+ *   name: « 東京 », or « 東京 & 大阪 », offers courses to choose from.
  */
 
 use App\Domain\Courses\CourseRatingStatus;
@@ -33,10 +42,15 @@ use App\Jobs\LookUpCourseRating;
 use App\Models\AiUsage;
 use App\Models\CourseRating;
 use Carbon\CarbonImmutable;
+use GuzzleHttp\Psr7\Response as PsrResponse;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
+use Illuminate\Queue\TimeoutExceededException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Laravel\Ai\Exceptions\ProviderOverloadedException;
 
 const SGT_COURSES_URL = 'https://simulatorgolftour.com/courses';
 const SGT_SCORECARDS_URL = 'https://simulatorgolftour.com/public/assets/courseImages/scorecards/';
@@ -73,6 +87,41 @@ function pendingLookupOn(string $courseName, string $tees, int $par = 71, array 
 function runLookup(CourseRating $rating): void
 {
     app()->call([new LookUpCourseRating($rating->id), 'handle']);
+}
+
+/**
+ * Runs both attempts of the lookup by a worker, the second after the 30 s backoff.
+ */
+function runLookupTwiceThroughQueue(CourseRating $rating): void
+{
+    config(['queue.default' => 'database']);
+    LookUpCourseRating::dispatch($rating->id);
+
+    test()->artisan('queue:work', ['--stop-when-empty' => true, '--sleep' => 0])->assertSuccessful();
+    expect($rating->refresh()->status)->toBe(CourseRatingStatus::Pending);
+
+    test()->travel(31)->seconds();
+    test()->artisan('queue:work', ['--stop-when-empty' => true, '--sleep' => 0])->assertSuccessful();
+}
+
+/**
+ * The AI throws each error in turn, then reads the scorecard of Bethpage Black.
+ */
+function fakeSgtReadingAfter(Throwable ...$errors): void
+{
+    SgtScorecardReader::fake(function () use (&$errors) {
+        $error = array_shift($errors);
+
+        return $error === null ? billedSgtReading(bethpageSgtReading()) : throw $error;
+    });
+}
+
+/**
+ * An HTTP error of the AI that the SDK lets through as it is.
+ */
+function aiRequestException(int $status): RequestException
+{
+    return new RequestException(new Response(new PsrResponse($status)));
 }
 
 /**
@@ -187,6 +236,20 @@ test('CALA NOVA / White is not found on SGT', function () {
     expect(lookupOutcomeOf($rating))->toBe([CourseRatingStatus::NotFound, null, null, null, null, null, null]);
     SgtScorecardReader::assertNeverPrompted();
 });
+
+test('a round name without any latin letter nor digit is not found on SGT', function (string $courseName) {
+    fakeSgtLookup();
+    $rating = pendingLookupOn($courseName, 'White', 72);
+
+    runLookup($rating);
+
+    expect(lookupOutcomeOf($rating))->toBe([CourseRatingStatus::NotFound, null, null, null, null, null, null])
+        ->and($rating->candidates)->toBeNull();
+    SgtScorecardReader::assertNeverPrompted();
+})->with([
+    'kanji' => ['東京'],
+    'kanji around an ampersand' => ['東京 & 大阪'],
+]);
 
 test('tees absent from the card leave the tees read to choose from', function () {
     fakeSgtLookup();
@@ -343,6 +406,84 @@ test('through the queue, two 503 end the lookup in failure', function () {
     expect(lookupOutcomeOf($rating))->toBe([CourseRatingStatus::Failed, 'SGT injoignable', null, null, null, null, null]);
     Http::assertSentCount(2);
 });
+
+test('through the queue, two errors of the AI end the lookup in failure and blame the AI', function (Closure $error) {
+    fakeSgtLookup();
+    fakeSgtReadingAfter($error(), $error());
+    $rating = pendingLookupOn('BETHPAGE BLACK', 'Red');
+
+    runLookupTwiceThroughQueue($rating);
+
+    expect(lookupOutcomeOf($rating))->toBe([CourseRatingStatus::Failed, 'Lecture IA indisponible', null, null, null, null, null]);
+    SgtScorecardReader::assertPromptedTimes(2);
+})->with([
+    'overloaded, HTTP 529' => [fn (): Throwable => ProviderOverloadedException::forProvider('anthropic', 529)],
+    'key refused, HTTP 401' => [fn (): Throwable => aiRequestException(401)],
+]);
+
+test('through the queue, an error of the AI then a reading ends as if nothing had happened', function () {
+    fakeSgtLookup();
+    fakeSgtReadingAfter(ProviderOverloadedException::forProvider('anthropic', 529));
+    $rating = pendingLookupOn('BETHPAGE BLACK', 'Red');
+
+    runLookupTwiceThroughQueue($rating);
+
+    expect(lookupOutcomeOf($rating))->toBe([CourseRatingStatus::Proposed, null, 30, 'Bethpage Black', 'Farmingdale, NY', 'Red', null]);
+});
+
+test('through the queue, an error of the AI then a 503 of the scorecard blames SGT', function () {
+    Http::fake([
+        'simulatorgolftour.com/courses' => Http::response(sgtFixture('courses.html')),
+        'simulatorgolftour.com/public/assets/courseImages/scorecards/*' => Http::sequence()->push(sgtFixture('scorecard_30.jpg'))->push('', 503),
+    ]);
+    fakeSgtReadingAfter(ProviderOverloadedException::forProvider('anthropic', 529));
+    $rating = pendingLookupOn('BETHPAGE BLACK', 'Red');
+
+    runLookupTwiceThroughQueue($rating);
+
+    expect(lookupOutcomeOf($rating))->toBe([CourseRatingStatus::Failed, 'SGT injoignable', null, null, null, null, null]);
+    SgtScorecardReader::assertPromptedTimes(1);
+});
+
+test('through the queue, a 503 of the list then an error of the AI blames the AI', function () {
+    Http::fake([
+        'simulatorgolftour.com/courses' => Http::sequence()->push('', 503)->push(sgtFixture('courses.html')),
+        'simulatorgolftour.com/public/assets/courseImages/scorecards/*' => Http::response(sgtFixture('scorecard_30.jpg')),
+    ]);
+    fakeSgtReadingAfter(ProviderOverloadedException::forProvider('anthropic', 529));
+    $rating = pendingLookupOn('BETHPAGE BLACK', 'Red');
+
+    runLookupTwiceThroughQueue($rating);
+
+    expect(lookupOutcomeOf($rating))->toBe([CourseRatingStatus::Failed, 'Lecture IA indisponible', null, null, null, null, null]);
+    SgtScorecardReader::assertPromptedTimes(1);
+});
+
+test('through the queue, a web page in place of the scorecard blames SGT and is not sent to the AI', function () {
+    Http::fake([
+        'simulatorgolftour.com/courses' => Http::response(sgtFixture('courses.html')),
+        'simulatorgolftour.com/public/assets/courseImages/scorecards/*' => Http::response('<html><body>Maintenance</body></html>'),
+    ]);
+    // What the API answers to an image it cannot decode.
+    fakeSgtReadingAfter(aiRequestException(400), aiRequestException(400));
+    $rating = pendingLookupOn('BETHPAGE BLACK', 'Red');
+
+    runLookupTwiceThroughQueue($rating);
+
+    expect(lookupOutcomeOf($rating))->toBe([CourseRatingStatus::Failed, 'SGT injoignable', null, null, null, null, null]);
+    SgtScorecardReader::assertNeverPrompted();
+});
+
+test('the last exception of the lookup decides the service blamed', function (Throwable $exception, string $note) {
+    $rating = pendingLookupOn('BETHPAGE BLACK', 'Red');
+
+    (new LookUpCourseRating($rating->id))->failed($exception);
+
+    expect(lookupOutcomeOf($rating))->toBe([CourseRatingStatus::Failed, $note, null, null, null, null, null]);
+})->with([
+    'stopped at 120 s' => [new TimeoutExceededException('App\Jobs\LookUpCourseRating has timed out.'), 'Lecture IA indisponible'],
+    'any other error' => [new RuntimeException('Connection to the database lost'), 'SGT injoignable'],
+]);
 
 test('the failure of the lookup is logged with its row and its exception', function () {
     Log::spy();

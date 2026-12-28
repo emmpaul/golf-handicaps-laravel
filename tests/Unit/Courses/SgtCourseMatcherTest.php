@@ -1,8 +1,9 @@
 <?php
 
 /*
- * Spec course-ratings « Correspondance sur la liste Simulator Golf Tour » and « Proposition lue
- * sur la carte SGT »; design D2. Port of tests/server/courses/sgt.test.ts of the Next
+ * Spec course-ratings « Correspondance sur la liste Simulator Golf Tour », « Proposition lue sur
+ * la carte SGT » and « Nom de parcours impossible à comparer »; design D2; correct-server-answers
+ * D6. Port of tests/server/courses/sgt.test.ts of the Next
  * application, on the 14 courses of tests/fixtures/sgt/courses.html written here by hand.
  *
  * Mutations that turn these tests red:
@@ -11,7 +12,11 @@
  * - the par ignored: « PAYNES VALLEY 19TH » at par 72 retains 574 (par 3) instead of offering
  *   573, and « BETHPAGE BLACK » at par 72 retains 30 (par 71);
  * - a substring kept outright: a single candidate in substring is retained instead of offered;
- * - the distance not removed: « White 6023yd » keys to `white6023yd` and finds no tee.
+ * - the distance not removed: « White 6023yd » keys to `white6023yd` and finds no tee;
+ * - the guard on the round name removed: « 東京 » is offered every course at par 72;
+ * - the guard on the SGT name removed: the SGT course « 東京 » is offered for « CALA NOVA »;
+ * - either guard reduced to an empty normalised name: « 東京 & 大阪 » normalises to `and`, found
+ *   in « Diamond Hawk Golf Course & Pub » and in « HIGHLAND LINKS ».
  */
 
 use App\Domain\Courses\Sgt\SgtCourse;
@@ -81,6 +86,24 @@ test('a round course finds its SGT course of the same name and par', function (s
     'names that contain each other' => ['SANCTUARY COVE', 72, ['candidates' => [477, 1951]]],
     'a single substring is offered, not retained' => ['DIAMOND HAWK', 72, ['candidates' => [3222]]],
     'no course' => ['CALA NOVA', 72, 'none'],
+]);
+
+test('a round name without any latin letter nor digit finds no course', function (string $courseName) {
+    expect(matchOutcome(SgtCourseMatcher::match(fixtureSgtCourses(), $courseName, 72)))->toBe('none');
+})->with([
+    'kanji' => ['東京'],
+    'punctuation' => ['—'],
+    'kanji around an ampersand' => ['東京 & 大阪'],
+    'ampersand alone' => ['&'],
+]);
+
+test('an SGT name without any latin letter nor digit is never offered', function (string $sgtName, string $courseName) {
+    $courses = [new SgtCourse(1, $sgtName, 'Japan', 72)];
+
+    expect(matchOutcome(SgtCourseMatcher::match($courses, $courseName, 72)))->toBe('none');
+})->with([
+    'kanji' => ['東京', 'CALA NOVA'],
+    'kanji around an ampersand, for a name that contains « and »' => ['東京 & 大阪', 'HIGHLAND LINKS'],
 ]);
 
 test('the retained course carries its SGT name, location and par', function () {

@@ -2,8 +2,9 @@
 
 /*
  * Spec course-ratings « Liste Simulator Golf Tour gardée 24 heures », « Simulator Golf Tour
- * injoignable », « Données envoyées pour une recherche »; design D3, Q12, Q13. Http::fake serves
- * the copies of tests/fixtures/sgt: no test reaches Simulator Golf Tour.
+ * injoignable », « Données envoyées pour une recherche »; design D3, Q12, Q13;
+ * correct-server-answers D2. Http::fake serves the copies of tests/fixtures/sgt: no test reaches
+ * Simulator Golf Tour.
  *
  * Mutations that turn these tests red:
  * - the list kept 1 h instead of 24 h: the second call 23 h later downloads it again;
@@ -12,7 +13,9 @@
  * - a delay of 30 s instead of 20 s: the timeout option of the request is 30;
  * - the courses kept as SgtCourse objects: the database store, which unserializes no class,
  *   gives them back as incomplete objects;
- * - the HTTP status not checked (throw() removed): the 404 image comes back as bytes.
+ * - the HTTP status not checked (throw() removed): the 404 image comes back as bytes;
+ * - the check of the JPEG removed from scorecard(): the web page and the empty body come back as
+ *   bytes.
  */
 
 use App\Domain\Courses\Sgt\SgtCourse;
@@ -106,7 +109,17 @@ test('the scorecard of a course comes back as served', function () {
 });
 
 test('a missing scorecard is unavailable', function () {
-    Http::fake(['simulatorgolftour.com/*' => Http::response('Not Found', 404)]);
+    // A JPEG served with the 404: only the status tells that the scorecard is missing.
+    Http::fake(['simulatorgolftour.com/*' => Http::response(sgtFixture('scorecard_30.jpg'), 404)]);
 
     expect(fn () => app(SgtClient::class)->scorecard(30))->toThrow(SgtUnavailable::class);
 });
+
+test('a scorecard that is not a JPEG is unavailable', function (string $body) {
+    Http::fake(['simulatorgolftour.com/*' => Http::response($body, 200, ['Content-Type' => 'image/jpeg'])]);
+
+    expect(fn () => app(SgtClient::class)->scorecard(30))->toThrow(SgtUnavailable::class);
+})->with([
+    'web page' => ['<html><body>Maintenance</body></html>'],
+    'empty body' => [''],
+]);
