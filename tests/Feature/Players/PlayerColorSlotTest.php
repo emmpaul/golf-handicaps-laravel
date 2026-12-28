@@ -14,7 +14,6 @@
 
 use App\Models\Player;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Creates the players in this order, one second apart.
@@ -79,11 +78,9 @@ test('Manu renamed « Emmanuel » keeps the slot 1', function () {
 
 test('two players created at the same instant are ranked by id', function () {
     $at = CarbonImmutable::parse('2026-10-01 12:00:00', 'UTC');
-    $first = Player::factory()->create(['name' => 'Zoe', 'created_at' => $at]);
-    $second = Player::factory()->create(['name' => 'Ada', 'created_at' => $at]);
-    // Ids are UUID v7, increasing with time: Zoe, created first, has the smaller id.
-    expect(strcmp($first->id, $second->id))->toBeLessThan(0);
-    DB::table('players')->update(['created_at' => $at]);
+    // Ada is inserted first with the greater id: the order of insertion and the ids disagree.
+    Player::factory()->create(['id' => '00000000-0000-4000-8000-000000000002', 'name' => 'Ada', 'created_at' => $at]);
+    Player::factory()->create(['id' => '00000000-0000-4000-8000-000000000001', 'name' => 'Zoe', 'created_at' => $at]);
 
     expect(colorSlotsOnPlayersPage())->toBe(['Ada' => 1, 'Zoe' => 0]);
 });

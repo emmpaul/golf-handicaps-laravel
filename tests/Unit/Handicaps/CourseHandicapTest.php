@@ -9,7 +9,8 @@
  * Mutations that turn these tests red:
  * - truncation instead of rounding (intdiv): 125 gives 12 and −16 gives −1;
  * - (ratingT − par × 10) removed from courseHandicap(): 10, 174 and −20 give 1, 22 and −3 on
- *   71,4 / 144.
+ *   71,4 / 144;
+ * - courseHandicap() rounded up (ceil): 100 gives 14 instead of 13 on 71,4 / 144.
  */
 
 use App\Domain\Handicaps\RatedCourse;
@@ -30,7 +31,7 @@ function courseHandicapCases(string $function): array
 
 test('the shared table has cases for both functions', function () {
     expect(courseHandicapCases('playingHandicap'))->toHaveCount(6)
-        ->and(courseHandicapCases('courseHandicap'))->toHaveCount(5);
+        ->and(courseHandicapCases('courseHandicap'))->toHaveCount(6);
 });
 
 test('the playing handicap is the index rounded, 0,5 up', function (int $indexT, int $expected) {

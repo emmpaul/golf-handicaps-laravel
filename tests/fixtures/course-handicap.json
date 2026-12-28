@@ -14,6 +14,11 @@
             "expected": 2
         },
         {
+            "indexT": 100,
+            "course": { "ratingT": 714, "slope": 144, "par": 71 },
+            "expected": 13
+        },
+        {
             "indexT": 174,
             "course": { "ratingT": 714, "slope": 144, "par": 71 },
             "expected": 23

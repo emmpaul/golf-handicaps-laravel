@@ -12,6 +12,8 @@
  *   reads Gab's 72 instead of Manu's 88;
  * - the route left out of the passcode group (withoutMiddleware(RequirePasscode::class)): the
  *   page answers 200 without a session, with Gab's name;
+ * - a redirection to /login that carries the scores (->setContent('gross 72') in
+ *   RequirePasscode): the 72 of Gab, the player the page opens on, is in the answer;
  * - the computation read once per round: the number of queries grows with the rounds.
  */
 
@@ -23,9 +25,10 @@ test('without a session /handicaps/calcul redirects to /login and shows no playe
 
     $this->get('/handicaps/calcul')
         ->assertRedirect('/login')
+        // The score first: a page that leaked whole would stop the test at the names.
+        ->assertDontSee('72')
         ->assertDontSee('Gab')
-        ->assertDontSee('Manu')
-        ->assertDontSee('88');
+        ->assertDontSee('Manu');
 });
 
 describe('with a session', function () {

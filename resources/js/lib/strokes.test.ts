@@ -17,6 +17,7 @@ import fixture from '../../../tests/fixtures/course-handicap.json';
 // Mutations that turn these tests red:
 // - truncation instead of rounding 0,5 up: playingHandicap(125) gives 12;
 // - (ratingT − par × 10) dropped from courseHandicap: 1, 22, −3 instead of 2, 23, −2;
+// - courseHandicap rounded up (Math.ceil): 100 gives 14 instead of 13;
 // - `index < S mod 18` instead of `≤`: 1 stroke falls nowhere, 16 strokes skip hole 9;
 // - strokes given back on the lowest indexes: −2 marks holes 15 and 4;
 // - rating ignored by matchStrokes: [0, 16] and [1, 17] on BETHPAGE BLACK / Red;
@@ -36,9 +37,9 @@ const courseCases = fixture.courseHandicap as {
 const bethpageRed = { ratingT: 714, slope: 144, par: 71 };
 
 describe('shared course handicap cases', () => {
-    it('reads six playing handicap cases and five course handicap cases', () => {
+    it('reads six playing handicap cases and six course handicap cases', () => {
         expect(playingCases).toHaveLength(6);
-        expect(courseCases).toHaveLength(5);
+        expect(courseCases).toHaveLength(6);
     });
 
     it.each(playingCases)(

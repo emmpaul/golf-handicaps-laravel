@@ -57,6 +57,7 @@ All notable changes to this application, version by version. The format follows 
 - Handicaps page: the bars of the differentials are scaled on the 20 rounds drawn; an older, greater differential no longer flattens them.
 - Tabs: on an address with a fragment, `/rounds#x` for example, touching the tab of the page scrolls it back to the top instead of loading it again, the page is no longer prefetched for itself nor its entrance replayed, and the tab stays current when the history leads back to a typed fragment.
 - Login page: while a code is sent again after a refusal, the field is no longer marked invalid nor described by a message that is not on screen; both come back if the code is refused again.
+- Tests: several tests that stayed green when the code they name was wrong now fail, among them the latest round of the home page when two rounds were played the same day.
 
 ### Removed
 
