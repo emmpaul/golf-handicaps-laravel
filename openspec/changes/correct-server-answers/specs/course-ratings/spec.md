@@ -1,9 +1,31 @@
 # Spec Delta
 
+## MODIFIED Requirements
+
+### Requirement: Simulator Golf Tour injoignable
+Quand la liste ou l'image de carte de Simulator Golf Tour ne répond pas, répond par une erreur ou dans un format inattendu, le système SHALL réessayer la recherche une fois. Quand la seconde tentative échoue ainsi, il SHALL mettre le parcours en « Recherche échouée » avec la note « SGT injoignable ». Une réponse qui n'est pas une image JPEG, à l'adresse d'une carte, est un format inattendu : elle MUST NOT être envoyée à l'IA. La saisie à la main et « Relancer la recherche » MUST rester possibles.
+
+#### Scenario: Deux échecs
+- **WHEN** la liste SGT répond par une erreur HTTP 503 aux deux tentatives
+- **THEN** le parcours est « Recherche échouée », la note « SGT injoignable » et l'action « Relancer la recherche » s'affichent
+
+#### Scenario: Échec passager
+- **WHEN** la liste SGT ne répond pas à la première tentative puis répond normalement à la seconde
+- **THEN** la recherche aboutit comme si aucune erreur n'avait eu lieu
+
+#### Scenario: Page sans liste
+- **WHEN** la page SGT ne contient plus le bloc de la liste des parcours
+- **THEN** le parcours finit en « Recherche échouée » avec la note « SGT injoignable », et aucune liste n'est gardée
+
+#### Scenario: Image SGT illisible
+- **GIVEN** le parcours de « BETHPAGE BLACK / Red » est trouvé sur la liste SGT
+- **WHEN** l'adresse de sa carte SGT répond 200 avec une page HTML aux deux tentatives
+- **THEN** le parcours finit en « Recherche échouée » avec la note « SGT injoignable », et l'IA n'est pas appelée
+
 ## ADDED Requirements
 
 ### Requirement: IA en panne pendant une recherche
-Quand la seconde tentative d'une recherche échoue sur une erreur de l'IA, ou dépasse les 120 secondes de la recherche pendant la lecture de la carte, le système SHALL mettre le parcours en « Recherche échouée » avec la note « Lecture IA indisponible ». Il MUST NOT afficher « SGT injoignable », réservé à une seconde tentative que Simulator Golf Tour a fait échouer. La saisie à la main et « Relancer la recherche » MUST rester possibles.
+Quand la seconde tentative d'une recherche échoue sur une erreur de l'IA, ou dépasse les 120 secondes de la recherche pendant la lecture de la carte, le système SHALL mettre le parcours en « Recherche échouée » avec la note « Lecture IA indisponible ». Dans ces deux cas, il MUST NOT afficher « SGT injoignable ». Toute autre panne de la seconde tentative garde la note « SGT injoignable ». La saisie à la main et « Relancer la recherche » MUST rester possibles.
 
 #### Scenario: Deux pannes de l'IA
 - **GIVEN** Simulator Golf Tour répond et le parcours de « BETHPAGE BLACK / Red » est trouvé
@@ -30,6 +52,10 @@ Quand la seconde tentative d'une recherche échoue sur une erreur de l'IA, ou d�
 - **GIVEN** Simulator Golf Tour a répondu
 - **WHEN** la seconde tentative est arrêtée au bout de 120 secondes alors que l'IA lit la carte
 - **THEN** la note est « Lecture IA indisponible »
+
+#### Scenario: Panne d'une autre origine
+- **WHEN** la seconde tentative échoue sur une erreur qui ne vient ni de l'IA ni de Simulator Golf Tour, comme une erreur de la base de données
+- **THEN** la note est « SGT injoignable »
 
 ### Requirement: Nom de parcours impossible à comparer
 Un nom sans lettre latine ni chiffre SHALL ne correspondre à aucun autre, qu'il vienne du round ou de la liste de Simulator Golf Tour. Un tel parcours finit en « Introuvable sur SGT », sans candidat ; la saisie à la main reste possible.
