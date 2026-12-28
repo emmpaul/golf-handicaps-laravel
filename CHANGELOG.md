@@ -33,6 +33,7 @@ All notable changes to this application, version by version. The format follows 
 - Import page: « Retirer » stays disabled on the photo being sent in every tab, also in a tab opened during the send and when another tab keeps or removes a photo.
 - Offline: « Hors ligne : rien n'a été envoyé. » shows only when a write fails; a list refresh or a prefetched page cut by the network while a write waits for its answer no longer triggers it.
 - Correction of an import: a correction sent again after a failed save is no longer sent twice when the application goes to the background or is closed; the browser finishes that send after the page is closed.
+- Import page: a photo the browser decodes but cannot draw, short of memory for example, shows « Format de photo non lisible, exporte-la en JPEG » instead of leaving empty.
 
 ### Removed
 
