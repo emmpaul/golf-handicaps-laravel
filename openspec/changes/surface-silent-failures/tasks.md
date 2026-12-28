@@ -48,16 +48,16 @@ Panne du stockage dans un test : `vi.spyOn(IDBObjectStore.prototype, 'delete')` 
 
 ## 3. Envoi suivi d'un onglet à l'autre, onglet fermé compris (design D5)
 
-- [ ] 3.1 RED : dans `lib/photo-queue.test.ts`, d'abord isoler les tests : retenir chaque `BroadcastChannel` créé pendant un test (classe dérivée posée par `vi.stubGlobal` dans `beforeEach`) et le fermer dans `afterEach`. Sans cela, les modules des tests précédents demandent aussi le verrou, et « two tabs flushing at the same time send each photo once » compte 16 demandes au lieu de 2. Preuve : le fichier passe sur le code actuel avec cette isolation. Puis étendre `fakeLocks()` d'une fonction qui libère le verrou de son détenteur, comme un onglet qui se ferme, et ajouter :
+- [x] 3.1 RED : dans `lib/photo-queue.test.ts`, d'abord isoler les tests : retenir chaque `BroadcastChannel` créé pendant un test (classe dérivée posée par `vi.stubGlobal` dans `beforeEach`) et le fermer dans `afterEach`. Sans cela, les modules des tests précédents demandent aussi le verrou, et « two tabs flushing at the same time send each photo once » compte 16 demandes au lieu de 2. Preuve : le fichier passe sur le code actuel avec cette isolation. Puis étendre `fakeLocks()` d'une fonction qui libère le verrou de son détenteur, comme un onglet qui se ferme, et ajouter :
     - onglet fermé : deux modules chargés, `fetch` du premier sans réponse ; le second, abonné, voit `sendingKey()` à `K1`, et encore à `K1` après 50 ms. Verrou libéré : `sendingKey()` revient à `null` et l'abonné est prévenu ;
     - onglet fermé, puis envoi impossible : le second onglet a aussi un `flush()` en attente, auquel le serveur répond 500 ; `sendingKey()` finit à `null` et `K1` reste dans la file ;
     - onglet ouvert pendant l'envoi : le second module est chargé et abonné après le départ de `K1` ; `sendingKey()` y passe à `K1`, puis à `null` une fois la réponse 201 reçue ;
     - troisième onglet : pendant l'envoi de `K1`, un troisième module met une seconde photo (`K2`) en file, puis la retire ; 50 ms après chaque geste, `sendingKey()` vaut toujours `K1` dans le second, dont l'abonné a été prévenu.
 
   Mutations : la demande du verrou retirée ; `sendingElsewhere` remis à `null` dès le message ; la question `ask` pas publiée ; `enqueue()` et `remove()` qui publient `sending`. Preuve : les quatre cas échouent sur le code actuel.
-- [ ] 3.2 GREEN : corriger `connect()`, `changed()` et le type `Message` de `photo-queue.ts` selon D5. Preuves : 3.1 passe, chaque mutation fait rougir un test au moins, et « tells the listeners of another tab » et « two tabs flushing at the same time send each photo once » passent sans que leurs assertions changent.
-- [ ] 3.3 Documentation : `ARCHITECTURE.md`, ligne « File des photos », la question posée à l'ouverture du canal et le rôle du verrou pour les autres onglets ; `CHANGELOG.md`, deux lignes, sur l'onglet fermé et sur « Retirer » dans les autres onglets. Preuve : les lignes sont dans le diff.
-- [ ] 3.4 `make format`, puis `make check` au vert. Commiter sous `fix(ui): keep every tab aware of the photo being sent`. Preuve : `git status` est vide.
+- [x] 3.2 GREEN : corriger `connect()`, `changed()` et le type `Message` de `photo-queue.ts` selon D5. Preuves : 3.1 passe, chaque mutation fait rougir un test au moins, et « tells the listeners of another tab » et « two tabs flushing at the same time send each photo once » passent sans que leurs assertions changent.
+- [x] 3.3 Documentation : `ARCHITECTURE.md`, ligne « File des photos », la question posée à l'ouverture du canal et le rôle du verrou pour les autres onglets ; `CHANGELOG.md`, deux lignes, sur l'onglet fermé et sur « Retirer » dans les autres onglets. Preuve : les lignes sont dans le diff.
+- [x] 3.4 `make format`, puis `make check` au vert. Commiter sous `fix(ui): keep every tab aware of the photo being sent`. Preuve : `git status` est vide.
 
 ## 4. Message hors ligne réservé aux écritures (design D6)
 

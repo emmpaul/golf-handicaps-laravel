@@ -62,7 +62,12 @@ type Result =
     | { kind: 'login' }
     | { kind: 'stop' };
 
-type Message = { type: 'changed'; sending: string | null };
+/**
+ * Messages entre onglets. `ask` : l'onglet qui s'ouvre demande quelle photo
+ * part. `changed` : la file a changé ; `sending` n'y est que si l'onglet qui
+ * envoie parle de son envoi.
+ */
+type Message = { type: 'ask' } | { type: 'changed'; sending?: string | null };
 
 const listeners = new Set<() => void>();
 let channel: BroadcastChannel | null = null;
@@ -72,6 +77,8 @@ let persistenceAsked = false;
 let sending: string | null = null;
 /** Photo en cours d'envoi dans un autre onglet, d'après son dernier message. */
 let sendingElsewhere: string | null = null;
+/** Une demande du verrou attend la fin de l'envoi d'un autre onglet. */
+let awaitingSendEnd = false;
 /** Sans `navigator.locks`, les passages de cet onglet se suivent. */
 let tail: Promise<unknown> = Promise.resolve();
 
@@ -126,21 +133,73 @@ function connect(): BroadcastChannel | null {
     if (channel === null && typeof BroadcastChannel !== 'undefined') {
         channel = new BroadcastChannel(CHANNEL);
         channel.onmessage = (event: MessageEvent<Message>) => {
-            sendingElsewhere = event.data.sending;
-            tell();
+            receive(event.data);
         };
+        post({ type: 'ask' });
     }
 
     return channel;
+}
+
+function post(message: Message): void {
+    connect()?.postMessage(message);
+}
+
+function receive(message: Message): void {
+    if (message.type === 'ask') {
+        if (sending !== null) {
+            post({ type: 'changed', sending });
+        }
+
+        return;
+    }
+
+    if (message.sending !== undefined) {
+        sendingElsewhere = message.sending;
+    }
+
+    if (message.sending) {
+        awaitSendEnd();
+    }
+
+    tell();
+}
+
+/**
+ * Un onglet fermé pendant son envoi ne prévient personne, mais le navigateur
+ * rend son verrou : l'obtenir dit que plus aucun onglet n'envoie.
+ */
+function awaitSendEnd(): void {
+    if (awaitingSendEnd || !navigator.locks) {
+        return;
+    }
+
+    awaitingSendEnd = true;
+    navigator.locks
+        .request(LOCK, () => {
+            awaitingSendEnd = false;
+            sendingElsewhere = null;
+            tell();
+        })
+        .catch(() => {
+            awaitingSendEnd = false;
+        });
 }
 
 function tell(): void {
     listeners.forEach((listener) => listener());
 }
 
-/** Prévient les abonnés de cet onglet et des autres. */
+/** Prévient les abonnés de cet onglet et des autres que la file a changé. */
 function changed(): void {
-    connect()?.postMessage({ type: 'changed', sending } satisfies Message);
+    post({ type: 'changed' });
+    tell();
+}
+
+/** Note la photo que cet onglet envoie, et prévient tous les abonnés. */
+function setSending(key: string | null): void {
+    sending = key;
+    post({ type: 'changed', sending });
     tell();
 }
 
@@ -245,8 +304,7 @@ async function drain(): Promise<FlushOutcome> {
         }
 
         const { key, takenAt } = photo;
-        sending = key;
-        changed();
+        setSending(key);
         let result: Result;
 
         // Une erreur ne doit pas laisser la photo « en cours d'envoi » :
@@ -260,8 +318,7 @@ async function drain(): Promise<FlushOutcome> {
                 ).catch(() => notErased.add(key));
             }
         } finally {
-            sending = null;
-            changed();
+            setSending(null);
         }
 
         if (result.kind === 'sent') {
