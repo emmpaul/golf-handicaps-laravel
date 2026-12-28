@@ -36,6 +36,20 @@ drive click button "Effacer la recherche"
 
 État qui prouve : « Nom » met BETHPAGE BLACK, CALA NOVA, puis PAYNES VALLEY ; « blue pay » ne garde que PAYNES VALLEY · Blue, avec « 1 parcours trouvé » et le même slope moyen ; « zzz » donne « Aucun parcours pour « zzz ». », sans groupe ni tri ; effacer rend les trois parcours, toujours triés par nom.
 
+Recherche échouée à cause de l'IA, sur un jeu de démonstration neuf : remettre la ligne en recherche, puis la finir en échec comme le fait la file, sans job ni appel à l'IA.
+
+```bash
+vendor/bin/sail artisan tinker --execute '
+$rating = App\Models\CourseRating::query()->where("course_name", "PAYNES VALLEY")->where("tees", "Blue")->sole();
+$rating->update(["status" => App\Domain\Courses\CourseRatingStatus::Pending, "note" => null, "sgt_course_id" => null, "sgt_course_name" => null, "sgt_course_location" => null]);
+(new App\Jobs\LookUpCourseRating($rating->id))->failed(Laravel\Ai\Exceptions\ProviderOverloadedException::forProvider("anthropic", 529));
+'
+drive open /courses
+drive click button "PAYNES VALLEY · Blue"
+```
+
+État qui prouve : la ligne fermée, toujours dans « À régler », montre « Recherche échouée » en rouge, puis « Lecture IA indisponible ». Ouverte, elle garde les deux et propose « Rating », « Slope » et « Enregistrer » pour la saisie à la main, puis « Relancer la recherche », sans proposition à confirmer.
+
 ```bash
 drive open /players
 drive fill "Nouveau joueur" "Zoé"

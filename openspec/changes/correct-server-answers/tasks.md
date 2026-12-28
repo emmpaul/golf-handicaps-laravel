@@ -80,11 +80,11 @@ dc() { docker compose -p csa-backup -f docker-compose.yml -f docker-compose.smok
 
 ## 6. Vérification
 
-- [ ] 6.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, à 390 px, sur le jeu de démonstration. `make data-save` d'abord. À voir :
+- [x] 6.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, à 390 px, sur le jeu de démonstration. `make data-save` d'abord. À voir :
     - `/courses` : remettre la ligne « PAYNES VALLEY / Blue » en recherche, puis appeler `LookUpCourseRating::failed()` avec une `ProviderOverloadedException` par `artisan tinker`, sans rien envoyer à l'IA. La ligne fermée montre « Recherche échouée » et « Lecture IA indisponible » ; ouverte, « Relancer la recherche » et la saisie à la main ;
     - `/rounds/new` : une carte complète dont le `POST /rounds` est modifié en route (par de 6 au trou 3) par un script `playwright-core` jetable sous `reports/`, branché sur le Chrome de `make browser`, service worker contourné comme le dit `features/access.md`. Le toast dit « Par 6 hors de 3 à 5 », et la carte saisie reste à l'écran ;
     - le même écran, par de 6 saisi à la main : la barre dit « Par 6 hors de 3 à 5 », le bouton « 1 problème à corriger ».
 
   Preuves : captures dans `reports/captures/correct-server-answers/`, relues, et la console de chaque étape.
-- [ ] 6.2 Carte du skill, `.ai/skills/verify-golf-handicaps/features/` : dans `courses-and-players.md`, comment montrer une recherche échouée à cause de l'IA et ce que la ligne affiche ; dans `rounds.md`, le toast d'une carte refusée par le serveur. Preuve : chaque ligne décrit un état capturé en 6.1.
-- [ ] 6.3 Relire chaque scénario des six deltas et nommer sa preuve, test, capture ou sortie de 5.1 à 5.3. `make check` et `make openspec ARGS="validate --all --strict"` au vert. Commiter sous `docs: map the refusals and lookup failures for the browser pass`. Preuve : la liste des scénarios est dans le compte rendu, et `git status` est vide.
+- [x] 6.2 Carte du skill, `.ai/skills/verify-golf-handicaps/features/` : dans `courses-and-players.md`, comment montrer une recherche échouée à cause de l'IA et ce que la ligne affiche ; dans `rounds.md`, le toast d'une carte refusée par le serveur. Preuve : chaque ligne décrit un état capturé en 6.1.
+- [x] 6.3 Relire chaque scénario des six deltas et nommer sa preuve, test, capture ou sortie de 5.1 à 5.3. `make check` et `make openspec ARGS="validate --all --strict"` au vert. Commiter sous `docs: map the refusals and lookup failures for the browser pass`. Preuve : la liste des scénarios est dans le compte rendu, et `git status` est vide.
