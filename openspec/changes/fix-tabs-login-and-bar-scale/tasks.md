@@ -18,13 +18,13 @@ Un test visé se lance par `make test-frontend FILES=<chemin>`. Les chemins de c
 ## 2. Fragment d'adresse ignoré (BUG-36, design D2)
 
 - [ ] 2.1 RED :
-    - `tests/motion.test.tsx`, onglet Rounds touché sur `/rounds#x` : défilement vers le haut en `smooth`, aucune visite, événement annulé. Sur `/rounds/0190a6b2-7c3e-7000-8000-000000000001#x` : une visite, aucun défilement ;
-    - même fichier, « page entrance » : de `/handicaps#x` à `/handicaps?joueur=<Manu>`, `main` garde l'opacité `1` ;
+    - `tests/motion.test.tsx`, onglet Rounds touché sur `/rounds#x` : défilement vers le haut en `smooth`, aucune visite, événement annulé. Sur `/rounds/0190a6b2-7c3e-7000-8000-000000000001#x` : une visite, aucun défilement. Sur `http://localhost/rounds#x`, l'adresse que l'historique rend après un fragment tapé : défilement, aucune visite ;
+    - même fichier, « page entrance » : de `/handicaps#x` à `/handicaps?joueur=<Manu>`, `main` garde l'opacité `1`. De même de `/rounds` à `http://localhost/rounds#x` ;
     - `components/app-nav.test.tsx`, « AppNav prefetch » : sur `/players#x`, les préchargements visent `/rounds`, `/handicaps`, `/courses` et `/import`, dans cet ordre ;
-    - `lib/sections.test.ts` : `/rounds#x` est dans Rounds, `/roundsx#y` dans aucune section.
+    - `lib/sections.test.ts` : `/rounds#x` et `http://localhost/rounds#x` sont dans Rounds, `/roundsx#y` dans aucune section.
 
-  Mutations : la coupe à `?` seul dans `pagePath` ; `onOwnPage` remplacé par `current` (la sous-page ne s'ouvrirait plus). Preuve : l'onglet sur `/rounds#x`, l'entrée de page et le préchargement échouent ; la sous-page et `sections.test.ts` passent déjà et gardent la règle.
-- [ ] 2.2 GREEN : exporter `pagePath` de `lib/sections.ts` et l'employer dans `inSection`, `nav-link.tsx`, `app-layout.tsx` et `page-top-row.tsx`, avec les docblocks de `NavLink` et d'`AppLayout`. Preuves : 2.1 passe, chaque mutation fait rougir un test, `components/page-top-row.test.tsx` et `layouts/app-layout.test.tsx` passent sans modification, et `grep -rnF "url.split(" resources/js --include='*.ts' --include='*.tsx'` ne rend que `sections.ts` et `offline-banner.tsx`.
+  Mutations : `pagePath` qui coupe à `?` seul ; `pagePath` qui coupe à `?` et à `#` sans retirer l'origine ; `onOwnPage` remplacé par `current` (la sous-page ne s'ouvrirait plus). Preuve : l'onglet sur `/rounds#x`, les deux cas d'entrée de page, le préchargement et les cas `http://localhost/rounds#x` échouent ; la sous-page, `/rounds#x` et `/roundsx#y` dans `sections.test.ts` passent déjà et gardent la règle.
+- [ ] 2.2 GREEN : exporter de `lib/sections.ts` `pagePath`, qui rend `new URL(url, 'http://localhost').pathname` selon D2, et l'employer dans `inSection`, `nav-link.tsx`, `app-layout.tsx` et `page-top-row.tsx`, avec les docblocks d'`inSection`, de `NavLink` et d'`AppLayout`. Preuves : 2.1 passe, chaque mutation fait rougir un test, `components/page-top-row.test.tsx` et `layouts/app-layout.test.tsx` passent sans modification, et `grep -rnF "url.split(" resources/js --include='*.ts' --include='*.tsx'` ne rend que `offline-banner.tsx`.
 - [ ] 2.3 Documentation : `ARCHITECTURE.md`, ligne « Section courante », `pagePath` et ses emplois ; `CHANGELOG.md`, une ligne. Preuve : les lignes sont dans le diff.
 - [ ] 2.4 `make format`, puis `make check` au vert. Commiter sous `fix(ui): ignore the fragment when a tab looks for its own page`. Preuve : `git status` est vide.
 
@@ -41,8 +41,9 @@ Un test visé se lance par `make test-frontend FILES=<chemin>`. Les chemins de c
     - un joueur neuf avec 2 rounds, `/handicaps` ouvert sur Gab ; son troisième round écrit, puis son onglet touché : l'index, la tendance et l'absence de « PROVISOIRE » sont les mêmes qu'après un rechargement complet, et la première ligne de l'historique porte cet index sous « APRÈS ». De même sur `/handicaps/calcul` avec un quatrième round, pour l'index de l'étape 05 ;
     - le même joueur à 25 rounds, son plus grand différentiel au 22e plus récent : 20 barres, la plus haute à 110 px ;
     - `/rounds#x` ouvert depuis une autre page, défilé, onglet Rounds touché : retour en haut, aucune requête vers `/rounds`, adresse inchangée ;
+    - `/rounds` ouvert, `#x` ajouté par `location.hash`, « précédent » puis « suivant » : l'onglet Rounds garde `aria-current` et son libellé, `main` reste à l'opacité 1 ; page défilée, onglet touché : retour en haut, aucune requête vers `/rounds` ;
     - `/login`, session fermée, un code faux, puis un second dont la réponse est retardée : pendant « Connexion… », ni `aria-invalid` ni `aria-describedby` sur le champ ; après, « Code incorrect » et les deux attributs.
 
   Preuves : captures dans `reports/captures/fix-tabs-login-and-bar-scale/`, relues, et la console de chaque étape.
-- [ ] 4.2 Carte du skill, `.ai/skills/verify-golf-handicaps/features/` : dans `handicaps.md`, l'en-tête relu au changement d'onglet et l'échelle sur les 20 barres ; dans `access.md`, l'onglet touché sur une adresse avec fragment, à ouvrir depuis une autre page, et le champ pendant un second envoi. Preuve : chaque ligne décrit un état vu en 4.1.
+- [ ] 4.2 Carte du skill, `.ai/skills/verify-golf-handicaps/features/` : dans `handicaps.md`, l'en-tête relu au changement d'onglet et l'échelle sur les 20 barres ; dans `access.md`, l'onglet touché sur une adresse avec fragment, à ouvrir depuis une autre page, le retour par l'historique sur un fragment tapé, et le champ pendant un second envoi. Preuve : chaque ligne décrit un état vu en 4.1.
 - [ ] 4.3 Relire chaque scénario des trois deltas et nommer sa preuve, test ou capture. `make check` et `make openspec ARGS="validate --all --strict"` au vert. Commiter sous `docs: map the tab, login and bar checks for the browser pass`. Preuve : la liste des scénarios est dans le compte rendu, et `git status` est vide.

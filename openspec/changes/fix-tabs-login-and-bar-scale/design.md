@@ -5,8 +5,8 @@
 Voir `proposal.md` pour le besoin. Les chemins sont sous `resources/js/`.
 
 - `PlayerTabs` fait une visite partielle : la réponse ne contient que les props nommées par `only`. Ses deux pages, `pages/handicaps/index.tsx` et `pages/handicaps/computation.tsx`, omettent `players`, d'où viennent l'index, la tendance et la marque provisoire. `HandicapController` lit `PlayerStandings` à chaque requête, même partielle, pour choisir le joueur.
-- Au chargement, Inertia 3.9.1 ajoute le fragment à l'adresse de la page (`page.setUrlHash`), donc `usePage().url` vaut `/rounds#x`. Un fragment tapé sur une page déjà ouverte ne change pas cette valeur.
-- Le chemin de cette adresse est extrait à quatre endroits. `sections.ts` et `page-top-row.tsx` coupent à `?` et à `#`. `nav-link.tsx` et `app-layout.tsx` ne coupent qu'à `?` : le premier visite et précharge sa propre page, le second rejoue l'entrée de page. Les deux effets ont été reproduits par un test jetable.
+- Au chargement, Inertia 3.9.1 ajoute le fragment à l'adresse de la page (`page.setUrlHash`), donc `usePage().url` vaut `/rounds#x`. Un fragment tapé sur une page déjà ouverte ne change pas cette valeur sur le moment, mais `handlePopstateEvent` écrit dans l'entrée d'historique une adresse absolue (`url.href`). Quand l'utilisateur revient sur cette entrée, par « précédent » puis « suivant » ou depuis un round, `usePage().url` vaut une adresse avec son origine, `http://localhost/rounds#x` par exemple.
+- Quatre fichiers de l'interface extraient le chemin de cette adresse. `sections.ts` et `page-top-row.tsx` coupent à `?` et à `#`. `nav-link.tsx` et `app-layout.tsx` ne coupent qu'à `?` : le premier visite et précharge sa propre page, le second rejoue l'entrée de page. Les deux effets ont été reproduits par un test jetable. Aucun des quatre ne retire l'origine : sur l'adresse absolue de l'historique, l'onglet perd `aria-current` et son libellé, le toucher redemande la page et l'entrée de page se rejoue. `lib/photo-sync.ts` et `lib/single-write.ts` lisent déjà `new URL(…).pathname`, juste dans tous les cas.
 - Le `<Form>` d'Inertia garde ses erreurs pendant un nouvel envoi et ne les efface qu'à la réponse. `FormStatus` cache le refus dès que l'attente s'affiche.
 - `DifferentialBars` prend le maximum de `history`, puis ne dessine que `history.slice(0, 20)`.
 
@@ -15,12 +15,12 @@ Voir `proposal.md` pour le besoin. Les chemins sont sous `resources/js/`.
 **Goals:**
 
 - Corriger la cause de chaque défaut, sans composant ni option de plus.
-- Garder une seule lecture du chemin d'une adresse Inertia.
+- Donner aux composants et au layout une seule lecture du chemin d'une adresse Inertia.
 
 **Non-Goals:**
 
 - Changer `FormStatus`, qui sert aussi à des formulaires hors du périmètre.
-- Changer le serveur.
+- Changer le serveur, `photo-sync.ts`, `single-write.ts` ou `offline-banner.tsx`.
 
 ## Decisions
 
@@ -32,9 +32,11 @@ La page Handicaps demande `['players', 'selectedPlayerId', 'history', 'scoringSt
 
 ### D2. `pagePath(url)` dans `lib/sections.ts`
 
-La fonction rend l'adresse sans requête ni fragment, comme `inSection` le fait déjà. `inSection`, `NavLink`, `AppLayout` et `PageTopRow` l'emploient. Le bogue vient de copies qui ne coupaient pas pareil ; une cinquième copie corrigée le laisserait revenir.
+La fonction rend le seul chemin : `new URL(url, 'http://localhost').pathname`. L'origine, la requête et le fragment sont ignorés. La base ne sert qu'à lire une adresse relative et n'apparaît jamais dans le résultat. `inSection`, `NavLink`, `AppLayout` et `PageTopRow` l'emploient. Le bogue vient de copies qui ne coupaient pas pareil ; une cinquième copie corrigée le laisserait revenir.
 
-`offline-banner.tsx` garde sa coupe à `#` seul : la clé d'une copie hors ligne contient la requête.
+Écarté : couper à `?` et à `#`, comme `inSection` aujourd'hui. L'adresse absolue de l'historique rendrait `http://localhost/rounds`, différent de `/rounds`.
+
+`offline-banner.tsx` garde sa coupe à `#` seul : la clé d'une copie hors ligne contient la requête, que `pagePath` retire. Sur l'adresse absolue de l'historique, il ne trouve donc pas la copie : son heure manque hors ligne, et le bandeau entier si l'appareil se croit en ligne. Ce défaut existe déjà et reste hors du périmètre (voir `proposal.md`).
 
 ### D3. Un refus lu une fois dans la page de connexion
 

@@ -9,7 +9,7 @@ Les quatre tiennent sur le code actuel. BUG-32, seulement plausible dans l'audit
 ## What Changes
 
 - **En-tête du joueur (BUG-51).** Toucher l'onglet d'un joueur relit aussi son index, sa tendance et sa pastille « PROVISOIRE ». Aujourd'hui, si un autre membre vient d'enregistrer un round, l'ancien index reste au-dessus du nouvel historique. La page « Calcul de l'index » a le même défaut : l'étape 05 montre l'ancien index sous la nouvelle moyenne. Elle reçoit la même correction, parce que sa spec lui donne les règles de choix du joueur de la page Handicaps.
-- **Fragment `#` dans l'adresse (BUG-36).** Sur `/rounds#x`, toucher l'onglet Rounds remonte la page par un défilement doux au lieu de la recharger. La page ouverte avec un fragment n'est plus préchargée pour rien, et l'entrée de page ne se rejoue plus quand seul le fragment disparaît.
+- **Fragment `#` dans l'adresse (BUG-36).** Sur `/rounds#x`, toucher l'onglet Rounds remonte la page par un défilement doux au lieu de la recharger. La page ouverte avec un fragment n'est plus préchargée pour rien, et l'entrée de page ne se rejoue plus quand seul le fragment change. L'onglet reste courant quand « précédent » puis « suivant » ramènent à une adresse dont le fragment a été tapé à la main.
 - **Champ du code d'accès (BUG-52).** Pendant l'attente qui suit un code refusé, le champ n'est plus marqué invalide ni décrit par un message absent de l'écran. Sa bordure ambre disparaît avec le message. Les deux reviennent si le code est encore refusé.
 - **Échelle des barres (BUG-32).** La hauteur des barres se calcule sur les 20 rounds dessinés, plus sur tout l'historique.
 
@@ -18,7 +18,8 @@ Non-objectifs :
 - les formulaires d'ajout et de renommage d'un joueur (`players/inline-form.tsx`) et de création depuis l'éditeur (`round-editor/line-players.tsx`), qui ont le même défaut que BUG-52 : l'idée ne vise que la connexion ;
 - mettre à jour une page ouverte sans geste de l'utilisateur ;
 - changer la hauteur du graphique, le nombre de barres ou leurs étiquettes ;
-- donner un sens au fragment, qui ne mène à aucun endroit de la page.
+- donner un sens au fragment, qui ne mène à aucun endroit de la page ;
+- le bandeau « Hors ligne » (`offline-banner.tsx`), qui ne reconnaît plus la copie affichée au retour par l'historique sur un fragment tapé à la main : défaut voisin de BUG-36, dans une autre capacité.
 
 ## Capabilities
 
