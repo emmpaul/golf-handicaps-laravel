@@ -67,6 +67,14 @@ drive fill "Ligne 1 trou 1" "4"
 
 État qui prouve : les pars et les index du parcours se remplissent, et le bouton du bas passe de « 18 problèmes à corriger » à « 17 problèmes à corriger ». Il devient « Enregistrer » quand les 18 trous sont remplis.
 
+Par impossible, sur une carte dont les 18 trous sont remplis :
+
+```bash
+drive fill "Par trou 3" "6"
+```
+
+État qui prouve : la barre du bas dit « Par 6 hors de 3 à 5 », en ambre, et le bouton, désactivé, « 1 problème à corriger ».
+
 Retrait d'une ligne, dont les cases quittées partent avec elle :
 
 ```bash
@@ -94,6 +102,7 @@ drive click button "Retirer la ligne 1"
 - Le nom accessible d'un round contient toute sa ligne. Le copier d'un `snapshot` : après une modification, les scores changent.
 - « Modifier » et « Supprimer » portent le même nom ailleurs ; la boîte de dialogue se vise avec `--in alertdialog`.
 - Une écriture à la fois dans l'éditeur : pendant « Enregistrement du round… » ou « Création du joueur… », « Enregistrer » et tous les boutons « Créer » sont désactivés, et Entrée dans le nom d'un nouveau joueur n'envoie rien. Les cases et les noms restent modifiables. L'attente ne s'affiche qu'à l'endroit qui envoie. Un bouton « Créer » se nomme « Créer le joueur de la ligne 1 ».
+- L'éditeur bloque une carte incohérente avant l'envoi : le refus du serveur ne se provoque pas avec `drive`. Un script `playwright-core` branché sur le même Chrome, service worker contourné comme le dit [access.md](access.md), change le corps du `POST /rounds` avec `page.route` : `holes[2].par` à 6, sur une carte complète. Un toast rouge dit alors « Par 6 hors de 3 à 5 », l'adresse reste `/rounds/new`, la carte saisie reste à l'écran avec son par d'origine, « Enregistrer » reste actif, et aucun round n'est écrit. La console n'a pas d'erreur.
 - Seul le round du 17 octobre 2026 a une photo.
 - La suggestion ne vient que d'un round du même parcours et des mêmes tees à 7 jours ou moins : `make demo` n'en a que sur les rounds des 24 et 25 octobre 2026.
 - `/rounds/{round}/photo` rend une image, pas une page.
