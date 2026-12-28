@@ -9,7 +9,9 @@
  * - DeleteRound that deletes the photo before the commit: after the forced rollback the round
  *   still exists but its file is gone;
  * - RoundCardShape::card() that reads the stroke index of a hole in its distance: the reference
- *   card is refused with IncoherentRoundCard.
+ *   card is refused with IncoherentRoundCard;
+ * - the count of the problems put back as the message of IncoherentRoundCard: the refusals say
+ *   « 1 problème à corriger » instead of « Par 6 hors de 3 à 5 ».
  */
 
 use App\Domain\Rounds\Actions\CreateRound;
@@ -66,7 +68,7 @@ test('an incoherent card is refused before any write', function () {
         $refusal = $exception;
     }
 
-    expect($refusal?->getMessage())->toBe('1 problème à corriger')
+    expect($refusal?->getMessage())->toBe('Par 6 hors de 3 à 5')
         ->and($refusal?->problems)->toEqual([new Problem('Par 6 hors de 3 à 5', ['par:3'])])
         ->and(Round::query()->count())->toBe(0)
         ->and(RoundHole::query()->count())->toBe(0)
@@ -101,13 +103,14 @@ test('replacing a player leaves none of his scores', function () {
 
 test('an incoherent correction changes nothing', function () {
     $round = app(CreateRound::class)->handle(RoundCardShape::card(referenceCardData($this->gab->id, $this->manu->id)));
-    $card = referenceCardData($this->gab->id, $this->manu->id);
-    $card['lines'][1]['strokes'][0] = 16;
+    $card = [...referenceCardData($this->gab->id, $this->manu->id), 'courseName' => 'PAYNES VALLEY'];
+    $card['holes'][2]['par'] = 6;
 
     expect(fn () => app(UpdateRound::class)->handle($round, RoundCardShape::card($card)))
-        ->toThrow(IncoherentRoundCard::class, '1 problème à corriger');
+        ->toThrow(IncoherentRoundCard::class, 'Par 6 hors de 3 à 5');
 
-    expect(grossOf($round, $this->manu))->toBe(88);
+    expect($round->fresh()->course_name)->toBe('BETHPAGE BLACK')
+        ->and(RoundHole::query()->where('round_id', $round->id)->where('hole', 3)->value('par'))->toBe(3);
 });
 
 test('deleting a round deletes its photo and keeps its players', function () {

@@ -7,7 +7,8 @@ use App\Domain\Rounds\Exceptions\IncoherentRoundCard;
 /**
  * The coherence checks of a round card (spec rounds, « Contrôles de cohérence »), replayed by
  * every write before it touches the base. resources/js/lib/round-checks.ts runs the same checks
- * in the editor; tests/fixtures/round-checks.json keeps the two aligned.
+ * in the editor; tests/fixtures/round-checks.json keeps the two aligned. A refused card names its
+ * problems, by problemSummary().
  */
 final class RoundCardChecks
 {
@@ -53,11 +54,21 @@ final class RoundCardChecks
     }
 
     /**
-     * Label of the save button and of the refusal: « 1 problème à corriger ».
+     * The messages of the problems on one line, as the save bar of the editor shows them: in the
+     * order of their first appearance, the identical ones counted, « Ligne sans joueur · Case
+     * vide (×2) ».
+     *
+     * @param  list<Problem>  $problems
      */
-    public static function problemCountLabel(int $count): string
+    public static function problemSummary(array $problems): string
     {
-        return $count.' '.($count > 1 ? 'problèmes' : 'problème').' à corriger';
+        $counts = array_count_values(array_column($problems, 'message'));
+
+        return implode(' · ', array_map(
+            fn (string $message, int $count): string => $count > 1 ? "{$message} (×{$count})" : $message,
+            array_keys($counts),
+            $counts,
+        ));
     }
 
     private static function holeKey(string $row, int $hole): string

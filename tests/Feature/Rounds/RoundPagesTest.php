@@ -38,7 +38,9 @@
  * - the players of the editor ordered by creation instead of by name: alex, created third with
  *   the slot 2, comes after Manu;
  * - the tees limited to 99 characters in RoundCardShape: the card with tees of 100 characters,
- *   the most the editor accepts, is refused.
+ *   the most the editor accepts, is refused;
+ * - the count of the problems put back as the message of IncoherentRoundCard: the toast and the
+ *   JSON error say « 1 problème à corriger » instead of « Par 6 hors de 3 à 5 ».
  */
 
 use App\Domain\Rounds\Actions\CreateRound;
@@ -391,17 +393,28 @@ describe('with a session', function () {
         expect(Round::query()->sole()->tees)->toBe(str_repeat('a', 100));
     });
 
-    test('an incoherent card goes back with the problem count and writes nothing', function () {
+    test('an incoherent card goes back with its problem and writes nothing', function () {
         $card = referenceCardData($this->gab->id, $this->manu->id);
         $card['holes'][2]['par'] = 6;
 
         $this->from('/rounds/new')
             ->post('/rounds', $card)
             ->assertRedirect('/rounds/new')
-            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => '1 problème à corriger']);
+            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Par 6 hors de 3 à 5']);
 
         expect(Round::query()->count())->toBe(0)
             ->and(RoundHole::query()->count())->toBe(0);
+    });
+
+    test('an incoherent card sent as JSON gets a 422 with its problem', function () {
+        $card = referenceCardData($this->gab->id, $this->manu->id);
+        $card['holes'][2]['par'] = 6;
+
+        $this->postJson('/rounds', $card)
+            ->assertUnprocessable()
+            ->assertExactJson(['error' => 'Par 6 hors de 3 à 5']);
+
+        expect(Round::query()->count())->toBe(0);
     });
 
     test('a card of another shape is a validation error', function (Closure $reshape, string $field) {
@@ -481,6 +494,20 @@ describe('with a session', function () {
 
         expect(Round::query()->sole()->id)->toBe($round->id)
             ->and(Score::query()->where('player_id', $this->manu->id)->sum('strokes'))->toBe(87);
+    });
+
+    test('an incoherent correction goes back with its problem and changes nothing', function () {
+        $round = storeRoundCard(referenceCardData($this->gab->id, $this->manu->id));
+        $card = [...referenceCardData($this->gab->id, $this->manu->id), 'playedOn' => '2026-10-10'];
+        $card['holes'][2]['par'] = 6;
+
+        $this->from("/rounds/{$round->id}/edit")
+            ->put("/rounds/{$round->id}", $card)
+            ->assertRedirect("/rounds/{$round->id}/edit")
+            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Par 6 hors de 3 à 5']);
+
+        expect($round->fresh()->played_on->toDateString())->toBe('2026-10-17')
+            ->and(RoundHole::query()->where('round_id', $round->id)->where('hole', 3)->value('par'))->toBe(3);
     });
 
     test('a correction that repeats another round goes back with that round', function () {

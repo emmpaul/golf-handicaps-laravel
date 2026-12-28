@@ -19,7 +19,9 @@
  * - the status check removed from SaveImportedRound: a queued or reading import is saved as a
  *   round, which the job would then read and turn ready;
  * - only ready imports saved (failed refused like queued and reading): the card typed by hand
- *   on a failed import past the monthly ceiling is refused with « Lecture en cours ».
+ *   on a failed import past the monthly ceiling is refused with « Lecture en cours »;
+ * - the count of the problems put back as the message of IncoherentRoundCard: the refusals say
+ *   « 1 problème à corriger » and « 2 problèmes à corriger » instead of the sums that differ.
  */
 
 use App\Domain\Imports\Actions\SaveImportedRound;
@@ -127,8 +129,7 @@ test('an incoherent card is refused without round nor alias', function () {
         app(SaveImportedRound::class)->handle($this->import, RoundCardShape::card($card));
         $this->fail('The incoherent card was saved.');
     } catch (IncoherentRoundCard $refusal) {
-        expect(array_map(fn ($problem): string => $problem->message, $refusal->problems))
-            ->toBe(['Somme aller 36 ≠ OUT 38', 'OUT + IN 72 ≠ TOT 70']);
+        expect($refusal->getMessage())->toBe('Somme aller 36 ≠ OUT 38 · OUT + IN 72 ≠ TOT 70');
     }
 
     expect(Round::query()->count())->toBe(0)
@@ -137,14 +138,14 @@ test('an incoherent card is refused without round nor alias', function () {
         ->and(playersWithAliases()['Sean'])->toBe(['SEAN']);
 });
 
-test('an incoherent card sent to the server comes back with the count of its problems', function () {
+test('an incoherent card sent to the server comes back with its problem', function () {
     $card = importedReferenceCard($this->gab->id, $this->sean->id);
     $card['lines'][0]['strokes'][8] = 3;
     $card['lines'][0]['totals']['total'] = 72;
 
     $this->withHeader('X-Inertia', 'true')
         ->post("/imports/{$this->import->id}/round", $card)
-        ->assertInertiaFlash('toast', ['type' => 'error', 'message' => '1 problème à corriger']);
+        ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Somme aller 36 ≠ OUT 38']);
 
     expect(Round::query()->count())->toBe(0);
 });
