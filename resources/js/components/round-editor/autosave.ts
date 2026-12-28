@@ -54,10 +54,12 @@ function refusal(
  * Sauvegarde différée de la correction d'un import (design D7) : un `PUT` 1 s
  * après la dernière modification, un seul envoi à la fois, et un envoi
  * immédiat avec `keepalive` quand la page se cache ou se ferme. Une erreur
- * réseau ou une 5xx réessaie 5 s plus tard ; une 409 (message du serveur), une
- * 401, une 404 ou une 422 arrêtent la sauvegarde. Sur un 419, `fetchWrite`
- * renouvelle le jeton et renvoie la dernière carte une fois, même écran quitté ;
- * un second 419 se traite comme une 5xx (ADR 0020).
+ * réseau ou une 5xx réessaie 5 s plus tard ; l'envoi qui suit un échec porte
+ * aussi `keepalive`, pour se poursuivre après la fermeture sans être doublé.
+ * Une 409 (message du serveur), une 401, une 404 ou une 422 arrêtent la
+ * sauvegarde. Sur un 419, `fetchWrite` renouvelle le jeton et renvoie la
+ * dernière carte une fois, même écran quitté ; un second 419 se traite comme
+ * une 5xx (ADR 0020).
  */
 export function createCorrectionAutosave(options: AutosaveOptions) {
     const action = ImportCorrectionController(options.importId);
@@ -102,6 +104,8 @@ export function createCorrectionAutosave(options: AutosaveOptions) {
 
         if (outcome.kind === 'failed') {
             saved = null;
+            // Le renvoi porte déjà la modification qui attendait.
+            queued = false;
             options.onStatus({ message: NOT_SAVED, error: true });
             schedule(RETRY_MS);
 
@@ -123,13 +127,14 @@ export function createCorrectionAutosave(options: AutosaveOptions) {
         }
     }
 
-    function send(keepalive: boolean) {
+    /** `leaving` : la page se cache ou se ferme, l'envoi n'attend pas la fin de celui en cours. */
+    function send(leaving: boolean) {
         if (stopped || paused) {
             return;
         }
 
         // Avant la comparaison : l'envoi en cours va changer ce que garde le serveur.
-        if (inFlight && !keepalive) {
+        if (inFlight && !leaving) {
             queued = true;
 
             return;
@@ -145,7 +150,8 @@ export function createCorrectionAutosave(options: AutosaveOptions) {
         options.onStatus({ message: SAVING, error: false });
         void fetchWrite(action, {
             body: () => (sent = latest),
-            keepalive,
+            // Après un échec, l'envoi doit survivre à la fermeture : rien ne le double.
+            keepalive: leaving || saved === null,
         }).then((outcome) => settle(sent, outcome));
     }
 

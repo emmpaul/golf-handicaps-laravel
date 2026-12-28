@@ -403,6 +403,114 @@ describe('autosave of the correction of an import', () => {
     });
 });
 
+// Spec scorecard-import « Correction renvoyée une seule fois » (design D7 of
+// `surface-silent-failures`): the send that follows a failed one carries the
+// latest card with `keepalive`, so the browser finishes it after the page is
+// closed, and leaving the page adds no second copy of it. A change made since
+// still leaves at once.
+// Mutations:
+// - `queued` left true after a failure → the « background », « closed » and
+//   « in place of the new try » tests see a third request and go red;
+// - `flush()` that does nothing during a send → the « leaves at once » test
+//   goes red;
+// - `keepalive` taken from the parameter of `send()` alone → the « closed »
+//   and « in place of the new try » tests go red;
+// - the new try that ignores `inFlight` → the « waits for the answer » test
+//   sees a third request too early and goes red.
+describe('correction sent again after a failed save', () => {
+    /** Manu at hole 1: 6 is sent, 5 waits for its end, and that send fails. */
+    async function failedWith5Waiting() {
+        const context = setup();
+
+        context.autosave.change(withManuHole1(6));
+        await vi.advanceTimersByTimeAsync(1000);
+        context.autosave.change(withManuHole1(5));
+        await vi.advanceTimersByTimeAsync(1000);
+        await context.server.fail(0);
+        expect(context.server.calls).toHaveLength(1);
+        expect(manuHole1(context.server.calls[0])).toBe(6);
+
+        return context;
+    }
+
+    /** The same, 5 s later: the new try carries 5 and waits for its answer. */
+    async function sentAgainWith5() {
+        const context = await failedWith5Waiting();
+
+        await vi.advanceTimersByTimeAsync(4999);
+        expect(context.server.calls).toHaveLength(1);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(context.server.calls).toHaveLength(2);
+        expect(manuHole1(context.server.calls[1])).toBe(5);
+
+        return context;
+    }
+
+    function hide(document: ReturnType<typeof setup>['document']) {
+        document.visibilityState = 'hidden';
+        document.dispatchEvent(new Event('visibilitychange'));
+    }
+
+    it('is sent once when the page goes to the background before the answer', async () => {
+        const { server, document } = await sentAgainWith5();
+
+        hide(document);
+
+        expect(server.calls).toHaveLength(2);
+    });
+
+    it('is sent once, with keepalive, when the page is closed before the answer', async () => {
+        const { server, window } = await sentAgainWith5();
+
+        expect(server.calls[0].init.keepalive).toBe(false);
+        expect(server.calls[1].init.keepalive).toBe(true);
+
+        window.dispatchEvent(new Event('pagehide'));
+
+        expect(server.calls).toHaveLength(2);
+    });
+
+    it('a change made since leaves at once when the page is hidden', async () => {
+        const { server, document, autosave } = await sentAgainWith5();
+
+        autosave.change(withManuHole1(4));
+        await vi.advanceTimersByTimeAsync(300);
+        hide(document);
+
+        expect(server.calls).toHaveLength(3);
+        expect(server.calls[2].init.keepalive).toBe(true);
+        expect(manuHole1(server.calls[2])).toBe(4);
+    });
+
+    it('a change made since waits for the answer, then leaves without keepalive', async () => {
+        const { server, autosave } = await sentAgainWith5();
+
+        autosave.change(withManuHole1(4));
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(server.calls).toHaveLength(2);
+
+        await server.reply(1, accepted());
+        expect(server.calls).toHaveLength(3);
+        expect(server.calls[2].init.keepalive).toBe(false);
+        expect(manuHole1(server.calls[2])).toBe(4);
+    });
+
+    it('a change made in place of the new try leaves with keepalive, once', async () => {
+        const { server, window, autosave } = await failedWith5Waiting();
+
+        await vi.advanceTimersByTimeAsync(2000);
+        autosave.change(withManuHole1(4));
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(server.calls).toHaveLength(2);
+        expect(server.calls[1].init.keepalive).toBe(true);
+        expect(manuHole1(server.calls[1])).toBe(4);
+
+        window.dispatchEvent(new Event('pagehide'));
+
+        expect(server.calls).toHaveLength(2);
+    });
+});
+
 // Spec scorecard-import « Correction renvoyée après un jeton périmé » and
 // « Jeton encore périmé au second envoi » (design D3 and D4 of
 // `single-fetch-write`): a 419 renews the token by a GET of the page, then
