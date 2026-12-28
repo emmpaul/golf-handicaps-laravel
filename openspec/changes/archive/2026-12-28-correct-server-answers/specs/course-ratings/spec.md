@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Simulator Golf Tour injoignable
-Quand la liste ou l'image de carte de Simulator Golf Tour ne répond pas, répond par une erreur ou dans un format inattendu, le système SHALL réessayer la recherche une fois. Quand la seconde tentative échoue ainsi, il SHALL mettre le parcours en « Recherche échouée » avec la note « SGT injoignable ». Une réponse qui n'est pas une image JPEG, à l'adresse d'une carte, est un format inattendu : elle MUST NOT être envoyée à l'IA. La saisie à la main et « Relancer la recherche » MUST rester possibles.
+Quand la liste ou l'image de carte de Simulator Golf Tour ne répond pas, répond par une erreur ou dans un format inattendu, le système SHALL réessayer la recherche une fois. Quand la seconde tentative échoue ainsi, il SHALL mettre le parcours en « Recherche échouée » avec la note « SGT injoignable ». À l'adresse d'une carte, une réponse autre qu'une image JPEG est un format inattendu : elle MUST NOT être envoyée à l'IA. La saisie à la main et « Relancer la recherche » MUST rester possibles.
 
 #### Scenario: Deux échecs
 - **WHEN** la liste SGT répond par une erreur HTTP 503 aux deux tentatives

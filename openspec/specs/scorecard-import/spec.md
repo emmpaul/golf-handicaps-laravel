@@ -334,6 +334,11 @@ Le système SHALL accepter une correction enregistrée seulement pour un import 
 - **WHEN** une correction est envoyée pour un identifiant qui ne désigne aucun import
 - **THEN** le système répond 404 avec « Import introuvable »
 
+#### Scenario: Import supprimé pendant l'envoi
+- **GIVEN** l'écran de correction d'un import « Prêt à vérifier » ouvert dans l'onglet A
+- **WHEN** l'onglet B supprime l'import après que le serveur a reçu la correction de A, mais avant qu'il l'écrive
+- **THEN** le système répond 404 avec « Import introuvable », jamais « Lecture en cours », et l'onglet A affiche « Modifications non enregistrées » et arrête la sauvegarde
+
 ### Requirement: Enregistrement d'un import
 Depuis l'écran de correction, l'utilisateur SHALL enregistrer le round avec les mêmes contrôles de cohérence et la même détection de doublon qu'une saisie manuelle. Le round enregistré MUST garder la photo de l'import, et l'import MUST être relié à ce round. Après l'enregistrement, la liste des rounds s'ouvre avec « Round enregistré. ». L'enregistrement d'un import qui a déjà un round MUST être refusé avec « Cette carte est déjà enregistrée », sans rien écrire.
 
@@ -391,11 +396,26 @@ La suppression d'un round enregistré depuis un import SHALL retirer aussi cet i
 - **THEN** la liste des imports ne change pas
 
 ### Requirement: Import introuvable
-Une adresse d'import dont l'identifiant n'est pas un UUID ou ne désigne aucun import SHALL répondre 404, pour l'écran de correction, la photo, la correction enregistrée, l'enregistrement et la suppression.
+Une adresse d'import dont l'identifiant n'est pas un UUID ou ne désigne aucun import SHALL répondre 404, pour l'écran de correction, la photo, la correction enregistrée, l'enregistrement, la relance de la lecture et la suppression.
 
 #### Scenario: Ancienne adresse numérique
 - **WHEN** l'utilisateur ouvre `/imports/12`
 - **THEN** le système répond 404
+
+#### Scenario: Écriture sur un identifiant qui n'est pas un UUID
+- **GIVEN** une session ouverte
+- **WHEN** une demande de suppression, d'enregistrement du round ou de relance de la lecture vise l'import « 12 »
+- **THEN** le système répond 404, et aucun import ne change
+
+#### Scenario: Correction sur un identifiant qui n'est pas un UUID
+- **GIVEN** une session ouverte
+- **WHEN** une correction est envoyée pour l'import « 12 »
+- **THEN** le système répond 404 avec « Import introuvable »
+
+#### Scenario: Écriture sans session
+- **GIVEN** aucune session ouverte
+- **WHEN** un client qui demande du JSON envoie `DELETE /imports/12`
+- **THEN** le système répond 401 avec `{ "error": "Session requise" }`
 
 ### Requirement: Mise en page de l'écran Importer
 À 390 px, l'écran Importer SHALL suivre le design : titre « Importer » et lien « Saisie manuelle » à sa droite, texte « Photo de l'écran de fin de round, prise au téléphone. », « NOUVELLE CARTE », le groupe de tuiles (spec ci-dessus, « Une action principale à l'import »), puis « IMPORTS » avec leur nombre et la liste.
