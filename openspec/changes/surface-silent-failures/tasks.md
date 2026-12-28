@@ -61,14 +61,14 @@ Panne du stockage dans un test : `vi.spyOn(IDBObjectStore.prototype, 'delete')` 
 
 ## 4. Message hors ligne réservé aux écritures (design D6)
 
-- [ ] 4.1 RED : dans `lib/offline.test.tsx`, poser un faux client par `http.setClient()` avant `installOfflineHandling()`, sur le `http` de `@inertiajs/react` importé après `vi.resetModules()`. Un test obtient l'erreur par `http.getClient().request({ method, url })`, puis la passe à `networkError`. Réécrire ainsi les deux tests de « write without network », et ajouter :
+- [x] 4.1 RED : dans `lib/offline.test.tsx`, poser un faux client par `http.setClient()` avant `installOfflineHandling()`, sur le `http` de `@inertiajs/react` importé après `vi.resetModules()`. Un test obtient l'erreur par `http.getClient().request({ method, url })`, puis la passe à `networkError`. Réécrire ainsi les deux tests de « write without network », et ajouter :
     - `POST /players` en attente, `GET /players` en échec : aucune alerte, et l'événement n'est pas annulé ; le `POST` échoue ensuite : une alerte « Hors ligne : rien n'a été envoyé. » et l'événement est annulé ;
     - après la fonction rendue par `installOfflineHandling()`, `http.getClient()` est le client d'origine.
 
   Remettre le client d'Inertia dans `afterEach`. Mutations : chaque erreur marquée sans lire la méthode ; l'erreur comparée par son adresse ; le client pas remis. Preuve : le premier cas ajouté échoue sur le code actuel, avec le message affiché pour le `GET`.
-- [ ] 4.2 GREEN : corriger `offline.ts` selon D6, avec sa docblock. Preuves : 4.1 passe, chaque mutation fait rougir un test au moins, `grep -n "pendingWrites" resources/js/lib/offline.ts` ne rend rien, et `components/offline-banner.test.tsx`, `components/round-editor/editor-save-bar.test.tsx` et `layouts/app-layout.test.tsx` passent sans modification.
-- [ ] 4.3 Documentation : `ARCHITECTURE.md`, ligne « Hors ligne dans l'application », comment une erreur réseau est rattachée à une écriture ; `CHANGELOG.md`, une ligne. Preuve : les lignes sont dans le diff.
-- [ ] 4.4 `make format`, puis `make check` au vert. Commiter sous `fix(ui): keep the offline message for the writes that fail`. Preuve : `git status` est vide.
+- [x] 4.2 GREEN : corriger `offline.ts` selon D6, avec sa docblock. Preuves : 4.1 passe, chaque mutation fait rougir un test au moins, `grep -n "pendingWrites" resources/js/lib/offline.ts` ne rend rien, et `components/offline-banner.test.tsx`, `components/round-editor/editor-save-bar.test.tsx` et `layouts/app-layout.test.tsx` passent sans modification.
+- [x] 4.3 Documentation : `ARCHITECTURE.md`, ligne « Hors ligne dans l'application », comment une erreur réseau est rattachée à une écriture ; `CHANGELOG.md`, une ligne. Preuve : les lignes sont dans le diff.
+- [x] 4.4 `make format`, puis `make check` au vert. Commiter sous `fix(ui): keep the offline message for the writes that fail`. Preuve : `git status` est vide.
 
 ## 5. Correction en double et photo vide (design D7)
 

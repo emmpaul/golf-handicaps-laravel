@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { http, router } from '@inertiajs/react';
 import { createElement } from 'react';
 import { toast } from 'sonner';
 import { ToastPill } from '@/components/ui/toaster';
@@ -10,9 +10,14 @@ import { ToastPill } from '@/components/ui/toaster';
  *   `X-Offline: miss` ; la page courante reste et le message « Page
  *   indisponible hors ligne. » s'affiche, à la place de la fenêtre d'erreur
  *   d'Inertia ;
- * - une écriture (visite qui n'est pas un `GET`) qui finit en erreur réseau
+ * - une écriture (requête qui n'est pas un `GET`) qui finit en erreur réseau
  *   affiche « Hors ligne : rien n'a été envoyé. ». Inertia ne touche pas au
- *   formulaire : la saisie reste à l'écran ;
+ *   formulaire : la saisie reste à l'écran. L'événement `networkError` ne
+ *   porte que l'erreur, sans la méthode, et une lecture partage parfois
+ *   l'adresse d'une écriture : le client HTTP d'Inertia est donc enveloppé
+ *   pour retenir l'erreur de chaque écriture ratée. Une lecture ratée ne dit
+ *   rien, même pendant qu'une écriture attend sa réponse (design D6 de
+ *   surface-silent-failures) ;
  * - l'état lu par le bandeau « Hors ligne » : `navigator.onLine` et les copies
  *   que le service worker a servies (message `served-from-cache`), une par
  *   page. Le client Inertia ne donne pas les en-têtes d'une réponse réussie :
@@ -40,8 +45,6 @@ type ServiceWorkerMessage = {
 const listeners = new Set<() => void>();
 const NO_COPY: StoredCopies = {};
 let state: OfflineState = { online: true, copies: NO_COPY };
-/** Écritures parties et pas encore finies : une erreur réseau leur revient. */
-let pendingWrites = 0;
 
 function update(next: OfflineState): void {
     if (next.online === state.online && next.copies === state.copies) {
@@ -73,13 +76,38 @@ function forgetCopy(url: URL): void {
 const isWrite = (method: string) => method.toLowerCase() !== 'get';
 
 /**
- * Branche les écouteurs (à l'ouverture, avant le premier rendu, pour ne pas
- * manquer le message d'une ouverture à froid servie depuis la copie). Rend la
- * fonction qui les retire.
+ * Enveloppe le client HTTP d'Inertia : l'erreur d'une écriture entre dans
+ * `failedWrites`, puis repart telle quelle, et `networkError` reçoit ce même
+ * objet. Rend la fonction qui remet le client d'origine.
+ */
+function markFailedWrites(failedWrites: WeakSet<Error>): () => void {
+    const client = http.getClient();
+
+    http.setClient({
+        request: async (config) => {
+            try {
+                return await client.request(config);
+            } catch (error) {
+                if (isWrite(config.method) && error instanceof Error) {
+                    failedWrites.add(error);
+                }
+
+                throw error;
+            }
+        },
+    });
+
+    return () => http.setClient(client);
+}
+
+/**
+ * Branche les écouteurs et le client HTTP (à l'ouverture, avant le premier
+ * rendu, pour ne pas manquer le message d'une ouverture à froid servie depuis
+ * la copie). Rend la fonction qui les retire.
  */
 export function installOfflineHandling(): () => void {
     state = { online: navigator.onLine, copies: NO_COPY };
-    pendingWrites = 0;
+    const failedWrites = new WeakSet<Error>();
 
     const goOnline = () => update({ online: true, copies: NO_COPY });
     const goOffline = () => update({ online: false, copies: state.copies });
@@ -108,17 +136,9 @@ export function installOfflineHandling(): () => void {
     navigator.serviceWorker?.addEventListener('message', onWorkerMessage);
 
     const stops = [
+        markFailedWrites(failedWrites),
         router.on('start', (event) => {
-            if (isWrite(event.detail.visit.method)) {
-                pendingWrites += 1;
-            }
-
             forgetCopy(event.detail.visit.url);
-        }),
-        router.on('finish', (event) => {
-            if (isWrite(event.detail.visit.method)) {
-                pendingWrites = Math.max(0, pendingWrites - 1);
-            }
         }),
         router.on('httpException', (event) => {
             const { status, headers } = event.detail.response;
@@ -131,8 +151,8 @@ export function installOfflineHandling(): () => void {
 
             return false;
         }),
-        router.on('networkError', () => {
-            if (pendingWrites === 0) {
+        router.on('networkError', (event) => {
+            if (!failedWrites.has(event.detail.error)) {
                 return;
             }
 
