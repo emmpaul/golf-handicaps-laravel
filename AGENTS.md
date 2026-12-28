@@ -18,9 +18,12 @@ Ces règles priment sur les consignes génériques de Boost.
 
 ## Pipeline
 
-- `make pipeline IDEA="…"` ou `CHANGE=<nom>` mène un changement jusqu'à sa pull request (ADR 0017). Le mainteneur le lance ; une session d'agent ne le lance jamais elle-même.
+- `make pipeline IDEA="…"`, `ISSUE=<n>` ou `CHANGE=<nom>` mène un changement jusqu'à sa pull request (ADR 0017). Le mainteneur le lance ; une session d'agent ne le lance jamais elle-même.
 - Un changement mené par le pipeline donne une seule pull request : proposition, code et archivage. Un changement fait à la main en donne deux, le code puis l'archivage.
-- Le code du pipeline est dans `.sandcastle/`. Seul `agent.ts` y importe Sandcastle, et `pipeline.ts` se teste avec de faux ports.
+- `make factory` mène et fusionne, une à une, les issues du mainteneur étiquetées `factory` (ADR 0021). Lui seul la lance, jamais une session d'agent.
+- L'étiquette `factory` approuve ce que l'issue propose, changements de dépendances compris.
+- Une session arrêtée sur une question rend toujours `blocked` avec la réponse qu'elle recommande, ou `null` si seul le mainteneur peut répondre. Seul le script de la factory applique cette réponse.
+- Le code du pipeline est dans `.sandcastle/`. Seul `agent.ts` y importe Sandcastle, et `pipeline.ts` comme `factory.ts` se testent avec de faux ports.
 
 ## ADR
 
