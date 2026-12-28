@@ -8,17 +8,19 @@ use App\Domain\Imports\ImportCorrection;
 use App\Domain\Imports\ImportStatus;
 use App\Domain\Rounds\RoundCard;
 use App\Models\Import;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
  * Keeps the correction of an import ready to check or failed, without round (design D6, D7).
- * One conditional UPDATE: a correction never lands after the round is saved. The draft read by
- * the AI is never touched.
+ * One conditional UPDATE: a correction never lands after the round is saved. When it writes
+ * nothing, the import is read again to say why. The draft read by the AI is never touched.
  */
 final class SaveImportCorrection
 {
     /**
      * @throws ImportAlreadySaved when the import has a round
      * @throws ImportBeingRead when the import is queued or being read
+     * @throws ModelNotFoundException when the import was deleted since it was loaded
      */
     public function handle(Import $import, RoundCard $card): void
     {
@@ -35,8 +37,8 @@ final class SaveImportCorrection
             return;
         }
 
-        throw Import::query()->whereKey($import->id)->whereNotNull('round_id')->exists()
-            ? new ImportAlreadySaved
-            : new ImportBeingRead;
+        $current = Import::query()->findOrFail($import->id);
+
+        throw $current->round_id !== null ? new ImportAlreadySaved : new ImportBeingRead;
     }
 }

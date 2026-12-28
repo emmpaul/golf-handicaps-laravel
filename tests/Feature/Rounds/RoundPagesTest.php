@@ -40,7 +40,9 @@
  * - the tees limited to 99 characters in RoundCardShape: the card with tees of 100 characters,
  *   the most the editor accepts, is refused;
  * - the count of the problems put back as the message of IncoherentRoundCard: the toast and the
- *   JSON error say « 1 problème à corriger » instead of « Par 6 hors de 3 à 5 ».
+ *   JSON error say « 1 problème à corriger » instead of « Par 6 hors de 3 à 5 »;
+ * - whereUuid() put back on rounds.update or rounds.destroy: the write on /rounds/12 answers
+ *   405, with a session as without.
  */
 
 use App\Domain\Rounds\Actions\CreateRound;
@@ -79,6 +81,12 @@ test('without a session every round address redirects to /login', function (stri
     'photo' => ['/rounds/'.UNKNOWN_ROUND.'/photo'],
 ]);
 
+test('without a session a JSON write on a round that is not a UUID answers 401', function () {
+    $this->deleteJson('/rounds/12')
+        ->assertUnauthorized()
+        ->assertExactJson(['error' => 'Session requise']);
+});
+
 describe('with a session', function () {
     beforeEach(function () {
         $this->withPasscodeSession();
@@ -101,6 +109,19 @@ describe('with a session', function () {
         $this->put('/rounds/'.UNKNOWN_ROUND, referenceCardData($this->gab->id, $this->manu->id))->assertNotFound();
         $this->delete('/rounds/'.UNKNOWN_ROUND)->assertNotFound();
     });
+
+    test('a write on a round that is not a UUID answers 404 and changes no round', function (string $method) {
+        $round = storeRoundCard(referenceCardData($this->gab->id, $this->manu->id));
+        $card = [...referenceCardData($this->gab->id, $this->manu->id), 'playedOn' => '2026-10-10'];
+
+        $this->{$method}('/rounds/12', $card)->assertNotFound();
+
+        expect(Round::query()->sole()->id)->toBe($round->id)
+            ->and($round->fresh()->played_on->toDateString())->toBe('2026-10-17');
+    })->with([
+        'correction' => ['put'],
+        'deletion' => ['delete'],
+    ]);
 
     test('the list goes from the latest round to the oldest, by date of play then of saving', function () {
         $older = referenceCardData($this->gab->id, $this->manu->id);

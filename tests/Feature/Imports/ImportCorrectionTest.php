@@ -13,7 +13,11 @@
  *   import changes;
  * - the status left out of the UPDATE: the correction of a queued import is written;
  * - the 409 answered with ImportBeingRead for a saved import (round not checked first):
- *   « Lecture en cours » instead of « Cette carte est déjà enregistrée ».
+ *   « Lecture en cours » instead of « Cette carte est déjà enregistrée »;
+ * - whereUuid() put back on imports.correction.update: the correction of the import « 12 »
+ *   answers 405 instead of 404;
+ * - ImportBeingRead thrown when the import is gone after the UPDATE: « Lecture en cours » (409)
+ *   instead of « Import introuvable » (404).
  */
 
 use App\Models\Import;
@@ -85,6 +89,23 @@ test('a correction of an unknown import answers 404', function () {
     $this->putJson('/imports/0190a6b2-7c3e-7000-8000-000000000001/correction', referenceCorrection(null))
         ->assertNotFound()
         ->assertExactJson(['error' => 'Import introuvable']);
+});
+
+test('a correction of an import that is not a UUID answers 404', function () {
+    $this->putJson('/imports/12/correction', referenceCorrection(null))
+        ->assertNotFound()
+        ->assertExactJson(['error' => 'Import introuvable']);
+});
+
+test('a correction of an import deleted after the route loaded it answers 404', function () {
+    $import = Import::factory()->ready()->create();
+    Import::retrieved(fn (Import $loaded) => Import::query()->whereKey($loaded->id)->delete());
+
+    $this->putJson("/imports/{$import->id}/correction", referenceCorrection($this->gab->id))
+        ->assertNotFound()
+        ->assertExactJson(['error' => 'Import introuvable']);
+
+    expect(Import::query()->count())->toBe(0);
 });
 
 test('a body of another shape is refused', function (array $body) {

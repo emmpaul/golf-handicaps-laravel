@@ -9,6 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * The name of a player, added or renamed: trimmed by the TrimStrings middleware, required, 50
  * characters at most, unique whatever the case. The unique index on lower(name) stays the guard.
+ * The rules stop at the first failure: the uniqueness is only asked for a valid text.
  */
 abstract class PlayerNameRequest extends FormRequest
 {
@@ -23,7 +24,7 @@ abstract class PlayerNameRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:50', $this->uniqueName(...)],
+            'name' => ['bail', 'required', 'string', 'max:50', $this->uniqueName(...)],
         ];
     }
 

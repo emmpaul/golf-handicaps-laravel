@@ -37,13 +37,17 @@ Route::get('/handicaps', [HandicapController::class, 'index'])->name('handicaps.
 Route::get('/handicaps/calcul', [HandicapController::class, 'computation'])->name('handicaps.computation');
 Route::get('/strokes', [StrokesController::class, 'index'])->name('strokes.index');
 
+// The writes on a round, an import or a rating have no whereUuid(): the fallback answers GET
+// only, so a write on « 12 » would get 405; the uuid check of HasUuids turns it into a 404
+// before any query (correct-server-answers, design D4). The GET routes keep it.
+
 // Imports (scorecard-ai-import, design D6): an address under /import without a route, such as
 // /import/xyz, falls to the 404 below.
 Route::controller(ImportController::class)->group(function () {
     Route::get('/import', 'index')->name('import.index');
     Route::post('/imports', 'store')->name('imports.store');
     Route::get('/imports/{import}', 'show')->whereUuid('import')->name('imports.show');
-    Route::delete('/imports/{import}', 'destroy')->whereUuid('import')->name('imports.destroy');
+    Route::delete('/imports/{import}', 'destroy')->name('imports.destroy');
 });
 // The photo of an import deleted since answers as a missing file.
 Route::get('/imports/{import}/photo', ImportPhotoController::class)
@@ -52,15 +56,14 @@ Route::get('/imports/{import}/photo', ImportPhotoController::class)
     ->name('imports.photo');
 // JSON only, sent by the autosave of the correction screen.
 Route::put('/imports/{import}/correction', ImportCorrectionController::class)
-    ->whereUuid('import')
     ->missing(fn () => response()->json(['error' => 'Import introuvable'], 404))
     ->name('imports.correction.update');
-Route::post('/imports/{import}/round', ImportRoundController::class)->whereUuid('import')->name('imports.round.store');
-Route::post('/imports/{import}/reading', ImportReadingController::class)->whereUuid('import')->name('imports.reading.store');
+Route::post('/imports/{import}/round', ImportRoundController::class)->name('imports.round.store');
+Route::post('/imports/{import}/reading', ImportReadingController::class)->name('imports.reading.store');
 
 // Rounds (design D8): /rounds/new and /rounds/compare (virtual-match, design D4) before
-// /rounds/{round}; a {round} that is not a UUID, such as /rounds/12 or /rounds/compare/xyz,
-// falls to the 404 below without any query.
+// /rounds/{round}; a page whose {round} is not a UUID, such as /rounds/12 or
+// /rounds/compare/xyz, falls to the 404 below without any query.
 Route::controller(RoundController::class)->group(function () {
     Route::get('/rounds', 'index')->name('rounds.index');
     Route::get('/rounds/new', 'create')->name('rounds.create');
@@ -68,8 +71,8 @@ Route::controller(RoundController::class)->group(function () {
     Route::post('/rounds', 'store')->name('rounds.store');
     Route::get('/rounds/{round}', 'show')->whereUuid('round')->name('rounds.show');
     Route::get('/rounds/{round}/edit', 'edit')->whereUuid('round')->name('rounds.edit');
-    Route::put('/rounds/{round}', 'update')->whereUuid('round')->name('rounds.update');
-    Route::delete('/rounds/{round}', 'destroy')->whereUuid('round')->name('rounds.destroy');
+    Route::put('/rounds/{round}', 'update')->name('rounds.update');
+    Route::delete('/rounds/{round}', 'destroy')->name('rounds.destroy');
 });
 
 Route::get('/rounds/{round}/photo', RoundPhotoController::class)->whereUuid('round')->name('rounds.photo');
@@ -97,8 +100,6 @@ Route::controller(CourseRatingController::class)->group(function () {
     Route::delete('/courses/rating', 'destroy')->name('courses.rating.destroy');
 });
 // The lookup of a rating (course-rating-sgt, design D7) is addressed by the id of its row.
-// No whereUuid(): the fallback answers GET only, so a POST on « 12 » would get 405; the uuid
-// check of HasUuids turns it into a 404 before any query.
 Route::controller(CourseRatingLookupController::class)->prefix('/courses/ratings/{courseRating}')->group(function () {
     Route::post('/confirmation', 'confirm')->name('courses.ratings.confirmation.store');
     Route::post('/tee', 'chooseTee')->name('courses.ratings.tee.store');

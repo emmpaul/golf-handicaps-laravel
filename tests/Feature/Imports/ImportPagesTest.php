@@ -18,7 +18,9 @@
  * - a missing player of the correction kept: the line keeps the id of a player that no longer
  *   exists;
  * - readByAi computed from the draft only when the screen starts from it (correction ignored):
- *   the ready import with a correction gets readByAi false.
+ *   the ready import with a correction gets readByAi false;
+ * - whereUuid() put back on imports.destroy, imports.round.store or imports.reading.store: the
+ *   write on the import « 12 » answers 405, with a session as without.
  */
 
 use App\Domain\Imports\ImportStatus;
@@ -72,6 +74,12 @@ test('without a session the import pages redirect to /login', function (string $
     'list' => ['/import'],
     'import' => ['/imports/'.UNKNOWN_IMPORT],
 ]);
+
+test('without a session a JSON write on an import that is not a UUID answers 401', function () {
+    $this->deleteJson('/imports/12')
+        ->assertUnauthorized()
+        ->assertExactJson(['error' => 'Session requise']);
+});
 
 describe('with a session', function () {
     beforeEach(function () {
@@ -130,6 +138,20 @@ describe('with a session', function () {
         'other sub-address' => ['/import/xyz'],
         'numeric import' => ['/imports/12'],
         'unknown import' => ['/imports/'.UNKNOWN_IMPORT],
+    ]);
+
+    test('a write on an import that is not a UUID answers 404 and changes no import', function (string $method, string $uri) {
+        $import = Import::factory()->failed('Lecture IA indisponible')->create();
+
+        $this->{$method}($uri, referenceCardData(null, null))->assertNotFound();
+
+        expect(Import::query()->sole()->id)->toBe($import->id)
+            ->and($import->fresh()->status)->toBe(ImportStatus::Failed)
+            ->and($import->fresh()->round_id)->toBeNull();
+    })->with([
+        'deletion' => ['delete', '/imports/12'],
+        'saving of the round' => ['post', '/imports/12/round'],
+        'new reading' => ['post', '/imports/12/reading'],
     ]);
 
     test('a ready import opens on the draft, each read name matched to a player', function () {
