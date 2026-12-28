@@ -34,6 +34,24 @@ Dans `vite.config.ts`, l'option `fonts` du plugin `laravel()` vaut `[]` quand `p
 
 Un test Vitest importe `vite.config.ts` et regarde les noms de ses plugins : `laravel:fonts` absent sous Vitest, présent quand `VITEST` est retiré par `vi.stubEnv`. Le second cas empêche de « corriger » en supprimant les polices partout.
 
+Le test charge la configuration par un chemin que TypeScript ne suit pas, et type sur place le peu qu'il lit :
+
+```ts
+const CONFIG: string = '../../../vite.config.ts';
+
+const { default: config } = (await import(/* @vite-ignore */ CONFIG)) as {
+    default: { plugins: ({ name: string } | { name: string }[])[] };
+};
+const names = config.plugins.flat().map((plugin) => plugin.name);
+```
+
+`tsconfig.json` n'inclut pas `vite.config.ts`. Un import littéral, ou un `import type` depuis `vite-plus`, fait entrer dans le programme les types de `@vitest/browser`. Leur `toHaveTextContent` n'accepte pas de `RegExp` et masque celui de jest-dom, que charge `setup.ts` : `vp check` sort alors quatre erreurs TS2345 dans `round-editor.test.tsx`, `net-leaderboard.test.tsx` et `virtual-match-picks.test.tsx`. Un commentaire en anglais le dit au-dessus de la constante. Essayé dans une copie du dépôt : avec cette forme, `vp check` passe, le premier cas échoue seul sans D1 et les deux passent avec.
+
+Écarté :
+
+- renommer le test pour qu'il soit classé après `setup.ts` : le résultat dépendrait de l'ordre alphabétique des fichiers ;
+- modifier `tsconfig.json` ou les tests en erreur : ils n'ont pas de défaut.
+
 Le test ne touche pas à `public/fonts-manifest.dev.json` : ce serait risquer le fichier d'un `make dev` en cours. Le comportement complet se prouve une fois, à la main, avec un vrai `make dev`.
 
 ### D3. Pas d'ADR
