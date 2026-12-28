@@ -11,13 +11,14 @@ import { resetIndexedDb } from '@/tests/indexeddb';
 
 // Spec scorecard-import « Photo gardée hors ligne », « Envoi au retour du
 // réseau », « Envoi interrompu », « Envoi sans doublon », « Reprise de l'envoi
-// après la saisie du code », « Photo refusée à l'envoi », and design D7: the
-// photos wait in IndexedDB (`golf-offline`, store `photos`) and leave one at a
-// time, oldest first; a photo leaves the device only once the server created
-// or refused it. `fetch` is the only collaborator replaced; IndexedDB is
-// fake-indexeddb, BroadcastChannel is Node's. Each test loads a fresh module,
-// as a page load would. The headers, the token and its renewal after a 419 are
-// tested on `fetchWrite`, in `fetch-write.test.ts`. Mutations:
+// après la saisie du code », « Photo refusée à l'envoi », « Photo reçue mais
+// pas effacée du téléphone », and design D7: the photos wait in IndexedDB
+// (`golf-offline`, store `photos`) and leave one at a time, oldest first; a
+// photo leaves the device only once the server created or refused it.
+// `fetch` is the only collaborator replaced; IndexedDB is fake-indexeddb,
+// BroadcastChannel is Node's. Each test loads a fresh module, as a page
+// load would. The headers, the token and its renewal after a 419 are tested
+// on `fetchWrite`, in `fetch-write.test.ts`. Mutations:
 // - list read in key order instead of `takenAt` order → the order test and the
 //   flush order test go red (the keys below sort the other way round);
 // - photo deleted before the response → the 401, 500, network error and
@@ -33,7 +34,13 @@ import { resetIndexedDb } from '@/tests/indexeddb';
 // - rejected opening of the database kept → the « fails to open once » test
 //   goes red;
 // - closed database not opened again → the « closes the database » test goes
-//   red.
+//   red;
+// - `transaction.onerror` rejecting with `transaction.error`, still `null` at
+//   that point → the « cause » test goes red;
+// - key of a photo the device failed to delete not held during the pass → it
+//   is sent again and the three « fails to delete » tests go red;
+// - pass stopped at the first failed delete → the same three tests go red;
+// - failed read of the queue not caught → the « fails to read » test goes red.
 
 type Queue = typeof import('@/lib/photo-queue');
 
@@ -144,6 +151,17 @@ function fakeLocks() {
     };
 }
 
+function diskFailure(): never {
+    throw new DOMException('Disk failure', 'UnknownError');
+}
+
+/** The device fails to delete the next photo, and only that one. */
+function failNextDelete() {
+    vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementationOnce(
+        diskFailure,
+    );
+}
+
 const NOTHING_SENT = {
     sent: 0,
     sentKeys: [],
@@ -248,6 +266,16 @@ describe('photo queue on the device', () => {
         await enqueueAt(queue, T2, 'second');
 
         expect(await keys(queue)).toEqual([K1, K2]);
+    });
+
+    it('rejects with the cause when the device refuses a photo', async () => {
+        vi.spyOn(crypto, 'randomUUID').mockReset().mockReturnValue(K1);
+        const queue = await loadQueue();
+        await enqueueAt(queue, T1, 'first');
+
+        await expect(enqueueAt(queue, T2, 'second')).rejects.toMatchObject({
+            name: 'ConstraintError',
+        });
     });
 
     it('asks the browser once to keep its storage', async () => {
@@ -427,6 +455,80 @@ describe('flush', () => {
         expect(await keys(queue)).toEqual([K1, K2]);
     });
 
+    it('sends each photo once when the device fails to delete the first, then sends it again on the next flush', async () => {
+        const queue = await loadQueue();
+        await twoPhotos(queue);
+        failNextDelete();
+        fetchMock
+            .mockResolvedValueOnce(json(201, { id: 7 }))
+            .mockResolvedValueOnce(json(201, { id: 8 }));
+
+        expect(await queue.flush()).toEqual({
+            sent: 2,
+            sentKeys: [K1, K2],
+            rejected: [],
+            login: false,
+            stopped: false,
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(await keys(queue)).toEqual([K1]);
+
+        fetchMock.mockResolvedValueOnce(json(200, { id: 7 }));
+
+        expect(await queue.flush()).toEqual({
+            sent: 1,
+            sentKeys: [K1],
+            rejected: [],
+            login: false,
+            stopped: false,
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(3);
+        expect(await sentPhoto(2)).toMatchObject({ uploadKey: K1 });
+        expect(await queue.list()).toEqual([]);
+    });
+
+    it('returns the refusal of a photo refused with 413 that the device fails to delete, and sends the next one', async () => {
+        const queue = await loadQueue();
+        await twoPhotos(queue);
+        failNextDelete();
+        fetchMock
+            .mockResolvedValueOnce(new Response('', { status: 413 }))
+            .mockResolvedValueOnce(json(201, { id: 8 }));
+
+        expect(await queue.flush()).toEqual({
+            sent: 1,
+            sentKeys: [K2],
+            rejected: [
+                { key: K1, takenAt: T1, message: 'La photo dépasse 20 Mo' },
+            ],
+            login: false,
+            stopped: false,
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(await keys(queue)).toEqual([K1]);
+    });
+
+    it('returns what it sent when the device fails to read the queue after the first send', async () => {
+        const queue = await loadQueue();
+        await twoPhotos(queue);
+        fetchMock.mockImplementationOnce(() => {
+            vi.spyOn(IDBIndex.prototype, 'getAll').mockImplementationOnce(
+                diskFailure,
+            );
+
+            return Promise.resolve(json(201, { id: 7 }));
+        });
+
+        expect(await queue.flush()).toEqual({
+            sent: 1,
+            sentKeys: [K1],
+            rejected: [],
+            login: false,
+            stopped: true,
+        });
+        expect(await keys(queue)).toEqual([K2]);
+    });
+
     it('two flushes at the same time send each photo once', async () => {
         const queue = await loadQueue();
         await twoPhotos(queue);
@@ -520,11 +622,17 @@ describe('changes', () => {
         const seen: (string | null)[] = [];
         const stop = queue.subscribe(() => seen.push(queue.sendingKey()));
         fetchMock.mockResolvedValueOnce(json(201, { id: 7 }));
-        vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementation(() => {
-            throw new DOMException('Disk failure', 'UnknownError');
-        });
+        vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementation(
+            diskFailure,
+        );
 
-        await expect(queue.flush()).rejects.toThrow('Disk failure');
+        expect(await queue.flush()).toEqual({
+            sent: 1,
+            sentKeys: [K1],
+            rejected: [],
+            login: false,
+            stopped: false,
+        });
         stop();
 
         expect(queue.sendingKey()).toBeNull();

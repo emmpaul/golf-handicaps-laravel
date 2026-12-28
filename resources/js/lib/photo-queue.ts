@@ -8,7 +8,9 @@ import { fetchWrite } from '@/lib/fetch-write';
  * (`201`, ou `200` pour une clé déjà reçue) ou la refuse pour elle-même
  * (`422`, ou `413` du serveur web pour une photo trop lourde), ou par
  * `remove()`. `401`, erreur réseau, `5xx`, toute autre réponse
- * et 60 s sans réponse arrêtent l'envoi et gardent les photos. Chaque envoi
+ * et 60 s sans réponse arrêtent l'envoi et gardent les photos. Une photo
+ * reçue ou refusée que l'appareil ne réussit pas à effacer compte quand même,
+ * et repart au prochain passage : le serveur reconnaît sa clé. Chaque envoi
  * passe par `fetchWrite` (ADR 0020), qui porte le jeton de sécurité, refait un
  * seul essai après un `419` et oublie les pages préchargées après un succès.
  */
@@ -46,11 +48,11 @@ export type FlushOutcome = {
     /** Photos créées par le serveur pendant ce passage. */
     sent: number;
     sentKeys: string[];
-    /** Photos refusées (`422`, `413`) et effacées de l'appareil, dans l'ordre d'envoi. */
+    /** Photos refusées (`422`, `413`), effacées ou non de l'appareil, dans l'ordre d'envoi. */
     rejected: Rejection[];
     /** `401` : la session manque, l'application doit afficher `/login`. */
     login: boolean;
-    /** Envoi arrêté avant la fin de la file (`401`, réseau, `5xx`, délai). */
+    /** Envoi arrêté avant la fin de la file (`401`, réseau, `5xx`, délai, file illisible). */
     stopped: boolean;
 };
 
@@ -116,7 +118,6 @@ async function transact<T>(
 
     return new Promise((resolve, reject) => {
         transaction.oncomplete = () => resolve(request.result);
-        transaction.onerror = () => reject(transaction.error);
         transaction.onabort = () => reject(transaction.error);
     });
 }
@@ -202,7 +203,9 @@ export function sendingKey(): string | null {
  * Envoie les photos gardées, une à une, de la plus ancienne à la plus récente.
  * Un seul passage à la fois entre onglets (`navigator.locks`, sinon un passage
  * après l'autre dans l'onglet) ; un passage qui attend son tour n'envoie que ce
- * qui reste. Le résultat ne compte que ce passage.
+ * qui reste. Le résultat ne compte que ce passage. Une erreur d'IndexedDB ne
+ * le fait pas rejeter : un effacement raté laisse partir les photos suivantes,
+ * une lecture ratée arrête le passage.
  */
 export function flush(): Promise<FlushOutcome> {
     if (navigator.locks) {
@@ -223,27 +226,38 @@ async function drain(): Promise<FlushOutcome> {
         login: false,
         stopped: false,
     };
+    /** Photos réglées que l'appareil n'a pas effacées : pas deux envois dans un passage. */
+    const notErased = new Set<string>();
 
     for (;;) {
-        const [photo] = await list();
+        let photo: QueuedPhoto | undefined;
+
+        try {
+            photo = (await list()).find(({ key }) => !notErased.has(key));
+        } catch {
+            outcome.stopped = true;
+
+            return outcome;
+        }
 
         if (photo === undefined) {
             return outcome;
         }
 
-        sending = photo.key;
+        const { key, takenAt } = photo;
+        sending = key;
         changed();
         let result: Result;
 
-        // Une erreur d'IndexedDB ne doit pas laisser la photo « en cours
-        // d'envoi » : « Retirer » resterait désactivé dans chaque onglet.
+        // Une erreur ne doit pas laisser la photo « en cours d'envoi » :
+        // « Retirer » resterait désactivé dans chaque onglet.
         try {
             result = await send(photo);
 
             if (result.kind === 'sent' || result.kind === 'rejected') {
                 await transact('readwrite', (photos) =>
-                    photos.delete(photo.key),
-                );
+                    photos.delete(key),
+                ).catch(() => notErased.add(key));
             }
         } finally {
             sending = null;
@@ -252,11 +266,11 @@ async function drain(): Promise<FlushOutcome> {
 
         if (result.kind === 'sent') {
             outcome.sent += 1;
-            outcome.sentKeys.push(photo.key);
+            outcome.sentKeys.push(key);
         } else if (result.kind === 'rejected') {
             outcome.rejected.push({
-                key: photo.key,
-                takenAt: photo.takenAt,
+                key,
+                takenAt,
                 message: result.message,
             });
         } else {

@@ -46,10 +46,19 @@ export type SyncState = {
 const listeners = new Set<() => void>();
 let state: SyncState = { uploading: null, refusals: [] };
 /**
- * Sort des photos de l'écran Importer réglé par un envoi de cet onglet, lu
- * une fois par `uploadPhoto` puis oublié.
+ * Photos choisies dont `uploadPhoto` attend le sort, et elles seules : il les
+ * inscrit sans sort (`null`), tout envoi de cet onglet y note le leur, puis il
+ * le lit et les retire, même après un `401` ou une erreur. Plusieurs à la fois
+ * quand l'écran Importer est quitté puis rouvert pendant un envoi.
  */
-const settled = new Map<string, 'sent' | 'rejected'>();
+const settled = new Map<string, 'sent' | 'rejected' | null>();
+
+/** Note le sort d'une photo dont `uploadPhoto` l'attend ; ignore les autres. */
+function settle(key: string, fate: 'sent' | 'rejected'): void {
+    if (settled.has(key)) {
+        settled.set(key, fate);
+    }
+}
 
 function update(next: Partial<SyncState>): void {
     state = { ...state, ...next };
@@ -105,10 +114,8 @@ export async function sendPendingPhotos(
 
     const outcome = await flush();
 
-    if (ownKey !== undefined || state.uploading !== null) {
-        outcome.sentKeys.forEach((key) => settled.set(key, 'sent'));
-        outcome.rejected.forEach(({ key }) => settled.set(key, 'rejected'));
-    }
+    outcome.sentKeys.forEach((key) => settle(key, 'sent'));
+    outcome.rejected.forEach(({ key }) => settle(key, 'rejected'));
 
     if (outcome.rejected.length > 0) {
         update({ refusals: [...state.refusals, ...outcome.rejected] });
@@ -135,9 +142,11 @@ export async function sendPendingPhotos(
 
 /**
  * Photo préparée sur l'écran Importer : gardée sur l'appareil, puis envoyée
- * aussitôt avec du réseau (`onSending` juste avant). Le sort se lit dans
- * l'issue des envois de cet onglet, sinon dans la file : une photo encore
- * gardée est `kept`, une photo partie par un autre onglet est `sent`. Si
+ * aussitôt avec du réseau (`onSending` juste avant). Le sort est `login` si un
+ * `401` a arrêté son envoi, sinon celui qu'un envoi de cet onglet a noté : une
+ * photo reçue que l'appareil n'a pas effacée est `sent`, même encore dans la
+ * file. Sans sort noté, la file répond : une photo partie par un autre onglet
+ * est `sent`, une photo encore gardée ou une file illisible donne `kept`. Si
  * l'appareil ne peut pas la garder (IndexedDB absente, quota atteint), le
  * toast d'erreur « Photo non gardée sur le téléphone. Réessaie. » et rien
  * n'est envoyé.
@@ -161,14 +170,18 @@ export async function uploadPhoto(
         return 'kept';
     }
 
+    settled.set(key, null);
     update({ uploading: key });
     onSending();
 
     let outcome: FlushOutcome | null;
+    let fate: 'sent' | 'rejected' | null;
 
     try {
         outcome = await sendPendingPhotos(key);
     } finally {
+        fate = settled.get(key) ?? null;
+        settled.delete(key);
         update({ uploading: null });
     }
 
@@ -176,14 +189,17 @@ export async function uploadPhoto(
         return 'login';
     }
 
-    const fate = settled.get(key);
-    settled.delete(key);
-
-    if (fate !== undefined) {
+    if (fate !== null) {
         return fate;
     }
 
-    return (await list()).some((photo) => photo.key === key) ? 'kept' : 'sent';
+    try {
+        const photos = await list();
+
+        return photos.some((photo) => photo.key === key) ? 'kept' : 'sent';
+    } catch {
+        return 'kept';
+    }
 }
 
 /** Envoi lancé par un déclencheur : une erreur d'IndexedDB n'arrête pas l'application. */

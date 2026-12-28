@@ -33,6 +33,18 @@ import { resetIndexedDb } from '@/tests/indexeddb';
 //   l'accueil »);
 // - the prefetched pages forgotten before the status is read → the « server
 //   fails to take the photo » test goes red.
+// Mutations of the fate of a chosen photo (« Photo reçue mais pas effacée du
+// téléphone », design D3 of surface-silent-failures):
+// - only the pass of `uploadPhoto` notes a fate → the « refused by a pass
+//   already under way » test and the two « deletes nothing » tests go red;
+// - a single photo followed at a time, the second `uploadPhoto` taking the
+//   place of the first → the « another one is chosen » test goes red;
+// - `kept` returned as soon as the pass stops, without reading the queue again
+//   → the « other tab » test goes red;
+// - the fate read only by reading the queue again → the « deletes nothing »
+//   tests and the « fails to delete » test go red;
+// - the failed read of the queue not caught → the « fails to read » test goes
+//   red.
 
 const inertia = vi.hoisted(() => ({
     visit: vi.fn(),
@@ -59,8 +71,10 @@ type Queue = typeof import('@/lib/photo-queue');
 
 const K1 = '7f3c1a52-0d4e-4b8a-9c61-2e5f8a9b0c11';
 const K2 = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
+const K3 = '0b9e8d7c-6b5a-4f3e-9d2c-1b0a9f8e7d6c';
 const T1 = '2026-10-31T01:04:00.000Z';
 const T2 = '2026-10-31T01:06:00.000Z';
+const T3 = '2026-10-31T01:09:00.000Z';
 const DISABLED =
     'Lecture des photos désactivée : aucune clé d’IA n’est configurée.';
 
@@ -104,6 +118,28 @@ async function settle() {
     });
 }
 
+/** The next request waits for its answer until the returned function is called. */
+function holdNextFetch(): (response: Response) => void {
+    let respond!: (response: Response) => void;
+    const response = new Promise<Response>((resolve) => {
+        respond = resolve;
+    });
+    fetchMock.mockImplementationOnce(() => response);
+
+    return respond;
+}
+
+function diskFailure(): never {
+    throw new DOMException('Disk failure', 'UnknownError');
+}
+
+/** The device deletes no photo any more. */
+function failEveryDelete() {
+    vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementation(
+        diskFailure,
+    );
+}
+
 const toasts = () =>
     screen.queryAllByRole('status').map((pill) => pill.textContent);
 
@@ -112,7 +148,8 @@ beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.spyOn(crypto, 'randomUUID')
         .mockReturnValueOnce(K1)
-        .mockReturnValueOnce(K2);
+        .mockReturnValueOnce(K2)
+        .mockReturnValueOnce(K3);
     online = true;
     visibility = 'visible';
     vi.spyOn(navigator, 'onLine', 'get').mockImplementation(() => online);
@@ -391,5 +428,185 @@ describe('a photo chosen on the import screen', () => {
         expect(sync.syncSnapshot().refusals).toEqual([
             { key: K1, takenAt: T1, message: 'Photo illisible' },
         ]);
+    });
+});
+
+// Spec « Photo reçue mais pas effacée du téléphone », « Photos en attente
+// illisibles ».
+describe('a photo chosen while the storage of the device fails', () => {
+    it('is sent as usual when the device fails to delete it', async () => {
+        window.history.replaceState({}, '', '/import');
+        const { sync, queue } = await load();
+        failEveryDelete();
+        fetchMock.mockResolvedValueOnce(json(201, { id: 'a' }));
+
+        let fate: string | undefined;
+        await act(async () => {
+            fate = await sync.uploadPhoto(
+                new Blob(['jpeg'], { type: 'image/jpeg' }),
+                () => {},
+            );
+        });
+
+        expect(fate).toBe('sent');
+        expect(
+            await screen.findByText(
+                "Lecture en file d'attente. Tu peux envoyer la photo suivante.",
+            ),
+        ).toBeInTheDocument();
+        expect(inertia.reload.mock.calls).toEqual([
+            [{ only: ['imports', 'pendingImports'] }],
+        ]);
+        expect(await keys(queue)).toEqual([K1]);
+    });
+
+    it('is kept, without a request, when the device fails to read the queue', async () => {
+        const { sync, queue } = await load();
+        const read = vi
+            .spyOn(IDBIndex.prototype, 'getAll')
+            .mockImplementation(diskFailure);
+
+        let fate: string | undefined;
+        await act(async () => {
+            fate = await sync.uploadPhoto(
+                new Blob(['jpeg'], { type: 'image/jpeg' }),
+                () => {},
+            );
+        });
+
+        expect(fate).toBe('kept');
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(sync.syncSnapshot().uploading).toBeNull();
+        read.mockRestore();
+        expect(await keys(queue)).toEqual([K1]);
+    });
+});
+
+// Spec « Photo reçue mais pas effacée du téléphone », « Photo choisie pendant
+// un autre envoi »; design D3.
+describe('a photo chosen while another one is being sent', () => {
+    function choose(sync: Sync, at: string) {
+        vi.setSystemTime(new Date(at));
+
+        return sync.uploadPhoto(
+            new Blob([at], { type: 'image/jpeg' }),
+            () => {},
+        );
+    }
+
+    /** `pass` sends K1 (21:04) and waits for its answer; K2 (21:06) is chosen meanwhile. */
+    async function chooseDuring(
+        sync: Sync,
+        queue: Queue,
+        pass: () => Promise<unknown>,
+    ) {
+        await enqueueAt(queue, T1);
+        const answerFirst = holdNextFetch();
+        const underWay = pass();
+        await settle();
+        const fate = choose(sync, T2);
+        await settle();
+
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(await keys(queue)).toEqual([K1, K2]);
+
+        return { answerFirst, underWay, fate };
+    }
+
+    it('is sent by a pass already under way', async () => {
+        const { sync, queue } = await load();
+        const { answerFirst, fate } = await chooseDuring(sync, queue, () =>
+            sync.sendPendingPhotos(),
+        );
+        fetchMock.mockResolvedValueOnce(json(201, { id: 'b' }));
+
+        answerFirst(json(201, { id: 'a' }));
+        await settle();
+
+        expect(await fate).toBe('sent');
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(await keys(queue)).toEqual([]);
+    });
+
+    it('is refused by a pass already under way', async () => {
+        const { sync, queue } = await load();
+        const { answerFirst, fate } = await chooseDuring(sync, queue, () =>
+            sync.sendPendingPhotos(),
+        );
+        fetchMock.mockResolvedValueOnce(
+            json(422, { error: 'Photo illisible' }),
+        );
+
+        answerFirst(json(201, { id: 'a' }));
+        await settle();
+
+        expect(await fate).toBe('rejected');
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('is sent when the device deletes nothing and the resend of the first photo fails', async () => {
+        const { sync, queue } = await load();
+        failEveryDelete();
+        const { answerFirst, fate } = await chooseDuring(sync, queue, () =>
+            sync.sendPendingPhotos(),
+        );
+        fetchMock
+            .mockResolvedValueOnce(json(201, { id: 'b' }))
+            .mockResolvedValueOnce(json(500, { message: 'Server Error' }));
+
+        answerFirst(json(201, { id: 'a' }));
+        await settle();
+
+        expect(await fate).toBe('sent');
+        expect(fetchMock).toHaveBeenCalledTimes(3);
+        expect(toasts()).toEqual(['2 photos envoyées.']);
+        expect(await keys(queue)).toEqual([K1, K2]);
+    });
+
+    it('is sent, and another one is chosen before the answer and kept, when the device deletes nothing', async () => {
+        const { sync, queue } = await load();
+        failEveryDelete();
+        const { answerFirst, fate } = await chooseDuring(sync, queue, () =>
+            sync.sendPendingPhotos(),
+        );
+        const lastFate = choose(sync, T3);
+        await settle();
+        fetchMock
+            .mockResolvedValueOnce(json(201, { id: 'b' }))
+            .mockImplementation(() =>
+                Promise.resolve(json(500, { message: 'Server Error' })),
+            );
+
+        answerFirst(json(201, { id: 'a' }));
+        await settle();
+
+        expect(await fate).toBe('sent');
+        expect(await lastFate).toBe('kept');
+        expect(await keys(queue)).toEqual([K1, K2, K3]);
+    });
+
+    // A `flush()` called directly stands for the pass of another tab:
+    // `photo-sync.ts` does not see its outcome.
+    it('is sent when another tab sent it and the next photo fails', async () => {
+        const { sync, queue } = await load();
+        const { answerFirst, underWay, fate } = await chooseDuring(
+            sync,
+            queue,
+            () => queue.flush(),
+        );
+        await enqueueAt(queue, T3);
+        fetchMock
+            .mockResolvedValueOnce(json(201, { id: 'b' }))
+            .mockImplementation(() =>
+                Promise.resolve(json(500, { message: 'Server Error' })),
+            );
+
+        answerFirst(json(201, { id: 'a' }));
+        await settle();
+
+        expect(await underWay).toMatchObject({ sentKeys: [K1, K2] });
+        expect(await fate).toBe('sent');
+        expect(fetchMock).toHaveBeenCalledTimes(4);
+        expect(await keys(queue)).toEqual([K3]);
     });
 });
