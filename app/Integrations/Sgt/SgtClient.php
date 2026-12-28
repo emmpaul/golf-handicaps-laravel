@@ -26,6 +26,9 @@ final class SgtClient
 
     private const string CACHE_KEY = 'sgt:courses';
 
+    /** The first bytes of any JPEG. */
+    private const string JPEG_SIGNATURE = "\xFF\xD8\xFF";
+
     /**
      * The courses of SGT. Kept as plain arrays: the database store unserializes no class. An
      * exception while reading keeps nothing.
@@ -46,13 +49,20 @@ final class SgtClient
     }
 
     /**
-     * The bytes of the scorecard JPEG of a course, as served.
+     * The bytes of the scorecard JPEG of a course, as served. A body without the signature of a
+     * JPEG, a maintenance page for example, never reaches the AI: the bytes are checked, not the
+     * Content-Type, which the server may announce wrong.
      *
      * @throws SgtUnavailable
      */
     public function scorecard(int $sgtCourseId): string
     {
-        return $this->get(SgtLinks::scorecardUrl($sgtCourseId));
+        $body = $this->get(SgtLinks::scorecardUrl($sgtCourseId));
+        if (! str_starts_with($body, self::JPEG_SIGNATURE)) {
+            throw new SgtUnavailable("The SGT scorecard {$sgtCourseId} is not a JPEG");
+        }
+
+        return $body;
     }
 
     /**

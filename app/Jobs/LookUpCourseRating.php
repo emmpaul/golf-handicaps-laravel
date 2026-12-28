@@ -11,20 +11,25 @@ use App\Domain\Courses\CourseRatingLookupTarget;
 use App\Domain\Courses\Sgt\SgtCourse;
 use App\Domain\Courses\Sgt\SgtCourseMatcher;
 use App\Domain\Imports\AiReading;
+use App\Domain\Imports\ReadingFailure;
 use App\Integrations\Ai\SgtScorecardReader;
 use App\Integrations\Sgt\SgtClient;
 use App\Integrations\Sgt\SgtUnavailable;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Queue\TimeoutExceededException;
 use Illuminate\Support\Facades\Log;
+use Laravel\Ai\Exceptions\AiException;
 use Throwable;
 
 /**
  * Looks up the rating of a course and tees on Simulator Golf Tour (design D5): the SGT list,
  * the match at the same par, the reading of the SGT scorecard by the AI, then the tee of the
  * round. It never writes a rating: only a confirmation does. An SGT error and a transient error
- * of the AI are thrown back for the queue to retry once; failed() then ends the row in failure.
+ * of the AI are thrown back for the queue to retry once; failed() then ends the row in failure,
+ * with a note that names the service at fault.
  */
 class LookUpCourseRating implements ShouldQueue
 {
@@ -67,7 +72,7 @@ class LookUpCourseRating implements ShouldQueue
     }
 
     /**
-     * Both attempts ended on an error, or the job timed out.
+     * Both attempts ended on an error, or the job timed out. The last exception gives the note.
      */
     public function failed(?Throwable $exception): void
     {
@@ -77,8 +82,23 @@ class LookUpCourseRating implements ShouldQueue
         // of its last attempt. A row no longer pending keeps what the user did.
         $target = app(StartCourseRatingLookup::class)->handle($this->courseRatingId);
         if ($target !== null) {
-            app(FinishCourseRatingLookup::class)->handle($target, CourseRatingLookupOutcome::failed(self::SGT_UNREACHABLE));
+            app(FinishCourseRatingLookup::class)->handle($target, CourseRatingLookupOutcome::failed(self::failureNote($exception)));
         }
+    }
+
+    /**
+     * The service to blame (correct-server-answers, design D2). A RequestException is the AI's:
+     * SgtClient wraps its own in SgtUnavailable. So is a timeout: the two requests to SGT take 40
+     * of the 120 s at most. Any other error keeps the note of SGT.
+     */
+    private static function failureNote(?Throwable $exception): string
+    {
+        return match (true) {
+            $exception instanceof AiException,
+            $exception instanceof RequestException,
+            $exception instanceof TimeoutExceededException => ReadingFailure::AI_UNAVAILABLE,
+            default => self::SGT_UNREACHABLE,
+        };
     }
 
     /**

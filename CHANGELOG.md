@@ -35,6 +35,9 @@ All notable changes to this application, version by version. The format follows 
 - Correction of an import: a correction sent again after a failed save is no longer sent twice when the application goes to the background or is closed; the browser finishes that send after the page is closed.
 - Import page: a photo the browser decodes but cannot draw, short of memory for example, shows « Format de photo non lisible, exporte-la en JPEG » instead of leaving empty.
 - Round cards: when the server refuses a card, it names the problems, « Par 6 hors de 3 à 5 » for example, instead of giving only their number.
+- Rating lookup: when the AI is down or the lookup runs out of time, the course shows « Lecture IA indisponible » instead of « SGT injoignable ».
+- Rating lookup: an SGT scorecard that is not a JPEG, a maintenance page for example, is no longer sent to the AI; the lookup is tried again, then ends on « SGT injoignable ».
+- Rating lookup: a course name without any latin letter nor digit, « 東京 » or « 東京 & 大阪 » for example, ends on « Introuvable sur SGT » instead of offering unrelated courses, and such an SGT course is no longer offered for another name.
 
 ### Removed
 
