@@ -101,4 +101,26 @@ describe('decodePhoto', () => {
         );
         expect(encoded).toEqual([]);
     });
+
+    // Spec scorecard-import « Photo impossible à préparer » (design D7 of
+    // `surface-silent-failures`): a browser short of canvas memory gives no
+    // context, and the canvas left empty would still encode to a JPEG.
+    // Mutation: `?.drawImage` put back → the promise gives that empty JPEG
+    // and the test goes red.
+    it('rejects a photo the browser cannot draw, without encoding it, and closes the image', async () => {
+        const close = vi.fn();
+        vi.stubGlobal(
+            'createImageBitmap',
+            vi.fn(async () => ({ width: 4000, height: 3000, close })),
+        );
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+            null,
+        );
+
+        await expect(decodePhoto(photo())).rejects.toThrow(
+            'Dessin de la photo impossible',
+        );
+        expect(encoded).toEqual([]);
+        expect(close).toHaveBeenCalledTimes(1);
+    });
 });

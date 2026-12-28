@@ -83,9 +83,9 @@ Panne du stockage dans un test : `vi.spyOn(IDBObjectStore.prototype, 'delete')` 
   Mutations : `queued` laissé vrai après un échec ; `flush()` qui ne fait rien pendant un envoi ; `keepalive` pris du seul paramètre de `send()` ; le renvoi qui passe outre `inFlight`. Preuve : les cas « arrière-plan », « page fermée » et le dernier échouent sur le code actuel ; les deux autres passent déjà et gardent la règle.
 - [x] 5.2 GREEN : corriger `settle()` et `send()` d'`autosave.ts` selon D7, avec la docblock de `createCorrectionAutosave` (`keepalive` aussi après un échec). Preuve : 5.1 passe, et chaque mutation fait rougir un test au moins.
 - [x] 5.3 Documentation : `ARCHITECTURE.md`, ligne « Correction » de l'autosave, l'envoi qui suit un échec et se poursuit après la fermeture ; `CHANGELOG.md`, une ligne sur la correction en double. Puis `make format` et `make check` au vert. Commiter sous `fix(ui): send a correction once after a failed save`. Preuve : `git status` est vide.
-- [ ] 5.4 RED : dans `components/import/decode-photo.test.ts`, `getContext` rend `null` et `toBlob` rend un JPEG : `decodePhoto` rejette, `toBlob` n'est pas appelé et l'image est fermée. Mutation : `?.drawImage` remis. Preuve : le test échoue parce que la promesse rend un JPEG, ce qui reproduit le bogue 33. L'affichage du refus et l'absence de photo gardée sont déjà prouvés par « shows « Format de photo non lisible… » » de `tests/pages/import-index.test.tsx`.
-- [ ] 5.5 GREEN : corriger `decodePhoto()`. Preuve : 5.4 passe, et la mutation le fait rougir.
-- [ ] 5.6 `CHANGELOG.md`, une ligne sur la photo vide, puis `make format` et `make check` au vert. Commiter sous `fix(ui): refuse a photo the browser cannot draw`. Preuve : `git status` est vide.
+- [x] 5.4 RED : dans `components/import/decode-photo.test.ts`, `getContext` rend `null` et `toBlob` rend un JPEG : `decodePhoto` rejette, `toBlob` n'est pas appelé et l'image est fermée. Mutation : `?.drawImage` remis. Preuve : le test échoue parce que la promesse rend un JPEG, ce qui reproduit le bogue 33. L'affichage du refus et l'absence de photo gardée sont déjà prouvés par « shows « Format de photo non lisible… » » de `tests/pages/import-index.test.tsx`.
+- [x] 5.5 GREEN : corriger `decodePhoto()`. Preuve : 5.4 passe, et la mutation le fait rougir.
+- [x] 5.6 `CHANGELOG.md`, une ligne sur la photo vide, puis `make format` et `make check` au vert. Commiter sous `fix(ui): refuse a photo the browser cannot draw`. Preuve : `git status` est vide.
 
 ## 6. Vérification
 
