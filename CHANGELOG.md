@@ -28,6 +28,7 @@ All notable changes to this application, version by version. The format follows 
 - Virtual match page: the « + Ajouter » list opens above the tab bar instead of behind it.
 - Import page: a photo the server took is announced and the list of imports reloaded even when the phone fails to delete its copy; the next photos still leave, and the copy goes with the next send without a second import.
 - Photos kept on the phone: an error of the local database keeps its cause, a full storage for example, instead of being empty.
+- Import page: a message says when the waiting photos cannot be read, once per opening of the page, and when « Retirer » fails; the photos already shown stay in the list.
 
 ### Removed
 

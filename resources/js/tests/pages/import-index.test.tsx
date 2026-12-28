@@ -597,6 +597,31 @@ describe('Sending a photo', () => {
         ).toBeEnabled();
     });
 
+    // Spec scorecard-import « Photos en attente illisibles ». Mutation: the
+    // `catch` of the reading removed in pending-photos.tsx → no alert: the test
+    // goes red.
+    it('says the waiting photos cannot be read, « Photo de la carte » and « Vérifier » still active', async () => {
+        vi.spyOn(IDBIndex.prototype, 'getAll').mockImplementation(() => {
+            throw new DOMException('Disk failure', 'UnknownError');
+        });
+
+        render(
+            <>
+                <ImportIndex imports={[ready]} readingEnabled />
+                <Toaster />
+            </>,
+        );
+
+        expect((await screen.findByRole('alert')).textContent).toBe(
+            'Photos en attente illisibles sur ce téléphone. Recharge la page.',
+        );
+        expect(photoInput()).toBeEnabled();
+        expect(activeActions(line('17 oct. 2026 · 21:05'))).toEqual([
+            'Vérifier',
+            'Supprimer',
+        ]);
+    });
+
     it('shows « Format de photo non lisible, exporte-la en JPEG » and « Saisie manuelle » for a file it cannot decode', async () => {
         render(<ImportIndex imports={[]} readingEnabled />);
 
