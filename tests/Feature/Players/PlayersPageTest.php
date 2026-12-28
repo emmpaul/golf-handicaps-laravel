@@ -2,7 +2,8 @@
 
 /*
  * Spec players « Liste des joueurs », « Ajout d'un joueur », « Renommage d'un joueur »,
- * « Ajout manuel d'un alias », « Retrait d'un alias »; design D3 and D8.
+ * « Ajout manuel d'un alias », « Retrait d'un alias », « Nom de joueur d'une autre forme »;
+ * design D3 and D8, D3 of correct-server-answers.
  *
  * Mutations that turn these tests red:
  * - scopeBindings() removed from the alias routes: Manu's alias is then deleted through Sean's
@@ -21,7 +22,9 @@
  * - RoundDetail that names a line by the first alias of its player instead of its name: the
  *   renamed Manu reads « MANU » on the reference round, not « Emmanuel »;
  * - RemoveAlias that deletes every alias of the player ($alias->player->aliases()->delete()):
- *   after « SEANP » is removed and given to Sean, Manu has lost « MANU » too.
+ *   after « SEANP » is removed and given to Sean, Manu has lost « MANU » too;
+ * - `bail` removed from the rules of PlayerNameRequest: a list of names reaches the unique name
+ *   rule, and adding or renaming answers 500 instead of 422.
  */
 
 use App\Domain\Rounds\Actions\CreateRound;
@@ -142,6 +145,24 @@ describe('with a session', function () {
 
         $this->from('/players')->patch("/players/{$manu->id}", ['name' => 'GAB'])
             ->assertSessionHasErrors(['name' => 'Ce joueur existe déjà']);
+
+        expect($manu->fresh()->name)->toBe('Manu');
+    });
+
+    test('adding a player with a list of names is refused on the name', function () {
+        $this->postJson('/players', ['name' => ['Gab']])
+            ->assertUnprocessable()
+            ->assertOnlyJsonValidationErrors('name');
+
+        expect(Player::query()->count())->toBe(0);
+    });
+
+    test('renaming a player to a list of names is refused on the name', function () {
+        $manu = Player::factory()->create(['name' => 'Manu']);
+
+        $this->patchJson("/players/{$manu->id}", ['name' => ['Gab']])
+            ->assertUnprocessable()
+            ->assertOnlyJsonValidationErrors('name');
 
         expect($manu->fresh()->name)->toBe('Manu');
     });

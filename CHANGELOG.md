@@ -38,6 +38,9 @@ All notable changes to this application, version by version. The format follows 
 - Rating lookup: when the AI is down or the lookup runs out of time, the course shows « Lecture IA indisponible » instead of « SGT injoignable ».
 - Rating lookup: an SGT scorecard that is not a JPEG, a maintenance page for example, is no longer sent to the AI; the lookup is tried again, then ends on « SGT injoignable ».
 - Rating lookup: a course name without any latin letter nor digit, « 東京 » or « 東京 & 大阪 » for example, ends on « Introuvable sur SGT » instead of offering unrelated courses, and such an SGT course is no longer offered for another name.
+- Players: a name sent as a list, when adding or renaming a player, is a validation error (422) instead of a server error (500).
+- Rounds and imports: a write on an identifier that is not a UUID, `/rounds/12` for example, answers 404 as the page does, instead of 405.
+- Correction of an import: when the import is deleted while the correction is being saved, the server answers « Import introuvable » (404) instead of « Lecture en cours » (409).
 
 ### Removed
 

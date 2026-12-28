@@ -38,18 +38,18 @@ Un test visé se lance par `make test-backend FILES=<chemin>` ou `make test-fron
 
 ## 3. Requêtes mal formées et import supprimé (BUG-17, BUG-57 et BUG-13, design D3, D4, D5)
 
-- [ ] 3.1 RED : dans `tests/Feature/Players/PlayersPageTest.php`, `postJson('/players', ['name' => ['Gab']])` et `patchJson` sur Manu répondent 422 avec une erreur sur `name`, sans créer ni renommer. Mutation : `bail` retiré. Preuve : les deux répondent 500.
-- [ ] 3.2 GREEN : ajouter `bail` en tête des règles de `PlayerNameRequest`. Preuve : 3.1 et le reste du fichier passent, « Le nom est obligatoire » et « Ce joueur existe déjà » compris.
-- [ ] 3.3 RED : les écritures sur « 12 », avec une session puis sans.
+- [x] 3.1 RED : dans `tests/Feature/Players/PlayersPageTest.php`, `postJson('/players', ['name' => ['Gab']])` et `patchJson` sur Manu répondent 422 avec une erreur sur `name`, sans créer ni renommer. Mutation : `bail` retiré. Preuve : les deux répondent 500.
+- [x] 3.2 GREEN : ajouter `bail` en tête des règles de `PlayerNameRequest`. Preuve : 3.1 et le reste du fichier passent, « Le nom est obligatoire » et « Ce joueur existe déjà » compris.
+- [x] 3.3 RED : les écritures sur « 12 », avec une session puis sans.
     - `tests/Feature/Rounds/RoundPagesTest.php` : `PUT` et `DELETE /rounds/12` répondent 404, et un round existant ne change pas. Sans session, `deleteJson` répond 401 `{ "error": "Session requise" }`.
     - `tests/Feature/Imports/ImportPagesTest.php` : `DELETE /imports/12`, `POST /imports/12/round` et `POST /imports/12/reading` répondent 404 ; `deleteJson` sans session, 401.
     - `tests/Feature/Imports/ImportCorrectionTest.php` : `putJson('/imports/12/correction')` répond 404, exactement `{ "error": "Import introuvable" }`.
 
   Mutation : `whereUuid()` remis sur une de ces routes. Preuve : chaque demande répond 405.
-- [ ] 3.4 GREEN : retirer `whereUuid()` des six écritures de `routes/web.php` selon D4, avec un commentaire qui remplace celui des routes de rating. Preuves : 3.3 passe, `tests/Feature/ProtectedRoutesTest.php` et `RoundComparePageTest.php` passent sans modification.
-- [ ] 3.5 RED : dans `ImportCorrectionTest.php`, un écouteur `Import::retrieved` supprime la ligne par une requête quand la route charge l'import. Le `PUT` répond 404, exactement `{ "error": "Import introuvable" }`. Mutation : `ImportBeingRead` levé quand l'import a disparu. Preuve : le test échoue avec 409 « Lecture en cours ».
-- [ ] 3.6 GREEN : corriger `SaveImportCorrection` et `ImportCorrectionController` selon D5, avec leurs docblocks. Preuves : 3.5 passe, les 409 « Lecture en cours » et « Cette carte est déjà enregistrée » du fichier passent sans modification, ainsi que le cas 404 de `resources/js/components/round-editor/autosave.test.ts`, qui prouve l'arrêt de la sauvegarde.
-- [ ] 3.7 `CHANGELOG.md`, trois lignes. Puis `make format` et `make check` au vert. Commiter sous `fix: answer malformed writes and late corrections with the right status`. Preuve : `git status` est vide.
+- [x] 3.4 GREEN : retirer `whereUuid()` des six écritures de `routes/web.php` selon D4, avec un commentaire qui remplace celui des routes de rating. Preuves : 3.3 passe, `tests/Feature/ProtectedRoutesTest.php` et `RoundComparePageTest.php` passent sans modification.
+- [x] 3.5 RED : dans `ImportCorrectionTest.php`, un écouteur `Import::retrieved` supprime la ligne par une requête quand la route charge l'import. Le `PUT` répond 404, exactement `{ "error": "Import introuvable" }`. Mutation : `ImportBeingRead` levé quand l'import a disparu. Preuve : le test échoue avec 409 « Lecture en cours ».
+- [x] 3.6 GREEN : corriger `SaveImportCorrection` et `ImportCorrectionController` selon D5, avec leurs docblocks. Preuves : 3.5 passe, les 409 « Lecture en cours » et « Cette carte est déjà enregistrée » du fichier passent sans modification, ainsi que le cas 404 de `resources/js/components/round-editor/autosave.test.ts`, qui prouve l'arrêt de la sauvegarde.
+- [x] 3.7 `CHANGELOG.md`, trois lignes. Puis `make format` et `make check` au vert. Commiter sous `fix: answer malformed writes and late corrections with the right status`. Preuve : `git status` est vide.
 
 ## 4. Tri de la suggestion et seeders (BUG-16 et BUG-23, design D7, D8)
 
