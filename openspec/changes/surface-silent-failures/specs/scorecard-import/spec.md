@@ -52,12 +52,22 @@ Quand l'appareil ne réussit pas à effacer une photo que l'utilisateur retire, 
 - **THEN** le premier toucher affiche « Photo non retirée. Réessaie. » et laisse la photo de 21:04 avec « Retirer » actif, et le second la fait disparaître de la liste
 
 ### Requirement: Onglet fermé pendant un envoi
-Quand l'onglet qui envoie une photo se ferme avant la fin de l'envoi, les autres onglets MUST NOT continuer d'afficher cet envoi. La photo SHALL y rester « En attente d'envoi », avec « Retirer » actif, tant qu'aucun onglet ne l'envoie. Tant que le premier onglet envoie, « Retirer » MUST rester désactivé sur cette photo dans tous les onglets.
+Quand l'onglet qui envoie une photo se ferme avant la fin de l'envoi, les autres onglets MUST NOT continuer d'afficher cet envoi. La photo SHALL y rester « En attente d'envoi », avec « Retirer » actif, tant qu'aucun onglet ne l'envoie. Tant que le premier onglet envoie, « Retirer » MUST rester désactivé sur cette photo dans tous les onglets, y compris un onglet ouvert après le début de l'envoi, et même si un autre onglet garde ou retire une photo entre-temps.
 
 #### Scenario: Onglet fermé, puis envoi impossible
 - **GIVEN** un premier onglet envoie la photo de 21:04, et un second affiche l'écran Importer avec « Envoi d'1 photo… » et « Retirer » désactivé
 - **WHEN** le premier onglet est fermé pendant l'envoi, et que le second n'arrive pas à envoyer la photo parce que le serveur répond par une erreur 500
 - **THEN** le second onglet n'affiche plus « Envoi d'1 photo… », et la photo de 21:04 reste dans la liste avec « Retirer » actif, sans rechargement
+
+#### Scenario: Écran ouvert pendant l'envoi
+- **GIVEN** un premier onglet envoie la photo de 21:04, sans réponse du serveur
+- **WHEN** l'utilisateur ouvre l'écran Importer dans un second onglet
+- **THEN** le second onglet affiche « Envoi d'1 photo… », et « Retirer » y est désactivé sur la photo de 21:04
+
+#### Scenario: Photo gardée par un autre onglet pendant l'envoi
+- **GIVEN** un premier onglet envoie la photo de 21:04, sans réponse du serveur, et un second affiche l'écran Importer
+- **WHEN** un troisième onglet garde la photo de 21:09
+- **THEN** le second onglet affiche les deux photos, avec « Retirer » désactivé sur celle de 21:04 et actif sur celle de 21:09
 
 ### Requirement: Photo impossible à préparer
 Quand le navigateur décode une photo mais ne réussit pas à la dessiner pour la préparer, l'écran MUST afficher « Format de photo non lisible, exporte-la en JPEG » avec le lien « Saisie manuelle ». Une image vide MUST NOT être gardée sur l'appareil ni envoyée.
@@ -68,12 +78,17 @@ Quand le navigateur décode une photo mais ne réussit pas à la dessiner pour l
 - **THEN** l'écran affiche « Format de photo non lisible, exporte-la en JPEG » et « Saisie manuelle », aucune photo n'est gardée sur l'appareil et aucun import n'est créé
 
 ### Requirement: Correction renvoyée une seule fois
-Après un envoi raté, une correction SHALL être renvoyée une fois. Quand la page passe en arrière-plan ou se ferme pendant ce renvoi, le système MUST NOT envoyer une seconde fois la même correction. Une modification faite depuis le renvoi MUST toujours partir tout de suite.
+Après un envoi raté, la dernière correction SHALL être renvoyée. Quand la page passe en arrière-plan ou se ferme pendant ce renvoi, l'envoi MUST se poursuivre, et le système MUST NOT envoyer une seconde fois la même correction. Une modification faite depuis le renvoi MUST toujours partir tout de suite.
 
 #### Scenario: Arrière-plan pendant le renvoi
 - **GIVEN** sur l'import de la carte de référence, l'utilisateur a remplacé le score 7 de Manu au trou 1 par 6, puis par 5 pendant l'envoi du 6, et l'envoi du 6 a échoué
 - **WHEN** la correction qui porte 5 repart 5 s plus tard et que l'utilisateur met l'application en arrière-plan avant la réponse
 - **THEN** le serveur reçoit une seule correction qui porte 5
+
+#### Scenario: Page fermée pendant le renvoi
+- **GIVEN** la correction qui porte 5 vient de repartir après un échec, sans réponse
+- **WHEN** l'utilisateur ferme l'onglet
+- **THEN** le serveur reçoit une seule correction qui porte 5, et la case de Manu au trou 1 vaut 5 à la réouverture de l'import
 
 #### Scenario: Modification pendant le renvoi
 - **GIVEN** la correction qui porte 5 vient de repartir après un échec, sans réponse

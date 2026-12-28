@@ -39,12 +39,18 @@ Panne du stockage dans un test : `vi.spyOn(IDBObjectStore.prototype, 'delete')` 
 - [ ] 2.4 Documentation : `DESIGN.md`, « Messages de l'écran Importer », les deux textes ; `CHANGELOG.md`, une ligne. Preuve : les lignes sont dans le diff.
 - [ ] 2.5 `make format`, puis `make check` au vert. Commiter sous `fix(ui): say when the waiting photos cannot be read or removed`. Preuve : `git status` est vide.
 
-## 3. Onglet fermé pendant un envoi (design D5)
+## 3. Envoi suivi d'un onglet à l'autre, onglet fermé compris (design D5)
 
-- [ ] 3.1 RED : dans `lib/photo-queue.test.ts`, étendre `fakeLocks()` d'une fonction qui libère le verrou de son détenteur, comme un onglet qui se ferme. Deux modules chargés, `fetch` du premier sans réponse : le second, abonné, voit `sendingKey()` à `K1`, et encore à `K1` après 50 ms. Verrou libéré : `sendingKey()` revient à `null` et l'abonné est prévenu. Second cas : le second onglet a aussi un `flush()` en attente, auquel le serveur répond 500 ; `sendingKey()` finit à `null` et `K1` reste dans la file. Mutations : la demande du verrou retirée ; `sendingElsewhere` remis à `null` dès le message. Preuve : les deux cas échouent sur le code actuel.
-- [ ] 3.2 GREEN : corriger `connect()` de `photo-queue.ts` selon D5. Preuves : 3.1 passe, chaque mutation fait rougir un test au moins, et « tells the listeners of another tab » passe sans modification.
-- [ ] 3.3 Documentation : `ARCHITECTURE.md`, ligne « File des photos », le rôle du verrou pour les autres onglets ; `CHANGELOG.md`, une ligne. Preuve : les lignes sont dans le diff.
-- [ ] 3.4 `make format`, puis `make check` au vert. Commiter sous `fix(ui): forget the send of a tab that was closed`. Preuve : `git status` est vide.
+- [ ] 3.1 RED : dans `lib/photo-queue.test.ts`, d'abord isoler les tests : retenir chaque `BroadcastChannel` créé pendant un test (classe dérivée posée par `vi.stubGlobal` dans `beforeEach`) et le fermer dans `afterEach`. Sans cela, les modules des tests précédents demandent aussi le verrou, et « two tabs flushing at the same time send each photo once » compte 16 demandes au lieu de 2. Preuve : le fichier passe sur le code actuel avec cette isolation. Puis étendre `fakeLocks()` d'une fonction qui libère le verrou de son détenteur, comme un onglet qui se ferme, et ajouter :
+    - onglet fermé : deux modules chargés, `fetch` du premier sans réponse ; le second, abonné, voit `sendingKey()` à `K1`, et encore à `K1` après 50 ms. Verrou libéré : `sendingKey()` revient à `null` et l'abonné est prévenu ;
+    - onglet fermé, puis envoi impossible : le second onglet a aussi un `flush()` en attente, auquel le serveur répond 500 ; `sendingKey()` finit à `null` et `K1` reste dans la file ;
+    - onglet ouvert pendant l'envoi : le second module est chargé et abonné après le départ de `K1` ; `sendingKey()` y passe à `K1`, puis à `null` une fois la réponse 201 reçue ;
+    - troisième onglet : pendant l'envoi de `K1`, un troisième module met une seconde photo (`K2`) en file, puis la retire ; 50 ms après chaque geste, `sendingKey()` vaut toujours `K1` dans le second, dont l'abonné a été prévenu.
+
+  Mutations : la demande du verrou retirée ; `sendingElsewhere` remis à `null` dès le message ; la question `ask` pas publiée ; `enqueue()` et `remove()` qui publient `sending`. Preuve : les quatre cas échouent sur le code actuel.
+- [ ] 3.2 GREEN : corriger `connect()`, `changed()` et le type `Message` de `photo-queue.ts` selon D5. Preuves : 3.1 passe, chaque mutation fait rougir un test au moins, et « tells the listeners of another tab » et « two tabs flushing at the same time send each photo once » passent sans que leurs assertions changent.
+- [ ] 3.3 Documentation : `ARCHITECTURE.md`, ligne « File des photos », la question posée à l'ouverture du canal et le rôle du verrou pour les autres onglets ; `CHANGELOG.md`, deux lignes, sur l'onglet fermé et sur « Retirer » dans les autres onglets. Preuve : les lignes sont dans le diff.
+- [ ] 3.4 `make format`, puis `make check` au vert. Commiter sous `fix(ui): keep every tab aware of the photo being sent`. Preuve : `git status` est vide.
 
 ## 4. Message hors ligne réservé aux écritures (design D6)
 
@@ -59,9 +65,17 @@ Panne du stockage dans un test : `vi.spyOn(IDBObjectStore.prototype, 'delete')` 
 
 ## 5. Correction en double et photo vide (design D7)
 
-- [ ] 5.1 RED : dans `components/round-editor/autosave.test.ts`, Manu au trou 1 : 6 part, 5 est saisi et son délai passe pendant l'envoi, le premier `PUT` échoue, le renvoi part à 5 000 ms avec 5. `visibilitychange` vers `hidden` avant la réponse : toujours deux requêtes. Second cas : 4 est saisi pendant le renvoi, puis `hidden` 300 ms après : une troisième requête, `keepalive`, porte 4. Mutations : `queued` laissé vrai après un échec ; `flush()` qui ne fait rien pendant un envoi. Preuve : le premier cas échoue avec trois requêtes ; le second passe déjà et garde la règle.
-- [ ] 5.2 GREEN : corriger `settle()` d'`autosave.ts`. Preuve : 5.1 passe, et chaque mutation fait rougir un test au moins.
-- [ ] 5.3 `CHANGELOG.md`, une ligne sur la correction en double, puis `make format` et `make check` au vert. Commiter sous `fix(ui): send a correction once after a failed save`. Preuve : `git status` est vide.
+- [ ] 5.1 RED : dans `components/round-editor/autosave.test.ts`, Manu au trou 1 : 6 part, 5 est saisi et son délai passe pendant l'envoi, le premier `PUT` échoue, le renvoi part à 5 000 ms avec 5. À partir de là :
+    - arrière-plan : `visibilitychange` vers `hidden` avant la réponse, toujours deux requêtes ;
+    - page fermée : le renvoi porte `keepalive: true`, ce qui laisse le navigateur le finir après la fermeture, alors que le premier `PUT` porte `false` ; `pagehide` avant la réponse, toujours deux requêtes ;
+    - 4 saisi pendant le renvoi, puis `hidden` 300 ms après : une troisième requête, `keepalive`, porte 4 ;
+    - 4 saisi pendant le renvoi, délai de 1 000 ms passé : toujours deux requêtes ; le renvoi accepté (204), une troisième porte 4, avec `keepalive: false`.
+
+  Dernier cas, à part : 4 est saisi pendant les 5 s qui suivent l'échec ; 1 000 ms après, la deuxième requête porte 4 avec `keepalive: true`, et `pagehide` n'en ajoute pas.
+
+  Mutations : `queued` laissé vrai après un échec ; `flush()` qui ne fait rien pendant un envoi ; `keepalive` pris du seul paramètre de `send()` ; le renvoi qui passe outre `inFlight`. Preuve : les cas « arrière-plan », « page fermée » et le dernier échouent sur le code actuel ; les deux autres passent déjà et gardent la règle.
+- [ ] 5.2 GREEN : corriger `settle()` et `send()` d'`autosave.ts` selon D7, avec la docblock de `createCorrectionAutosave` (`keepalive` aussi après un échec). Preuve : 5.1 passe, et chaque mutation fait rougir un test au moins.
+- [ ] 5.3 Documentation : `ARCHITECTURE.md`, ligne « Correction » de l'autosave, l'envoi qui suit un échec et se poursuit après la fermeture ; `CHANGELOG.md`, une ligne sur la correction en double. Puis `make format` et `make check` au vert. Commiter sous `fix(ui): send a correction once after a failed save`. Preuve : `git status` est vide.
 - [ ] 5.4 RED : dans `components/import/decode-photo.test.ts`, `getContext` rend `null` et `toBlob` rend un JPEG : `decodePhoto` rejette, `toBlob` n'est pas appelé et l'image est fermée. Mutation : `?.drawImage` remis. Preuve : le test échoue parce que la promesse rend un JPEG, ce qui reproduit le bogue 33. L'affichage du refus et l'absence de photo gardée sont déjà prouvés par « shows « Format de photo non lisible… » » de `tests/pages/import-index.test.tsx`.
 - [ ] 5.5 GREEN : corriger `decodePhoto()`. Preuve : 5.4 passe, et la mutation le fait rougir.
 - [ ] 5.6 `CHANGELOG.md`, une ligne sur la photo vide, puis `make format` et `make check` au vert. Commiter sous `fix(ui): refuse a photo the browser cannot draw`. Preuve : `git status` est vide.
@@ -73,10 +87,11 @@ Panne du stockage dans un test : `vi.spyOn(IDBObjectStore.prototype, 'delete')` 
     - lecture en panne à l'ouverture : le message une fois, la liste des imports utilisable ;
     - « Retirer » en panne, puis réparé ;
     - deux onglets : `POST` du premier sans réponse, « Envoi d'1 photo… » dans le second, premier onglet fermé, `POST` du second répondu 500 : « Retirer » redevient actif sans rechargement ;
+    - `POST` du premier onglet sans réponse, puis écran Importer ouvert dans un second : « Envoi d'1 photo… » et « Retirer » désactivé dans le second ; photo gardée depuis un troisième onglet : « Retirer » reste désactivé sur la première photo ;
     - suppression d'un import retenue, rafraîchissement de `/import` coupé par `route.abort()` : aucun message hors ligne ; suppression coupée à son tour : le message s'affiche ;
     - correction : premier `PUT` coupé pendant qu'une autre valeur attend, renvoi retenu, événement `pagehide` : deux `PUT` en tout ;
     - `getContext` qui rend `null` : « Format de photo non lisible, exporte-la en JPEG » et aucun `POST`.
 
-  Preuves : captures dans `reports/captures/surface-silent-failures/`, relues, la liste des requêtes et la console de chaque étape, sans « unhandled rejection ». Les erreurs réseau provoquées y sont attendues. Dire que les 201 viennent du script, donc que le nouvel import n'apparaît pas dans la liste.
+  Preuves : captures dans `reports/captures/surface-silent-failures/`, relues, la liste des requêtes et la console de chaque étape, sans rejet non géré venu de `photo-queue.ts`, `photo-sync.ts`, `pending-photos.tsx` ou `import-upload.tsx`. Sont attendus : les erreurs réseau provoquées, et le rejet `HttpNetworkError` qu'Inertia laisse sans gestionnaire pour chaque lecture coupée, parce que `networkError` n'est pas annulé (D6). Dire que les 201 viennent du script, donc que le nouvel import n'apparaît pas dans la liste.
 - [ ] 6.2 Carte du skill, `.ai/skills/verify-golf-handicaps/features/scorecard-import.md`, « Gotchas » : comment simuler une panne du stockage et un onglet fermé, et ce que l'écran montre. Preuve : chaque ligne décrit un état capturé en 6.1.
 - [ ] 6.3 Relire chaque scénario des deltas et nommer sa preuve, test ou capture. `make check` et `make openspec ARGS="validate --all --strict"` au vert. Commiter sous `docs: describe the storage failures of the import screen`. Preuve : la liste des scénarios est dans le compte rendu, et `git status` est vide.
