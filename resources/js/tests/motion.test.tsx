@@ -185,6 +185,24 @@ describe('page entrance', () => {
         expect(screen.getByRole('main').style.opacity).toBe('0');
     });
 
+    // Spec app-shell « Fragment d'adresse ignoré ». The second address is the
+    // one the history gives back after a typed fragment. Mutations: `pagePath`
+    // cutting at `?` only → the first case goes red; `pagePath` cutting at `?`
+    // and `#` but keeping the origin → the second case goes red.
+    it.each([
+        ['/handicaps#x', `/handicaps?joueur=${MANU}`],
+        ['/rounds', 'http://localhost/rounds#x'],
+    ])('does not play again from %s to %s', (from, to) => {
+        page.url = from;
+        const { rerender } = render(<AppLayout>Contenu</AppLayout>);
+        nextFrame();
+        nextFrame();
+
+        page.url = to;
+        rerender(<AppLayout>Contenu</AppLayout>);
+        expect(screen.getByRole('main').style.opacity).toBe('1');
+    });
+
     it('is in place from the first image under reduced motion', () => {
         reduceMotion();
         render(<AppLayout>Contenu</AppLayout>);
@@ -223,7 +241,9 @@ describe('tab bar', () => {
         ).toBe(false);
     });
 
-    it('scrolls the page back to the top when the current tab is touched again, without a visit', async () => {
+    /** Touches the Rounds tab on `url`: the click, the scroll and the visit. */
+    async function touchRounds(url: string) {
+        page.url = url;
         const { router } =
             await vi.importActual<typeof import('@inertiajs/react')>(
                 '@inertiajs/react',
@@ -241,11 +261,39 @@ describe('tab bar', () => {
             cancelable: true,
         });
         rounds.dispatchEvent(event);
-
-        expect(event.defaultPrevented).toBe(true);
-        expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
-        expect(visit).not.toHaveBeenCalled();
+        const visits = visit.mock.calls.length;
         visit.mockRestore();
+
+        return { event, scrollTo, visits };
+    }
+
+    // Spec visual-theme « Même onglet touché » and app-shell « Fragment
+    // d'adresse ignoré »; the last address is the one the history gives back
+    // after a typed fragment. Mutations: `pagePath` cutting at `?` only →
+    // `/rounds#x` goes red; `pagePath` cutting at `?` and `#` but keeping the
+    // origin → `http://localhost/rounds#x` goes red.
+    it.each(['/rounds', '/rounds#x', 'http://localhost/rounds#x'])(
+        'scrolls the page back to the top when the current tab is touched again on %s, without a visit',
+        async (url) => {
+            const { event, scrollTo, visits } = await touchRounds(url);
+
+            expect(event.defaultPrevented).toBe(true);
+            expect(scrollTo.mock.calls).toEqual([
+                [{ top: 0, behavior: 'smooth' }],
+            ]);
+            expect(visits).toBe(0);
+        },
+    );
+
+    // Mutation: `onOwnPage` replaced by `current` in NavLink → the sub-page
+    // scrolls instead of opening the list, red.
+    it('opens the list of rounds from a round opened with a fragment, without a scroll', async () => {
+        const { scrollTo, visits } = await touchRounds(
+            '/rounds/0190a6b2-7c3e-7000-8000-000000000001#x',
+        );
+
+        expect(visits).toBe(1);
+        expect(scrollTo).not.toHaveBeenCalled();
     });
 });
 
