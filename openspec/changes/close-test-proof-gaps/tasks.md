@@ -36,9 +36,9 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 4. Vérification
 
-- [ ] 4.1 Relire « What Changes » de la proposition et nommer, pour chacun des douze constats, le test ou la commande qui le prouve et la mutation essayée. Preuve : la liste est dans le compte rendu.
-- [ ] 4.2 `git diff --name-only origin/main...HEAD` ne montre que des fichiers sous `tests/` et `openspec/`, des fichiers `*.test.ts` ou `*.test.tsx`, et `CHANGELOG.md`. Pas de passe navigateur : aucune page ne change (design D9). Preuve : la liste des fichiers est dans le compte rendu.
-- [ ] 4.3 `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the test proofs`. Preuve : `git status` est vide.
+- [x] 4.1 Relire « What Changes » de la proposition et nommer, pour chacun des douze constats, le test ou la commande qui le prouve et la mutation essayée. Preuve : la liste est dans le compte rendu.
+- [x] 4.2 `git diff --name-only origin/main...HEAD` ne montre que des fichiers sous `tests/` et `openspec/`, des fichiers `*.test.ts` ou `*.test.tsx`, et `CHANGELOG.md`. Pas de passe navigateur : aucune page ne change (design D9). Preuve : la liste des fichiers est dans le compte rendu.
+- [x] 4.3 `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the test proofs`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 
