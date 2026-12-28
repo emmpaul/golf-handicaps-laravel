@@ -2,7 +2,7 @@
 
 ## Statut
 
-Acceptée, 2026-12-23 (changement OpenSpec `ai-pipeline`). Remplace en partie l'ADR 0003 (deux pull requests par changement) et l'ADR 0005 (passe `browser-use`).
+Remplacée en partie par 0021 (fusion sans relecture sous `make factory`, bogues `medium` bloquants). Acceptée le 2026-12-23 (changement OpenSpec `ai-pipeline`). Remplace en partie l'ADR 0003 (deux pull requests par changement) et l'ADR 0005 (passe `browser-use`).
 
 ## Contexte
 
