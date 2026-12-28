@@ -562,6 +562,41 @@ describe('Sending a photo', () => {
         expect(await list()).toEqual([]);
     });
 
+    // Spec scorecard-import « Photo reçue mais pas effacée du téléphone ».
+    // Mutation: the fate read only by reading the queue again → « Photo gardée
+    // sur le téléphone… » shows for a photo the server took: the test goes red.
+    it('says the photo waits for its reading when the device fails to delete it, and lists it with « Retirer »', async () => {
+        coarse = true;
+        vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementation(() => {
+            throw new DOMException('Disk failure', 'UnknownError');
+        });
+        fetchMock.mockResolvedValueOnce(
+            new Response('{"id":"a"}', { status: 201 }),
+        );
+        render(
+            <>
+                <ImportIndex imports={[]} readingEnabled />
+                <Toaster />
+            </>,
+        );
+
+        await choosePhoto();
+
+        expect(await screen.findByText(QUEUED_MESSAGE)).toBeInTheDocument();
+        await settleToasts();
+        expect(screen.queryByText(KEPT_MESSAGE)).toBeNull();
+        expect(status()).toBe('');
+        expect(photoInput()).not.toBeDisabled();
+        expect(screen.getByLabelText('Prendre une photo')).not.toBeDisabled();
+        const waiting = await screen.findByRole('list', {
+            name: /En attente d'envoi/,
+        });
+        expect(within(waiting).getAllByRole('listitem')).toHaveLength(1);
+        expect(
+            within(waiting).getByRole('button', { name: 'Retirer' }),
+        ).toBeEnabled();
+    });
+
     it('shows « Format de photo non lisible, exporte-la en JPEG » and « Saisie manuelle » for a file it cannot decode', async () => {
         render(<ImportIndex imports={[]} readingEnabled />);
 

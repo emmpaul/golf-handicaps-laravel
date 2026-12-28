@@ -6,16 +6,16 @@ Panne du stockage dans un test : `vi.spyOn(IDBObjectStore.prototype, 'delete')` 
 
 ## 1. La file rend toujours ce qui est parti (design D1, D2, D3)
 
-- [ ] 1.1 RED : dans `lib/photo-queue.test.ts`, deux photos mises en file avec la même clé (`crypto.randomUUID` rend `K1` deux fois). Attendu : la seconde mise en file rejette avec une erreur nommée `ConstraintError`. Mutation : `transaction.onerror` qui rejette avec `transaction.error`. Preuve : le test échoue parce que le rejet vaut `null`.
-- [ ] 1.2 GREEN : retirer `transaction.onerror` de `transact()`. Preuve : 1.1 passe, le reste du fichier aussi.
-- [ ] 1.3 RED : dans `lib/photo-queue.test.ts`, remplacer le `rejects.toThrow('Disk failure')` du test « forgets the photo being sent when the device fails to delete it after the send » par l'issue `sent: 1`, `sentKeys: [K1]`, `stopped: false` ; ses assertions sur `sendingKey` restent. Ajouter :
+- [x] 1.1 RED : dans `lib/photo-queue.test.ts`, deux photos mises en file avec la même clé (`crypto.randomUUID` rend `K1` deux fois). Attendu : la seconde mise en file rejette avec une erreur nommée `ConstraintError`. Mutation : `transaction.onerror` qui rejette avec `transaction.error`. Preuve : le test échoue parce que le rejet vaut `null`.
+- [x] 1.2 GREEN : retirer `transaction.onerror` de `transact()`. Preuve : 1.1 passe, le reste du fichier aussi.
+- [x] 1.3 RED : dans `lib/photo-queue.test.ts`, remplacer le `rejects.toThrow('Disk failure')` du test « forgets the photo being sent when the device fails to delete it after the send » par l'issue `sent: 1`, `sentKeys: [K1]`, `stopped: false` ; ses assertions sur `sendingKey` restent. Ajouter :
     - deux photos, premier effacement raté, deux réponses 201 : deux requêtes `fetch`, `sentKeys: [K1, K2]`, `list()` rend `K1` seule ; un second `flush()` avec une réponse 200 renvoie `K1` et vide la file ;
     - première photo refusée par un 413 et pas effacée, seconde reçue : `rejected` porte `K1` et « La photo dépasse 20 Mo », `sentKeys: [K2]`, `K1` reste ;
     - deux photos, la lecture de la file échoue après le premier envoi : `sentKeys: [K1]`, `stopped: true`, `K2` reste.
 
   Mutations : la clé pas retenue pendant le passage (borner le faux `fetch` à deux réponses, pour que le test échoue au lieu de tourner sans fin) ; le passage arrêté au premier effacement raté ; l'erreur de lecture pas attrapée. Preuve : ces tests échouent sur le code actuel.
-- [ ] 1.4 GREEN : corriger `drain()` selon D2, avec la docblock du fichier. Preuves : 1.3 passe, et chaque mutation fait rougir un test au moins.
-- [ ] 1.5 Dans `lib/photo-sync.test.tsx`, avant de toucher à `photo-sync.ts`, écrire cinq tests qui passent dès 1.4 et doivent le rester après 1.7. Dans chacun, `K1` est en file, un premier passage l'envoie et attend sa réponse, puis `uploadPhoto()` met `K2` en file :
+- [x] 1.4 GREEN : corriger `drain()` selon D2, avec la docblock du fichier. Preuves : 1.3 passe, et chaque mutation fait rougir un test au moins.
+- [x] 1.5 Dans `lib/photo-sync.test.tsx`, avant de toucher à `photo-sync.ts`, écrire cinq tests qui passent dès 1.4 et doivent le rester après 1.7. Dans chacun, `K1` est en file, un premier passage l'envoie et attend sa réponse, puis `uploadPhoto()` met `K2` en file :
     - `sendPendingPhotos()` envoie aussi `K2`, reçue (201) : son sort est `sent` ;
     - le même, `K2` refusée (422) : `rejected` ;
     - effacements toujours en panne (`mockImplementation`), `K1` et `K2` reçues (201) par `sendPendingPhotos()`, puis 500 au renvoi de `K1` par le passage d'`uploadPhoto()` : trois requêtes, « 2 photos envoyées. », sort `sent`, `K1` et `K2` restent dans la file ;
@@ -23,14 +23,14 @@ Panne du stockage dans un test : `vi.spyOn(IDBObjectStore.prototype, 'delete')` 
     - photo partie par un autre onglet : le premier passage est un `flush()` appelé directement, dont `photo-sync.ts` ne voit pas l'issue. Une troisième photo entre en file avant la réponse à `K1` ; `K1` et `K2` reçues et effacées, 500 à la troisième dans les deux passages : sort de `K2` `sent`.
 
   Mutations, à essayer après 1.7 : seul le passage d'`uploadPhoto()` note un sort ; une seule photo suivie à la fois, le second `uploadPhoto()` prenant la place du premier ; `kept` rendu dès que le passage s'arrête, sans relecture. Preuve : les cinq tests passent après 1.4. Le troisième et le quatrième échouent avec l'ancien `drain()`, qui s'arrête au premier effacement raté.
-- [ ] 1.6 RED : les scénarios de la spec.
+- [x] 1.6 RED : les scénarios de la spec.
     - `lib/photo-sync.test.tsx`, à l'adresse `/import`, effacement raté et réponse 201 : le sort est `sent`, « Lecture en file d'attente. Tu peux envoyer la photo suivante. » s'affiche, `reload` est appelé une fois avec `['imports', 'pendingImports']`, `K1` reste. Toute lecture de la file en échec après la mise en file (`mockImplementation`) : le sort est `kept`, `fetch` n'est pas appelé.
     - `tests/pages/import-index.test.tsx`, effacement raté et réponse 201 : le message de réussite s'affiche, « Photo gardée sur le téléphone… » non, les tuiles sont actives, et la section « En attente d'envoi » montre la photo avec « Retirer » actif.
 
   Mutations : le sort lu seulement par une relecture de la file ; l'erreur de la relecture pas attrapée. Preuve : le cas de la lecture en échec est rouge avant 1.7, car `uploadPhoto()` rejette. Pour les autres, noter lesquels sont rouges avant 1.7 ; ceux que 1.4 a déjà rendus verts sont vus rouges en remettant l'ancien `drain()`.
-- [ ] 1.7 GREEN : `sendPendingPhotos()` et `uploadPhoto()` selon D3, avec la docblock d'`uploadPhoto()` et celle de `settled`. Preuves : 1.5 et 1.6 passent, et chaque mutation fait rougir un test au moins. La table vidée n'a pas d'effet visible, donc pas de test : montrer dans le diff que `settled` ne reçoit une clé que dans `uploadPhoto()`, et que le `finally` la retire.
-- [ ] 1.8 Documentation : `ARCHITECTURE.md`, ligne « File des photos » (effacement raté, lecture ratée) ; `DESIGN.md`, « Messages de l'écran Importer » (photo reçue mais pas effacée) ; `CHANGELOG.md`, deux lignes, sur la photo reçue que le téléphone n'efface pas et sur la cause gardée d'une erreur de la base locale. Preuve : les quatre lignes sont dans le diff.
-- [ ] 1.9 `make format`, puis `make check` au vert. Commiter sous `fix(ui): announce a photo the server took when the phone keeps its copy`. Preuve : `git status` est vide.
+- [x] 1.7 GREEN : `sendPendingPhotos()` et `uploadPhoto()` selon D3, avec la docblock d'`uploadPhoto()` et celle de `settled`. Preuves : 1.5 et 1.6 passent, et chaque mutation fait rougir un test au moins. La table vidée n'a pas d'effet visible, donc pas de test : montrer dans le diff que `settled` ne reçoit une clé que dans `uploadPhoto()`, et que le `finally` la retire.
+- [x] 1.8 Documentation : `ARCHITECTURE.md`, ligne « File des photos » (effacement raté, lecture ratée) ; `DESIGN.md`, « Messages de l'écran Importer » (photo reçue mais pas effacée) ; `CHANGELOG.md`, deux lignes, sur la photo reçue que le téléphone n'efface pas et sur la cause gardée d'une erreur de la base locale. Preuve : les quatre lignes sont dans le diff.
+- [x] 1.9 `make format`, puis `make check` au vert. Commiter sous `fix(ui): announce a photo the server took when the phone keeps its copy`. Preuve : `git status` est vide.
 
 ## 2. Lecture et retrait ratés sur l'écran Importer (design D4)
 

@@ -26,6 +26,8 @@ All notable changes to this application, version by version. The format follows 
 - Correction of an import: a score put back to its saved value while a save is on its way, or after a failed one, is now sent; the server no longer keeps the value in between.
 - Photos kept on the phone: the local database is opened again after a failed opening or after the browser closed it, without reloading the application.
 - Virtual match page: the « + Ajouter » list opens above the tab bar instead of behind it.
+- Import page: a photo the server took is announced and the list of imports reloaded even when the phone fails to delete its copy; the next photos still leave, and the copy goes with the next send without a second import.
+- Photos kept on the phone: an error of the local database keeps its cause, a full storage for example, instead of being empty.
 
 ### Removed
 
