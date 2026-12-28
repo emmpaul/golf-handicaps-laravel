@@ -114,7 +114,12 @@ export default function HandicapsIndex({
                         hrefFor={(playerId) =>
                             handicapsIndex({ query: { joueur: playerId } })
                         }
-                        only={['selectedPlayerId', 'history', 'scoringStats']}
+                        only={[
+                            'players',
+                            'selectedPlayerId',
+                            'history',
+                            'scoringStats',
+                        ]}
                     />
                     <PlayerSection
                         player={selected}

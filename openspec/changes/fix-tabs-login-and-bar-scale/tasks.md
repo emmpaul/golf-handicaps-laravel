@@ -4,16 +4,16 @@ Un test visé se lance par `make test-frontend FILES=<chemin>`. Les chemins de c
 
 ## 1. Page Handicaps : joueurs relus et échelle des barres (BUG-51 et BUG-32, design D1, D4)
 
-- [ ] 1.1 RED : dans `tests/pages/handicaps.test.tsx`, « reloads the history and the stats of the chosen player, keeping the page » attend `only: ['players', 'selectedPlayerId', 'history', 'scoringStats']`. Dans `tests/pages/handicaps-computation.test.tsx`, « reloads only selectedPlayerId and computation when a tab is chosen » attend `only: ['players', 'selectedPlayerId', 'computation']` et change de nom. Mutation : `players` retiré de chaque liste. Preuve : les deux tests échouent sur `players` absent.
-- [ ] 1.2 GREEN : ajouter `players` au `only` des deux pages. Preuves : 1.1 passe, et `make test-backend FILES=tests/Feature/Handicaps/HandicapsPageTest.php` passe sans modification, dont le compte de requêtes d'une relecture partielle.
-- [ ] 1.3 RED : dans `components/handicaps/differential-bars.test.tsx`, 25 rounds, 20,0 au plus récent, 10,0 aux autres, sauf un à 40,0. Hauteurs lues après l'animation (`waitFor`), en littéraux :
+- [x] 1.1 RED : dans `tests/pages/handicaps.test.tsx`, « reloads the history and the stats of the chosen player, keeping the page » attend `only: ['players', 'selectedPlayerId', 'history', 'scoringStats']`. Dans `tests/pages/handicaps-computation.test.tsx`, « reloads only selectedPlayerId and computation when a tab is chosen » attend `only: ['players', 'selectedPlayerId', 'computation']` et change de nom. Mutation : `players` retiré de chaque liste. Preuve : les deux tests échouent sur `players` absent.
+- [x] 1.2 GREEN : ajouter `players` au `only` des deux pages. Preuves : 1.1 passe, et `make test-backend FILES=tests/Feature/Handicaps/HandicapsPageTest.php` passe sans modification, dont le compte de requêtes d'une relecture partielle.
+- [x] 1.3 RED : dans `components/handicaps/differential-bars.test.tsx`, 25 rounds, 20,0 au plus récent, 10,0 aux autres, sauf un à 40,0. Hauteurs lues après l'animation (`waitFor`), en littéraux :
     - 40,0 au 22e plus récent, puis au 21e : 20 barres, la plus récente à `110px`, les 19 autres à `55px` ;
     - 40,0 au 20e : la plus ancienne à `110px`, la plus récente à `55px`, les 18 autres à `28px`.
 
   Mutations : le maximum pris sur `history` ; sur 21 rounds ; sur 19. Preuve : les deux premiers cas échouent, avec `55px` pour la plus récente ; le troisième passe déjà et garde la borne.
-- [ ] 1.4 GREEN : calculer `largest` sur `bars` selon D4, et corriger la docblock du composant (« du plus grand différentiel dessiné »). Preuves : 1.3 passe, chaque mutation fait rougir un cas, et les tests de hauteur de `handicaps.test.tsx` et `motion.test.tsx` passent sans modification.
-- [ ] 1.5 Documentation : `DESIGN.md`, ligne « Handicaps », l'échelle sur les barres dessinées ; `CHANGELOG.md`, deux lignes, l'en-tête du joueur (page de calcul comprise) et l'échelle. Preuve : les lignes sont dans le diff.
-- [ ] 1.6 `make format`, puis `make check` au vert. Commiter sous `fix(ui): keep the handicaps header and bars true to the rounds shown`. Preuve : `git status` est vide.
+- [x] 1.4 GREEN : calculer `largest` sur `bars` selon D4, et corriger la docblock du composant (« du plus grand différentiel dessiné »). Preuves : 1.3 passe, chaque mutation fait rougir un cas, et les tests de hauteur de `handicaps.test.tsx` et `motion.test.tsx` passent sans modification.
+- [x] 1.5 Documentation : `DESIGN.md`, ligne « Handicaps », l'échelle sur les barres dessinées ; `CHANGELOG.md`, deux lignes, l'en-tête du joueur (page de calcul comprise) et l'échelle. Preuve : les lignes sont dans le diff.
+- [x] 1.6 `make format`, puis `make check` au vert. Commiter sous `fix(ui): keep the handicaps header and bars true to the rounds shown`. Preuve : `git status` est vide.
 
 ## 2. Fragment d'adresse ignoré (BUG-36, design D2)
 
