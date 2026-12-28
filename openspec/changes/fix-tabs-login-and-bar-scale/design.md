@@ -49,6 +49,7 @@ La fonction rend l'adresse sans requête ni fragment, comme `inSection` le fait 
 ## Risks / Trade-offs
 
 - [Un test de `only` prouve la demande, pas ce que l'écran affiche] → la passe navigateur enregistre un round pendant que la page est ouverte, puis compare l'en-tête à celui d'un rechargement complet.
+- [Sous Vitest, le compilateur React garde l'élément `<Form>` de `Login`, qui n'a pas de props : un `rerender` seul ne montre pas un nouvel état simulé] → le test du champ donne cet état par un contexte React. Essayé dans un fichier jetable : il échoue sur `aria-invalid` avec le code actuel et passe avec D3.
 - [La bordure ambre du champ disparaît pendant « Connexion… »] → voulu : elle signale le refus, qui n'est plus affiché.
 - [Les hauteurs changent pour un joueur de plus de 20 rounds] → c'est la correction ; les valeurs écrites au-dessus des barres ne bougent pas.
 
