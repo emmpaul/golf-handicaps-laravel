@@ -164,11 +164,13 @@ services:
         volumes:
             - backups:/backups
         # Un dump au démarrage puis toutes les 24 h ; un dump interrompu ne garde jamais le nom
-        # golf-*.dump ; ceux de plus de 14 jours partent.
+        # golf-*.dump, et son fichier .partial part au début de la passe suivante ; les dumps de
+        # plus de 14 jours partent.
         entrypoint: ['/bin/sh', '-c']
         command:
             - |
                 while true; do
+                  rm -f /backups/golf-*.dump.partial
                   stamp="$$(date -u +%Y%m%dT%H%M%SZ)"
                   if pg_dump -Fc -f "/backups/golf-$$stamp.dump.partial"; then
                     mv "/backups/golf-$$stamp.dump.partial" "/backups/golf-$$stamp.dump"

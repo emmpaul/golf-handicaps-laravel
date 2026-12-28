@@ -297,7 +297,7 @@ docker restart "$P-worker-1"
 
 ## Sauvegarde
 
-Le service `backup` fait un `pg_dump -Fc` de toute la base au démarrage, puis toutes les 24 heures, dans le volume `backups`, sous le nom `golf-<AAAAMMJJ>T<HHMMSS>Z.dump` (heure UTC). Le dump s'écrit d'abord en `.partial` et ne prend son nom définitif que si `pg_dump` réussit. Un dump interrompu ne laisse aucun fichier. Les dumps de plus de 14 jours partent à chaque passe.
+Le service `backup` fait un `pg_dump -Fc` de toute la base au démarrage, puis toutes les 24 heures, dans le volume `backups`, sous le nom `golf-<AAAAMMJJ>T<HHMMSS>Z.dump` (heure UTC). Le dump s'écrit d'abord en `.partial` et ne prend son nom définitif que si `pg_dump` réussit. Un dump que `pg_dump` finit en erreur est retiré aussitôt. Un dump coupé par l'arrêt du conteneur laisse son fichier `.partial`, que la passe suivante retire avant d'écrire le sien : au redémarrage du service, ou 24 heures plus tard au plus. Les dumps de plus de 14 jours partent à chaque passe.
 
 `backup` devient malade quand aucun dump réussi n'a moins de 26 heures. C'est le signal qu'une sauvegarde a sauté.
 
