@@ -1,3 +1,8 @@
+import {
+    type HttpClient,
+    HttpNetworkError,
+    type HttpRequestConfig,
+} from '@inertiajs/core';
 import { act, render, screen } from '@testing-library/react';
 import { toast } from 'sonner';
 import {
@@ -16,10 +21,16 @@ import { Toaster } from '@/components/ui/toaster';
 // listens: each test fires the DOM event the router fires (`inertia:start`,
 // `inertia:httpException`, `inertia:networkError`), the browser events
 // `online` / `offline`, and the message of the service worker. Each test loads
-// a fresh module, as a page load would.
+// a fresh module, as a page load would. The HTTP client of Inertia is a fake
+// one whose requests wait until the test cuts them; the error it rejects with
+// is the one `inertia:networkError` carries, as in the router (design D6 of
+// surface-silent-failures).
 // Mutations:
-// - the write message shown for every visit (method not looked at) → the GET
+// - every failed request marked as a write (method not looked at) → the GET
 //   network error test goes red;
+// - the error compared with the writes on their way by its address → the
+//   « same address » test goes red;
+// - the client of Inertia not put back → the « puts back » test goes red;
 // - `X-Offline: miss` not looked at (every 503 taken for a missing copy) → the
 //   « other 503 » test goes red;
 // - the httpException not cancelled (no `return false`) → the error dialog of
@@ -29,13 +40,30 @@ import { Toaster } from '@/components/ui/toaster';
 // - `online` not listened → the « back online » test goes red.
 
 type Offline = typeof import('@/lib/offline');
+type Method = HttpRequestConfig['method'];
+type Http = typeof import('@inertiajs/react').http;
 
 let uninstall: () => void = () => {};
 let worker: EventTarget;
 let online = true;
+let http: Http;
+let inertiaClient: HttpClient;
+/** Cuts the network of the last request sent. */
+let cutLastRequest: () => void = () => {};
+
+const waitingClient: HttpClient = {
+    request: ({ url }) =>
+        new Promise((_, reject) => {
+            cutLastRequest = () =>
+                reject(new HttpNetworkError('Network error', url));
+        }),
+};
 
 async function install(): Promise<Offline> {
     vi.resetModules();
+    ({ http } = await import('@inertiajs/react'));
+    inertiaClient = http.getClient();
+    http.setClient(waitingClient);
     const offline = await import('@/lib/offline');
     uninstall = offline.installOfflineHandling();
 
@@ -55,12 +83,28 @@ function fire(name: string, detail: unknown): boolean {
     return notCancelled;
 }
 
-function startVisit(method: string) {
-    fire('start', { visit: { method, url: new URL('http://localhost/x') } });
+function startVisit(method: Method, url = 'http://localhost/x') {
+    fire('start', { visit: { method, url: new URL(url) } });
 }
 
-function finishVisit(method: string) {
-    fire('finish', { visit: { method, url: new URL('http://localhost/x') } });
+/**
+ * Sends a request as the router does: `start`, then the client. The function
+ * returned cuts its network and returns false when `networkError` was cancelled.
+ */
+function send(method: Method, path: string): () => Promise<boolean> {
+    const url = `http://localhost${path}`;
+    startVisit(method, url);
+    const failure = http
+        .getClient()
+        .request({ method, url })
+        .catch((error: unknown) => error);
+    const cut = cutLastRequest;
+
+    return async () => {
+        cut();
+
+        return fire('networkError', { error: await failure });
+    };
 }
 
 function browser(event: 'online' | 'offline') {
@@ -83,6 +127,12 @@ function servedFromCache(url: string, storedAt: string) {
 const toasts = () =>
     screen.queryAllByRole('alert').map((toast) => toast.textContent);
 
+/** Leaves a toast the time to appear. */
+const settleToasts = () =>
+    act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+
 beforeEach(() => {
     online = true;
     vi.spyOn(navigator, 'onLine', 'get').mockImplementation(() => online);
@@ -96,6 +146,7 @@ beforeEach(() => {
 
 afterEach(() => {
     uninstall();
+    http.setClient(inertiaClient);
     act(() => {
         toast.dismiss();
     });
@@ -138,10 +189,11 @@ describe('page without copy', () => {
 describe('write without network', () => {
     it('shows « Hors ligne : rien n’a été envoyé. » when a POST ends in a network error', async () => {
         await install();
-        startVisit('post');
+        const cutPost = send('post', '/rounds');
 
-        fire('networkError', { error: new Error('Network Error') });
+        const notCancelled = await cutPost();
 
+        expect(notCancelled).toBe(false);
         expect(await screen.findByRole('alert')).toHaveTextContent(
             "Hors ligne : rien n'a été envoyé.",
         );
@@ -149,16 +201,39 @@ describe('write without network', () => {
 
     it('does not show it when a GET ends in a network error', async () => {
         await install();
-        startVisit('post');
-        finishVisit('post');
-        startVisit('get');
+        const cutGet = send('get', '/rounds');
 
-        fire('networkError', { error: new Error('Network Error') });
+        const notCancelled = await cutGet();
 
-        await act(async () => {
-            await new Promise((resolve) => setTimeout(resolve, 20));
-        });
+        await settleToasts();
+        expect(notCancelled).toBe(true);
         expect(toasts()).toEqual([]);
+    });
+
+    it('waits for the POST itself to fail when a GET of the same address fails first', async () => {
+        await install();
+        const cutPost = send('post', '/players');
+        const cutGet = send('get', '/players');
+
+        const getNotCancelled = await cutGet();
+
+        await settleToasts();
+        expect(toasts()).toEqual([]);
+        expect(getNotCancelled).toBe(true);
+
+        const postNotCancelled = await cutPost();
+
+        await settleToasts();
+        expect(toasts()).toEqual(["Hors ligne : rien n'a été envoyé."]);
+        expect(postNotCancelled).toBe(false);
+    });
+
+    it('puts back the client of Inertia once uninstalled', async () => {
+        await install();
+
+        uninstall();
+
+        expect(http.getClient()).toBe(waitingClient);
     });
 });
 

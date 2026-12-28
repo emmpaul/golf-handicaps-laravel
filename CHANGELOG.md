@@ -31,6 +31,7 @@ All notable changes to this application, version by version. The format follows 
 - Import page: a message says when the waiting photos cannot be read, once per opening of the page, and when « Retirer » fails; the photos already shown stay in the list.
 - Import page: a tab closed while it sends a photo no longer leaves « Envoi d'1 photo… » on screen nor « Retirer » disabled in the other tabs.
 - Import page: « Retirer » stays disabled on the photo being sent in every tab, also in a tab opened during the send and when another tab keeps or removes a photo.
+- Offline: « Hors ligne : rien n'a été envoyé. » shows only when a write fails; a list refresh or a prefetched page cut by the network while a write waits for its answer no longer triggers it.
 
 ### Removed
 
