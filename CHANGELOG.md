@@ -53,6 +53,8 @@ All notable changes to this application, version by version. The format follows 
 - Demonstration data: `DemoRoundsSeeder` and `DemoImportsSeeder` run alone refuse a base that already has a round or an import instead of erasing its photos; `make demo` is unchanged.
 - Backups: each pass of the `backup` service first removes the `.partial` files left by interrupted dumps, which stayed in the volume forever.
 - Development: `make test-frontend`, `make test` and `make check` no longer make the pages served by a running `make dev` lose their fonts; Vitest loads the Vite configuration without them.
+- Handicaps page and index computation page: choosing a player also reloads the players, so the index, its trend and « PROVISOIRE » match the rounds shown when another member has just saved one.
+- Handicaps page: the bars of the differentials are scaled on the 20 rounds drawn; an older, greater differential no longer flattens them.
 
 ### Removed
 

@@ -62,7 +62,7 @@ export default function HandicapsComputation({
                         hrefFor={(playerId) =>
                             computationPage({ query: { joueur: playerId } })
                         }
-                        only={['selectedPlayerId', 'computation']}
+                        only={['players', 'selectedPlayerId', 'computation']}
                     />
                     <p
                         data-testid="computation-intro"

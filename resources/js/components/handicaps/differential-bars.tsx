@@ -40,7 +40,7 @@ const dayMonth = (playedOn: string) => {
 /**
  * Graphique des différentiels de la page Handicaps (spec « Graphique des
  * différentiels », D5) : une barre par round pour les 20 derniers, du plus
- * ancien au plus récent, à l'échelle du plus grand différentiel du joueur
+ * ancien au plus récent, à l'échelle du plus grand différentiel dessiné
  * (110 px) ; 4 px pour un différentiel nul ou négatif. Une barre qui compte
  * prend la couleur du joueur, les autres `bar` : l'historique dit « Compte »
  * en texte (DO22). Les barres partent de 4 px et grandissent jusqu'à leur
@@ -54,11 +54,8 @@ export function DifferentialBars({
     history: HandicapHistoryRow[];
     colorSlot: number;
 }) {
-    const largest = Math.max(
-        10,
-        ...history.map((round) => round.differentialT),
-    );
     const bars = history.slice(0, SHOWN).reverse();
+    const largest = Math.max(10, ...bars.map((round) => round.differentialT));
     const entered = useEntered();
 
     return (

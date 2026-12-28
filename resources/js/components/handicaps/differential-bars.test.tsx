@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vite-plus/test';
 
 import { DifferentialBars } from '@/components/handicaps/differential-bars';
@@ -127,5 +127,64 @@ describe('DifferentialBars labels', () => {
         expect(all[0]).toHaveClass('items-start');
         expect(all[19]).toHaveClass('items-end');
         expect(all[10]).toHaveClass('items-center');
+    });
+});
+
+// Spec handicap-index « Échelle du graphique des différentiels », design D4:
+// the heights are computed on the 20 rounds drawn. 25 rounds: 20,0 the
+// newest, 40,0 at one rank, 10,0 the others.
+// Mutations: the maximum taken on the whole `history` → the 22nd and 21st
+// cases go red; on 21 rounds → the 21st case goes red; on 19 rounds → the
+// 20th case goes red.
+describe('DifferentialBars scale', () => {
+    /** 25 rounds, newest first, with 40,0 at `rank` (1 is the newest). */
+    function historyWithPeakAt(rank: number) {
+        return history(25).map((round, position) => ({
+            ...round,
+            differentialT:
+                position === 0 ? 200 : position === rank - 1 ? 400 : 100,
+        }));
+    }
+
+    /** The heights of the bars, oldest first. */
+    function heights(): string[] {
+        return bars().map(
+            (bar) =>
+                bar.querySelector<HTMLElement>('[data-part="bar"]')!.style
+                    .height,
+        );
+    }
+
+    it.each([22, 21])(
+        'ignores a greater differential at rank %i from the newest, which is not drawn',
+        async (rank) => {
+            render(
+                <DifferentialBars
+                    history={historyWithPeakAt(rank)}
+                    colorSlot={0}
+                />,
+            );
+
+            await waitFor(() =>
+                expect(heights()).toEqual([
+                    ...Array.from({ length: 19 }, () => '55px'),
+                    '110px',
+                ]),
+            );
+        },
+    );
+
+    it('scales the bars on a greater differential at rank 20 from the newest, the oldest drawn', async () => {
+        render(
+            <DifferentialBars history={historyWithPeakAt(20)} colorSlot={0} />,
+        );
+
+        await waitFor(() =>
+            expect(heights()).toEqual([
+                '110px',
+                ...Array.from({ length: 18 }, () => '28px'),
+                '55px',
+            ]),
+        );
     });
 });

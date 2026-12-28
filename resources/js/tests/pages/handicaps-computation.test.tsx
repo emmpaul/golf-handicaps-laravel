@@ -156,11 +156,13 @@ describe('Index computation page, header', () => {
         expect(within(intro).getByText('Gab').className).toContain('text-ink');
     });
 
-    // Spec « Choix d'un joueur », design D4: the visit keeps the page and
-    // reloads only the chosen player and the computation of that player.
-    // Mutation: `only` left at the Handicaps value (history, scoringStats) →
-    // red.
-    it('reloads only selectedPlayerId and computation when a tab is chosen', () => {
+    // Spec « Choix d'un joueur », design D4, and « Joueur relu à chaque
+    // changement d'onglet »: the visit keeps the page and reloads only the
+    // players, the chosen one and the computation of that player. Mutations:
+    // `players` left out of `only` (step 05 shows the former index under the
+    // new average), or `only` left at the Handicaps value (history,
+    // scoringStats) → red.
+    it('reloads only players, selectedPlayerId and computation when a tab is chosen', () => {
         const visit = vi.spyOn(router, 'visit').mockImplementation(() => {});
         render(
             <HandicapsComputation
@@ -174,7 +176,7 @@ describe('Index computation page, header', () => {
 
         expect(visit).toHaveBeenCalledTimes(1);
         expect(visit.mock.calls[0][1]).toMatchObject({
-            only: ['selectedPlayerId', 'computation'],
+            only: ['players', 'selectedPlayerId', 'computation'],
             preserveState: true,
             preserveScroll: true,
         });

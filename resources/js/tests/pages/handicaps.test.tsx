@@ -545,9 +545,12 @@ describe('Handicaps page', () => {
     // Spec « Un joueur à la fois sur la page Handicaps » and « Changement de
     // joueur sur la page Handicaps » (D8, D13): the visit keeps the page (its
     // index swaps in place) and reloads the history and the stats of the new
-    // player. Mutations: `scoringStats` left out of `only` (the stats of the
-    // former player stay) or `preserveState` removed (the page remounts and
-    // the swap never plays) → this test goes red.
+    // player. Spec « Joueur relu à chaque changement d'onglet »: the players
+    // come with them, so that the index never contradicts the rounds.
+    // Mutations: `players` left out of `only` (the index stays the one of the
+    // opening of the page), `scoringStats` left out (the stats of the former
+    // player stay) or `preserveState` removed (the page remounts and the swap
+    // never plays) → this test goes red.
     it('reloads the history and the stats of the chosen player, keeping the page', () => {
         const visit = vi.spyOn(router, 'visit').mockImplementation(() => {});
         render(
@@ -562,7 +565,7 @@ describe('Handicaps page', () => {
 
         expect(visit).toHaveBeenCalledTimes(1);
         expect(visit.mock.calls[0][1]).toMatchObject({
-            only: ['selectedPlayerId', 'history', 'scoringStats'],
+            only: ['players', 'selectedPlayerId', 'history', 'scoringStats'],
             preserveState: true,
             preserveScroll: true,
         });
