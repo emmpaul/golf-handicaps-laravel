@@ -4,16 +4,16 @@ Un test visé se lance par `make test-backend FILES=<chemin>` ou `make test-fron
 
 ## 1. Refus détaillé d'une carte incohérente (BUG-19, design D1)
 
-- [ ] 1.1 RED : dans `tests/Unit/Rounds/RoundCardChecksTest.php`, remplacer « the problem count reads in French » par un test de `RoundCardChecks::problemSummary()`, en littéraux : un problème, « Par 6 hors de 3 à 5 » ; deux différents, « Somme aller 36 ≠ OUT 38 · OUT + IN 72 ≠ TOT 70 » ; 18 cases vides puis un score, « Case vide (×18) · Score 16 hors de 1 à 15 » ; une ligne sans joueur puis deux cases vides, « Ligne sans joueur · Case vide (×2) », le cas déjà attendu par `resources/js/components/round-editor/editor-save-bar.test.tsx` ; deux messages identiques séparés par un autre, regroupés à la place du premier. Mutations : le regroupement retiré ; « (×1) » ajouté à un message seul. Preuve : le test échoue parce que la méthode n'existe pas.
-- [ ] 1.2 RED : attendre les messages précis dans les tests existants.
+- [x] 1.1 RED : dans `tests/Unit/Rounds/RoundCardChecksTest.php`, remplacer « the problem count reads in French » par un test de `RoundCardChecks::problemSummary()`, en littéraux : un problème, « Par 6 hors de 3 à 5 » ; deux différents, « Somme aller 36 ≠ OUT 38 · OUT + IN 72 ≠ TOT 70 » ; 18 cases vides puis un score, « Case vide (×18) · Score 16 hors de 1 à 15 » ; une ligne sans joueur puis deux cases vides, « Ligne sans joueur · Case vide (×2) », le cas déjà attendu par `resources/js/components/round-editor/editor-save-bar.test.tsx` ; deux messages identiques séparés par un autre, regroupés à la place du premier. Mutations : le regroupement retiré ; « (×1) » ajouté à un message seul. Preuve : le test échoue parce que la méthode n'existe pas.
+- [x] 1.2 RED : attendre les messages précis dans les tests existants.
     - `tests/Feature/Rounds/RoundActionsTest.php` : « Par 6 hors de 3 à 5 » à la création et à la correction.
     - `tests/Feature/Rounds/RoundPagesTest.php` : le toast « Par 6 hors de 3 à 5 » ; ajouter la même carte par `postJson`, 422 et exactement `{ "error": "Par 6 hors de 3 à 5" }`, et la correction d'un round par `PUT`, refusée avec le même toast et sans changement. Renommer le test dont le nom parle du compte.
     - `tests/Feature/Imports/SaveImportedRoundTest.php` : « Somme aller 36 ≠ OUT 38 », et avec un TOT de 70, « Somme aller 36 ≠ OUT 38 · OUT + IN 72 ≠ TOT 70 », sans round ni alias.
 
   Mutation : le compte remis dans `IncoherentRoundCard`. Preuve : ces tests échouent en montrant « 1 problème à corriger » ou « 2 problèmes à corriger ».
-- [ ] 1.3 GREEN : écrire `problemSummary()`, l'utiliser dans `IncoherentRoundCard`, retirer `RoundCardChecks::problemCountLabel()` et corriger les docblocks des deux classes et le commentaire de `problemCountLabel` dans `resources/js/lib/round-checks.ts`. Preuves : 1.1 et 1.2 passent, `grep -rn problemCountLabel app tests` ne rend rien, et `editor-save-bar.test.tsx` passe sans modification : l'éditeur garde ses messages et son compte.
-- [ ] 1.4 Documentation : `ARCHITECTURE.md`, « Contrôles doubles », ce que dit le refus ; `CHANGELOG.md`, une ligne. Preuve : les lignes sont dans le diff.
-- [ ] 1.5 `make format`, puis `make check` au vert. Commiter sous `fix: name the problems of a refused round card`. Preuve : `git status` est vide.
+- [x] 1.3 GREEN : écrire `problemSummary()`, l'utiliser dans `IncoherentRoundCard`, retirer `RoundCardChecks::problemCountLabel()` et corriger les docblocks des deux classes et le commentaire de `problemCountLabel` dans `resources/js/lib/round-checks.ts`. Preuves : 1.1 et 1.2 passent, `grep -rn problemCountLabel app tests` ne rend rien, et `editor-save-bar.test.tsx` passe sans modification : l'éditeur garde ses messages et son compte.
+- [x] 1.4 Documentation : `ARCHITECTURE.md`, « Contrôles doubles », ce que dit le refus ; `CHANGELOG.md`, une ligne. Preuve : les lignes sont dans le diff.
+- [x] 1.5 `make format`, puis `make check` au vert. Commiter sous `fix: name the problems of a refused round card`. Preuve : `git status` est vide.
 
 ## 2. Recherche de rating (BUG-18 et BUG-11, design D2, D6)
 

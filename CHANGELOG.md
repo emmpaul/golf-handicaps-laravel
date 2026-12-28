@@ -34,6 +34,7 @@ All notable changes to this application, version by version. The format follows 
 - Offline: « Hors ligne : rien n'a été envoyé. » shows only when a write fails; a list refresh or a prefetched page cut by the network while a write waits for its answer no longer triggers it.
 - Correction of an import: a correction sent again after a failed save is no longer sent twice when the application goes to the background or is closed; the browser finishes that send after the page is closed.
 - Import page: a photo the browser decodes but cannot draw, short of memory for example, shows « Format de photo non lisible, exporte-la en JPEG » instead of leaving empty.
+- Round cards: when the server refuses a card, it names the problems, « Par 6 hors de 3 à 5 » for example, instead of giving only their number.
 
 ### Removed
 

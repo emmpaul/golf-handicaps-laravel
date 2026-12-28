@@ -280,7 +280,7 @@ export function withTotals(holes: readonly CellValue[]): HoleRow {
     return { holes: [...holes], out, in: back, total: sum([out, back]) };
 }
 
-/** Label of the save button and of the server refusal: « 1 problème à corriger ». */
+/** Label of the save button: « 1 problème à corriger ». */
 export function problemCountLabel(count: number): string {
     return `${count} ${count > 1 ? 'problèmes' : 'problème'} à corriger`;
 }

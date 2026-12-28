@@ -9,7 +9,8 @@
  *   of 15 of the « score 15 » case is refused;
  * - the duplicate index not detected: the « index 1 en double » case finds no problem;
  * - the distance not checked: the « distance 1000 » case finds no problem;
- * - « problèmes » without the plural rule: problemCountLabel(1) says « 1 problèmes ».
+ * - problemSummary() without the grouping: 18 empty cells say « Case vide » 18 times;
+ * - problemSummary() that counts a message found once: « Par 6 hors de 3 à 5 (×1) »;
  * - the back sum compared over holes 10 to 17: « Somme retour 31 ≠ IN 35 » instead of « 34 », and
  *   the cards whose totals are right get a back sum problem;
  * - an empty read total ignored: the « total lu vide » case finds no problem;
@@ -71,9 +72,27 @@ test('a card gets the problems of the shared table', function (array $card, arra
     expect($found)->toBe($problems);
 })->with(roundCheckCases());
 
-test('the problem count reads in French', function (int $count, string $label) {
-    expect(RoundCardChecks::problemCountLabel($count))->toBe($label);
+// The same texts as the bar of the editor: resources/js/components/round-editor/editor-save-bar.test.tsx.
+test('the summary joins the messages, the identical ones counted at the place of the first', function (array $messages, string $summary) {
+    $problems = array_map(fn (string $message): Problem => new Problem($message, []), $messages);
+
+    expect(RoundCardChecks::problemSummary($problems))->toBe($summary);
 })->with([
-    [1, '1 problème à corriger'],
-    [3, '3 problèmes à corriger'],
+    'one problem' => [['Par 6 hors de 3 à 5'], 'Par 6 hors de 3 à 5'],
+    'two different problems' => [
+        ['Somme aller 36 ≠ OUT 38', 'OUT + IN 72 ≠ TOT 70'],
+        'Somme aller 36 ≠ OUT 38 · OUT + IN 72 ≠ TOT 70',
+    ],
+    '18 empty cells then a score' => [
+        [...array_fill(0, 18, 'Case vide'), 'Score 16 hors de 1 à 15'],
+        'Case vide (×18) · Score 16 hors de 1 à 15',
+    ],
+    'a line without player then two empty cells' => [
+        ['Ligne sans joueur', 'Case vide', 'Case vide'],
+        'Ligne sans joueur · Case vide (×2)',
+    ],
+    'two identical problems around another' => [
+        ['Case vide', 'Par 6 hors de 3 à 5', 'Case vide'],
+        'Case vide (×2) · Par 6 hors de 3 à 5',
+    ],
 ]);
