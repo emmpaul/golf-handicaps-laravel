@@ -15,26 +15,35 @@ export default defineConfig({
             // Design D3: one latin WOFF2 per weight, preloaded. Without the
             // optional fontaine package the plugin computes no fallback, so
             // the metric-adjusted fallbacks are written in app.css (plan B).
-            fonts: [
-                local('Geist', {
-                    variants: [400, 500, 600].map((weight) => ({
-                        src: `node_modules/@fontsource/geist/files/geist-latin-${weight}-normal.woff2`,
-                        weight,
-                    })),
-                    variable: '--font-geist',
-                    optimizedFallbacks: false,
-                    fallbacks: ['"Geist fallback"'],
-                }),
-                local('Geist Mono', {
-                    variants: [500, 600].map((weight) => ({
-                        src: `node_modules/@fontsource/geist-mono/files/geist-mono-latin-${weight}-normal.woff2`,
-                        weight,
-                    })),
-                    variable: '--font-geist-mono',
-                    optimizedFallbacks: false,
-                    fallbacks: ['"Geist Mono fallback"'],
-                }),
-            ],
+            // None under Vitest: at the exit of any process that created a Vite
+            // server, the fonts plugin deletes public/fonts-manifest.dev.json,
+            // even one written by a running `make dev`, whose pages then lose
+            // their fonts. Remove the condition once laravel-vite-plugin skips
+            // its fonts plugin under VITEST, as it does its main one (3.2.2
+            // does not).
+            fonts:
+                process.env.VITEST !== undefined
+                    ? []
+                    : [
+                          local('Geist', {
+                              variants: [400, 500, 600].map((weight) => ({
+                                  src: `node_modules/@fontsource/geist/files/geist-latin-${weight}-normal.woff2`,
+                                  weight,
+                              })),
+                              variable: '--font-geist',
+                              optimizedFallbacks: false,
+                              fallbacks: ['"Geist fallback"'],
+                          }),
+                          local('Geist Mono', {
+                              variants: [500, 600].map((weight) => ({
+                                  src: `node_modules/@fontsource/geist-mono/files/geist-mono-latin-${weight}-normal.woff2`,
+                                  weight,
+                              })),
+                              variable: '--font-geist-mono',
+                              optimizedFallbacks: false,
+                              fallbacks: ['"Geist Mono fallback"'],
+                          }),
+                      ],
         }),
         inertia(),
         react(),
