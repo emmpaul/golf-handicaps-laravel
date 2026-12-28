@@ -6,7 +6,7 @@ Voir `proposal.md` pour le besoin. Les chemins sont sous `resources/js/`.
 
 - `drain()` (`lib/photo-queue.ts`) efface la photo après la réponse du serveur. Un effacement raté rejette `flush()` : le compte des photos déjà envoyées est perdu, et `choose()` (`import-upload.tsx`) n'attrape rien.
 - `transact()` rejette avec `null` sur `transaction.onerror`. `transaction.error` n'est posé qu'à l'abandon, qui suit toujours une requête en erreur. Vérifié avec `fake-indexeddb` : `error` donne `null`, `abort` donne `ConstraintError`.
-- `uploadPhoto()` (`lib/photo-sync.ts`) lit le sort de sa photo dans la table `settled`, sinon dans une relecture de la base.
+- `uploadPhoto()` (`lib/photo-sync.ts`) lit le sort de sa photo dans la table `settled`, sinon dans une relecture de la base. Une relecture qui échoue rejette, et `choose()` n'attrape rien. `sendPendingPhotos()` inscrit dans la table toutes les clés de son passage, alors qu'`uploadPhoto()` ne retire que la sienne.
 - `sendingElsewhere` ne change que par un message d'un autre onglet. Un onglet fermé n'envoie pas de message, mais le navigateur rend son verrou `golf-offline-photos`. Un onglet ouvert pendant un envoi n'a reçu aucun message, et un onglet qui garde ou retire une photo publie son propre `sending: null`, qui efface la clé en cours chez les autres. Dans ces deux cas, « Retirer » est actif sur la photo qui part, contre la spec `loading-feedback`.
 - L'événement `networkError` d'Inertia 3.9.1 ne porte que l'erreur, avec l'adresse mais sans la méthode. Une lecture et une écriture partagent `/players` et `/rounds`.
 - `queued` (`autosave.ts`) reste vrai après un échec, alors que le minuteur du renvoi porte déjà la modification. Le renvoi part sans `keepalive` : le navigateur peut l'interrompre à la fermeture, et le doublon `keepalive` est alors le seul envoi qui arrive.
@@ -35,17 +35,28 @@ Pour une photo refusée et pas effacée, la spec demandait déjà d'afficher le 
 
 Écarté : attraper l'erreur dans `choose()`, qui ne sait plus ce qui est parti ; arrêter l'envoi au premier effacement raté, qui retiendrait des photos que le serveur peut recevoir.
 
-### D3. Le sort d'une photo choisie se lit sans table ni relecture
+### D3. Le sort d'une photo choisie se note le temps de son envoi
 
-`settled` part. `uploadPhoto()` rend, dans cet ordre :
+`settled` reste, mais ne retient plus que les photos choisies dont `uploadPhoto()` attend le sort (BUG-50) :
 
-1. `login` si le passage a reçu un 401 ;
-2. `sent` si la clé est dans `sentKeys` ;
-3. `rejected` si `state.refusals` contient la clé, ce qui couvre un refus reçu par un autre passage du même onglet ;
-4. `kept` si rien n'est parti (hors ligne) ou si le passage s'est arrêté ;
-5. `sent` sinon : la file est vide, un autre passage a envoyé la photo.
+- `uploadPhoto()` y inscrit sa clé, sans sort, au moment où elle pose `uploading`. Elle lit son sort et retire la clé dans le `finally` qui remet `uploading` à `null`, donc aussi après un 401 ou une erreur.
+- `sendPendingPhotos()` y note `sent` ou `rejected`, à chaque passage de l'onglet, pour les seules clés inscrites. La condition sur `ownKey` et `state.uploading` part.
 
-La relecture par `list()` ne convient plus : une photo reçue mais pas effacée y serait encore, et l'écran dirait « Photo gardée ». Ce choix règle le bogue 50 et la table du constat L19-1. `UploadFate` garde ses cinq valeurs.
+`uploadPhoto()` rend, dans cet ordre :
+
+1. `login` si son passage a reçu un 401 ;
+2. le sort noté, `sent` ou `rejected`, que la réponse soit venue de son passage ou d'un autre passage du même onglet, et même si son passage s'est arrêté ensuite ;
+3. sinon, ce que dit une relecture de la file : `sent` si la photo n'y est plus (un autre onglet l'a envoyée), `kept` si elle y est encore ou si la lecture échoue.
+
+Hors ligne avant l'envoi, le sort reste `kept`. `UploadFate` garde ses cinq valeurs.
+
+Le point 2 passe avant la relecture : une photo reçue mais pas effacée est encore dans la file, et l'écran dirait « Photo gardée ». Le cas à tenir : le téléphone n'efface plus, un passage de fond envoie K1, l'utilisateur choisit K2, ce passage l'envoie aussi (201), puis le passage d'`uploadPhoto()` renvoie K1 et reçoit un 500. K2 est `sent`. Vérifié dans une copie avec D2 en place : cette règle passe les cinq cas de la tâche 1.5, et chacune des deux dernières variantes écartées ci-dessous en rate au moins un.
+
+Écarté :
+
+- Retirer `settled`, comme le demande le constat L19-1 de l'issue 94. Il s'appuie sur un fait que D2 rend faux : une clé notée était toujours déjà effacée de la file. L'issue 86 demande de choisir entre BUG-50 et L19-1 ; c'est BUG-50.
+- Rendre `kept` dès que le passage s'arrête, sans relecture. Une photo partie par un autre onglet serait dite gardée quand la suivante échoue, ce que le code actuel ne fait pas.
+- Une seule variable, remise à zéro à chaque `uploadPhoto()`. Elle règle le cas de K2, mais deux envois peuvent se chevaucher : quitter l'écran Importer puis y revenir rend les tuiles actives pendant le premier. Le second prendrait la place du premier, dont le sort serait perdu.
 
 ### D4. Les deux nouveaux messages d'erreur
 
@@ -85,6 +96,7 @@ Les ADR 0016 (file des photos) et 0020 (`fetchWrite`) restent vraies. Ce changem
 
 - [Un téléphone qui n'efface jamais renvoie la même photo à chaque retour au premier plan, avec « 1 photo envoyée. »] → Le serveur ne crée rien de plus, et « Retirer » reste proposé.
 - [Si l'import est supprimé avant que la copie s'efface, l'envoi suivant le recrée] → Déjà vrai aujourd'hui, et noté dans l'ADR 0016. « Retirer » l'évite.
+- [Un autre onglet a envoyé la photo choisie sans pouvoir l'effacer, ou la relecture échoue juste après cet envoi : si le passage d'`uploadPhoto()` ne la renvoie pas lui-même, l'écran dit « Photo gardée »] → L'onglet ne peut pas le savoir. Le message reste sans danger : la copie, si elle existe, repart et le serveur la reconnaît.
 - [Un test existant attend que `flush()` rejette quand l'effacement échoue] → Il change avec la règle ; la tâche 1.3 le nomme.
 - [Entre l'ouverture d'un onglet et la réponse à sa question, « Retirer » est actif sur la photo en cours] → Le temps d'un message entre onglets. Un retrait à cet instant vaut un retrait juste avant l'envoi : l'import peut être créé, et se supprime depuis la liste.
 - [Avec D5, un module de test dont le canal reste ouvert demande le verrou et répond aux questions des tests suivants] → La tâche 3.1 ferme les canaux après chaque test.

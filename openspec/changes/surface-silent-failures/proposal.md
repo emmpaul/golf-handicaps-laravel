@@ -26,7 +26,7 @@ Ailleurs :
 - « Hors ligne : rien n'a été envoyé. » ne s'affiche que pour une écriture qui échoue, jamais pour une lecture qui échoue en même temps.
 - Une correction d'import renvoyée après un échec ne part plus en double quand l'application passe en arrière-plan ou se ferme. L'envoi se poursuit après la fermeture : la correction n'est pas perdue.
 
-Sans effet visible : une erreur du stockage garde sa cause, et une table de suivi des envois, jamais vidée en entier, disparaît.
+Sans effet visible : une erreur du stockage garde sa cause, et la table de suivi des envois oublie chaque photo dès que son sort est connu.
 
 Non-objectifs :
 
@@ -53,5 +53,5 @@ Aucune.
 - Aucune route, aucune migration, aucune dépendance.
 - Accès et confidentialité : rien ne change. Les photos restent sur le téléphone comme avant, et les messages ne contiennent ni nom ni score.
 - Dépendances : `offline-pwa` et `single-fetch-write` sont archivés. `lost-writes-and-hidden-menu` est fusionné et terminé, pas encore archivé ; ses exigences ne sont pas touchées ici.
-- Issue 94 : le constat L19-1 (table `settled`) est réglé ici pour la table. L'union `UploadFate` reste.
+- Issues 86 et 94 : BUG-50 (table `settled` jamais vidée en entier) est réglé ici, et le constat L19-1, qui demandait de retirer la table, est écarté. Une photo reçue peut maintenant rester dans la file : sans la table, l'écran la dirait gardée. L'union `UploadFate` reste.
 - Retour arrière : annuler les commits. Le format des photos gardées ne change pas.

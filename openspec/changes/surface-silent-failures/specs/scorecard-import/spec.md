@@ -20,6 +20,11 @@ Quand le serveur a reçu une photo et que l'appareil ne réussit pas à effacer 
 - **WHEN** le réseau revient et que le serveur reçoit les deux
 - **THEN** chaque photo est envoyée une fois, l'écran affiche « 2 photos envoyées. », et seule la première reste « En attente d'envoi »
 
+#### Scenario: Photo choisie pendant un autre envoi
+- **GIVEN** la photo de 21:04 est en cours d'envoi, sans réponse du serveur, et le téléphone n'arrive à effacer aucune photo gardée
+- **WHEN** l'utilisateur choisit la photo de 21:06, que le serveur reçoit les deux, puis que le renvoi de celle de 21:04 échoue par une erreur 500
+- **THEN** l'écran affiche « 2 photos envoyées. », les deux photos restent « En attente d'envoi », et « Photo gardée sur le téléphone. Elle partira au retour du réseau. » ne s'affiche pas
+
 ### Requirement: Photos en attente illisibles
 Quand l'appareil ne réussit pas à lire les photos gardées pour l'écran Importer, l'écran SHALL afficher le message éphémère d'erreur « Photos en attente illisibles sur ce téléphone. Recharge la page. », une seule fois par ouverture de l'écran. Le reste de l'écran MUST fonctionner normalement, et les photos déjà affichées MUST rester à l'écran. Un envoi arrêté par une lecture ratée garde ses photos, comme un envoi interrompu.
 
