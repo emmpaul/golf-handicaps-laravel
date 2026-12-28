@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Domain\Rounds\Actions\CreateRound;
 use App\Domain\Rounds\RoundCard;
 use App\Models\Player;
+use App\Models\Round;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Storage;
 use Random\Engine\Mt19937;
@@ -16,7 +17,7 @@ use Random\Randomizer;
  * three courses from 2026-04-01 to 2026-10-15, then the two rounds of a virtual match. The draws
  * come from a seeded generator of its own: two runs write the same rounds. Not from fake(): Faker
  * draws from the state shared by the process, which the destructor of any other Faker generator
- * seeds again.
+ * seeds again. Refuses a base that has a round, whose photo it would erase, also when run alone.
  */
 class DemoRoundsSeeder extends DemoSeeder
 {
@@ -111,6 +112,8 @@ class DemoRoundsSeeder extends DemoSeeder
 
     public function run(CreateRound $createRound): void
     {
+        $this->refuseBaseWhen(Round::query()->exists());
+
         $randomizer = new Randomizer(new Mt19937(self::SEED));
 
         $photos = Storage::disk('photos');

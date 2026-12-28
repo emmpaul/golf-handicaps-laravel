@@ -14,7 +14,8 @@ use Illuminate\Support\Str;
  * The imports of the demonstration base, each with the reference photo IMG_3064: one ready to
  * check whose second line reads JULIEN, a name no player carries; one failed on the budget; one
  * waiting, with no job pushed, so that it stays waiting and shows its pattern. Three readings of
- * the current month are counted. Nothing calls the AI.
+ * the current month are counted. Nothing calls the AI. Refuses a base that has an import, whose
+ * photo it would erase, also when run alone.
  */
 class DemoImportsSeeder extends DemoSeeder
 {
@@ -22,6 +23,8 @@ class DemoImportsSeeder extends DemoSeeder
 
     public function run(AiBudget $budget): void
     {
+        $this->refuseBaseWhen(Import::query()->exists());
+
         Storage::disk('photos')->deleteDirectory('imports');
 
         $draft = ImportFactory::referenceDraft();

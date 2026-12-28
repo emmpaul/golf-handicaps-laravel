@@ -53,16 +53,16 @@ Un test visé se lance par `make test-backend FILES=<chemin>` ou `make test-fron
 
 ## 4. Tri de la suggestion et seeders (BUG-16 et BUG-23, design D7, D8)
 
-- [ ] 4.1 RED : dans `tests/Feature/Rounds/VirtualMatchSuggestionTest.php`, Gab et « alex » sur le même round du 2026-11-18 : « alex » vient avant Gab. « alex » le 2026-11-18 et Gab le 2026-11-17 : Gab vient avant. Mutation : `orderBy('players.name')` remis. Preuve : le premier cas échoue avec Gab en tête ; le second passe déjà.
-- [ ] 4.2 GREEN : trier selon D7. Preuve : 4.1 et le reste du fichier passent.
-- [ ] 4.3 RED : les gardes des seeders, disque `photos` simulé, message attendu en littéral (D8).
+- [x] 4.1 RED : dans `tests/Feature/Rounds/VirtualMatchSuggestionTest.php`, Gab et « alex » sur le même round du 2026-11-18 : « alex » vient avant Gab. « alex » le 2026-11-18 et Gab le 2026-11-17 : Gab vient avant. Mutation : `orderBy('players.name')` remis. Preuve : le premier cas échoue avec Gab en tête ; le second passe déjà.
+- [x] 4.2 GREEN : trier selon D7. Preuve : 4.1 et le reste du fichier passent.
+- [x] 4.3 RED : les gardes des seeders, disque `photos` simulé, message attendu en littéral (D8).
     - `tests/Feature/Seeders/DemoDatabaseSeederTest.php` : `DemoRoundsSeeder` lancé seul sur une base avec Gab, Manu, Sean et un round dont la photo est sous `rounds/` : il lève, la photo reste, un seul round. `DemoDatabaseSeeder` sur une base qui n'a qu'un import avec sa photo : il lève, aucun joueur, la photo reste. Mettre à jour le message des deux tests de refus existants. Dans « two runs on an emptied base write the same rounds », ajouter `Import::query()->delete();` aux suppressions entre les deux passes, avec l'import de `App\Models\Import` : les imports de démonstration n'ont pas de round, donc aucune cascade ne les efface. Ses valeurs attendues ne changent pas.
     - `tests/Feature/Seeders/DemoImportsSeederTest.php` : `DemoImportsSeeder` lancé seul à côté d'un import avec photo : il lève, la photo reste, un seul import, aucune ligne d'`ai_usage`.
 
   Mutations : chaque garde retirée ; la garde placée après `deleteDirectory()`. Preuve : les nouveaux cas et les deux tests de refus échouent, faute d'exception ou sur l'ancien message ; « two runs on an emptied base write the same rounds » passe déjà avec sa suppression en plus.
-- [ ] 4.4 GREEN : écrire les trois gardes et le message partagé dans `DemoSeeder`. Preuves : 4.3 passe, « two runs on an emptied base write the same rounds » compris, avec le seul ajout de 4.3 ; les tests qui posent `rounds/stale.webp` et `imports/stale.webp` sur une base vide passent sans modification, et chaque mutation fait rougir un test au moins.
-- [ ] 4.5 Documentation : `ARCHITECTURE.md`, les deux lignes « Données de développement » ; `CHANGELOG.md`, deux lignes. Preuve : les lignes sont dans le diff.
-- [ ] 4.6 `make format`, puis `make check` au vert. Commiter sous `fix: keep the photos when a demo seeder runs alone`, avec le tri de la suggestion dans le corps du message. Preuve : `git status` est vide.
+- [x] 4.4 GREEN : écrire les trois gardes et le message partagé dans `DemoSeeder`. Preuves : 4.3 passe, « two runs on an emptied base write the same rounds » compris, avec le seul ajout de 4.3 ; les tests qui posent `rounds/stale.webp` et `imports/stale.webp` sur une base vide passent sans modification, et chaque mutation fait rougir un test au moins.
+- [x] 4.5 Documentation : `ARCHITECTURE.md`, les deux lignes « Données de développement » ; `CHANGELOG.md`, deux lignes. Preuve : les lignes sont dans le diff.
+- [x] 4.6 `make format`, puis `make check` au vert. Commiter sous `fix: keep the photos when a demo seeder runs alone`, avec le tri de la suggestion dans le corps du message. Preuve : `git status` est vide.
 
 ## 5. Fichiers partiels des sauvegardes (BUG-24, design D9)
 

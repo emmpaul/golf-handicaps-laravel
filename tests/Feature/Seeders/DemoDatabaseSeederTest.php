@@ -25,7 +25,11 @@
  *   instead of overriding one hole after the draw: the signatures of the first five rounds move;
  * - the round of Gab on PAYNES VALLEY / Blue written on 2026-10-17 instead of 2026-10-24: it is
  *   more than 7 days before the round of Manu and Sean, and the suggestion is empty;
- * - one hole of a virtual match round changed: its gross differs from the literal signatures.
+ * - one hole of a virtual match round changed: its gross differs from the literal signatures;
+ * - the guard of DemoRoundsSeeder removed: run alone, it writes its rounds next to the existing one;
+ *   placed after deleteDirectory(): the photo of the existing round is gone;
+ * - the imports left out of the guard of DemoDatabaseSeeder: the players are written before
+ *   DemoImportsSeeder refuses the base.
  */
 
 use App\Domain\Courses\Queries\CourseOverview;
@@ -39,11 +43,13 @@ use App\Domain\Rounds\Queries\VirtualMatchSuggestion;
 use App\Domain\Rounds\RoundCard;
 use App\Domain\Rounds\RoundCardChecks;
 use App\Models\CourseRating;
+use App\Models\Import;
 use App\Models\Player;
 use App\Models\PlayerRoundStat;
 use App\Models\Round;
 use App\Models\RoundPlayer;
 use Database\Seeders\DemoDatabaseSeeder;
+use Database\Seeders\DemoRoundsSeeder;
 use Faker\Generator;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -169,6 +175,7 @@ test('two runs on an emptied base write the same rounds', function () {
     $firstCards = demoRoundCards();
 
     Round::query()->delete();
+    Import::query()->delete();
     Player::query()->delete();
     CourseRating::query()->delete();
 
@@ -197,7 +204,7 @@ test('the demonstration refuses a base that already has a player and writes noth
     Player::factory()->create(['name' => 'Gab']);
 
     expect(fn () => $this->seed(DemoDatabaseSeeder::class))
-        ->toThrow(RuntimeException::class, 'Le jeu de démonstration ne s’écrit que sur une base sans joueur ni round : lancer make demo.');
+        ->toThrow(RuntimeException::class, 'Le jeu de démonstration ne s’écrit que sur une base sans joueur, round ni import : lancer make demo.');
 
     expect(Player::query()->pluck('name')->all())->toBe(['Gab'])
         ->and(Round::query()->count())->toBe(0);
@@ -208,10 +215,35 @@ test('the demonstration refuses a base that already has a round and writes nothi
     Round::factory()->create(['course_name' => 'OLD COURSE']);
 
     expect(fn () => $this->seed(DemoDatabaseSeeder::class))
-        ->toThrow(RuntimeException::class, 'Le jeu de démonstration ne s’écrit que sur une base sans joueur ni round : lancer make demo.');
+        ->toThrow(RuntimeException::class, 'Le jeu de démonstration ne s’écrit que sur une base sans joueur, round ni import : lancer make demo.');
 
     expect(Player::query()->count())->toBe(0)
         ->and(Round::query()->pluck('course_name')->all())->toBe(['OLD COURSE']);
+});
+
+// Spec development-seed-data, « Import déjà présent »; design D8 of correct-server-answers.
+test('the demonstration refuses a base that only has an import and keeps its photo', function () {
+    $import = Import::factory()->withPhoto()->create();
+
+    expect(fn () => $this->seed(DemoDatabaseSeeder::class))
+        ->toThrow(RuntimeException::class, 'Le jeu de démonstration ne s’écrit que sur une base sans joueur, round ni import : lancer make demo.');
+
+    expect(Player::query()->count())->toBe(0)
+        ->and(Round::query()->count())->toBe(0)
+        ->and(Import::query()->pluck('id')->all())->toBe([$import->id])
+        ->and(Storage::disk('photos')->exists($import->photo_path))->toBeTrue();
+});
+
+// Spec development-seed-data, « Rounds de démonstration lancés seuls »; design D8.
+test('the demonstration rounds run alone refuse a base that has a round and keep its photo', function () {
+    createPlayersOnTest('Gab', 'Manu', 'Sean');
+    $round = Round::factory()->withPhoto()->create();
+
+    expect(fn () => $this->seed(DemoRoundsSeeder::class))
+        ->toThrow(RuntimeException::class, 'Le jeu de démonstration ne s’écrit que sur une base sans joueur, round ni import : lancer make demo.');
+
+    expect(Storage::disk('photos')->exists((string) $round->photo_path))->toBeTrue()
+        ->and(Round::query()->pluck('id')->all())->toBe([$round->id]);
 });
 
 // No request leaves the seeding: Http::preventStrayRequests() of tests/Pest.php throws on any.
