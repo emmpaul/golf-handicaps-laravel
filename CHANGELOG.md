@@ -40,6 +40,7 @@ All notable changes to this application, version by version. The format follows 
 - `verify-golf-handicaps` map: the fragment check goes through the browser history, the only way to see the defect; new checks for « Golf » on the home page the history leads back to, a login cut by the network, the first round of a player, an index that changes before another player is chosen, and a session closed in between.
 - `verify-golf-handicaps`: a section says how to check a scenario that needs `make dev`, started only once `drive doctor` passes.
 - `verify-golf-handicaps` map: a check that the service worker takes over the first page opened, from a browser without service worker nor cache.
+- Design guide: the keyboard focus line names the four components that still draw their own outline.
 
 ### Fixed
 
