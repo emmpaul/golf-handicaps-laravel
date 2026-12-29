@@ -54,9 +54,9 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 6. Vérification
 
-- [ ] 6.1 `make image`, puis `make image-smoke` sur le dernier état. Vérifier dans l'image, par `docker run --rm --env-file docker/smoke.env --entrypoint php golf-handicaps-laravel:local artisan config:show database.connections.pgsql.port`, que le port vaut `5432`. Preuve : services sains, `/up` et `/login` en 200, port affiché.
-- [ ] 6.2 Passe navigateur avec le skill `verify-golf-handicaps`, sur les assets compilés (`make build`, sans `public/hot`) : `/login`, l'accueil, `/rounds`, `/import`. Lire l'état du service worker dans la page. Preuves : pages en 200, console sans erreur ; `navigator.serviceWorker.controller` n'est pas nul ; `caches.keys()` rend `assets`, `offline` et `pages` ; après la déconnexion, `pages` est vide ou absent. Aucune page ne change : la carte du skill reste telle quelle.
-- [ ] 6.3 Relire « What Changes » et nommer la preuve de chaque ligne dans le compte rendu, identifiants des 40 constats compris. `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the root and build trim`. Preuve : `git status` est vide.
+- [x] 6.1 `make image`, puis `make image-smoke` sur le dernier état. Vérifier dans l'image, par `docker run --rm --env-file docker/smoke.env --entrypoint php golf-handicaps-laravel:local artisan config:show database.connections.pgsql.port`, que le port vaut `5432`. Preuve : services sains, `/up` et `/login` en 200, port affiché.
+- [x] 6.2 Passe navigateur avec le skill `verify-golf-handicaps`, sur les assets compilés (`make build`, sans `public/hot`) : `/login`, l'accueil, `/rounds`, `/import`. Lire l'état du service worker dans la page. Preuves : pages en 200, console sans erreur ; `navigator.serviceWorker.controller` n'est pas nul ; `caches.keys()` rend `assets`, `offline` et `pages` ; après la déconnexion, `pages` est vide ou absent. Aucune page ne change : la carte du skill reste telle quelle.
+- [x] 6.3 Relire « What Changes » et nommer la preuve de chaque ligne dans le compte rendu, identifiants des 40 constats compris. `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the root and build trim`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 
