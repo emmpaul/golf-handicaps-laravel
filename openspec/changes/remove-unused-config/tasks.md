@@ -38,10 +38,10 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 5. Vérification
 
-- [ ] 5.1 `make image`, puis `make image-smoke`. Preuve : `/up` et `/login` répondent 200, et les services sont sains.
-- [ ] 5.2 Configuration de l'image : `docker run --rm --env-file docker/smoke.env --entrypoint php golf-handicaps-laravel:local artisan config:show <clé>`. Preuves : `logging.default` vaut `stderr`, `octane.server` `frankenphp`, `session.lifetime` 129600, `session.encrypt` et `session.secure` `true`, `queue.connections.database.retry_after` 450, `inertia.ssr.enabled` `false`.
-- [ ] 5.3 Passe navigateur avec le skill `verify-golf-handicaps`, `make dev` lancé : ouvrir `/login`, entrer le code, ouvrir l'accueil, `/rounds` et la photo d'un round. Pendant que `make dev` tourne, lancer `make test-backend`. Preuves : pages en 200, console sans erreur ; seuls les cinq tests de `FontLoadingTest` échouent (design D1), et aucun message ne cite `/__inertia_ssr`. Finir par `make dev-stop` si l'apply a lancé `make dev`. Aucune page ne change : la carte du skill reste telle quelle.
-- [ ] 5.4 Relire « What Changes » et nommer la preuve de chaque ligne dans le compte rendu. `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the config removal`. Preuve : `git status` est vide.
+- [x] 5.1 `make image`, puis `make image-smoke`. Preuve : `/up` et `/login` répondent 200, et les services sont sains.
+- [x] 5.2 Configuration de l'image : `docker run --rm --env-file docker/smoke.env --entrypoint php golf-handicaps-laravel:local artisan config:show <clé>`. Preuves : `logging.default` vaut `stderr`, `octane.server` `frankenphp`, `session.lifetime` 129600, `session.encrypt` et `session.secure` `true`, `queue.connections.database.retry_after` 450, `inertia.ssr.enabled` `false`.
+- [x] 5.3 Passe navigateur avec le skill `verify-golf-handicaps`, `make dev` lancé : ouvrir `/login`, entrer le code, ouvrir l'accueil, `/rounds` et la photo d'un round. Pendant que `make dev` tourne, lancer `make test-backend`. Preuves : pages en 200, console sans erreur ; seuls les cinq tests de `FontLoadingTest` échouent (design D1), et aucun message ne cite `/__inertia_ssr`. Finir par `make dev-stop` si l'apply a lancé `make dev`. Aucune page ne change : la carte du skill reste telle quelle.
+- [x] 5.4 Relire « What Changes » et nommer la preuve de chaque ligne dans le compte rendu. `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the config removal`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 
