@@ -20,7 +20,8 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
   - `drive doctor` sort en code 0 avant `make dev`, puis en code 1 avec « assets compilés » pour seul ✗ ;
   - `public/hot` existe avant la première page et après le test, qui passe ;
   - les pages et la photo s'affichent, la console est sans erreur ;
-  - après le nettoyage, `public/hot` et `reports/data-backup/pending` n'existent plus, et `drive doctor` dit « Aucun navigateur n'écoute ».
+  - après le nettoyage, `public/hot` n'existe plus et `drive doctor` dit « Aucun navigateur n'écoute » ;
+  - `reports/data-backup/pending` n'existe plus non plus, sauf si la consigne de la session dit que les données sont déjà à l'abri : `make data-save` et `make data-restore` sont alors sautés, et la sauvegarde reste en place (design D3).
 
   Aucune page ne change : la carte du skill reste telle quelle.
 - [ ] 2.4 Relire « What Changes » et nommer la preuve de chaque ligne dans le compte rendu. `make format`, `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: say how to run the browser pass with the development server`. Preuve : `git status` est vide.
