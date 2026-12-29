@@ -5,7 +5,8 @@ namespace App\Domain\Imports;
 use App\Domain\Imports\Exceptions\ImportReadingDisabled;
 
 /**
- * Whether the photos can be read by the AI: an Anthropic key is configured (config/ai.php).
+ * Whether the photos can be read by the AI: an Anthropic key is configured (configuration of the
+ * laravel/ai package).
  */
 final class AiReading
 {
