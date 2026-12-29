@@ -108,7 +108,7 @@ Diff attendu du verrou : deux paquets en moins, l'empreinte, `plugin-api-version
 
 ### D8. Pas de nouvelle ADR
 
-Aucune décision d'architecture n'est prise. Trois ADR changent d'une phrase : la 0016 (D6), la 0006, qui dit les primitives exclues du lint (D1), et la 0004. Cette dernière dit que les dates se lisent par `parse` de `date-fns`, alors que c'est `isoToLocalDate` de `resources/js/lib/format.ts` qui le fait.
+La règle des « Goals » étend celle que l'ADR 0005 pose pour `config/` ; l'ADR la porte depuis `settle-root-and-build-trim`. Trois ADR changent d'une phrase : la 0016 (D6), la 0006, qui dit les primitives exclues du lint (D1), et la 0004. Cette dernière dit que les dates se lisent par `parse` de `date-fns`, alors que c'est `isoToLocalDate` de `resources/js/lib/format.ts` qui le fait.
 
 ## Risks / Trade-offs
 

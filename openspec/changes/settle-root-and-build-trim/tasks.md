@@ -4,9 +4,9 @@ Chaque section finit par `make check` au vert et un commit. Après un échec, li
 
 ## 1. ADR 0005 et design archivé
 
-- [ ] 1.1 `docs/adr/0005-ecarts-au-squelette.md`, « Décision » : ajouter la puce de design D1 après celle de `config/`. Preuves : la puce est dans le diff ; `ls pint.json public/.htaccess .npmrc` ne trouve aucun fichier ; `grep -nE "create-project|post-root-package" composer.json` ne renvoie rien ; `grep -n "OCTANE_SERVER" Dockerfile` et `grep -nE "SESSION_DRIVER|QUEUE_CONNECTION|CACHE_STORE|DB_CONNECTION" docker-compose.yml` montrent les cinq réglages ; `grep -n "'sqlite'" vendor/laravel/framework/config/database.php` montre le défaut de `DB_CONNECTION`.
-- [ ] 1.2 `openspec/changes/archive/2026-12-29-trim-root-and-build-files/design.md`, D8 : remplacer « Aucune décision d'architecture n'est prise. » par la phrase de design D2. Preuve : `git diff` ne montre qu'une ligne changée dans l'archive, et « Trois ADR changent d'une phrase » y est toujours.
-- [ ] 1.3 `make check` au vert. Commiter sous `docs(adr): extend the config rule to the root, build, stack and ci`. Preuve : `git status` est vide.
+- [x] 1.1 `docs/adr/0005-ecarts-au-squelette.md`, « Décision » : ajouter la puce de design D1 après celle de `config/`. Preuves : la puce est dans le diff ; `ls pint.json public/.htaccess .npmrc` ne trouve aucun fichier ; `grep -nE "create-project|post-root-package" composer.json` ne renvoie rien ; `grep -n "OCTANE_SERVER" Dockerfile` et `grep -nE "SESSION_DRIVER|QUEUE_CONNECTION|CACHE_STORE|DB_CONNECTION" docker-compose.yml` montrent les cinq réglages ; `grep -n "'sqlite'" vendor/laravel/framework/config/database.php` montre le défaut de `DB_CONNECTION`.
+- [x] 1.2 `openspec/changes/archive/2026-12-29-trim-root-and-build-files/design.md`, D8 : remplacer « Aucune décision d'architecture n'est prise. » par la phrase de design D2. Preuve : `git diff` ne montre qu'une ligne changée dans l'archive, et « Trois ADR changent d'une phrase » y est toujours.
+- [x] 1.3 `make check` au vert. Commiter sous `docs(adr): extend the config rule to the root, build, stack and ci`. Preuve : `git status` est vide.
 
 ## 2. Preuve du service worker et vérification
 
