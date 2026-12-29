@@ -113,7 +113,11 @@ describe('press-dim utility in app.css', () => {
 });
 
 // Spec visual-theme « Focus visible au clavier » (design D4): this rule is the
-// only source of the outline for the controls outside `components/ui`.
+// only source of the outline for the controls that write no outline class, such
+// as the cells of the round editor, the score card and the virtual match
+// controls. Not covered here: `logout-button.tsx`, `pages/players/index.tsx`,
+// `segmented-control.tsx` and `import-tile.tsx`, which write their own, the last
+// two on the label and not on the field.
 // Mutation: the `:focus-visible` rule removed from base.css → red.
 describe('keyboard focus in base.css', () => {
     it('draws 2 px of ink, 2 px away, on `:focus-visible` alone', () => {

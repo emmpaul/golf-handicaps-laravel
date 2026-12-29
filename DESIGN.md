@@ -164,7 +164,7 @@ Les animations du design sont toutes reprises. Courbes `--ease-design` (`cubic-b
 - Texte courant et secondaire : au moins 4,5:1 sur chacun de leurs fonds (page, surfaces 1 à 3, pastilles). Marques non textuelles (focus, marque au-dessus du par) : au moins 3:1 contre le fond.
 - Trois exceptions exactement, décision du mainteneur (ADR 0013) : contour de champ `rule` à 1,34:1, bordure de case décochée `ink-4` à 2,18:1, texte blanc sur le bouton rouge à 2,88:1. Aucune autre.
 - Hors des paires : `ink-3` seulement pour un contrôle désactivé ou du décor ; `ink-4`, `bar` et `rule-soft` pour du décor masqué aux lecteurs d'écran, un trait sans information, ou une marque dont l'information est aussi écrite (segment « Double bogey + », barre d'un différentiel qui ne compte pas). Une indication de champ prend `ink-2`.
-- Focus : contour `ink` de 2 px décalé de 2 px sur `:focus-visible`, dans la même image, sans transition. Le design ne dessine pas de focus ; ce contour est le seul ajout. La règle vient de `base.css` ; un contrôle hors des primitives ne la réécrit pas.
+- Focus : contour `ink` de 2 px décalé de 2 px sur `:focus-visible`, dans la même image, sans transition. Le design ne dessine pas de focus ; ce contour est le seul ajout. La règle vient de `base.css` ; un nouveau contrôle hors des primitives ne la réécrit pas. `LogoutButton` et la croix d'un alias la répètent encore. `SegmentedControl` et `ImportTile`, dont le champ ne se voit pas, tracent le contour sur leur libellé, celui de la tuile vers l'intérieur, car son cadre couperait ce qui dépasse.
 
 ## Règles d'écran
 
