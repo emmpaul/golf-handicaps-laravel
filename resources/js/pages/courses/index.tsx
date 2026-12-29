@@ -68,7 +68,6 @@ export type CourseWithLookup = CourseOverview & {
     status: CourseRatingStatus | null;
     label: string | null;
     note: string | null;
-    source: 'manual' | 'sgt' | null;
     sgtCourseName: string | null;
     sgtCourseLocation: string | null;
     proposal: SgtTee | null;

@@ -35,7 +35,7 @@ final class ConfirmReadTee
                 throw $refusal;
             }
             $name = $teeName ?? $rating->proposed_tee;
-            $tee = collect($rating->tees_read ?? [])->first(fn (array $read): bool => $name !== null && $read['name'] === $name);
+            $tee = collect($rating->tees_read ?? [])->first(fn (array $read): bool => $read['name'] === $name);
             if ($tee === null) {
                 throw $refusal;
             }

@@ -58,7 +58,7 @@ const BETHPAGE_RED_STROKE_INDEXES = [8, 16, 18, 2, 4, 10, 6, 14, 12, 9, 11, 7, 3
 function withoutLookup(): array
 {
     return [
-        'id' => null, 'status' => null, 'label' => null, 'note' => null, 'source' => null,
+        'id' => null, 'status' => null, 'label' => null, 'note' => null,
         'sgtCourseName' => null, 'sgtCourseLocation' => null, 'proposal' => null,
         'teesRead' => [], 'candidates' => [], 'scorecardUrl' => null, 'courseViewUrl' => null,
     ];
@@ -137,7 +137,7 @@ describe('with a session', function () {
                             'courseName' => 'BETHPAGE BLACK', 'tees' => 'Red', 'par' => 71, 'ratingT' => 714, 'slope' => 144, 'strokeIndexes' => BETHPAGE_RED_STROKE_INDEXES,
                             'roundCount' => 1, 'lastPlayedOn' => '2026-10-17',
                             ...withoutLookup(),
-                            'id' => $this->rating->id, 'status' => 'confirmed', 'label' => 'Confirmé', 'source' => 'manual',
+                            'id' => $this->rating->id, 'status' => 'confirmed', 'label' => 'Confirmé',
                         ],
                         ['courseName' => 'PAYNES VALLEY', 'tees' => 'Blue', 'par' => 72, 'ratingT' => null, 'slope' => null, 'strokeIndexes' => BETHPAGE_RED_STROKE_INDEXES, 'roundCount' => 1, 'lastPlayedOn' => '2026-10-24', ...withoutLookup()],
                     ])
@@ -304,7 +304,7 @@ describe('with a session', function () {
                 ->where('courses', [[
                     'courseName' => 'BETHPAGE BLACK', 'tees' => 'Red', 'par' => 71, 'ratingT' => null, 'slope' => null,
                     'strokeIndexes' => BETHPAGE_RED_STROKE_INDEXES, 'roundCount' => 1, 'lastPlayedOn' => '2026-10-17',
-                    'id' => $rating->id, 'status' => 'proposed', 'label' => 'Proposition à confirmer', 'note' => null, 'source' => null,
+                    'id' => $rating->id, 'status' => 'proposed', 'label' => 'Proposition à confirmer', 'note' => null,
                     'sgtCourseName' => 'Bethpage Black', 'sgtCourseLocation' => 'Farmingdale, NY',
                     'proposal' => ['name' => 'Red', 'ratingT' => 714, 'slope' => 144],
                     'teesRead' => bethpageTeesRead(), 'candidates' => [],
@@ -350,8 +350,8 @@ describe('with a session', function () {
 
             $course = $this->get('/courses')->inertiaProps('courses.0');
 
-            expect([$course['status'], $course['label'], $course['note'], $course['source'], $course['ratingT'], $course['slope']])
-                ->toBe(['confirmed', 'Confirmé', null, 'sgt', 714, 144]);
+            expect([$course['status'], $course['label'], $course['note'], $course['ratingT'], $course['slope']])
+                ->toBe(['confirmed', 'Confirmé', null, 714, 144]);
         });
 
         test('a row in failure exposes its note', function () {

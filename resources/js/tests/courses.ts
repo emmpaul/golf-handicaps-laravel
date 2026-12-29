@@ -28,7 +28,6 @@ export function course(
         status: null,
         label: null,
         note: null,
-        source: null,
         sgtCourseName: null,
         sgtCourseLocation: null,
         proposal: null,
@@ -47,7 +46,6 @@ export const bethpage = course('BETHPAGE BLACK', 'Red', {
     label: 'Confirmé',
     ratingT: 714,
     slope: 144,
-    source: 'manual',
     roundCount: 3,
 });
 
@@ -58,7 +56,6 @@ export const confirmed = course('PAYNES VALLEY', 'Blue', {
     label: 'Confirmé',
     ratingT: 714,
     slope: 144,
-    source: 'sgt',
 });
 export const failed = course('PAYNES VALLEY', 'Blue', {
     id: PAYNES_ID,

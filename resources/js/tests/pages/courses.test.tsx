@@ -1306,7 +1306,6 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
                     label: 'Confirmé',
                     ratingT: 714,
                     slope: 144,
-                    source: 'sgt',
                     proposal: null,
                 },
             ]);

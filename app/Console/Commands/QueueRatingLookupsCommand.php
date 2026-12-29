@@ -25,18 +25,14 @@ class QueueRatingLookupsCommand extends Command
     {
         $key = CourseMatch::key('rounds');
 
-        /** @var list<array{course_name: string, tees: string}> $pairs */
-        $pairs = Round::query()
+        $rounds = Round::query()
             ->selectRaw("distinct on ({$key}) course_name, tees")
             ->orderByRaw($key)
             ->tap(RoundOrder::oldestFirst(...))
-            ->toBase()
-            ->get()
-            ->map(fn (object $pair): array => ['course_name' => $pair->course_name, 'tees' => $pair->tees])
-            ->all();
+            ->get();
 
-        $count = DB::transaction(fn (): int => collect($pairs)
-            ->filter(fn (array $pair): bool => $queueCourseRatingLookup->handle($pair['course_name'], $pair['tees']))
+        $count = DB::transaction(fn (): int => $rounds
+            ->filter(fn (Round $round): bool => $queueCourseRatingLookup->handle($round->course_name, $round->tees))
             ->count());
 
         $this->info($count > 1

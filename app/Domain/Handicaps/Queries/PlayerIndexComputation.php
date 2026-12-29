@@ -20,9 +20,6 @@ use stdClass;
  */
 final class PlayerIndexComputation
 {
-    /** The index looks at the 20 latest rounds. */
-    private const int WINDOW = 20;
-
     /**
      * @return array{
      *     rounds: list<array{roundId: string, playedOn: string, courseName: string, gross: int, adjusted: int, parTotal: int, ratingT: int|null, slope: int|null, differentialT: int, countsInCurrent: bool}>,
@@ -35,7 +32,7 @@ final class PlayerIndexComputation
     {
         $rounds = $this->rounds($playerId);
         $retained = array_column(array_filter($rounds, fn (array $round): bool => $round['countsInCurrent']), 'differentialT');
-        [, $adjustmentT] = $rounds === [] ? [0, 0] : Whs::retainedAndAdjustment(count($rounds));
+        [, $adjustmentT] = Whs::retainedAndAdjustment(count($rounds));
 
         return [
             'rounds' => $rounds,
@@ -75,7 +72,7 @@ final class PlayerIndexComputation
             ])
             ->selectSub($parTotal, 'par_total')
             ->tap(RoundOrder::latestFirst(...))
-            ->limit(self::WINDOW)
+            ->limit(Whs::WINDOW)
             ->get()
             ->map(fn (stdClass $row): array => [
                 'roundId' => (string) $row->round_id,
