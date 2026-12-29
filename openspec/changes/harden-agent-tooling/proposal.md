@@ -12,7 +12,7 @@ Les constats ont été revérifiés sur le commit 19a1601, puis les correctifs e
 
 ## What Changes
 
-- **Vérification du navigateur** : elle ne touche plus à Vite ni à un Chrome ouvert avant le lancement du pipeline. Elle ferme celui qu'elle a ouvert, ou qu'une session a laissé.
+- **Vérification du navigateur** : elle ne touche plus à Vite ni à un Chrome ouvert avant le lancement du pipeline. Elle ferme celui qu'elle a ouvert, ou qu'une session a laissé. Le pipeline ferme aussi ce dernier à la fin de l'exécution, arrêt et Ctrl+C compris : la reprise trouve la place libre.
 - **`make browser-stop`**, nouvelle cible : ferme le Chrome de `make browser` et rien d'autre. `make dev-stop` l'appelle et garde son effet.
 - **`drive`** : quand un navigateur répond mais refuse le pilotage, le message le dit, donne la cause et indique `make browser-stop`, puis `make browser`. `drive doctor` essaie la même connexion et marque « navigateur » ✗ dans ce cas.
 - **Verrou** : une place libérée entre-temps se prend. Un verrou que le disque refuse de poser donne un message qui le dit, avec la cause.
@@ -40,7 +40,7 @@ Aucune.
 
 ### Modified Capabilities
 
-- `ai-pipeline` : le verrou libéré ou impossible à poser ; nouvelle exigence sur ce que la vérification du navigateur laisse ouvert.
+- `ai-pipeline` : le verrou libéré ou impossible à poser ; nouvelle exigence sur ce que la vérification du navigateur et la fin de l'exécution laissent ouvert.
 - `browser-verification` : nouvelle exigence, un échec de connexion dit si le navigateur est absent ou s'il refuse le pilotage.
 - `local-development-environment` : « Navigateur jetable » gagne `make browser-stop`.
 - `quality-gates` : `make test-frontend` couvre `.ai/skills`.

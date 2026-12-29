@@ -25,30 +25,36 @@ L'issue compte sur les tests de `pipeline.ts` pour BUG-4 et BUG-6. Ils ne les at
 
 **Non-Goals :**
 
-- Tester `host.ts` en entier : seule la décision d'ouvrir et de fermer le navigateur en sort.
+- Tester `host.ts` en entier : seules les décisions d'ouvrir et de fermer le navigateur en sortent.
 - Une ADR : aucune décision d'architecture n'est prise. L'ADR 0017 reste vraie.
 
 ## Decisions
 
 ### D1. Le PID lu au lancement dit à qui est le Chrome
 
-`make browser` écrit `reports/browser/chrome.pid` seulement quand il lance un Chrome. Un nouveau module, `.sandcastle/browser.ts`, exporte `createBrowserProbe({ make, readPid })` :
+`make browser` écrit `reports/browser/chrome.pid` seulement quand il lance un Chrome. Un nouveau module, `.sandcastle/browser.ts`, exporte `createBrowserProbe({ make, readPid })`. À sa création, avec l'hôte du pipeline, il retient le contenu du fichier (ou `null`). Il rend deux fonctions :
 
-- à sa création, avec l'hôte du pipeline, il retient le contenu du fichier (ou `null`) ;
-- à chaque vérification, il lance `make browser`, relit le fichier, et lance `make browser-stop` si le contenu a changé depuis le lancement ;
-- il rend le `ok` de `make browser`.
+- `closeLeftover()` relit le fichier et lance `make browser-stop` seulement si le fichier existe et que son contenu diffère de celui du lancement. Elle ne lance jamais `make browser` ;
+- `isAvailable()` lance `make browser`, appelle `closeLeftover()`, puis rend le `ok` de `make browser`.
 
-`host.ts` garde les accès réels : `isBrowserAvailable: createBrowserProbe({ make, readPid })`, où `readPid` lit le fichier ou rend `null`. Les deux ports se déclarent en propriétés (`make: (…) => …`), sinon le lint typé signale `unbound-method`.
-
-| Au lancement | À la vérification | Effet |
+| Au lancement | À la vérification ou à la fin | Effet |
 | --- | --- | --- |
 | Chrome 100 ouvert | 100 | reste ouvert |
 | rien, ou un fichier périmé | Chrome 200, ouvert par la vérification | fermé |
 | rien | Chrome 300, laissé par une session | fermé |
 | Chrome lancé sans `make browser` | pas de fichier | reste ouvert |
 
+**Fermeture à la fin de l'exécution.** Le port `Host` gagne `closeLeftoverBrowser()`. `runPipeline` l'appelle dans son `finally`, juste après `restoreData()`, donc après un succès, un arrêt ou un Ctrl+C. La reprise est un nouveau processus, qui relit le PID : sans cette fermeture, il prendrait le Chrome d'une session arrêtée pour celui du mainteneur, `drive doctor` marquerait « navigateur » ✓, et chaque reprise s'arrêterait au même endroit. La factory lance un processus par issue : elle en profite sans rien ajouter.
+
+- Ni l'une ni l'autre des deux fonctions du `finally` ne lève d'erreur : `execute` rend `ok: false`, et `readPid` rend `null` pour un fichier absent ou illisible. L'échec de l'une n'empêche donc pas l'autre.
+- Le résultat de `make browser-stop` est ignoré, à la vérification comme à la fin : un navigateur resté ouvert ne change pas le code de sortie d'un changement réussi, et `drive doctor` le montre.
+
+**Accès réels.** `host.ts` crée la sonde et branche `isBrowserAvailable` sur `isAvailable`, et `closeLeftoverBrowser` sur `closeLeftover`. Le `make` qu'il lui passe tourne dans son propre groupe (`ownGroup`), comme la restauration : un Ctrl+C ne coupe ni la fermeture, ni `make browser` entre le lancement de Chrome et l'écriture de son PID. Les ports et les fonctions rendues se déclarent en propriétés (`make: (…) => …`), sinon le lint typé signale `unbound-method`.
+
 - *Comparer juste avant et juste après `make browser`* : un Chrome laissé par une session arrêtée resterait ouvert. La session suivante verrait « navigateur » ✓ dans `drive doctor` et s'arrêterait, comme le skill le demande. Aujourd'hui `make dev-stop` le ferme en passant ; il ne faut pas perdre cela.
 - *Interroger `/json/version` avant de lancer* : même défaut, et le port serait écrit à un endroit de plus.
+- *Fermer seulement à la vérification suivante* : dans la même exécution, cela suffit ; à la reprise, le PID du lancement est déjà celui du Chrome oublié.
+- *Garder le PID du lancement dans l'état du changement* : la reprise saurait à qui est le Chrome, mais il resterait ouvert entre les deux commandes, et un PID gardé des jours peut désigner autre chose.
 - *Chercher seulement si un binaire Chrome existe* : un Chrome installé peut ne pas démarrer, et la recherche du binaire est déjà dans le Makefile.
 
 ### D2. `make browser-stop`, que `make dev-stop` appelle
@@ -79,6 +85,7 @@ Se passer de `link()` sur un disque qui le refuse voudrait dire écrire le verro
 ### D5. Les tests
 
 - **Vérification du navigateur** : `.sandcastle/browser.test.ts`, avec un faux `make` et un faux PID. La liste des cibles lancées est la preuve : `dev-stop` n'y est jamais.
+- **Fermeture à la fin** : `pipeline.test.ts`. Le faux hôte porte `leftoverBrowser`, qu'une session met à vrai et que `closeLeftoverBrowser()` remet à faux. Le test regarde cet état après un succès, une question, un Ctrl+C et une restauration ratée.
 - **Verrou** : `state.test.ts`. Le tenant est libéré dans `isAlive`, que `acquireLock` appelle entre la lecture et le renommage : c'est le même appel qui échoue, sans dépendre du hasard. Le refus du disque passe par `vi.mock('node:fs')`, où seul `linkSync` est remplaçable.
 - **`drive`** : `drive.test.ts`, à côté du script, le lance dans un processus face à un faux serveur HTTP. Aucun navigateur ne tourne : ce n'est pas un test E2E. Vitest doit alors lire `.ai/skills/**/*.test.ts`. Le test prend environ une demi-seconde. Le cas muet, qui attend 5 s, et `doctor`, qui interroge l'application, se vérifient à la main.
 
@@ -92,5 +99,6 @@ L46-1 et L44-1 décrivent le code d'avant `issue-factory`. `Stop` porte `next`, 
 
 - [Le mainteneur laisse son Chrome ouvert, et une session doit faire la passe navigateur] → Le skill la fait s'arrêter en disant que la place est prise. Le pipeline affiche la question ; `make browser-stop`, puis la commande de reprise suffisent. C'est voulu : avant, ce Chrome disparaissait sans un mot.
 - [Le mainteneur a `make dev` actif pendant la passe navigateur] → `drive doctor` demande encore `make dev-stop`, parce que la preuve se fait sur les assets compilés. Le geste vient alors de la session et figure dans son journal.
-- [Le mainteneur ouvre un Chrome par `make browser` pendant l'exécution] → La vérification suivante le ferme, faute de pouvoir le distinguer de celui d'une session. L'ADR 0017 dit déjà le checkout occupé pendant ce temps.
-- [Le pipeline qui mène ce changement tourne avec l'ancien code en mémoire] → Il appelle encore `make dev-stop`, qui garde son effet. Le correctif vaut au lancement suivant.
+- [Le mainteneur ouvre un Chrome par `make browser` pendant l'exécution] → La vérification suivante, ou la fin de l'exécution, le ferme, faute de pouvoir le distinguer de celui d'une session. L'ADR 0017 dit déjà le checkout occupé pendant ce temps.
+- [Un `kill -9` du pipeline saute le `finally`] → Le Chrome d'une session reste ouvert, et la reprise le prend pour celui du mainteneur. La session s'arrête en disant que la place est prise ; `make browser-stop`, puis la commande de reprise suffisent. L'ADR 0017 accepte déjà la même limite pour la sauvegarde des données.
+- [Le pipeline qui mène ce changement tourne avec l'ancien code en mémoire] → Il appelle encore `make dev-stop` à chaque vérification, qui garde son effet, et ne ferme rien à la fin. Le correctif vaut au lancement suivant.
