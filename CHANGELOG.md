@@ -9,6 +9,7 @@ All notable changes to this application, version by version. The format follows 
 - `make pipeline ISSUE=<n>`: starts from the title and body of an open issue of the maintainer; the pull request closes it when merged.
 - `make factory`: takes the open issues of the maintainer labelled `factory` one by one, by number, to a merged pull request: pipeline without questions, wait for the CI, follow-up issue for the minor points, rebase merge; it stops at the first failure with a desktop notice and resumes where it stopped; see ADR 0021.
 - Pipeline: the questions the factory answers with the recommended answer are listed in the pull request.
+- `make browser-stop`: closes the Chrome of `make browser` without stopping Vite; `make dev-stop` still does both.
 
 ### Changed
 
@@ -82,6 +83,7 @@ All notable changes to this application, version by version. The format follows 
 - Tests: a rating removed by a request without a session would now be seen; the test only counted the rows, which a removal keeps.
 - Tests: opening the application without network, removing one of two players of the same round from a virtual match, and the double bogey at two over par are now checked.
 - Pipeline and factory: a lock released while another run takes it no longer stops that run with a raw `ENOENT`; a disk that refuses the lock gets a message that says so.
+- Pipeline: checking whether a browser is available no longer stops a running `make dev` nor closes a Chrome opened before the pipeline; a Chrome left open by a session is closed when the run ends.
 
 ### Removed
 

@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
+import { createBrowserProbe } from './browser.ts';
 import type { Plan } from './checks.ts';
 import { createCommands } from './command.ts';
 import { createGitHub } from './github.ts';
@@ -38,6 +39,22 @@ export function createHost(root: string, runs: string, lock: Lock): Host {
         (await execute(command, args)).ok;
     const make = (...args: string[]) =>
         execute('make', ['--no-print-directory', ...args]);
+    /** Dans son propre groupe, la cible n'est pas coupée par un Ctrl+C. */
+    const makeInOwnGroup = (target: string) =>
+        execute('make', ['--no-print-directory', target], { ownGroup: true });
+    const browser = createBrowserProbe({
+        make: makeInOwnGroup,
+        readPid: () => {
+            try {
+                return readFileSync(
+                    join(root, 'reports/browser/chrome.pid'),
+                    'utf8',
+                );
+            } catch {
+                return null;
+            }
+        },
+    });
     const lines = (text: string) =>
         text.split('\n').filter((line) => line !== '');
     const ocr = async (...args: string[]): Promise<unknown> =>
@@ -69,11 +86,7 @@ export function createHost(root: string, runs: string, lock: Lock): Host {
 
     return {
         make,
-        restoreData: () =>
-            // Dans son propre groupe, un second Ctrl+C ne coupe pas la restauration.
-            execute('make', ['--no-print-directory', 'data-restore'], {
-                ownGroup: true,
-            }),
+        restoreData: () => makeInOwnGroup('data-restore'),
 
         async environmentProblem() {
             if (process.env.CI === 'true') {
@@ -107,13 +120,8 @@ export function createHost(root: string, runs: string, lock: Lock): Host {
         },
         hasPendingBackup: () =>
             existsSync(join(root, 'reports/data-backup/pending')),
-        async isBrowserAvailable() {
-            // La cible répond seulement si un Chrome écoute ; celui-ci ne sert qu'à le savoir.
-            const { ok } = await make('browser');
-            await make('dev-stop');
-
-            return ok;
-        },
+        isBrowserAvailable: browser.isAvailable,
+        closeLeftoverBrowser: browser.closeLeftover,
 
         head: () => git('rev-parse', 'HEAD'),
         mergeBase: () => git('merge-base', 'origin/main', 'HEAD'),

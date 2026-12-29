@@ -69,6 +69,8 @@ export function createWorld() {
         changesOnMain: ['virtual-match'],
         backup: false,
         browser: false,
+        /** Une session a laissé son navigateur ouvert. */
+        leftoverBrowser: false,
         environmentProblem: null as string | null,
         issues: new Map<number, Issue>(),
         /** Combien de fois de suite chaque commande échoue, par sa première partie. */
@@ -263,6 +265,9 @@ export function createWorld() {
             })),
         }),
         isBrowserAvailable: async () => world.browser,
+        closeLeftoverBrowser: async () => {
+            world.leftoverBrowser = false;
+        },
         reviewFiles: async () => {
             if (world.reviewError !== '') {
                 throw new Error(world.reviewError);

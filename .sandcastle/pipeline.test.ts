@@ -591,6 +591,60 @@ describe('données locales', () => {
     });
 });
 
+// Spec ai-pipeline « Poste du mainteneur pendant la vérification du navigateur », design D1 de
+// harden-agent-tooling.
+describe('navigateur laissé par une session', () => {
+    /** Chaque session d'apply laisse son navigateur ouvert, puis finit comme `finish` le dit. */
+    function leaveBrowserOpen(finish = world.defaults.apply): void {
+        world.handlers.apply = (session, nth) => {
+            world.leftoverBrowser = true;
+
+            return finish(session, nth);
+        };
+    }
+
+    // Mutation nommée : l'appel dans le `catch`.
+    it('le ferme après un succès', async () => {
+        leaveBrowserOpen();
+
+        expect(await start()).toBe(0);
+        expect(world.leftoverBrowser).toBe(false);
+    });
+
+    // Mutation nommée : l'appel à la fin du `try`.
+    it("le ferme quand la session s'arrête sur une question", async () => {
+        leaveBrowserOpen(() => ({
+            status: 'blocked',
+            question: 'Un ex æquo gagne-t-il ?',
+            recommended: 'Non',
+        }));
+
+        expect(await start()).toBe(1);
+        expect(world.leftoverBrowser).toBe(false);
+    });
+
+    // Mutation nommée : ne pas fermer quand `signal.aborted`.
+    it('le ferme après un Ctrl+C', async () => {
+        leaveBrowserOpen(() => {
+            world.interruption.abort();
+
+            throw new Error('Session coupée');
+        });
+
+        expect(await start()).toBe(1);
+        expect(world.leftoverBrowser).toBe(false);
+    });
+
+    // Mutation nommée : fermer seulement si `restoration` vaut `null`.
+    it('le ferme quand la restauration des données échoue', async () => {
+        world.failures = { 'data-restore': 1 };
+        leaveBrowserOpen();
+
+        expect(await start()).toBe(1);
+        expect(world.leftoverBrowser).toBe(false);
+    });
+});
+
 describe('conformité', () => {
     const report = (title: string) => ({
         ...(world.defaults.conformity(world.sessions[0], 1) as object),
