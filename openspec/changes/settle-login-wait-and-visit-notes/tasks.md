@@ -11,14 +11,14 @@ Aucun code de l'application ne change et aucun test ne s'ajoute (design D1). Les
 
 ## 2. Carte du skill et passe navigateur
 
-- [ ] 2.1 Carte `.ai/skills/verify-golf-handicaps/features/` : écrire dans `handicaps.md` et `access.md` les textes de design D4. `CHANGELOG.md` : une ligne dit que l'étape de l'index demande un round qui le change, et que la carte décrit un premier code coupé par le réseau. Preuve : les trois fichiers sont dans le diff, et eux seuls.
-- [ ] 2.2 `make check` au vert, puis passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, `make data-save` d'abord, à 390 px, sur le jeu de démonstration. Suivre à la lettre les deux étapes modifiées, avec le script `playwright-core` jetable sous `reports/` que décrit `access.md`. À voir :
+- [x] 2.1 Carte `.ai/skills/verify-golf-handicaps/features/` : écrire dans `handicaps.md` et `access.md` les textes de design D4. `CHANGELOG.md` : une ligne dit que l'étape de l'index demande un round qui le change, et que la carte décrit un premier code coupé par le réseau. Preuve : les trois fichiers sont dans le diff, et eux seuls.
+- [x] 2.2 `make check` au vert, puis passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage, `make data-save` d'abord, à 390 px, sur le jeu de démonstration. Suivre à la lettre les deux étapes modifiées, avec le script `playwright-core` jetable sous `reports/` que décrit `access.md`. À voir :
     - `/login`, un code faux envoyé en premier, retenu, puis coupé : pendant l'attente, « Connexion… » et « Entrer » désactivé ; après la coupure, ni « Connexion… » ni message, ni `aria-invalid` ni `aria-describedby` sur le champ, et « Entrer » actif ;
     - `/handicaps`, un joueur neuf avec un round, puis un second au score différent : l'index lu après avoir retouché son onglet diffère de l'index lu avant, puis, l'onglet de Manu touché, aucune image ne montre l'index d'avant la relecture.
 
   Preuves : captures dans `reports/captures/settle-login-wait-and-visit-notes/`, relues ; les deux index du joueur neuf, écrits dans le compte rendu ; la console de chaque étape, où `net::ERR_INTERNET_DISCONNECTED` est attendue pour l'envoi coupé. Si un texte de la carte ne décrit pas ce qui est vu, le corriger avant 2.4.
-- [ ] 2.3 Relire les six scénarios du delta `loading-feedback` et nommer la preuve de chacun : la passe de 2.2 pour « Premier envoi sans réponse », `login-visit.test.tsx` pour « Envoi sans réponse après un refus », `login.test.tsx` pour les quatre autres. Preuve : la liste est dans le compte rendu, et `make test-frontend FILES="resources/js/tests/pages/login.test.tsx resources/js/tests/pages/login-visit.test.tsx"` passe.
-- [ ] 2.4 `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: make the index check of the browser pass change the index`. Preuve : `git status` est vide.
+- [x] 2.3 Relire les six scénarios du delta `loading-feedback` et nommer la preuve de chacun : la passe de 2.2 pour « Premier envoi sans réponse », `login-visit.test.tsx` pour « Envoi sans réponse après un refus », `login.test.tsx` pour les quatre autres. Preuve : la liste est dans le compte rendu, et `make test-frontend FILES="resources/js/tests/pages/login.test.tsx resources/js/tests/pages/login-visit.test.tsx"` passe.
+- [x] 2.4 `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: make the index check of the browser pass change the index`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 
