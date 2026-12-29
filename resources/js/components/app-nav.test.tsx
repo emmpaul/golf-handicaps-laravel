@@ -153,9 +153,14 @@ describe('AppNav pending badge', () => {
 // marks Rounds too, red; `'/handicaps': ['/strokes']` dropped → /strokes marks
 // nothing, red; the Coups tab kept in TABS → the /strokes link test goes red.
 describe('AppNav current section', () => {
+    // Spec handicap-index « Page « Calcul de l'index » »: the Handicaps tab
+    // stays current. Mutation: the sub-pages of a section with added prefixes
+    // forgotten (`path === href || (SECTION_PREFIXES[href] ?? [href]).some(…)`)
+    // → /handicaps/calcul marks nothing: red.
     it.each([
         ['/courses', ['Parcours']],
         ['/strokes', ['Handicaps']],
+        ['/handicaps/calcul?joueur=0190a6b2', ['Handicaps']],
         ['/coursesx', []],
     ])('on %s marks %j', (path, expected) => {
         url = path;

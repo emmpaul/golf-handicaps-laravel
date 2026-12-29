@@ -23,8 +23,7 @@ const SEAN_ROUND = '0190a6b2-7c3e-7000-8000-0000000000b1';
 // « Photo et explication sur la page d'un round » and app-shell « Rangée du
 // haut des pages ». The leaderboard itself: net-leaderboard.test.tsx; the
 // deletion sheet: delete-round.test.tsx. Head renders nothing outside
-// createInertiaApp; usePage is simulated for the top row; the orb paints on a
-// canvas jsdom cannot draw.
+// createInertiaApp; usePage is simulated for the top row.
 // Mutations:
 // - the date of the meta written « 17/10/2026 » → the header test goes red;
 // - the tees of the meta left in their case (« Red ») → the header test goes
@@ -47,10 +46,6 @@ vi.mock('@inertiajs/react', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@inertiajs/react')>()),
     Head: () => null,
     usePage: () => ({ url: `/rounds/${ROUND}`, props: {} }),
-}));
-
-vi.mock('thinking-orbs', () => ({
-    ThinkingOrb: () => <canvas data-testid="orb" />,
 }));
 
 const round: RoundDetail = {

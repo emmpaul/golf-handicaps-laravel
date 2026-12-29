@@ -83,7 +83,7 @@ import { playWrite } from '@/tests/writes';
 // - the wait held by each line → « Relancer la lecture » and « Supprimer » of
 //   the other imports stay active: the retry test and the four « one retry or
 //   deletion at a time » tests go red;
-// - the links of the other imports disabled too → the same five tests go red;
+// - the links of the other imports disabled too → the same four tests go red;
 // - the sheet closed without an answer → the « network drops » test goes red.
 // Capitals of the design go through `uppercase` (design D2): the DOM keeps
 // « Imports », « Caméra », « Échec »; the words the design changes
@@ -136,6 +136,11 @@ const failed: ImportListItem = {
     roundId: null,
     createdAt: '2026-10-17 21:04',
     actions: ['correctEmpty', 'retry', 'delete'],
+};
+const failedToo: ImportListItem = {
+    ...failed,
+    id: QUEUED,
+    createdAt: '2026-10-17 21:00',
 };
 const queued: ImportListItem = {
     id: QUEUED,
@@ -230,6 +235,15 @@ function recordStatus(): string[] {
 
     return texts;
 }
+
+/** The page with the toasts of its layout. */
+const renderWithToasts = (imports: ImportListItem[] = []) =>
+    render(
+        <>
+            <ImportIndex imports={imports} readingEnabled />
+            <Toaster />
+        </>,
+    );
 
 /** Chooses a HEIC photo and lets its decoding succeed. */
 async function choosePhoto(): Promise<void> {
@@ -326,11 +340,6 @@ describe('Sending a photo', () => {
         expect(fetchMock).not.toHaveBeenCalled();
         expect(status()).toBe('');
         expect(screen.queryByRole('alert')).toBeNull();
-        expect(
-            screen.queryByText(
-                'Format de photo non lisible, exporte-la en JPEG',
-            ),
-        ).toBeNull();
         expect(screen.getByLabelText('Prendre une photo')).not.toBeDisabled();
         expect(photoInput()).not.toBeDisabled();
     });
@@ -393,12 +402,7 @@ describe('Sending a photo', () => {
 
     it('shows « Préparation de la photo… » then « Envoi de la photo… », the buttons disabled, then « Lecture en file d’attente… »', async () => {
         coarse = true;
-        render(
-            <>
-                <ImportIndex imports={[]} readingEnabled />
-                <Toaster />
-            </>,
-        );
+        renderWithToasts();
         let answer: (response: Response) => void = () => {};
         fetchMock.mockImplementationOnce(
             () =>
@@ -470,12 +474,7 @@ describe('Sending a photo', () => {
     it('offline, keeps the photo on the device with « Photo gardée sur le téléphone… », without « Envoi de la photo… »', async () => {
         coarse = true;
         online = false;
-        render(
-            <>
-                <ImportIndex imports={[]} readingEnabled />
-                <Toaster />
-            </>,
-        );
+        renderWithToasts();
 
         const shown = recordStatus();
 
@@ -492,12 +491,7 @@ describe('Sending a photo', () => {
     it('keeps the photo when its send fails on the way, the tiles enabled again', async () => {
         coarse = true;
         fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-        render(
-            <>
-                <ImportIndex imports={[]} readingEnabled />
-                <Toaster />
-            </>,
-        );
+        renderWithToasts();
 
         await choosePhoto();
 
@@ -509,7 +503,6 @@ describe('Sending a photo', () => {
     // (`'login'` not returned by `uploadPhoto`) → « Photo gardée sur le
     // téléphone… » shows while /login opens: the test goes red.
     it('on a 401, opens /login without « Photo gardée sur le téléphone… » and keeps the photo', async () => {
-        coarse = true;
         const visit = vi.spyOn(router, 'visit').mockImplementation(() => {});
         fetchMock.mockResolvedValueOnce(
             new Response(JSON.stringify({ error: 'Session requise' }), {
@@ -517,12 +510,7 @@ describe('Sending a photo', () => {
                 headers: { 'Content-Type': 'application/json' },
             }),
         );
-        render(
-            <>
-                <ImportIndex imports={[]} readingEnabled />
-                <Toaster />
-            </>,
-        );
+        renderWithToasts();
 
         await choosePhoto();
 
@@ -542,12 +530,7 @@ describe('Sending a photo', () => {
         vi.spyOn(IDBObjectStore.prototype, 'add').mockImplementation(() => {
             throw new DOMException('Quota exceeded', 'QuotaExceededError');
         });
-        render(
-            <>
-                <ImportIndex imports={[]} readingEnabled />
-                <Toaster />
-            </>,
-        );
+        renderWithToasts();
 
         await choosePhoto();
 
@@ -573,12 +556,7 @@ describe('Sending a photo', () => {
         fetchMock.mockResolvedValueOnce(
             new Response('{"id":"a"}', { status: 201 }),
         );
-        render(
-            <>
-                <ImportIndex imports={[]} readingEnabled />
-                <Toaster />
-            </>,
-        );
+        renderWithToasts();
 
         await choosePhoto();
 
@@ -605,12 +583,7 @@ describe('Sending a photo', () => {
             throw new DOMException('Disk failure', 'UnknownError');
         });
 
-        render(
-            <>
-                <ImportIndex imports={[ready]} readingEnabled />
-                <Toaster />
-            </>,
-        );
+        renderWithToasts([ready]);
 
         expect((await screen.findByRole('alert')).textContent).toBe(
             'Photos en attente illisibles sur ce téléphone. Recharge la page.',
@@ -669,13 +642,7 @@ describe('Sending a photo', () => {
         );
         render(<ImportIndex imports={[]} readingEnabled />);
 
-        await userEvent.upload(
-            photoInput(),
-            new File(['photo'], 'IMG_3064.JPG', { type: 'image/jpeg' }),
-        );
-        await act(async () => {
-            decoding.resolve(new Blob(['jpeg'], { type: 'image/jpeg' }));
-        });
+        await choosePhoto();
 
         const refusal = await screen.findByRole('alert');
         expect(
@@ -1083,9 +1050,7 @@ describe('List of imports', () => {
     });
 
     it('reads a failed import again: POST to its reading, « Relance de la lecture… » on its line only, the retry of the other import disabled too', async () => {
-        const other = { ...failed, id: QUEUED, createdAt: '2026-10-17 21:00' };
-
-        render(<ImportIndex imports={[failed, other]} readingEnabled />);
+        render(<ImportIndex imports={[failed, failedToo]} readingEnabled />);
 
         const retried = line('17 oct. 2026 · 21:04');
         await userEvent.click(
@@ -1115,13 +1080,6 @@ describe('List of imports', () => {
         expect(
             within(retried).getByRole('button', { name: 'Supprimer' }),
         ).toBeDisabled();
-        expect(
-            within(retried)
-                .getByRole('link', {
-                    name: "Ouvrir l'écran de correction vide",
-                })
-                .getAttribute('aria-disabled'),
-        ).toBe('true');
 
         const untouched = line('17 oct. 2026 · 21:00');
         expect(within(untouched).getByRole('status').textContent).toBe('');
@@ -1130,13 +1088,6 @@ describe('List of imports', () => {
                 name: 'Relancer la lecture',
             }),
         ).toBeDisabled();
-        expect(
-            within(untouched)
-                .getByRole('link', {
-                    name: "Ouvrir l'écran de correction vide",
-                })
-                .getAttribute('aria-disabled'),
-        ).toBeNull();
 
         await write(post).accept();
         expect(within(retried).getByRole('status').textContent).toBe('');
@@ -1265,12 +1216,6 @@ describe('List of imports', () => {
 });
 
 describe('List of imports, one retry or deletion at a time', () => {
-    const failedToo: ImportListItem = {
-        ...failed,
-        id: QUEUED,
-        createdAt: '2026-10-17 21:00',
-    };
-
     /** Confirms the deletion of a line, without an answer; returns its sheet. */
     async function startDeleting(item: HTMLElement): Promise<HTMLElement> {
         await userEvent.click(

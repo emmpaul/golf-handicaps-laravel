@@ -19,10 +19,9 @@ import { ELOISE } from '@/tests/worst-case';
 // Spec match-strokes « Page Coups protégée et sans écriture », « Préparation
 // d'une partie », « Modes de calcul des coups », « Handicap de jeu négatif »,
 // « Total des coups d'un joueur », « Grille des coups par trou » and « Rating
-// du parcours choisi » (MODIFIED by visual-redesign), « Mise en page de la
-// page Coups » and « Bloc de résultat des coups ». Head needs the head manager
-// of createInertiaApp and renders nothing here; usePage is simulated for the
-// top row.
+// du parcours choisi », « Mise en page de la page Coups » and « Bloc de
+// résultat des coups ». Head needs the head manager of createInertiaApp and
+// renders nothing here; usePage is simulated for the top row.
 // Mutations: « 1 coups » for one stroke → the « Complet » test goes red; the
 // fifth player still checkable (MAX_PLAYERS check dropped) → the fifth player
 // test goes red; the course rating ignored (`undefined` passed to
@@ -122,7 +121,6 @@ function totals(): string[] {
     );
 }
 
-/** The result block of one player. */
 function result(name: string): HTMLElement {
     return blocks().find(
         (block) =>
@@ -233,9 +231,7 @@ describe('Strokes page', () => {
 
         expect(row.getAttribute('data-disabled')).toBe('true');
         expect(row.classList.contains('opacity-45')).toBe(true);
-        expect(within(row).getByText("pas encore d'index").textContent).toBe(
-            "pas encore d'index",
-        );
+        expect(within(row).getByText("pas encore d'index")).toBeInTheDocument();
         expect(checkbox('Sean')).toBeDisabled();
     });
 
@@ -427,16 +423,7 @@ describe('Strokes page', () => {
         render(
             <StrokesIndex
                 players={players}
-                courses={[
-                    {
-                        courseName: 'BETHPAGE BLACK',
-                        tees: 'Red',
-                        par: 71,
-                        ratingT: null,
-                        slope: null,
-                        strokeIndexes: STROKE_INDEXES,
-                    },
-                ]}
+                courses={[{ ...courses[0], ratingT: null, slope: null }]}
             />,
         );
 
@@ -483,20 +470,8 @@ describe('Strokes page', () => {
     it('makes a player at −1,6 give back 1 stroke on holes 3 and 14 of BETHPAGE BLACK / Red without rating, Gab « reçoit 1 coup »', async () => {
         render(
             <StrokesIndex
-                players={[
-                    { id: GAB, name: 'Gab', indexT: 10, colorSlot: 0 },
-                    { id: RORY, name: 'Rory', indexT: -16, colorSlot: 4 },
-                ]}
-                courses={[
-                    {
-                        courseName: 'BETHPAGE BLACK',
-                        tees: 'Red',
-                        par: 71,
-                        ratingT: null,
-                        slope: null,
-                        strokeIndexes: STROKE_INDEXES,
-                    },
-                ]}
+                players={[players[1], players[3]]}
+                courses={[{ ...courses[0], ratingT: null, slope: null }]}
             />,
         );
 
@@ -531,16 +506,6 @@ describe('Strokes page', () => {
             'Trou 17 : aucun coup',
             'Trou 18 : aucun coup',
         ]);
-        expect(
-            within(result('Rory')).getByRole('img', {
-                name: 'Trou 3 : rend 1 coup',
-            }).lastElementChild?.textContent,
-        ).toBe('\u22121');
-        expect(
-            within(result('Rory')).getByRole('img', {
-                name: 'Trou 14 : rend 1 coup',
-            }).lastElementChild?.textContent,
-        ).toBe('\u22121');
     });
 
     // Spec « Total des coups d'un joueur », scenario « Le meilleur joueur en

@@ -27,7 +27,7 @@ import { expectPrefetchedOnTouchAndHover } from '@/tests/list-link-prefetch';
 // back → the link test goes red; the bars scaled to 150 px instead of
 // 110 px for the largest differential → the bars test reads 27, 75 and 150 px
 // and goes red; the trend computed on the two latest differentials instead
-// of the indexes (`deltaT`) → the trend test reads « ▼ 5,0 » and goes red;
+// of the indexes (`deltaT`) → the test of Manu reads « ▼ 0,1 » and goes red;
 // « hcp de jeu » put back in the summary (E34) → the established test goes
 // red; the trend shown at the first round (`deltaT ?? 0`) → the first round
 // test goes red.
@@ -215,24 +215,6 @@ describe('Handicaps page', () => {
         expect(within(section()).queryByText('PROVISOIRE')).toBeNull();
     });
 
-    it('takes the trend from the indexes, not from the differentials', () => {
-        render(
-            <HandicapsIndex
-                players={players}
-                selectedPlayerId={MANU}
-                history={[
-                    row('2026-10-17', 120, 158, true),
-                    row('2026-10-10', 170, 155, true),
-                    row('2026-10-01', 200, 200, true),
-                ]}
-            />,
-        );
-
-        expect(within(section()).getByTestId('index-trend').textContent).toBe(
-            '▲ 0,3',
-        );
-    });
-
     it('shows Sean provisional: the pill « PROVISOIRE », « 14,5 », « ▼ 2,5 » and « 2 rounds · moyenne des 2 différentiels. »', () => {
         render(
             <HandicapsIndex
@@ -318,7 +300,6 @@ describe('Handicaps page', () => {
         expect(summary.textContent).toBe(
             '20 rounds · 8 meilleurs différentiels sur 20.',
         );
-        expect(summary.textContent).not.toContain('hcp de jeu');
     });
 
     it('sums up 21 rounds on the 20 latest', () => {
@@ -705,9 +686,6 @@ describe('Handicaps page', () => {
             />,
         );
 
-        expect(screen.getByText('Aucun joueur.').textContent).toBe(
-            'Aucun joueur.',
-        );
         expect(
             screen
                 .getByRole('link', { name: 'Coups à donner' })

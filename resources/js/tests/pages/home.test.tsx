@@ -126,30 +126,29 @@ beforeEach(() => {
     page.props = {};
 });
 
-/** The lines of the « INDEX » board, each as the texts of its parts. */
-function boardLines(): string[][] {
-    return within(screen.getByRole('list', { name: 'Index' }))
+/** The lines under `root`, each as the texts of its parts. */
+function partTexts(root: HTMLElement): string[][] {
+    return within(root)
         .getAllByRole('listitem')
         .map((item) =>
             [...item.querySelectorAll('[data-part]')].map(
                 (part) => part.textContent ?? '',
             ),
         );
+}
+
+/** The lines of the « INDEX » board. */
+function boardLines(): string[][] {
+    return partTexts(screen.getByRole('list', { name: 'Index' }));
 }
 
 function latestBlock(): HTMLElement {
     return screen.getByRole('region', { name: 'Dernier round' });
 }
 
-/** The lines of the latest round, each as the texts of its parts. */
+/** The lines of the latest round. */
 function latestLines(): string[][] {
-    return within(latestBlock())
-        .getAllByRole('listitem')
-        .map((item) =>
-            [...item.querySelectorAll('[data-part]')].map(
-                (part) => part.textContent ?? '',
-            ),
-        );
+    return partTexts(latestBlock());
 }
 
 /** The result line « Net · … » of the latest round, or null. */
@@ -241,9 +240,7 @@ describe('Home page', () => {
         render(<Home players={players} latestRound={latestRound} />);
 
         const board = screen.getByRole('list', { name: 'Index' });
-        const latest = within(
-            screen.getByRole('region', { name: 'Dernier round' }),
-        ).getByRole('list');
+        const latest = within(latestBlock()).getByRole('list');
 
         expect(screen.getByText('Index').parentElement).toHaveClass(
             'border-b',

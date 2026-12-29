@@ -255,7 +255,6 @@ describe('Players page', () => {
         });
 
         expect(cross).toHaveClass('touch-target', 'size-6');
-        expect(cross.closest('li')).toHaveClass('min-h-8');
         expect(
             within(manu).getByRole('button', { name: 'Modifier' }),
         ).toHaveClass('touch-target', 'min-h-8', 'min-w-11');
@@ -448,9 +447,7 @@ describe('Players page', () => {
         const gabRow = row('gab');
 
         expect(within(gabRow).getByText('Alias')).toBeInTheDocument();
-        expect(within(gabRow).getByText('Aucun alias').textContent).toBe(
-            'Aucun alias',
-        );
+        expect(within(gabRow).getByText('Aucun alias')).toBeInTheDocument();
         expect(screen.queryByRole('list', { name: 'Alias de gab' })).toBeNull();
     });
 
@@ -510,7 +507,6 @@ describe('Players page', () => {
         expect(alert.id).not.toBe('');
         expect(field.getAttribute('aria-invalid')).toBe('true');
         expect(field.getAttribute('aria-describedby')).toBe(alert.id);
-        expect(screen.getAllByRole('alert')).toHaveLength(1);
     });
 
     it('shows « Enregistrement du joueur… » and disables « Ajouter » while sending', async () => {

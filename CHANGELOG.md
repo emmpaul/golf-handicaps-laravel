@@ -104,7 +104,7 @@ All notable changes to this application, version by version. The format follows 
 - Front-end code nothing used: two number formatters, optional props every caller filled, guards that never applied and types of the Laravel template.
 - Tests: the PHP tests of the access, the pages, the players and the imports that repeated a neighbour.
 - Tests: the PHP tests of the courses, the computations and the factories that repeated a neighbour, and one case of the table shared with TypeScript.
-- Tests: the React tests of the Courses page that repeated a neighbour.
+- Tests: the React tests of the pages that repeated a neighbour, and the stubs and setup without effect.
 
 ## [0.5.0] - 2026-12-24
 
