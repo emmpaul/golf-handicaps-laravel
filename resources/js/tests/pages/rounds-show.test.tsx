@@ -65,7 +65,6 @@ const round: RoundDetail = {
             name: 'Gab',
             colorSlot: 0,
             gross: 72,
-            indexBeforeT: 10,
             playingHandicap: 2,
             net: 70,
             rank: 2,
@@ -75,7 +74,6 @@ const round: RoundDetail = {
             name: 'Manu',
             colorSlot: 1,
             gross: 88,
-            indexBeforeT: 174,
             playingHandicap: 23,
             net: 65,
             rank: 1,
@@ -85,11 +83,10 @@ const round: RoundDetail = {
     card: {
         holes: HOLES,
         lines: [
-            { playerId: GAB, name: 'Gab', colorSlot: 0, strokes: GAB_STROKES },
+            { playerId: GAB, name: 'Gab', strokes: GAB_STROKES },
             {
                 playerId: MANU,
                 name: 'Manu',
-                colorSlot: 1,
                 strokes: MANU_STROKES,
             },
         ],
@@ -103,7 +100,7 @@ const noSuggestion: RoundVirtualMatch = {
 };
 
 const withSean: RoundVirtualMatch = {
-    suggested: [{ name: 'Sean', colorSlot: 2, playedOn: '2026-10-18' }],
+    suggested: [{ name: 'Sean', playedOn: '2026-10-18' }],
     picks: `${ROUND}.${GAB},${ROUND}.${MANU},${SEAN_ROUND}.${SEAN}`,
 };
 
@@ -247,9 +244,8 @@ describe('Round page', () => {
             { playerId: GAB, name: JEAN_FRANCOIS },
             { playerId: MANU, name: JEAN_PHILIPPE },
             { playerId: SEAN, name: 'Manu' },
-        ].map((player, colorSlot) => ({
+        ].map((player) => ({
             ...player,
-            colorSlot,
             strokes: GAB_STROKES,
         }));
 
@@ -312,9 +308,8 @@ describe('Round page', () => {
         const lines = [
             { playerId: GAB, name: ELOISE },
             { playerId: MANU, name: ZOE },
-        ].map((player, colorSlot) => ({
+        ].map((player) => ({
             ...player,
-            colorSlot,
             strokes: GAB_STROKES,
         }));
 

@@ -2,7 +2,6 @@ import { Head } from '@inertiajs/react';
 import ImportPhotoController from '@/actions/App/Http/Controllers/ImportPhotoController';
 import ImportRoundController from '@/actions/App/Http/Controllers/ImportRoundController';
 import ImportController from '@/actions/App/Http/Controllers/ImportController';
-import type { ImportStatus } from '@/components/import/import-list';
 import { PageTopRow } from '@/components/page-top-row';
 import { cardEditorState } from '@/components/round-editor/form-state';
 import type {
@@ -14,8 +13,6 @@ import type { RoundCard } from '@/lib/round-checks';
 
 export type ImportSummary = {
     id: string;
-    status: ImportStatus;
-    label: string;
     failure: string | null;
 };
 

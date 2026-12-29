@@ -18,7 +18,7 @@ final class PlayerScoringStats
     private const array PARS = [3, 4, 5];
 
     /**
-     * @return array{rounds: int, holes: int, averageGrossT: int, bestGross: int, parOrBetterPercent: int, classes: list<int>, classPercents: list<int>, pars: list<array{par: int, holes: int, averageT: int, deltaT: int, tint: ScoreTint}>}|null
+     * @return array{holes: int, averageGrossT: int, bestGross: int, parOrBetterPercent: int, classes: list<int>, classPercents: list<int>, pars: list<array{par: int, averageT: int, deltaT: int, tint: ScoreTint}>}|null
      */
     public function get(string $playerId): ?array
     {
@@ -68,7 +68,6 @@ final class PlayerScoringStats
         $classes = [(int) $row->eagles, (int) $row->birdies, (int) $row->pars, (int) $row->bogeys, (int) $row->doubles];
 
         return [
-            'rounds' => $rounds,
             'holes' => $holeCount,
             'averageGrossT' => self::rounded(10 * (int) $row->strokes, $rounds),
             'bestGross' => (int) $row->best_gross,
@@ -86,7 +85,7 @@ final class PlayerScoringStats
      * The average of $sum strokes on $holes holes of par $par in tenths, the signed delta of that
      * rounded average to the par in tenths and its tint; null when the par was never played.
      *
-     * @return array{par: int, holes: int, averageT: int, deltaT: int, tint: ScoreTint}|null
+     * @return array{par: int, averageT: int, deltaT: int, tint: ScoreTint}|null
      */
     private static function par(int $par, int $holes, int $sum): ?array
     {
@@ -98,7 +97,6 @@ final class PlayerScoringStats
 
         return [
             'par' => $par,
-            'holes' => $holes,
             'averageT' => $averageT,
             // The delta of the average shown, so that « 2,8 » on a par 3 reads « −0,2 » (DO40);
             // the tint stays decided on the exact values.

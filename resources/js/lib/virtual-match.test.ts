@@ -4,8 +4,8 @@ import type { RankedNet } from '@/lib/virtual-match';
 
 // Spec virtual-match « Encadré du gagnant »: « {net} net · {n} coups devant
 // {nom} », « 1 coup » in the singular, the second ones tied joined by « et »,
-// first ones tied give « ÉGALITÉ ». The lines come in the order of the choice,
-// with the competition rank of the server.
+// first ones tied give « ÉGALITÉ ». The lines come in the order of
+// the server, sorted by their competition rank.
 // Mutations:
 // - the plural without the test of equality to 1 → the one stroke case reads
 //   « 1 coups » and goes red;
@@ -26,7 +26,7 @@ const line = (
 describe('winnerSummary', () => {
     it('says « 65 net · 3 coups devant Sean » for Manu 65, Sean 68', () => {
         expect(
-            winnerSummary([line('Sean', 68, 2), line('Manu', 65, 1)]),
+            winnerSummary([line('Manu', 65, 1), line('Sean', 68, 2)]),
         ).toEqual({
             heading: 'AURAIT GAGNÉ',
             names: 'Manu',

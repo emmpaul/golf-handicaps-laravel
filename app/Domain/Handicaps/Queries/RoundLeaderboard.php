@@ -21,7 +21,7 @@ final class RoundLeaderboard
     public function __construct(private readonly ConfirmedRating $confirmedRating) {}
 
     /**
-     * @return array{rating: array{ratingT: int, slope: int}|null, lines: list<array{playerId: string, name: string, colorSlot: int, gross: int, indexBeforeT: int|null, playingHandicap: int|null, net: int|null, rank: int|null}>}
+     * @return array{rating: array{ratingT: int, slope: int}|null, lines: list<array{playerId: string, name: string, colorSlot: int, gross: int, playingHandicap: int|null, net: int|null, rank: int|null}>}
      */
     public function for(Round $round): array
     {
@@ -52,7 +52,6 @@ final class RoundLeaderboard
                 'name' => $line->name,
                 'colorSlot' => (int) $line->color_slot,
                 'gross' => $net->gross,
-                'indexBeforeT' => $net->indexBeforeT,
                 'playingHandicap' => $net->playingHandicap,
                 'net' => $net->net,
                 'rank' => $net->rank,

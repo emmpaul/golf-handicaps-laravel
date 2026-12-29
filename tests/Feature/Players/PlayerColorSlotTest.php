@@ -48,15 +48,13 @@ test('Gab, Manu then Sean take the slots 0, 1 and 2 on /players', function () {
     expect(colorSlotsOnPlayersPage())->toBe(['Gab' => 0, 'Manu' => 1, 'Sean' => 2]);
 });
 
-test('the leaderboard and the card of a round carry the slot of each player', function () {
+test('the leaderboard of a round carries the slot of each player', function () {
     [$gab, $manu] = playersCreatedInOrder('Gab', 'Manu', 'Sean');
     $round = createRoundCard(referenceCardData($gab->id, $manu->id));
 
-    $props = $this->get("/rounds/{$round->id}")->assertOk()->inertiaProps('round');
+    $leaderboard = $this->get("/rounds/{$round->id}")->assertOk()->inertiaProps('round.leaderboard');
 
-    expect(array_map(fn (array $entry): array => [$entry['name'], $entry['colorSlot']], $props['leaderboard']))
-        ->toBe([['Gab', 0], ['Manu', 1]])
-        ->and(array_map(fn (array $line): array => [$line['name'], $line['colorSlot']], $props['card']['lines']))
+    expect(array_map(fn (array $entry): array => [$entry['name'], $entry['colorSlot']], $leaderboard))
         ->toBe([['Gab', 0], ['Manu', 1]]);
 });
 

@@ -49,7 +49,7 @@ test('a friend alone the day before is suggested with his round', function () {
     $round = suggestionRound('2026-11-19', [$this->manu, $this->sean]);
 
     expect(app(VirtualMatchSuggestion::class)->for($round))->toBe([
-        ['roundId' => $gabRound->id, 'playerId' => $this->gab->id, 'name' => 'Gab', 'colorSlot' => 0, 'playedOn' => '2026-11-18'],
+        ['roundId' => $gabRound->id, 'playerId' => $this->gab->id, 'name' => 'Gab', 'playedOn' => '2026-11-18'],
     ]);
 });
 

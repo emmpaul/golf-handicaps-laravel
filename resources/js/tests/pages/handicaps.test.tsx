@@ -596,7 +596,6 @@ describe('Handicaps page', () => {
                 selectedPlayerId={GAB}
                 history={gabHistory}
                 scoringStats={{
-                    rounds: 3,
                     holes: 54,
                     averageGrossT: 800,
                     bestGross: 72,

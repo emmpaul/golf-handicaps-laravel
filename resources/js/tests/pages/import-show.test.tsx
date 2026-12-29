@@ -63,8 +63,6 @@ vi.mock('@inertiajs/react', async (importOriginal) => ({
 
 const readyImport: ImportSummary = {
     id: IMPORT,
-    status: 'ready',
-    label: 'Prêt à vérifier',
     failure: null,
 };
 
@@ -275,8 +273,6 @@ describe('Correction screen of an import read by the AI', () => {
 describe('Empty correction screen of a failed import', () => {
     const failedImport: ImportSummary = {
         id: IMPORT,
-        status: 'failed',
-        label: 'Échec',
         failure: 'Lecture IA indisponible',
     };
 

@@ -9,7 +9,6 @@ export type LeaderboardEntry = {
     /** Rang de couleur du joueur (D6). */
     colorSlot: number;
     gross: number;
-    indexBeforeT: number | null;
     playingHandicap: number | null;
     net: number | null;
     rank: number | null;

@@ -104,7 +104,6 @@ function entry(
         name,
         colorSlot,
         gross,
-        indexBeforeT: playingHandicap === null ? null : 10,
         playingHandicap,
         net,
         rank,

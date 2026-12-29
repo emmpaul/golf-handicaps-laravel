@@ -37,7 +37,6 @@ const entry = (
     playerId,
     name,
     colorSlot,
-    indexBeforeT: values.playingHandicap === null ? null : 10,
     ...values,
 });
 

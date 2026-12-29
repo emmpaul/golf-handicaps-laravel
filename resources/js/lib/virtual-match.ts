@@ -29,18 +29,16 @@ export function joinNames(names: string[]): string {
 }
 
 /**
- * The texts of the winner box, from the lines in the order of the choice: the
- * first one by net with the gap to the second ones (« 1 coup » in the
+ * The texts of the winner box, from the lines the server has already sorted by
+ * rank: the first one with the gap to the second ones (« 1 coup » in the
  * singular), or « ÉGALITÉ » for first ones tied. `null` with fewer than two
  * ranked players: the page then shows no box.
  */
 export function winnerSummary(lines: RankedNet[]): WinnerSummary | null {
-    const ranked = lines
-        .filter(
-            (line): line is RankedNet & { net: number; rank: number } =>
-                line.rank !== null && line.net !== null,
-        )
-        .sort((a, b) => a.rank - b.rank);
+    const ranked = lines.filter(
+        (line): line is RankedNet & { net: number; rank: number } =>
+            line.rank !== null && line.net !== null,
+    );
 
     if (ranked.length < 2) {
         return null;

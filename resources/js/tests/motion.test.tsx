@@ -98,7 +98,6 @@ const history = [
 ];
 
 const stats = {
-    rounds: 1,
     holes: 18,
     averageGrossT: 720,
     bestGross: 72,

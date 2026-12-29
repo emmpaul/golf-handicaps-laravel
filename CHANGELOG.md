@@ -96,6 +96,7 @@ All notable changes to this application, version by version. The format follows 
 - PHP playing handicap and provisional mark that no page read, and the `source` of a rating sent to the Courses page, which never showed it.
 - The application name shared with every page, which no page read.
 - Laravel template leftovers in PHP: the `inspire` command, the password rule of an application without passwords, comments and members equal to the framework's; and `WorkerHeartbeat::isFresh()`, which only its tests called.
+- Fields sent to the pages that no page read: the index before the round in the leaderboards, the status of an import on its own screen, the colour of the suggested players and of the lines of a score card, and two counts of the STATS block.
 
 ## [0.5.0] - 2026-12-24
 

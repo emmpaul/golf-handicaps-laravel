@@ -27,28 +27,23 @@ final class RoundDetail
      *     playedOn: string,
      *     par: int,
      *     hasPhoto: bool,
-     *     leaderboard: list<array{playerId: string, name: string, colorSlot: int, gross: int, indexBeforeT: int|null, playingHandicap: int|null, net: int|null, rank: int|null}>,
+     *     leaderboard: list<array{playerId: string, name: string, colorSlot: int, gross: int, playingHandicap: int|null, net: int|null, rank: int|null}>,
      *     rating: array{ratingT: int, slope: int}|null,
      *     card: array{
      *         holes: list<Hole>,
-     *         lines: list<array{playerId: string, name: string, colorSlot: int, strokes: list<int|null>}>,
+     *         lines: list<array{playerId: string, name: string, strokes: list<int|null>}>,
      *     },
      * }
      */
     public function for(Round $round): array
     {
-        $round->loadMissing([
-            'holes',
-            'lines.player' => fn ($query) => $query->select('players.id', 'players.name')->withColorSlot(),
-            'scores',
-        ]);
+        $round->loadMissing(['holes', 'lines.player:id,name', 'scores']);
         ['rating' => $rating, 'lines' => $leaderboard] = $this->leaderboard->for($round);
 
         $card = RoundCard::fromRound($round);
         $lines = array_values($round->lines->map(fn (RoundPlayer $line, int $position): array => [
             'playerId' => $line->player_id,
             'name' => $line->player->name,
-            'colorSlot' => (int) $line->player->color_slot,
             'strokes' => $card->lines[$position]['strokes'],
         ])->all());
 

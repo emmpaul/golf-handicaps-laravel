@@ -10,7 +10,6 @@ final readonly class RankedNet
 {
     public function __construct(
         public int $gross,
-        public ?int $indexBeforeT,
         public ?int $playingHandicap,
         public ?int $net,
         public ?int $rank,

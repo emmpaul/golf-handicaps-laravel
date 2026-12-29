@@ -90,7 +90,7 @@ class RoundController extends Controller
             'round' => $roundDetail,
             'virtualMatch' => [
                 'suggested' => array_map(
-                    fn (array $line): array => ['name' => $line['name'], 'colorSlot' => $line['colorSlot'], 'playedOn' => $line['playedOn']],
+                    fn (array $line): array => ['name' => $line['name'], 'playedOn' => $line['playedOn']],
                     $suggested,
                 ),
                 'picks' => implode(',', $picks),

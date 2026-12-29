@@ -142,9 +142,9 @@ test('three players of two days are ranked on the index just before their own ro
         ->and($match['tees'])->toBe('Red')
         ->and($match['rating'])->toBe(['ratingT' => 714, 'slope' => 144])
         ->and($match['leaderboard'])->toBe([
-            ['roundId' => $manuRound->id, 'playerId' => $this->manu->id, 'name' => 'Manu', 'colorSlot' => 1, 'playedOn' => '2026-11-19', 'gross' => 88, 'indexBeforeT' => 174, 'playingHandicap' => 23, 'net' => 65, 'rank' => 1],
-            ['roundId' => $manuRound->id, 'playerId' => $this->sean->id, 'name' => 'Sean', 'colorSlot' => 2, 'playedOn' => '2026-11-19', 'gross' => 84, 'indexBeforeT' => 125, 'playingHandicap' => 16, 'net' => 68, 'rank' => 2],
-            ['roundId' => $gabRound->id, 'playerId' => $this->gab->id, 'name' => 'Gab', 'colorSlot' => 0, 'playedOn' => '2026-11-18', 'gross' => 74, 'indexBeforeT' => 10, 'playingHandicap' => 2, 'net' => 72, 'rank' => 3],
+            ['roundId' => $manuRound->id, 'playerId' => $this->manu->id, 'name' => 'Manu', 'colorSlot' => 1, 'playedOn' => '2026-11-19', 'gross' => 88, 'playingHandicap' => 23, 'net' => 65, 'rank' => 1],
+            ['roundId' => $manuRound->id, 'playerId' => $this->sean->id, 'name' => 'Sean', 'colorSlot' => 2, 'playedOn' => '2026-11-19', 'gross' => 84, 'playingHandicap' => 16, 'net' => 68, 'rank' => 2],
+            ['roundId' => $gabRound->id, 'playerId' => $this->gab->id, 'name' => 'Gab', 'colorSlot' => 0, 'playedOn' => '2026-11-18', 'gross' => 74, 'playingHandicap' => 2, 'net' => 72, 'rank' => 3],
         ])
         ->and($match['picks'])->toBe([
             ['roundId' => $gabRound->id, 'playerId' => $this->gab->id, 'name' => 'Gab', 'colorSlot' => 0, 'playedOn' => '2026-11-18', 'strokes' => [5, 5, 4, 5, 4, 4, 5, 3, 4, 4, 4, 4, 5, 3, 4, 4, 3, 4]],
@@ -220,7 +220,7 @@ test('a player round without index comes after the ranked ones, without net nor 
         ['Manu', 88, 23, 65, 1],
         ['Gab', 74, 2, 72, 2],
         ['Sean', 95, null, null, null],
-    ])->and($match['leaderboard'][2]['indexBeforeT'])->toBeNull();
+    ]);
 });
 
 test('a pick of a deleted round, of other tees or of a player absent from the round is ignored', function () {

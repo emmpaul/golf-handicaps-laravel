@@ -4,7 +4,6 @@ namespace App\Domain\Rounds\Queries;
 
 use App\Domain\CourseMatch;
 use App\Domain\RoundOrder;
-use App\Models\Player;
 use App\Models\Round;
 use App\Models\RoundPlayer;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +22,7 @@ final class VirtualMatchSuggestion
     private const int WINDOW_DAYS = 7;
 
     /**
-     * @return list<array{roundId: string, playerId: string, name: string, colorSlot: int, playedOn: string}>
+     * @return list<array{roundId: string, playerId: string, name: string, playedOn: string}>
      */
     public function for(Round $round): array
     {
@@ -47,15 +46,13 @@ final class VirtualMatchSuggestion
         $suggestions = DB::query()
             ->fromSub($closest, 'closest')
             ->join('players', 'players.id', '=', 'closest.player_id')
-            ->joinSub(Player::colorSlots(), 'player_slots', 'player_slots.id', '=', 'closest.player_id')
             ->orderBy('closest.played_on')
             ->orderByRaw('lower(players.name)')
-            ->get(['closest.round_id as roundId', 'closest.player_id as playerId', 'players.name', 'player_slots.color_slot as colorSlot', 'closest.played_on as playedOn'])
+            ->get(['closest.round_id as roundId', 'closest.player_id as playerId', 'players.name', 'closest.played_on as playedOn'])
             ->map(fn (stdClass $suggestion): array => [
                 'roundId' => (string) $suggestion->roundId,
                 'playerId' => (string) $suggestion->playerId,
                 'name' => (string) $suggestion->name,
-                'colorSlot' => (int) $suggestion->colorSlot,
                 'playedOn' => (string) $suggestion->playedOn,
             ])
             ->all();

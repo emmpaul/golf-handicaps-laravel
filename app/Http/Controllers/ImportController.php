@@ -64,8 +64,6 @@ class ImportController extends Controller
         return Inertia::render('imports/show', [
             'import' => [
                 'id' => $import->id,
-                'status' => $import->status->value,
-                'label' => $import->status->label(),
                 'failure' => $import->failure,
             ],
             'editor' => ImportEditorState::for($import, LocalTime::date(now())),

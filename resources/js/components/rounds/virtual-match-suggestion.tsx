@@ -5,7 +5,6 @@ import { compareUrl, joinNames } from '@/lib/virtual-match';
 /** A player to suggest, as RoundController::show sends it (design D6). */
 export type SuggestedPlayer = {
     name: string;
-    colorSlot: number;
     playedOn: string;
 };
 
