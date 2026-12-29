@@ -1,5 +1,5 @@
 /** Grand côté maximal de la photo envoyée au serveur (design D8). */
-export const MAX_PHOTO_SIDE = 3000;
+const MAX_PHOTO_SIDE = 3000;
 
 const JPEG_QUALITY = 0.9;
 

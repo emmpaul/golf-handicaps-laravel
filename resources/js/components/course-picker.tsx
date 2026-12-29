@@ -1,14 +1,15 @@
 import { Link } from '@inertiajs/react';
 import { index as coursesIndex } from '@/actions/App/Http/Controllers/CourseController';
-import { courseLabel } from '@/components/round-editor/form-state';
 import {
     NativeSelect,
     NativeSelectOption,
 } from '@/components/ui/native-select';
+import { courseLabel } from '@/lib/courses';
+import { formatTenths } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 /** Libellé de section de la page : Geist Mono 500, 11 px, capitales, gris. */
-const SECTION = 'mb-2 font-mono text-section text-ink-2 uppercase';
+export const SECTION = 'mb-2 font-mono text-section text-ink-2 uppercase';
 
 /**
  * Choix du parcours des pages Coups et Partie virtuelle (specs `match-strokes`
@@ -27,8 +28,8 @@ export function CoursePicker({
     /** Position du parcours choisi dans `courses`. */
     value: number;
     onChange: (index: number) => void;
-    /** « rating 71,4 · slope 144 » ou « sans rating (slope 113) ». */
-    rating: string;
+    /** Rating du parcours choisi, en dixièmes, ou `null` sans rating. */
+    rating: { ratingT: number; slope: number } | null;
 }) {
     if (courses.length === 0) {
         return (
@@ -60,13 +61,14 @@ export function CoursePicker({
                     </NativeSelectOption>
                 ))}
             </NativeSelect>
-            {/* Rating of the chosen course, a link to the Courses page. */}
             <Link
                 href={coursesIndex()}
                 data-testid="course-rating"
                 className="touch-target mt-2 flex min-h-8 w-fit items-center font-mono text-meta-12 text-ink-2 underline underline-offset-3 press-dim"
             >
-                {rating}
+                {rating === null
+                    ? 'sans rating (slope 113)'
+                    : `rating ${formatTenths(rating.ratingT)} · slope ${rating.slope}`}
             </Link>
         </>
     );

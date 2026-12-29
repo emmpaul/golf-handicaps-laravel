@@ -1,4 +1,4 @@
-import { PLAYER_BG } from '@/components/player-swatch';
+import { PLAYER_BG, PlayerSwatch } from '@/components/player-swatch';
 import { formatTenths } from '@/lib/format';
 import { useEntered } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -65,9 +65,7 @@ export function DifferentialBars({
                     Différentiels
                 </h2>
                 <span aria-hidden="true" className="flex items-center gap-1.5">
-                    <span
-                        className={cn('size-2 rounded-2', PLAYER_BG[colorSlot])}
-                    />
+                    <PlayerSwatch colorSlot={colorSlot} />
                     Compte
                 </span>
             </div>

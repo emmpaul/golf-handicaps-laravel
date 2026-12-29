@@ -2,7 +2,7 @@
  * Préfixes d'adresse rattachés à une section en plus du sien : un import ouvert
  * relève d'« Importer », la page Coups, hors de la navigation, de « Handicaps ».
  */
-export const SECTION_PREFIXES: Record<string, readonly string[]> = {
+const SECTION_PREFIXES: Record<string, readonly string[]> = {
     '/import': ['/imports'],
     '/handicaps': ['/strokes'],
 };

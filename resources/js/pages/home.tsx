@@ -9,7 +9,12 @@ import { PlayerSwatch } from '@/components/player-swatch';
 import type { LeaderboardEntry } from '@/components/rounds/net-leaderboard';
 import { grossLabel, ranked } from '@/components/rounds/net-leaderboard';
 import { SectionLabel } from '@/components/section-label';
-import { formatDayMonthShort, formatTenths, NO_VALUE } from '@/lib/format';
+import {
+    formatDayMonthShort,
+    formatTenths,
+    NO_VALUE,
+    trend,
+} from '@/lib/format';
 import { listLinkPrefetch } from '@/lib/prefetch';
 import { ACTION_LINK, cn } from '@/lib/utils';
 
@@ -38,19 +43,6 @@ export type LatestRound = {
     leaderboard: LeaderboardEntry[];
 };
 
-/** « ▼ 1,5 », « ▲ 0,3 », « = STABLE », or nothing before the second round. */
-function trend(deltaT: number | null): string | null {
-    if (deltaT === null) {
-        return null;
-    }
-
-    if (deltaT === 0) {
-        return '= STABLE';
-    }
-
-    return `${deltaT < 0 ? '▼' : '▲'} ${formatTenths(Math.abs(deltaT))}`;
-}
-
 /** The state line of a player: trend and « PROVISOIRE » or « 8 ROUNDS », joined by « · ». */
 function stateLine(player: PlayerStanding): string {
     if (player.indexT === null) {
@@ -58,7 +50,7 @@ function stateLine(player: PlayerStanding): string {
     }
 
     return [
-        trend(player.deltaT),
+        trend(player.deltaT)?.toUpperCase() ?? null,
         player.provisional ? 'PROVISOIRE' : `${player.rounds} ROUNDS`,
     ]
         .filter((part) => part !== null)
@@ -218,9 +210,7 @@ function LatestRoundBlock({ round }: { round: LatestRound }) {
                     </time>
                 </span>
                 <span className="block text-name-l-course [overflow-wrap:anywhere]">
-                    <span className="text-name-l-course">
-                        {round.courseName}
-                    </span>{' '}
+                    {round.courseName}{' '}
                     <span className="font-normal text-ink-2">
                         · {round.tees}
                     </span>

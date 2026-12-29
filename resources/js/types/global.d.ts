@@ -1,15 +1,8 @@
 import type { FlashToast } from '@/lib/flash-toast';
 
-declare module 'react' {
-    interface InputHTMLAttributes<T> {
-        passwordrules?: string;
-    }
-}
-
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
-            sidebarOpen: boolean;
             app: {
                 version: string;
                 commit: string | null;

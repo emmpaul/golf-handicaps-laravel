@@ -15,7 +15,7 @@ import {
 import { PageTopRow } from '@/components/page-top-row';
 import { PLAYER_TEXT } from '@/components/player-swatch';
 import { Badge } from '@/components/ui/badge';
-import { formatTenths, NO_VALUE } from '@/lib/format';
+import { formatTenths, NO_VALUE, trend } from '@/lib/format';
 import { useSwap } from '@/lib/motion';
 import { cn, TITLE_LINK } from '@/lib/utils';
 import type { PlayerStanding } from '@/pages/home';
@@ -28,19 +28,6 @@ const PROVISIONAL_BELOW = 3;
 
 /** Adjustment of the index by number of rounds retained, in tenths (spec handicap-index). */
 const ADJUSTMENT_T: Record<number, number> = { 3: 20, 4: 10, 6: 10 };
-
-/** « ▼ 0,4 », « ▲ 0,4 », « = stable », or nothing before the second round. */
-function trend(deltaT: number | null): string | null {
-    if (deltaT === null) {
-        return null;
-    }
-
-    if (deltaT === 0) {
-        return '= stable';
-    }
-
-    return `${deltaT < 0 ? '▼' : '▲'} ${formatTenths(Math.abs(deltaT))}`;
-}
 
 /**
  * The summary under the index (spec « Résumé de l'index d'un joueur »):

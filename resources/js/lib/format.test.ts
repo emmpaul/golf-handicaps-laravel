@@ -3,11 +3,9 @@ import { describe, expect, it } from 'vite-plus/test';
 import {
     formatDayMonth,
     formatDayMonthShort,
-    formatIndex,
     formatPlayedOn,
     formatShortPlayedOn,
     formatClockTime,
-    formatSignedTenths,
     formatStoredAt,
     formatTenths,
     isoToLocalDate,
@@ -50,8 +48,6 @@ describe('civil day conversions', () => {
 // server written with a decimal comma, as formatTenths of the Next.js
 // application, a negative value with the minus sign U+2212 (DO44).
 // Mutation: « . » kept instead of « , » → every test of this block goes red.
-// Mutation: « (provisoire) » dropped from formatIndex → the provisional test
-// goes red.
 describe('formatTenths', () => {
     it('writes 174 tenths as « 17,4 »', () => {
         expect(formatTenths(174)).toBe('17,4');
@@ -66,46 +62,6 @@ describe('formatTenths', () => {
 
     it('writes an index of -5 tenths as « −0,5 »', () => {
         expect(formatTenths(-5)).toBe('\u22120,5');
-    });
-});
-
-describe('formatIndex', () => {
-    it('writes a provisional 145 as « 14,5 (provisoire) »', () => {
-        expect(formatIndex(145, true)).toBe('14,5 (provisoire)');
-    });
-
-    it('writes an established 100 as « 10,0 »', () => {
-        expect(formatIndex(100, false)).toBe('10,0');
-    });
-
-    it('writes no index as « — »', () => {
-        expect(formatIndex(null, false)).toBe('—');
-    });
-});
-
-// Spec home-dashboard « Index des joueurs »: signed delta in tenths, « = » when
-// nothing moved, the typographic minus U+2212 for a fall (formatSignedTenths of
-// the Next.js application).
-// Mutation: hyphen-minus « - » instead of U+2212 → the negative tests go red.
-// Mutation: « 0 » instead of « = » → the zero test goes red.
-describe('formatSignedTenths', () => {
-    it('writes 3 tenths as « +0,3 »', () => {
-        expect(formatSignedTenths(3)).toBe('+0,3');
-    });
-
-    it('writes -3 tenths as « −0,3 » with U+2212', () => {
-        const signed = formatSignedTenths(-3);
-
-        expect(signed.charCodeAt(0)).toBe(0x2212);
-        expect(signed).toBe('−0,3');
-    });
-
-    it('writes 0 tenths as « = »', () => {
-        expect(formatSignedTenths(0)).toBe('=');
-    });
-
-    it('writes -25 tenths as « −2,5 »', () => {
-        expect(formatSignedTenths(-25)).toBe('−2,5');
     });
 });
 

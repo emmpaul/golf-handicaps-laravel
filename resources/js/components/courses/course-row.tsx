@@ -14,7 +14,7 @@ import {
     SgtOutcome,
 } from '@/components/courses/sgt-outcome';
 import { SlopeBar } from '@/components/courses/slope-bar';
-import { isConfirmed } from '@/lib/courses';
+import { courseLabel, isConfirmed } from '@/lib/courses';
 import { formatDottedPlayedOn, formatTenths } from '@/lib/format';
 import { useChangedSinceMount } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -35,7 +35,7 @@ function CourseDetail({
     id: string;
     course: CourseWithLookup;
 }) {
-    const label = `${course.courseName} / ${course.tees}`;
+    const label = courseLabel(course);
     const { id, ratingT, slope } = course;
     const sgtCourseShown = hasSgtCourse(course);
     const choice = choiceKind(course);
@@ -90,7 +90,7 @@ export function CourseRow({
     course,
     open,
     entered,
-    dated = false,
+    dated,
     writes,
     onToggle,
 }: {
@@ -99,7 +99,7 @@ export function CourseRow({
     /** Le `useEntered` de la page, pour la barre. */
     entered: boolean;
     /** « 17.10.2026 » à la place de « 3 rounds ». */
-    dated?: boolean;
+    dated: boolean;
     writes: CourseWrites;
     onToggle: () => void;
 }) {
@@ -108,7 +108,7 @@ export function CourseRow({
 
     return (
         <li
-            aria-label={`${courseName} / ${tees}`}
+            aria-label={courseLabel(course)}
             className="min-w-0 border-b border-rule-soft"
         >
             <div className="relative isolate py-3.5 press-dim">

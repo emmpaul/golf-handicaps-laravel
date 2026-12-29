@@ -43,7 +43,6 @@ function Term({ value, label }: { value: ReactNode; label?: string }) {
     );
 }
 
-/** Un opérateur de la formule, en gris. */
 function Operator({ children }: { children: ReactNode }) {
     return <span className="text-ink-2">{children}</span>;
 }

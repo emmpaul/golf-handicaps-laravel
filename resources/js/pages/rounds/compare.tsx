@@ -13,7 +13,6 @@ import type {
 } from '@/components/rounds/virtual-match-picks';
 import { VirtualMatchWinner } from '@/components/rounds/virtual-match-winner';
 import { Button } from '@/components/ui/button';
-import { formatTenths } from '@/lib/format';
 import { visitCompare } from '@/lib/virtual-match';
 
 export type KnownCourse = { courseName: string; tees: string };
@@ -36,13 +35,6 @@ export type VirtualMatchPage = {
 };
 
 const MIN_PICKS = 2;
-
-/** « rating 71,4 · slope 144 » or « sans rating (slope 113) », as on the Strokes page. */
-function ratingText(rating: VirtualMatchData['rating']): string {
-    return rating === null
-        ? 'sans rating (slope 113)'
-        : `rating ${formatTenths(rating.ratingT)} · slope ${rating.slope}`;
-}
 
 /**
  * Page « Partie virtuelle » (spec `virtual-match`, design D4, D5 et D7,
@@ -78,7 +70,7 @@ export default function RoundsCompare({ courses, match }: VirtualMatchPage) {
                         '',
                     )
                 }
-                rating={match === null ? '' : ratingText(match.rating)}
+                rating={match?.rating ?? null}
             />
             {match === null ? null : (
                 <>

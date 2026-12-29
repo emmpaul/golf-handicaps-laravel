@@ -44,11 +44,7 @@ export function AdjustmentStep({
     adjustmentT: number;
 }) {
     const applied =
-        rounds === 0 || colorSlot === null
-            ? undefined
-            : adjustmentT === 0
-              ? null
-              : rounds;
+        rounds === 0 ? undefined : adjustmentT === 0 ? null : rounds;
 
     return (
         <section data-testid="step-04">

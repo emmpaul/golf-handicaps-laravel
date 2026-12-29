@@ -32,11 +32,7 @@ export function LookupStatus({
 }: {
     course: Pick<CourseWithLookup, 'status' | 'label'>;
 }) {
-    if (
-        course.status === null ||
-        course.status === 'confirmed' ||
-        course.label === null
-    ) {
+    if (course.status === null || course.status === 'confirmed') {
         return null;
     }
 

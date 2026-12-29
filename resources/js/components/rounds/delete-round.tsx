@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import { useState } from 'react';
 import { destroy } from '@/actions/App/Http/Controllers/RoundController';
 import { FormStatus } from '@/components/form-status';
 import {
@@ -33,7 +32,6 @@ export function DeleteRound({
     courseName: string;
     playedOn: string;
 }) {
-    const [open, setOpen] = useState(false);
     const { writing, track } = useSingleWrite<'delete'>();
     const deleting = writing !== null;
 
@@ -42,7 +40,7 @@ export function DeleteRound({
     }
 
     return (
-        <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialog>
             {/* Lien d'action de la rangée du haut : Geist 500, 14 px, rouge, 44 px de toucher. */}
             <AlertDialogTrigger className="flex min-h-11 items-center px-2 text-link text-signal press-dim">
                 Supprimer

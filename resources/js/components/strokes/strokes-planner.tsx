@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { CoursePicker } from '@/components/course-picker';
+import { CoursePicker, SECTION } from '@/components/course-picker';
 import { PlayerSwatch } from '@/components/player-swatch';
 import { SegmentedControl } from '@/components/segmented-control';
-import { StrokeHoleGrid } from '@/components/strokes/stroke-hole-grid';
+import { plural, StrokeHoleGrid } from '@/components/strokes/stroke-hole-grid';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatTenths, NO_INDEX } from '@/lib/format';
 import { allocateStrokes, matchStrokes, type StrokeMode } from '@/lib/strokes';
@@ -31,11 +31,6 @@ const MODE_HINT: Record<StrokeMode, string> = {
     complet: 'Chaque joueur reçoit son handicap de jeu complet.',
 };
 
-/** Label of a section of the page: Geist Mono 500, 11 px, capitals, grey. */
-const SECTION = 'mb-2 font-mono text-section text-ink-2 uppercase';
-
-const plural = (count: number) => (Math.abs(count) > 1 ? 'coups' : 'coup');
-
 /** « reçoit 16 coups », « reçoit 1 coup », « ne reçoit aucun coup », « rend 2 coups ». */
 function totalLabel(strokes: number): string {
     if (strokes === 0) {
@@ -52,13 +47,6 @@ function ratedCourse(course: CourseOverview) {
     return course.ratingT !== null && course.slope !== null
         ? { ratingT: course.ratingT, slope: course.slope, par: course.par }
         : undefined;
-}
-
-/** « rating 71,4 · slope 144 » or « sans rating (slope 113) » (spec « Rating du parcours choisi »). */
-function ratingText(course: CourseOverview): string {
-    return course.ratingT !== null && course.slope !== null
-        ? `rating ${formatTenths(course.ratingT)} · slope ${course.slope}`
-        : 'sans rating (slope 113)';
 }
 
 /**
@@ -148,7 +136,7 @@ export function StrokesPlanner({
                 courses={courses}
                 value={courseIndex}
                 onChange={setCourseIndex}
-                rating={course === undefined ? '' : ratingText(course)}
+                rating={(course && ratedCourse(course)) ?? null}
             />
             <p className={cn(SECTION, 'mt-4')}>Mode</p>
             <SegmentedControl

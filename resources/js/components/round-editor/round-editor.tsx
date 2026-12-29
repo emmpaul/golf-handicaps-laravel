@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/native-select';
 import { PLAYER_TEXT } from '@/components/player-swatch';
 import { ORB_FOR, PendingOrb } from '@/components/ui/pending';
+import { courseLabel } from '@/lib/courses';
 import { MAX_PLAYERS, withTotals } from '@/lib/round-checks';
 import type { HoleRow, ReadTotals, TextField } from '@/lib/round-checks';
 import { useSingleWrite } from '@/lib/single-write';
@@ -23,13 +24,7 @@ import { SAVING, useCorrectionAutosave } from './autosave';
 import { DateField } from './date-field';
 import { DistancesBlock } from './distances-block';
 import { EditorSaveBar } from './editor-save-bar';
-import {
-    courseLabel,
-    createdPlayer,
-    formReducer,
-    formView,
-    openForm,
-} from './form-state';
+import { createdPlayer, formReducer, formView, openForm } from './form-state';
 import type { EditorState, KnownCourse, PlayerOption } from './form-state';
 import { LinePlayers } from './line-players';
 import { ScoreGrid } from './score-grid';

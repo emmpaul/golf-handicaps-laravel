@@ -20,7 +20,7 @@ import { PhotoThumbnail } from './photo-thumbnail';
 
 export type ImportStatus = 'queued' | 'reading' | 'ready' | 'failed';
 
-export type ImportAction =
+type ImportAction =
     | 'review'
     | 'correctEmpty'
     | 'retry'
