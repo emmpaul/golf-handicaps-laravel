@@ -77,7 +77,11 @@ drive fill "Par trou 3" "6"
 
 Fondu d'une case en erreur, sur l'éditeur d'un round enregistré, bloc « Distances » ouvert : écrire 1200 à « Distance trou 3 », quitter la case, la remettre à 200, puis faire de même avec 6 à « Par trou 3 ». `drive` ne lit pas un style : un script `playwright-core` branché sur le même Chrome relève à chaque image le fond et la bordure calculés de la case.
 
-État qui prouve : les deux cases ont `transition-property` à `background-color, border-color` et `transition-duration` à `0.15s` ; leur fond et leur bordure passent par des teintes intermédiaires, à l'aller comme au retour, et finissent en 150 ms environ. Sous `reducedMotion: 'reduce'`, l'image suivante est déjà ambre, sans teinte intermédiaire. Un import dont le brouillon a 1200 à `distance.holes[2]` s'ouvre avec le bloc déplié et la case ambre dès sa première image, sans `transitionrun`.
+État qui prouve : les deux cases ont `transition-property` à `background-color, border-color` et `transition-duration` à `0.15s` ; leur fond et leur bordure passent par des teintes intermédiaires, à l'aller comme au retour, et finissent en 150 ms environ. Sous `reducedMotion: 'reduce'`, l'image suivante est déjà ambre, sans teinte intermédiaire.
+
+Case déjà en erreur à l'ouverture : aucun import de démonstration n'a de distance en erreur, et une lecture par l'IA demande une clé d'API. Partir de l'import à vérifier : dans `/import`, toucher « Vérifier », ouvrir le bloc « Distances », écrire 1200 à « Distance trou 3 », quitter la case, attendre « Enregistré », puis recharger l'écran. La correction enregistrée rouvre la carte avec cette distance.
+
+État qui prouve : dès sa première image, le bloc est déplié et la case, à 1200, est ambre, sans `transitionrun`. La barre du bas dit « Distance 1200 hors de 1 à 999 ».
 
 Retrait d'une ligne, dont les cases quittées partent avec elle :
 
