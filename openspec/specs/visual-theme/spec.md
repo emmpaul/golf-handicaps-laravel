@@ -169,7 +169,8 @@ Les états courts (premier net, provisoire, à vérifier, lecture, sans rating, 
 - **THEN** sa pastille a le texte `oklch(0.68 0.01 260)` sur le fond `oklch(0.22 0.006 260)`
 
 #### Scenario: Parcours confirmé
-- **WHEN** la page Parcours montre « BETHPAGE BLACK · Red » avec sa rating confirmée 71,4 / 144
+- **GIVEN** « BETHPAGE BLACK / Red » à 71,4 / 144, dans le groupe « Confirmés »
+- **WHEN** l'utilisateur ouvre la page Parcours
 - **THEN** sa ligne n'a aucune pastille d'état
 
 ### Requirement: Contraste sur le thème sombre
