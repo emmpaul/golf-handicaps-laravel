@@ -6,7 +6,7 @@ Des tests d'action recopient des tests HTTP, des cas répètent la même mutatio
 
 Le moment est bon : l'issue 89, qui comble les trous de preuve, est fermée. Les voisins qui restent prouvent maintenant ce que leur titre annonce.
 
-Chaque retrait a été essayé dans une copie du dépôt : la mutation que le test attrape rend rouge un voisin gardé (tableau de `design.md`). La suite passe de 997 à 948 tests et la couverture de `app/` ne perd aucune ligne.
+Chaque retrait a été essayé dans une copie du dépôt : la mutation que le test attrape rend rouge un voisin gardé (tableau de `design.md`). La suite passe de 997 à 950 tests et la couverture de `app/` ne perd aucune ligne.
 
 ## What Changes
 
@@ -36,6 +36,11 @@ Seuls les tests changent. Chaque ligne nomme les constats de l'issue.
 
 **Le point « À trancher »** (X-tests-php-1) suit la règle de l'issue : seuls partent les doublons stricts. Les tests sans session qui sont seuls à attraper une ouverture par adresse restent (design D2).
 
+**Gardés en partie**, car aucun voisin ne prend le relais :
+
+- de X-tests-php-3, les lignes `/strokes` et `/courses`, seules à ouvrir ces pages sur une base sans joueur (design D3) ;
+- de L53-4 et X-tests-php-10, les états `manual()` et `failed()` de la fabrique, seuls à prouver qu'ils n'ont pas de rating (design D5).
+
 **Déjà réglés depuis l'audit** : L53-3 et L57-8 par l'issue 89, L48-2 par l'issue 81. `RoundListTest`, cité par X-tests-php-17, n'existe plus. `DeleteImportTest`, cité par X-tests-php-14, a été récrit par l'issue 89.
 
 **Écarté** : L49-7. Le test qui compte les cas de la table des handicaps de jeu reste, pour la raison qui garde celui de L50-4 (design D6).
@@ -59,7 +64,7 @@ Aucune : aucun comportement ne change, et chaque scénario de spec touché garde
 
 ## Impact
 
-- **Code** : 59 fichiers sous `tests/`, dont un supprimé, une ligne de `resources/js/lib/round-checks.test.ts`, et `CHANGELOG.md`. Environ 510 lignes de moins. Rien sous `app/`, `config/`, `database/`, `routes/`, ni dans les composants de `resources/js`.
+- **Code** : 59 fichiers sous `tests/`, dont un supprimé, une ligne de `resources/js/lib/round-checks.test.ts`, et `CHANGELOG.md`. Environ 500 lignes de moins. Rien sous `app/`, `config/`, `database/`, `routes/`, ni dans les composants de `resources/js`.
 - **Base, routes, paquets** : rien ne change.
 - **Accès et confidentialité** : aucun comportement ne change. La liste des routes ouvertes et la réponse sans nom ni score de `/handicaps/calcul` restent testées.
 - **Changements dont celui-ci dépend** : `close-test-proof-gaps` (issue 89), terminé et archivé. Les changements ouverts (`issue-factory`, `lost-writes-and-hidden-menu`, `virtual-match`, `isolate-demo-round-draws`) sont terminés et n'attendent que leur archivage.
