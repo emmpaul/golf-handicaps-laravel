@@ -90,7 +90,6 @@ test('a reading turns the import ready with the draft read, counts its cost and 
     expect($import->status)->toBe(ImportStatus::Ready)
         ->and($import->failure)->toBeNull()
         ->and($import->draft)->toEqual(ImportFactory::referenceDraft())
-        ->and($import->draft['playedOn'])->toBe('2026-10-17')
         ->and(aiUsageRows())->toBe([[
             'month' => '2026-10',
             'model' => 'claude-sonnet-5-5',
@@ -223,19 +222,6 @@ test('a transient error then a draft makes the import ready', function () {
 
     expect($this->import->fresh()->status)->toBe(ImportStatus::Ready)
         ->and(AiUsage::query()->count())->toBe(1);
-});
-
-test('a transient error on the last attempt fails the import', function () {
-    ScorecardPhotoReader::fake(fn () => throw ProviderOverloadedException::forProvider('anthropic'));
-    $job = new ReadScorecardImport($this->import->id);
-
-    try {
-        runReadingJob($job);
-    } catch (ProviderOverloadedException $exception) {
-        $job->failed($exception);
-    }
-
-    expectUnavailableWithoutCost($this->import);
 });
 
 test('through the queue, a reading is tried twice, then the import fails', function () {

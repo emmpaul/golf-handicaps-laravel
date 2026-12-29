@@ -27,25 +27,24 @@ test('a page without a session redirects to the login page', function (string $u
     'section' => ['/rounds/0190a6b2-7c3e-7000-8000-000000000001'],
     'handicaps' => ['/handicaps'],
     'strokes' => ['/strokes'],
+    'players' => ['/players'],
     'unknown address' => ['/icon-admin'],
 ]);
 
-// Spec app-shell, « Adresses des sections »: every section serves its own page, no address
-// serves the « Section à venir » page any more. The strokes row keeps the Coups page served at
-// /strokes even though it left the tab bar.
-test('each section answers 200 with its own page', function (string $uri, string $component) {
+// Spec app-shell, « Page Coups toujours servie » and « Section qui a sa page »: the other tests of
+// both pages create players first; an installation without INITIAL_PLAYERS has none.
+// Mutations that turn these rows red:
+// - StrokesController reads $standings->get()[0]['id']: /strokes answers 500;
+// - CourseController::index() calls Player::query()->firstOrFail() when no course is known:
+//   /courses answers 404.
+test('the Coups and Parcours pages are served, even without any player', function (string $uri, string $component) {
     $this->withPasscodeSession()
         ->get($uri)
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component($component))
-        ->assertDontSee('Section à venir');
+        ->assertInertia(fn (Assert $page) => $page->component($component));
 })->with([
-    'import' => ['/import', 'import/index'],
-    'rounds' => ['/rounds', 'rounds/index'],
-    'handicaps' => ['/handicaps', 'handicaps/index'],
-    'courses' => ['/courses', 'courses/index'],
     'strokes' => ['/strokes', 'strokes/index'],
-    'players' => ['/players', 'players/index'],
+    'courses' => ['/courses', 'courses/index'],
 ]);
 
 test('a sub-address of a section without its own page answers 404', function (string $uri) {

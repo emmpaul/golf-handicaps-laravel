@@ -1,8 +1,8 @@
 <?php
 
 /*
- * Spec home-dashboard, « Imports à vérifier »: « Plusieurs imports prêts », « Import ancien »,
- * « Rien à vérifier »; design D3.
+ * Spec home-dashboard, « Imports à vérifier »: « Plusieurs imports prêts », « Import ancien »;
+ * design D3.
  *
  * Mutations that turn these tests red:
  * - `round_id is null` removed from PendingImports: the ready import saved as a round counts,
@@ -32,10 +32,6 @@ test('only the ready imports without round count', function () {
     Import::factory()->failed('Lecture impossible')->create(sentOn('2026-10-18 12:00:00'));
 
     expect(app(PendingImports::class)->count())->toBe(2);
-});
-
-test('without import nothing is to check', function () {
-    expect(app(PendingImports::class)->count())->toBe(0);
 });
 
 test('a ready import behind 21 newer failed ones still counts', function () {

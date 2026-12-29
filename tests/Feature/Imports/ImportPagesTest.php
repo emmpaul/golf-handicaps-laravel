@@ -295,6 +295,5 @@ describe('with a session', function () {
         $import = Import::factory()->savedAs($round)->create();
 
         $this->get("/imports/{$import->id}")->assertRedirect("/rounds/{$round->id}");
-        expect($import->fresh()->status)->toBe(ImportStatus::Ready);
     });
 });

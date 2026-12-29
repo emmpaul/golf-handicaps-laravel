@@ -31,25 +31,25 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 2. Accès, pages, joueurs et imports
 
-- [ ] 2.1 X-tests-php-1, L57-1, L57-5 et L58-7 (design D2). Preuve : les mutations de chacun, puis `make test-backend FILES="tests/Feature/AccessTest.php tests/Feature/ProtectedRoutesTest.php tests/Feature/ServerTimingTest.php"`.
+- [x] 2.1 X-tests-php-1, L57-1, L57-5 et L58-7 (design D2). Preuve : les mutations de chacun, puis `make test-backend FILES="tests/Feature/AccessTest.php tests/Feature/ProtectedRoutesTest.php tests/Feature/ServerTimingTest.php"`.
   - `AccessTest` gagne `'players' => ['/players']` dans le jeu des pages sans session, avant tout retrait ;
   - retirer « the page « Calcul de l'index » asks for the passcode session » de `ProtectedRoutesTest`, et « without a session… » de `HomePageTest`, `HandicapsPageTest`, `StrokesPageTest` et `PlayersPageTest` ;
   - retirer les lignes `list` et `round` de `RoundPagesTest` ; le titre devient « without a session the entry, the correction and the photo of a round redirect to /login ».
-- [ ] 2.2 X-tests-php-2 et L53-1 : retirer les tests « a sub-address… answers 404 » de `HandicapsPageTest`, `IndexComputationPageTest` et `StrokesPageTest`. Preuve : mutations du constat, rouges dans `AccessTest`.
-- [ ] 2.3 X-tests-php-3 et L51-1 (design D3), `AccessTest` : « each section answers 200 with its own page » devient « the Coups and Parcours pages are served, even without any player », avec deux lignes, `'strokes' => ['/strokes', 'strokes/index']` et `'courses' => ['/courses', 'courses/index']`, et une mutation par contrôleur en commentaire. Preuves : les mutations du constat, une par contrôleur ; celles de `StrokesController` et de `CourseController` rougissent chacune sa ligne, les autres le voisin nommé.
-- [ ] 2.4 L54-4 et L59-1 : retirer « the home page responds » de `HomePageTest` ; `/login` devient la ligne `'login page' => ['/login', 200]` du jeu « responses without a session » de `SecurityHeadersTest`, et son test à part disparaît. Preuve : mutations des deux constats.
-- [ ] 2.5 X-tests-php-6, `tests/Unit/PasscodeTest.php` : ne garder que « the fingerprint does not contain the passcode » et récrire l'en-tête avec sa mutation, `Passcode::hmac()` qui rend la valeur. Preuve : les cinq mutations de `Passcode`.
-- [ ] 2.6 L57-2 et L57-3 : retirer de `PlayerActionsTest` « adding a player creates it without alias », « a player can be renamed to its own name in another case » et « removing an alias deletes it », avec la mutation d'en-tête qui parlait du deuxième ; retirer de `PlayersPageTest` « a player is renamed, its aliases kept ». Preuve : les quatre mutations, rouges dans `PlayersPageTest`.
-- [ ] 2.7 L50-1, L55-1, L55-2 et L55-5 : retirer le fichier `tests/Unit/Imports/ImportStatusTest.php`, « a transient error on the last attempt fails the import » (`ReadScorecardImportTest`), « without import nothing is to check » (`PendingImportsTest`) et « an import being read sent to the server comes back with the refusal » (`SaveImportedRoundTest`). Preuve : mutation de chaque constat.
-- [ ] 2.8 L55-4, L55-6 et L58-6, assertions contenues dans une voisine :
+- [x] 2.2 X-tests-php-2 et L53-1 : retirer les tests « a sub-address… answers 404 » de `HandicapsPageTest`, `IndexComputationPageTest` et `StrokesPageTest`. Preuve : mutations du constat, rouges dans `AccessTest`.
+- [x] 2.3 X-tests-php-3 et L51-1 (design D3), `AccessTest` : « each section answers 200 with its own page » devient « the Coups and Parcours pages are served, even without any player », avec deux lignes, `'strokes' => ['/strokes', 'strokes/index']` et `'courses' => ['/courses', 'courses/index']`, et une mutation par contrôleur en commentaire. Preuves : les mutations du constat, une par contrôleur ; celles de `StrokesController` et de `CourseController` rougissent chacune sa ligne, les autres le voisin nommé.
+- [x] 2.4 L54-4 et L59-1 : retirer « the home page responds » de `HomePageTest` ; `/login` devient la ligne `'login page' => ['/login', 200]` du jeu « responses without a session » de `SecurityHeadersTest`, et son test à part disparaît. Preuve : mutations des deux constats.
+- [x] 2.5 X-tests-php-6, `tests/Unit/PasscodeTest.php` : ne garder que « the fingerprint does not contain the passcode » et récrire l'en-tête avec sa mutation, `Passcode::hmac()` qui rend la valeur. Preuve : les cinq mutations de `Passcode`.
+- [x] 2.6 L57-2 et L57-3 : retirer de `PlayerActionsTest` « adding a player creates it without alias », « a player can be renamed to its own name in another case » et « removing an alias deletes it », avec la mutation d'en-tête qui parlait du deuxième ; retirer de `PlayersPageTest` « a player is renamed, its aliases kept ». Preuve : les quatre mutations, rouges dans `PlayersPageTest`.
+- [x] 2.7 L50-1, L55-1, L55-2 et L55-5 : retirer le fichier `tests/Unit/Imports/ImportStatusTest.php`, « a transient error on the last attempt fails the import » (`ReadScorecardImportTest`), « without import nothing is to check » (`PendingImportsTest`) et « an import being read sent to the server comes back with the refusal » (`SaveImportedRoundTest`). Preuve : mutation de chaque constat.
+- [x] 2.8 L55-4, L55-6 et L58-6, assertions contenues dans une voisine :
   - `RetryImportReadingTest`, les deux attentes sur `$before` ; `ImportPagesTest`, l'attente sur l'état posé par la fabrique ;
   - `ReadScorecardImportTest`, `draft['playedOn']` ; `SaveImportedRoundTest`, la liste vide de `/import` ;
   - `RoundPagesTest`, `$rounds[0]['id']`. Le test du premier round de tous (« Personne n'a d'index ») reste.
 
   Preuve : les deux mutations de L55-6, et ces cinq fichiers passent.
-- [ ] 2.9 L54-1 et L54-7 : retirer le paramètre `$savedAt` et le gel de l'horloge de `virtualMatchRound()` ; retirer le repli `?? -1` du code de sortie dans `ImageTagsTest` et `MakeSetupPasscodeTest`. Preuve : ces trois fichiers passent.
-- [ ] 2.10 `CHANGELOG.md`, `### Removed` (à créer s'il manque) : « Tests: the PHP tests of the access, the pages, the players and the imports that repeated a neighbour. » Preuve : la ligne est dans le diff.
-- [ ] 2.11 `make format`, puis `make check` au vert. Commiter sous `test: remove the duplicate tests of the pages and the imports`. Preuve : `git status` est vide.
+- [x] 2.9 L54-1 et L54-7 : retirer le paramètre `$savedAt` et le gel de l'horloge de `virtualMatchRound()` ; retirer le repli `?? -1` du code de sortie dans `ImageTagsTest` et `MakeSetupPasscodeTest`. Preuve : ces trois fichiers passent.
+- [x] 2.10 `CHANGELOG.md`, `### Removed` (à créer s'il manque) : « Tests: the PHP tests of the access, the pages, the players and the imports that repeated a neighbour. » Preuve : la ligne est dans le diff.
+- [x] 2.11 `make format`, puis `make check` au vert. Commiter sous `test: remove the duplicate tests of the pages and the imports`. Preuve : `git status` est vide.
 
 ## 3. Parcours, calculs, fabriques et table partagée
 

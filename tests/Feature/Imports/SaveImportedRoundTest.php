@@ -172,7 +172,6 @@ test('deleting the saved round removes its import and the photo', function () {
 
     expect(Import::query()->count())->toBe(0)
         ->and(Storage::disk('photos')->exists($this->import->photo_path))->toBeFalse();
-    expect($this->get('/import')->inertiaProps('imports'))->toBe([]);
 });
 
 test('deleting a round typed by hand leaves the imports', function () {
@@ -234,13 +233,3 @@ test('an import queued or being read is not saved as a round', function (string 
         ->and($import->fresh()->round_id)->toBeNull()
         ->and(playersWithAliases()['Sean'])->toBe(['SEAN']);
 })->with(['queued', 'reading']);
-
-test('an import being read sent to the server comes back with the refusal', function () {
-    $import = Import::factory()->reading()->withPhoto()->create();
-
-    $this->withHeader('X-Inertia', 'true')
-        ->post("/imports/{$import->id}/round", importedReferenceCard($this->gab->id, $this->sean->id))
-        ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Lecture en cours']);
-
-    expect(Round::query()->count())->toBe(0);
-});

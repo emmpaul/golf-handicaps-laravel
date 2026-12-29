@@ -31,14 +31,8 @@ test('responses without a session carry the four security headers', function (st
     'version' => ['/api/version', 200],
     'unknown api address' => ['/api/versions', 404],
     'redirect to the login page' => ['/', 302],
+    'login page' => ['/login', 200],
 ]);
-
-test('the login page carries the four security headers', function () {
-    $response = $this->get('/login');
-
-    $response->assertOk();
-    assertSecurityHeaders($response);
-});
 
 test('a response that sets its own content security policy keeps it', function () {
     Route::get('/test-own-policy', fn () => response('ok')

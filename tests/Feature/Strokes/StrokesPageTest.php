@@ -1,9 +1,9 @@
 <?php
 
 /*
- * Spec match-strokes, « Page Coups protégée et sans écriture »: « Sans session », « Aucune requête
- * au choix », « Sous-adresse inconnue »; « Préparation d'une partie »: « Joueur sans index »;
- * « Rating du parcours choisi »; design D5 and D8.
+ * Spec match-strokes, « Page Coups protégée et sans écriture »: « Aucune requête au choix »;
+ * « Préparation d'une partie »: « Joueur sans index »; « Rating du parcours choisi »; design D5
+ * and D8. « Sans session » and « Sous-adresse inconnue » are in AccessTest.
  *
  * Mutation that turns these tests red: the players without index left out of the props
  * (array_filter on indexT !== null in StrokesController): Sean is missing although the page
@@ -15,24 +15,10 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('without a session /strokes redirects to /login and shows no player nor course', function () {
-    createPlayersOnTest('Gab');
-    createRoundCard(referenceCardOn('2026-10-17', [[$this->gab->id, strokesOverPar(1)]]));
-
-    $this->get('/strokes')
-        ->assertRedirect('/login')
-        ->assertDontSee('Gab')
-        ->assertDontSee('BETHPAGE BLACK');
-});
-
 describe('with a session', function () {
     beforeEach(function () {
         $this->withPasscodeSession();
         createPlayersOnTest('Gab', 'Manu', 'Sean');
-    });
-
-    test('a sub-address of the Strokes page answers 404', function () {
-        $this->get('/strokes/xyz')->assertNotFound();
     });
 
     test('the page receives every player with his index and the known courses with their rating and stroke indexes', function () {

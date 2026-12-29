@@ -30,7 +30,6 @@ use App\Models\Round;
 use App\Models\RoundHole;
 use App\Models\RoundPlayer;
 use App\Models\Score;
-use Carbon\CarbonImmutable;
 use Database\Factories\RoundFactory;
 
 /** Gab's 74 on the par 71 of the reference card: 3 over par on the first three holes. */
@@ -47,14 +46,13 @@ const MANU_65_GAB_72 = [['Manu', 88, 23, 65, 1], ['Gab', 74, 2, 72, 2]];
 
 /**
  * A round built by the factories on the holes of the reference card, its first hole a par
- * $par1, saved at $savedAt: one line per player in this order, with its strokes and its index
- * just before the round in player_round_stats, the gross being the sum of the strokes.
+ * $par1: one line per player in this order, with its strokes and its index just before the round
+ * in player_round_stats, the gross being the sum of the strokes.
  *
  * @param  list<array{Player, list<int>, int|null}>  $lines  [player, strokes, index before]
  */
-function virtualMatchRound(string $courseName, string $tees, string $playedOn, array $lines, int $par1 = 4, string $savedAt = '2026-11-19 20:00:00'): Round
+function virtualMatchRound(string $courseName, string $tees, string $playedOn, array $lines, int $par1 = 4): Round
 {
-    test()->travelTo(CarbonImmutable::parse($savedAt, 'UTC'));
     $round = Round::factory()->create(['course_name' => $courseName, 'tees' => $tees, 'played_on' => $playedOn]);
 
     $pars = [$par1, ...array_slice(RoundFactory::PARS, 1)];
@@ -76,7 +74,6 @@ function virtualMatchRound(string $courseName, string $tees, string $playedOn, a
             'index_before_t' => $indexBeforeT,
         ]);
     }
-    test()->travelBack();
 
     return $round;
 }
@@ -92,7 +89,7 @@ function threePlayersTwoDays(): array
     CourseRating::factory()->bethpageRed()->create();
 
     return [
-        virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-18', [[test()->gab, VIRTUAL_GAB_74, 10]], savedAt: '2026-11-18 20:00:00'),
+        virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-18', [[test()->gab, VIRTUAL_GAB_74, 10]]),
         virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-19', [[test()->manu, VIRTUAL_MANU_88, 174], [test()->sean, VIRTUAL_SEAN_84, 125]]),
     ];
 }

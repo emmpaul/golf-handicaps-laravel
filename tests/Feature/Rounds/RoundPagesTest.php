@@ -75,12 +75,10 @@ function storeRoundCard(array $card, string $savedAt = '2026-10-18 10:00:00'): R
     return createRoundCard($card);
 }
 
-test('without a session every round address redirects to /login', function (string $uri) {
+test('without a session the entry, the correction and the photo of a round redirect to /login', function (string $uri) {
     $this->get($uri)->assertRedirect('/login');
 })->with([
-    'list' => ['/rounds'],
     'new' => ['/rounds/new'],
-    'round' => ['/rounds/'.UNKNOWN_ROUND],
     'edit' => ['/rounds/'.UNKNOWN_ROUND.'/edit'],
     'photo' => ['/rounds/'.UNKNOWN_ROUND.'/photo'],
 ]);
@@ -143,7 +141,6 @@ describe('with a session', function () {
         $rounds = $response->inertiaProps('rounds');
 
         expect(array_column($rounds, 'playedOn'))->toBe(['2026-10-17', '2026-10-17', '2026-10-10'])
-            ->and($rounds[0]['id'])->toBe($savedLater->id)
             ->and($rounds[1]['id'])->toBe($savedEarlier->id)
             ->and($rounds[0])->toBe([
                 'id' => $savedLater->id,

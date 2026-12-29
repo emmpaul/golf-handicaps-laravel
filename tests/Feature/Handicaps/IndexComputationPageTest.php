@@ -46,10 +46,6 @@ describe('with a session', function () {
                 ->where('computation', null));
     });
 
-    test('a sub-address of the Handicaps page still answers 404', function () {
-        $this->get('/handicaps/0190a6b2-7c3e-7000-8000-000000000001')->assertNotFound();
-    });
-
     describe('with Gab, Manu and Sean and the reference card', function () {
         beforeEach(function () {
             $this->reference = createReferenceRoundOfThree();

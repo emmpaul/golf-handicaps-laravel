@@ -44,10 +44,6 @@ function grossOnRoundPage(string $roundId): array
     );
 }
 
-test('without a session /players redirects to /login', function () {
-    $this->get('/players')->assertRedirect('/login');
-});
-
 describe('with a session', function () {
     beforeEach(function () {
         $this->withPasscodeSession();
@@ -116,16 +112,6 @@ describe('with a session', function () {
             ->assertSessionHasNoErrors();
 
         expect(Player::query()->pluck('name')->all())->toBe([str_repeat('b', 50)]);
-    });
-
-    test('a player is renamed, its aliases kept', function () {
-        $manu = Player::factory()->withAlias()->create(['name' => 'Manu']);
-
-        $this->from('/players')->patch("/players/{$manu->id}", ['name' => 'Emmanuel'])
-            ->assertRedirect('/players')
-            ->assertSessionHasNoErrors();
-
-        expect(playersWithAliases())->toBe(['Emmanuel' => ['MANU']]);
     });
 
     test('a player is renamed to its own name in another case', function () {
