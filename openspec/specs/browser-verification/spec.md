@@ -132,7 +132,7 @@ Quand la connexion au navigateur échoue, chaque commande de pilotage et le diag
 - **THEN** le point « navigateur » est en échec en disant qu'un autre programme tient le port, et la commande sort en code non nul
 
 ### Requirement: Vérification avec le serveur de développement
-Le mode d'emploi SHALL donner l'ordre à suivre pour prouver un scénario qui demande `make dev` : le lancement complet et son diagnostic en code 0 d'abord, `make dev` ensuite. Il MUST dire que l'échec du point « assets compilés » est alors attendu, et que `make dev` tourne jusqu'au nettoyage.
+Le mode d'emploi SHALL donner l'ordre à suivre pour prouver un scénario qui demande `make dev` : le lancement complet et son diagnostic en code 0 d'abord, `make dev` ensuite. Il MUST dire que l'échec du point « assets compilés » est alors attendu, que `make dev` tourne jusqu'au nettoyage, et comment vérifier à la fin du parcours que Vite répond encore.
 
 #### Scenario: Scénario à prouver pendant le développement
 - **GIVEN** un scénario demande que `make dev` tourne et que `public/hot` existe
@@ -148,6 +148,11 @@ Le mode d'emploi SHALL donner l'ordre à suivre pour prouver un scénario qui de
 - **GIVEN** `make dev` tourne
 - **WHEN** le diagnostic marque aussi « navigateur » en échec
 - **THEN** le mode d'emploi demande de corriger ce point avant de poursuivre
+
+#### Scenario: Serveur de développement arrêté pendant le parcours
+- **GIVEN** `make dev` a été lancé après un diagnostic en code 0
+- **WHEN** Vite ne répond plus ou `public/hot` n'existe plus avant la fin du parcours
+- **THEN** le mode d'emploi demande de relancer `make dev`, puis de refaire le parcours
 
 #### Scenario: Nettoyage après le développement
 - **WHEN** l'agent suit le nettoyage du mode d'emploi, une fois le parcours fini
