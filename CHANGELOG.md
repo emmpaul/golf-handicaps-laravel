@@ -47,6 +47,7 @@ All notable changes to this application, version by version. The format follows 
 - Architecture guide and ADR 0010: `Whs` computes the course handicap and `NetRanking` the playing handicap; they no longer announce a one-for-one port.
 - Tests: `AccessTest` and `PendingImportsShareTest` name the scenarios they prove since their duplicates were removed.
 - Tests: the shared stylesheet reader says that it takes no nested rule.
+- `verify-golf-handicaps`: a session stops when a browser it did not start refuses to be driven, or that `make browser` reports as already running, instead of closing it.
 
 ### Fixed
 
@@ -100,6 +101,10 @@ All notable changes to this application, version by version. The format follows 
 - Pipeline and factory: a lock released while another run takes it no longer stops that run with a raw `ENOENT`; a disk that refuses the lock gets a message that says so.
 - Pipeline: checking whether a browser is available no longer stops a running `make dev` nor closes a Chrome opened before the pipeline; a Chrome left open by a session is closed when the run ends.
 - `verify-golf-handicaps` driver: a browser that answers but refuses to be driven gets its own message, with the cause and `make browser-stop`; `drive doctor` reports it too.
+- `verify-golf-handicaps` driver: a port held by a program that is not a browser gets its own message, which says to choose another `CDP_PORT`; `drive doctor` reports it too.
+- `make browser`: a launch that fails after 15 s closes the Chrome it started, which kept the profile and made the next launch on another port fail.
+- `make browser`: refuses to start while its Chrome is already running on another port or no longer answers, and names its PID, instead of losing track of it.
+- `make browser-stop`: waits for Chrome to exit and forces it after 5 s, so a frozen one is closed too.
 
 ### Removed
 

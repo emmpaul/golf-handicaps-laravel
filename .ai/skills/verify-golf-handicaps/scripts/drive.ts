@@ -76,16 +76,44 @@ async function get(url: string): Promise<Response | null> {
     }
 }
 
-/** Un navigateur qui répond sans se laisser piloter ne se corrige pas comme un navigateur absent. */
+/**
+ * Qui tient le port de débogage. Seule une connexion refusée veut dire que rien n'écoute : un
+ * programme muet ou qui coupe la connexion tient le port autant que celui qui répond en erreur.
+ */
+async function portHolder(): Promise<'none' | 'browser' | 'other'> {
+    try {
+        const version = await fetch(`${CDP_URL}/json/version`, {
+            signal: AbortSignal.timeout(5000),
+        });
+
+        return version.ok ? 'browser' : 'other';
+    } catch (error) {
+        const cause = error instanceof Error ? error.cause : null;
+
+        return cause instanceof Error &&
+            'code' in cause &&
+            cause.code === 'ECONNREFUSED'
+            ? 'none'
+            : 'other';
+    }
+}
+
+/** Un navigateur absent, un port pris et un pilotage refusé ne se corrigent pas du même geste. */
 async function connect(): Promise<Browser> {
     try {
         return await chromium.connectOverCDP(CDP_URL, { timeout: 5000 });
     } catch (error) {
-        const version = await get(`${CDP_URL}/json/version`);
+        const holder = await portHolder();
 
-        if (version?.ok !== true) {
+        if (holder === 'none') {
             throw new Error(
                 `Aucun navigateur n'écoute sur ${CDP_URL} : make browser`,
+            );
+        }
+
+        if (holder === 'other') {
+            throw new Error(
+                `Un autre programme tient le port de ${CDP_URL} : choisir un autre CDP_PORT, le même pour make browser et drive`,
             );
         }
 

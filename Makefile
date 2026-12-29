@@ -129,6 +129,9 @@ dev-stop: ## Arrête Vite, supprime public/hot et ferme le navigateur de make br
 browser: ## Lance un Chrome headless jetable sur l'hôte ; affiche BU_CDP_URL (CDP_PORT=9333, CHROME=binaire)
 	@url="http://127.0.0.1:$(CDP_PORT)"; \
 	if curl -fs --max-time 2 -o /dev/null "$$url/json/version"; then echo "BU_CDP_URL=$$url"; exit 0; fi; \
+	pid="$$(cat reports/browser/chrome.pid 2>/dev/null)"; \
+	if [ -n "$$pid" ] && ps -p "$$pid" -o comm= 2>/dev/null | grep -qiE 'chrom'; then \
+		echo "Un Chrome de make browser tourne déjà (PID $$pid), sur un autre port ou sans répondre : make browser-stop s'il est à toi" >&2; exit 1; fi; \
 	bin=""; \
 	for candidate in $(if $(CHROME),"$(CHROME)") $(CHROME_CANDIDATES); do \
 		if [ -x "$$candidate" ]; then bin="$$candidate"; break; fi; \
@@ -143,13 +146,18 @@ browser: ## Lance un Chrome headless jetable sur l'hôte ; affiche BU_CDP_URL (C
 		if curl -fs --max-time 1 -o /dev/null "$$url/json/version"; then echo "BU_CDP_URL=$$url"; exit 0; fi; \
 		sleep 0.5; \
 	done; \
-	echo "Chrome ne répond pas sur $$url après 15 s ; voir reports/browser/chrome.log" >&2; exit 1
+	echo "Chrome ne répond pas sur $$url après 15 s ; voir reports/browser/chrome.log" >&2; \
+	$(MAKE) --no-print-directory browser-stop; exit 1
 
 browser-stop: ## Ferme le navigateur de make browser, sans toucher à Vite
 	@if [ -f reports/browser/chrome.pid ]; then \
 		pid="$$(cat reports/browser/chrome.pid)"; \
-		if [ -n "$$pid" ] && ps -p "$$pid" -o comm= 2>/dev/null | grep -qiE 'chrom'; then \
-			kill "$$pid" && echo "Navigateur $$pid arrêté"; fi; \
+		alive() { [ -n "$$pid" ] && ps -p "$$pid" -o comm= 2>/dev/null | grep -qiE 'chrom'; }; \
+		if alive; then \
+			kill "$$pid"; \
+			for _ in $$(seq 1 50); do alive || break; sleep 0.1; done; \
+			if alive; then kill -KILL "$$pid"; fi; \
+			echo "Navigateur $$pid arrêté"; fi; \
 		rm -f reports/browser/chrome.pid; fi
 
 build: ## Compile les assets ; supprime un public/hot périmé
