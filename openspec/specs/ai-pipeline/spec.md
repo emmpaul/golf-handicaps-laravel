@@ -60,6 +60,10 @@ Le pipeline SHALL refuser de démarrer pendant qu'une autre exécution tourne da
 - **WHEN** le checkout est sur un disque qui refuse les liens physiques
 - **THEN** la commande échoue en disant que le verrou ne peut pas être posé, avec son chemin et l'erreur du système
 
+#### Scenario: Disque en lecture seule
+- **WHEN** le checkout est sur un disque en lecture seule, que le dossier des exécutions existe déjà ou non
+- **THEN** la commande échoue en disant que le verrou ne peut pas être posé, avec son chemin et l'erreur du système
+
 ### Requirement: Checkout principal et branche de travail
 Le pipeline SHALL travailler dans le checkout principal, sans worktree, sur une branche `<type>/<changement>` créée depuis `origin/main` à jour. Il MUST NOT écrire de commit sur `main`, forcer un push, ni fusionner.
 
@@ -309,7 +313,7 @@ Le pipeline SHALL écrire le journal de chaque session et son état sous `report
 - **THEN** `git status` n'affiche ni journal, ni sauvegarde, ni capture
 
 ### Requirement: Poste du mainteneur pendant la vérification du navigateur
-Quand il vérifie si un navigateur est disponible, le pipeline MUST NOT arrêter Vite, supprimer `public/hot`, ni fermer un navigateur ouvert avant son lancement. Il SHALL fermer alors le navigateur ouvert depuis son lancement, par cette vérification ou par une session. À la fin de l'exécution, succès, arrêt ou interruption compris, il SHALL fermer de même celui qu'une session a laissé ouvert.
+Quand il vérifie si un navigateur est disponible, le pipeline MUST NOT arrêter Vite, supprimer `public/hot`, ni fermer un navigateur ouvert avant son lancement. Il SHALL fermer alors tout navigateur lancé par `make browser` depuis son lancement, quels qu'en soient l'auteur et le port de débogage. À la fin de l'exécution, succès, arrêt ou interruption compris, il SHALL faire de même.
 
 #### Scenario: Vite et navigateur déjà ouverts
 - **GIVEN** le mainteneur a lancé `make dev` et `make browser`
@@ -340,3 +344,13 @@ Quand il vérifie si un navigateur est disponible, le pipeline MUST NOT arrêter
 - **GIVEN** le mainteneur a lancé `make browser` avant le pipeline
 - **WHEN** l'exécution se termine, par un succès ou par un arrêt
 - **THEN** ce Chrome reste ouvert
+
+#### Scenario: Navigateur ouvert par le mainteneur pendant l'exécution
+- **GIVEN** aucun navigateur n'était ouvert au lancement
+- **WHEN** le mainteneur lance `make browser` pendant l'exécution
+- **THEN** ce Chrome est fermé à la vérification suivante ou à la fin de l'exécution
+
+#### Scenario: Navigateur lancé sur un autre port pendant l'exécution
+- **GIVEN** aucun navigateur n'était ouvert au lancement, et `CDP_PORT=9444 make browser` a été lancé pendant l'exécution
+- **WHEN** le pipeline vérifie le navigateur sur le port 9333, ou que l'exécution se termine
+- **THEN** ce Chrome est fermé

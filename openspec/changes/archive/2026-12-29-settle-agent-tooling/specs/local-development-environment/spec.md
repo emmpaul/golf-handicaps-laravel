@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Navigateur jetable
-`make browser` SHALL lancer sur l'hôte un Chrome sans interface, avec un profil propre sous `reports/browser/`, exposé sur le port de débogage `CDP_PORT` (9333 par défaut), et afficher `BU_CDP_URL=http://127.0.0.1:9333`. Si ce navigateur répond déjà, il affiche l'URL sans en lancer un second. S'il échoue, il MUST NOT laisser tourner le Chrome qu'il a lancé. Un seul Chrome de `make browser` tourne à la fois, tous ports confondus : si le sien vit déjà sans répondre sur l'adresse demandée, la commande SHALL échouer en le nommant, sans rien lancer ni en perdre la trace. `make browser-stop` SHALL fermer ce navigateur, même figé et quel que soit son port, et rien d'autre.
+`make browser` SHALL lancer sur l'hôte un Chrome sans interface, avec un profil propre sous `reports/browser/`, exposé sur le port de débogage `CDP_PORT` (9333 par défaut), et afficher `BU_CDP_URL=http://127.0.0.1:9333`. Si ce navigateur répond déjà, il affiche l'URL sans en lancer un second. S'il échoue, il MUST NOT laisser tourner le Chrome qu'il a lancé.
 
 #### Scenario: Premier lancement
 - **WHEN** on lance `make browser` sur un hôte qui a Chrome
@@ -23,6 +23,11 @@
 - **WHEN** on lance `make browser`, puis `CDP_PORT=9444 make browser`
 - **THEN** la première commande échoue après 15 s et ferme le Chrome qu'elle a lancé, et la seconde affiche `BU_CDP_URL=http://127.0.0.1:9444`
 
+## ADDED Requirements
+
+### Requirement: Un seul navigateur jetable à la fois
+Un seul Chrome de `make browser` tourne à la fois, tous ports confondus : si le sien vit déjà sans répondre sur l'adresse demandée, la commande SHALL échouer en le nommant, sans rien lancer ni en perdre la trace.
+
 #### Scenario: Navigateur déjà lancé sur un autre port
 - **GIVEN** `CDP_PORT=9444 make browser` a été lancé
 - **WHEN** on lance `make browser`
@@ -32,6 +37,9 @@
 - **GIVEN** le Chrome de `make browser` ne répond plus
 - **WHEN** on relance `make browser`, puis `make browser-stop`, puis `make browser`
 - **THEN** la première commande échoue en nommant ce Chrome, la deuxième le ferme, et la troisième affiche `BU_CDP_URL=http://127.0.0.1:9333`
+
+### Requirement: Fermeture du navigateur jetable
+`make browser-stop` SHALL fermer le navigateur lancé par `make browser`, même figé et quel que soit son port, et rien d'autre.
 
 #### Scenario: Fermeture du navigateur seul
 - **GIVEN** `make dev` et `make browser` tournent
