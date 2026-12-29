@@ -24,6 +24,7 @@ All notable changes to this application, version by version. The format follows 
 - `make lint` also checks the lint rules and the types of the primitives in `resources/js/components/ui`.
 - Agent guidelines: the deployment section points to `docs/deployment.md`.
 - Keyboard focus outline: the editor cells, the score card and the virtual match controls take the single rule of `base.css`; nothing changes on screen.
+- List of rounds: the gross of each player comes from the saved statistics, one query less. A round whose player has none, which no write produces, is now an error instead of a round without net winner.
 
 ### Fixed
 

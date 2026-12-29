@@ -4,7 +4,8 @@
  * Spec rounds « Liste des rounds », « En-tête d'un round », « Classement net d'un round »,
  * « Rating affichée sur le round », « Round introuvable », « Saisie entièrement manuelle »,
  * « Parcours connus », « Correction d'un round enregistré », « Détection de doublon »,
- * « Suppression d'un round »; design D3, D5 and D8 of players-and-rounds, D5 of handicap-index.
+ * « Suppression d'un round », « Brut tiré des statistiques du joueur »; design D3, D5 and D8 of
+ * players-and-rounds, D5 of handicap-index, D1 of remove-dead-php-and-merge-duplicates.
  *
  * Mutations that turn these tests red:
  * - RoundList sorted without created_at (played_on then id): of the two rounds of 2026-10-17,
@@ -42,13 +43,18 @@
  * - the count of the problems put back as the message of IncoherentRoundCard: the toast and the
  *   JSON error say « 1 problème à corriger » instead of « Par 6 hors de 3 à 5 »;
  * - whereUuid() put back on rounds.update or rounds.destroy: the write on /rounds/12 answers
- *   405, with a session as without.
+ *   405, with a session as without;
+ * - the default gross 0 and the isset() filter of netWinners() put back in RoundList: the list
+ *   answers 200 when the statistics of Manu are missing;
+ * - RecomputePlayerStats removed from UpdateRound: the statistics leave with the former lines,
+ *   and the list answers 500 after a corrected score or a replaced player.
  */
 
 use App\Domain\Rounds\Actions\CreateRound;
 use App\Domain\Rounds\RoundCardShape;
 use App\Models\CourseRating;
 use App\Models\Player;
+use App\Models\PlayerRoundStat;
 use App\Models\Round;
 use App\Models\RoundHole;
 use App\Models\Score;
@@ -214,10 +220,38 @@ describe('with a session', function () {
 
         $this->get('/rounds')->assertOk()->assertInertia(fn (Assert $page) => $page->has('rounds', 10));
 
-        // The rounds, their lines, the players of the lines, the gross per line, the
-        // statistics of every line with the rating of its round, and the count of the imports to
-        // check shared with every page (DO35).
-        expect($queries)->toBe(6);
+        // The rounds, their lines, the players of the lines, the statistics of every line with
+        // the rating of its round, and the count of the imports to check shared with every page
+        // (DO35).
+        expect($queries)->toBe(5);
+    });
+
+    test('the list fails when a player of a round has no statistics', function () {
+        $round = storeRoundCard(referenceCardData($this->gab->id, $this->manu->id));
+        PlayerRoundStat::query()->where('round_id', $round->id)->where('player_id', $this->manu->id)->delete();
+
+        $this->get('/rounds')->assertInternalServerError();
+    });
+
+    test('the list shows the gross of a corrected score', function () {
+        $round = storeRoundCard(referenceCardData($this->gab->id, $this->manu->id));
+        $card = referenceCardData($this->gab->id, $this->manu->id);
+        $card['lines'][0]['strokes'][0] = 6;
+
+        $this->put("/rounds/{$round->id}", $card)->assertRedirect("/rounds/{$round->id}");
+
+        $this->get('/rounds')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('rounds.0.players', [['name' => 'Gab', 'gross' => 73, 'colorSlot' => 0], ['name' => 'Manu', 'gross' => 88, 'colorSlot' => 1]]));
+    });
+
+    test('the list shows the gross of the player who replaces another', function () {
+        createPlayersOnTest('Sean');
+        $round = storeRoundCard(referenceCardData($this->gab->id, $this->manu->id));
+
+        $this->put("/rounds/{$round->id}", referenceCardData($this->gab->id, $this->sean->id))->assertRedirect("/rounds/{$round->id}");
+
+        $this->get('/rounds')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('rounds.0.players', [['name' => 'Gab', 'gross' => 72, 'colorSlot' => 0], ['name' => 'Sean', 'gross' => 88, 'colorSlot' => 2]]));
     });
 
     test('the manual entry gets the day in Montreal and the known courses', function () {
