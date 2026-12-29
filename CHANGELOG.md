@@ -22,6 +22,7 @@ All notable changes to this application, version by version. The format follows 
 - Pipeline: a session that stops on a question also gives the answer it recommends, or says it has none; the stop message shows both.
 - Pipeline review: a `medium` bug or security flaw is now corrected like a `high` one, instead of ending as a minor point; the category comes from a closed list.
 - `make lint` also checks the lint rules and the types of the primitives in `resources/js/components/ui`.
+- Agent guidelines: the deployment section points to `docs/deployment.md`.
 
 ### Fixed
 
@@ -78,6 +79,7 @@ All notable changes to this application, version by version. The format follows 
 - `.npmrc`, whose only setting PNPM ignored.
 - Template leftovers: `public/.htaccess`, `pint.json`, the unused `.form()` variants of Wayfinder, and tool settings without effect or equal to the defaults.
 - Service worker: the deletion of caches under other names, which no version ever created.
+- Docker and CI: the autoloader built in the `vendor` stage and never read, variables equal to the defaults, the Ignition variable, job names equal to their identifiers and a publication condition that never decided.
 
 ## [0.5.0] - 2026-12-24
 

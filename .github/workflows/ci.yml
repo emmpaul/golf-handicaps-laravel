@@ -14,12 +14,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  CI: true
   SKIP_INSTALL_SIMPLE_GIT_HOOKS: 1
 
 jobs:
   changes:
-    name: changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -72,12 +70,10 @@ jobs:
           {
             echo "from=$from"
             echo "to=$to"
-            echo "fallback=$fallback"
             echo "code=$code"
           } >> "$GITHUB_OUTPUT"
 
   static:
-    name: static
     needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -110,7 +106,6 @@ jobs:
         run: make openspec ARGS="validate --all --strict"
 
   test-frontend:
-    name: test-frontend
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -136,17 +131,12 @@ jobs:
           if-no-files-found: error
 
   test-backend:
-    name: test-backend
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
-      DB_PORT: 5432
-      DB_USERNAME: sail
-      DB_PASSWORD: password
     services:
       pgsql:
         image: postgres:18-alpine
@@ -185,7 +175,6 @@ jobs:
           if-no-files-found: error
 
   report:
-    name: report
     needs: [changes, test-frontend, test-backend]
     if: always() && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -210,7 +199,6 @@ jobs:
           fail_on_failure: false
 
   image:
-    name: image
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -239,12 +227,11 @@ jobs:
           if-no-files-found: error
 
   publish:
-    name: publish
     needs: [changes, static, test-backend, test-frontend, image]
-    # Sans always() : un job requis en échec ou sauté saute aussi la publication.
+    # Sans always() : un job requis en échec ou sauté saute aussi la publication. Sans code, les
+    # jobs requis sont sautés, donc la publication aussi.
     if: >-
       github.event_name == 'push'
-      && needs.changes.outputs.code == 'true'
       && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
