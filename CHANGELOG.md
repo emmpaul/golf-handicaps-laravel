@@ -61,6 +61,7 @@ All notable changes to this application, version by version. The format follows 
 - Tests: the score at par of the round editor, the index and the large « 0 » of the strokes page, and the `/build/` rule of the service worker are now checked.
 - Tests: `make test-backend` no longer overwrites then deletes a real report of `reports/perf/`, and a variable absent from the environment stays absent after a test.
 - Development: pages no longer call a server renderer that does not exist while `make dev` runs, which also made most page tests of `make test-backend` answer 500.
+- Tests: the session lifetime and encryption are tested with the defaults production uses; in an existing `.env`, remove `SESSION_LIFETIME` and `SESSION_ENCRYPT` to get the same.
 
 ### Removed
 
@@ -68,6 +69,7 @@ All notable changes to this application, version by version. The format follows 
 - Cutover procedure of `docs/deployment.md`, replaced by a short section that keeps a copy of the Next.js base and photos off the server before its volume is deleted.
 - Configuration: the `ai`, `auth`, `logging`, `mail` and `services` files, equal to the defaults of Laravel and its packages for every setting in use.
 - Configuration: the settings of MySQL, MariaDB, SQL Server, SQLite, Redis, Memcached, DynamoDB, SQS, Beanstalkd, S3, Swoole and RoadRunner, which the application never uses.
+- `.env.example`: the variables of services the application does not have and those that repeat a default.
 
 ## [0.5.0] - 2026-12-24
 
