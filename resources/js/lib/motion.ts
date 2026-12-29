@@ -84,7 +84,10 @@ const SWAP_DELAY_MS = 140;
  * A value that changes with `key` in two steps (spec « Changement de joueur
  * sur la page Handicaps »): the former value fades out 10 px up, and the new
  * one replaces it 140 ms later, coming down to its place. Under reduced
- * motion, the new value at once.
+ * motion, the new value at once. A value that changes under the same `key` is
+ * shown at once and followed, so the one that fades out later is the last
+ * shown. The state is adjusted during render: `value` must be stable
+ * (`Object.is`), an object or array created at each render would loop.
  */
 export function useSwap<T>(
     key: unknown,
@@ -92,6 +95,10 @@ export function useSwap<T>(
 ): { shown: T; style: CSSProperties } {
     const reduced = useReducedMotion();
     const [current, setCurrent] = useState({ key, value });
+
+    if (Object.is(current.key, key) && !Object.is(current.value, value)) {
+        setCurrent({ key, value });
+    }
 
     useEffect(() => {
         if (Object.is(current.key, key)) {
