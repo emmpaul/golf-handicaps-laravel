@@ -48,7 +48,7 @@ Ces fichiers contiennent des noms et des scores : ils restent sous `reports/`, j
 1. `make dev-stop` arrête le Chrome lancé par `make browser`, jamais un autre Chrome. Il arrête aussi Vite, s'il tournait.
 2. `make data-restore` rend la base et les photos. Sauter cette étape seulement si `make data-save` a été sauté.
 
-Fini quand `drive doctor` marque « navigateur » ✗, que `reports/data-backup/pending` n'existe plus et que les captures sont toujours là. Nettoyer aussi après un échec.
+Fini quand `drive doctor` marque « navigateur » ✗ avec « Aucun navigateur n'écoute », que `reports/data-backup/pending` n'existe plus et que les captures sont toujours là. Nettoyer aussi après un échec.
 
 ## Helpers
 
