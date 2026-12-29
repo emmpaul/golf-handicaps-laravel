@@ -66,6 +66,7 @@ All notable changes to this application, version by version. The format follows 
 - Tests: the session lifetime and encryption are tested with the defaults production uses; in an existing `.env`, remove `SESSION_LIFETIME` and `SESSION_ENCRYPT` to get the same.
 - Types: a module that uses a function of the service worker without importing it now fails `make lint` instead of the browser.
 - Source archives of a release: `CHANGELOG.md` is included, so the test suite passes from the archive.
+- Calendar primitive: the arrows move the focus by themselves; the date field no longer needs its own relay.
 
 ### Removed
 
@@ -80,6 +81,7 @@ All notable changes to this application, version by version. The format follows 
 - Template leftovers: `public/.htaccess`, `pint.json`, the unused `.form()` variants of Wayfinder, and tool settings without effect or equal to the defaults.
 - Service worker: the deletion of caches under other names, which no version ever created.
 - Docker and CI: the autoloader built in the `vendor` stage and never read, variables equal to the defaults, the Ignition variable, job names equal to their identifiers and a publication condition that never decided.
+- Calendar primitive: ranges, week numbers, right-to-left classes and the button variant, which no screen used.
 
 ## [0.5.0] - 2026-12-24
 
