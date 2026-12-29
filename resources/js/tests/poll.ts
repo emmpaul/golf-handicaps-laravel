@@ -8,7 +8,6 @@ import { expect, vi } from 'vite-plus/test';
 
 export type PollReload = MockInstance<(options: { only?: string[] }) => void>;
 
-/** Stubs the reload of the poll and records its options. */
 export function spyOnPollReload(): PollReload {
     return vi
         .spyOn(
@@ -20,7 +19,6 @@ export function spyOnPollReload(): PollReload {
         .mockImplementation(() => {});
 }
 
-/** Moves the fake timers on by `ms`, inside act. */
 export async function advancePoll(ms: number): Promise<void> {
     await act(async () => {
         await vi.advanceTimersByTimeAsync(ms);

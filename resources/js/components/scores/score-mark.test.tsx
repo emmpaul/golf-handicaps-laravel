@@ -20,8 +20,8 @@ function renderMark(strokes: number, par: number): HTMLElement {
 }
 
 /** The inner ring of a double mark. */
-function inner(mark: HTMLElement): HTMLElement {
-    return mark.querySelector('[data-slot="score-mark-inner"]')!;
+function inner(mark: HTMLElement): HTMLElement | null {
+    return mark.querySelector('[data-slot="score-mark-inner"]');
 }
 
 describe('ScoreMark', () => {

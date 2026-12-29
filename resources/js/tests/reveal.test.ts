@@ -2,6 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vite-plus/test';
 
+import { declarations } from './css';
+
 // Spec visual-theme « Contenu révélé » and « Contenu présent à l'ouverture de
 // la page » (mouvement réduit); design D1. jsdom plays no animation and
 // evaluates no media query: the utility is read from app.css itself.
@@ -9,14 +11,6 @@ import { describe, expect, it } from 'vite-plus/test';
 // around the animation → the animation test goes red; 10px instead of 6px →
 // the start test goes red.
 const app = readFileSync('resources/css/app.css', 'utf8');
-
-function declarations(block: string | undefined): Record<string, string> {
-    return Object.fromEntries(
-        [...(block ?? '').matchAll(/([\w-]+):\s*([^;]+);/g)].map(
-            ([, property, value]) => [property, value.trim()],
-        ),
-    );
-}
 
 describe('reveal utility in app.css', () => {
     it('starts transparent, 6 px above its place', () => {

@@ -23,8 +23,7 @@ import { playWrite } from '@/tests/writes';
 // the Inertia router; only the router's verbs are stubbed (jsdom cannot run a
 // visit), and `playWrite` plays the visit callbacks they receive, in the order
 // Inertia plays them. Head needs the head manager of createInertiaApp and
-// renders nothing here; usePage is simulated for the top row; the orb paints
-// on a canvas jsdom cannot draw.
+// renders nothing here; usePage is simulated for the top row.
 // Mutations: label « Enregistrement du joueur » without « … » → the pending
 // test goes red; `disabled` removed from the submit button → the
 // pending test goes red; `aria-describedby` dropped → the error test goes red;
@@ -55,10 +54,6 @@ vi.mock('@inertiajs/react', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@inertiajs/react')>()),
     Head: () => null,
     usePage: () => ({ url: '/players', props: {} }),
-}));
-
-vi.mock('thinking-orbs', () => ({
-    ThinkingOrb: () => <canvas data-testid="orb" />,
 }));
 
 const GAB = '0190a6b2-7c3e-7000-8000-000000000001';

@@ -35,7 +35,6 @@ function cloneKeepingBlobs<T>(value: T): T {
 
 globalThis.structuredClone = cloneKeepingBlobs as typeof structuredClone;
 
-/** Replaces the IndexedDB of the page by an empty one. */
 export function resetIndexedDb(): void {
     globalThis.indexedDB = new IDBFactory();
 }

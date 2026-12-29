@@ -2,6 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vite-plus/test';
 
+import { declarations } from './css';
+
 // jsdom evaluates no media query: the rule is read from base.css itself.
 // Mutation: the @media (prefers-reduced-motion: reduce) block removed from
 // base.css → every test below goes red.
@@ -14,11 +16,7 @@ function reducedMotionRule() {
 
     return {
         selectors: (block?.[1] ?? '').split(',').map((s) => s.trim()),
-        declarations: new Map(
-            [...(block?.[2] ?? '').matchAll(/([\w-]+):\s*([^;]+);/g)].map(
-                ([, property, value]) => [property, value.trim()] as const,
-            ),
-        ),
+        declarations: declarations(block?.[2]),
     };
 }
 
@@ -32,14 +30,14 @@ describe('reduced motion in base.css', () => {
     });
 
     it('brings animations down to 0.01ms', () => {
-        expect(reducedMotionRule().declarations.get('animation-duration')).toBe(
+        expect(reducedMotionRule().declarations['animation-duration']).toBe(
             '0.01ms !important',
         );
     });
 
     it('brings transitions down to 0.01ms', () => {
-        expect(
-            reducedMotionRule().declarations.get('transition-duration'),
-        ).toBe('0.01ms !important');
+        expect(reducedMotionRule().declarations['transition-duration']).toBe(
+            '0.01ms !important',
+        );
     });
 });

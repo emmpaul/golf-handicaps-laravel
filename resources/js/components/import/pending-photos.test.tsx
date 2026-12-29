@@ -18,7 +18,18 @@ import {
 } from 'vite-plus/test';
 
 import { Toaster } from '@/components/ui/toaster';
+import { deferred, json } from '@/tests/answers';
 import { resetIndexedDb } from '@/tests/indexeddb';
+import {
+    DISABLED,
+    K1,
+    K2,
+    T1,
+    T2,
+    T3,
+    diskFailure,
+    enqueueAt,
+} from '@/tests/photos';
 import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 
 // Spec scorecard-import « Liste des photos en attente d'envoi », « Envoi au
@@ -48,33 +59,20 @@ import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 //   « closed » test goes red;
 // - the `catch` of « Retirer » removed → the « not removed » test goes red.
 
-vi.mock('thinking-orbs', () => ({
-    ThinkingOrb: () => <canvas data-testid="orb" />,
-}));
-
 vi.mock('@inertiajs/react', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@inertiajs/react')>()),
     router: {
         reload: vi.fn(),
-        visit: vi.fn(),
         flushAll: vi.fn(),
-        on: () => () => {},
     },
 }));
 
 type Queue = typeof import('@/lib/photo-queue');
 type Sync = typeof import('@/lib/photo-sync');
 
-const K1 = '7f3c1a52-0d4e-4b8a-9c61-2e5f8a9b0c11';
-const K2 = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
-const T1 = '2026-10-31T01:04:00.000Z';
-const T2 = '2026-10-31T01:06:00.000Z';
-const T3 = '2026-10-31T01:09:00.000Z';
 const UNREADABLE =
     'Photos en attente illisibles sur ce téléphone. Recharge la page.';
 const NOT_REMOVED = 'Photo non retirée. Réessaie.';
-const DISABLED =
-    'Lecture des photos désactivée : aucune clé d’IA n’est configurée.';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -100,10 +98,6 @@ async function show() {
     );
 }
 
-function diskFailure(): never {
-    throw new DOMException('Disk failure', 'UnknownError');
-}
-
 /** The device reads no photo any more, until the returned spy is restored. */
 function failEveryRead() {
     return vi
@@ -116,28 +110,6 @@ async function settleToasts(): Promise<void> {
     await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 50));
     });
-}
-
-async function enqueueAt(queue: Queue, at: string, content: string) {
-    vi.setSystemTime(new Date(at));
-
-    return queue.enqueue(new Blob([content], { type: 'image/jpeg' }));
-}
-
-function json(status: number, body: unknown): Response {
-    return new Response(JSON.stringify(body), {
-        status,
-        headers: { 'Content-Type': 'application/json' },
-    });
-}
-
-function deferred<T>() {
-    let resolve!: (value: T) => void;
-    const promise = new Promise<T>((done) => {
-        resolve = done;
-    });
-
-    return { promise, resolve };
 }
 
 const section = () =>

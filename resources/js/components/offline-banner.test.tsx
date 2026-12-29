@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import {
     afterEach,
     beforeEach,
@@ -10,6 +10,7 @@ import {
 
 import { OfflinePill, OfflineStatus } from '@/components/offline-banner';
 import { installOfflineHandling } from '@/lib/offline';
+import { browser, installBrowser, servedFromCache } from '@/tests/offline';
 
 // Spec offline-mode « Bandeau hors ligne » (scenarios « Copie affichée »,
 // « Retour du réseau », « En ligne »); design D5 of offline-pwa and of
@@ -39,29 +40,7 @@ vi.mock('@inertiajs/react', async (importOriginal) => ({
 }));
 
 let uninstall: () => void = () => {};
-let worker: EventTarget;
-let online = true;
-
-function browser(event: 'online' | 'offline') {
-    online = event === 'online';
-    act(() => {
-        window.dispatchEvent(new Event(event));
-    });
-}
-
-function servedFromCache(url: string, storedAt = '2026-10-31T01:04:00.000Z') {
-    act(() => {
-        worker.dispatchEvent(
-            new MessageEvent('message', {
-                data: {
-                    type: 'served-from-cache',
-                    url,
-                    storedAt,
-                },
-            }),
-        );
-    });
-}
+let removeBrowser: () => void = () => {};
 
 const pill = () =>
     document.querySelector<HTMLElement>('[data-slot="offline-pill"]');
@@ -80,20 +59,13 @@ function renderBoth() {
 
 beforeEach(() => {
     page.url = '/rounds';
-    online = true;
-    vi.spyOn(navigator, 'onLine', 'get').mockImplementation(() => online);
-    worker = new EventTarget();
-    Object.defineProperty(navigator, 'serviceWorker', {
-        configurable: true,
-        value: worker,
-    });
+    removeBrowser = installBrowser();
     uninstall = installOfflineHandling();
 });
 
 afterEach(() => {
     uninstall();
-    vi.restoreAllMocks();
-    Reflect.deleteProperty(navigator, 'serviceWorker');
+    removeBrowser();
 });
 
 describe('OfflineStatus and OfflinePill', () => {

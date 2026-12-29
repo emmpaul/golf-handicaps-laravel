@@ -34,6 +34,7 @@ All notable changes to this application, version by version. The format follows 
 - Front end: one text for the trend of an index, the rating of the chosen course, the name of a course and the sums of a score card; nothing changes on screen.
 - Tests: the helpers copied between the PHP test files have one copy in `tests/Pest.php`; what the tests check does not change.
 - Tests: the helpers and reference data copied between the React test files have one copy in `resources/js/tests`; what the tests check does not change.
+- Tests: the waiting orb, the photos of the queue, the offline device and the reading of a stylesheet are each simulated or written once in `resources/js/tests`; what the tests check does not change.
 
 ### Fixed
 

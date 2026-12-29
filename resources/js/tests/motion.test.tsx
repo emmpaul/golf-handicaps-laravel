@@ -366,29 +366,9 @@ describe('Handicaps page', () => {
     it('fades the index of the former player out 10 px up, then brings the new one 140 ms later', () => {
         vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
         page.url = '/handicaps';
-        const players = [
-            {
-                id: GAB,
-                name: 'Gab',
-                indexT: 100,
-                provisional: false,
-                deltaT: null,
-                rounds: 3,
-                colorSlot: 0,
-            },
-            {
-                id: MANU,
-                name: 'Manu',
-                indexT: 158,
-                provisional: false,
-                deltaT: null,
-                rounds: 3,
-                colorSlot: 1,
-            },
-        ];
         const { rerender } = render(
             <HandicapsIndex
-                players={players}
+                players={swapPlayers}
                 selectedPlayerId={GAB}
                 history={[]}
             />,
@@ -400,7 +380,7 @@ describe('Handicaps page', () => {
 
         rerender(
             <HandicapsIndex
-                players={players}
+                players={swapPlayers}
                 selectedPlayerId={MANU}
                 history={[]}
             />,

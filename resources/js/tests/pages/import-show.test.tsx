@@ -31,8 +31,7 @@ import { topRow } from '@/tests/top-row';
 // d'enregistrement », « Enregistrement d'un import » and design D7: the page
 // mounts the RoundEditor with the props of ImportController@show. The
 // router's verbs and `fetch` are stubbed (jsdom cannot run a visit nor reach
-// the server). Head renders nothing outside createInertiaApp; the orb paints
-// on a canvas jsdom cannot draw.
+// the server). Head renders nothing outside createInertiaApp.
 // Mutations:
 // - the opening highlight applied to the empty screen
 //   (`flagUntouchedEmpty` always true) → the failed import test counts
@@ -49,10 +48,6 @@ import { topRow } from '@/tests/top-row';
 // - the mark painted `text-ink-2` → the « shows the mark… » test goes red;
 // - the saving status left in `text-sm` → the layout test goes red;
 // - `layout` dropped from the page → the chrome test goes red.
-
-vi.mock('thinking-orbs', () => ({
-    ThinkingOrb: () => <canvas data-testid="orb" />,
-}));
 
 const IMPORT = '0190a6b2-7c3e-7000-8000-0000000000c1';
 

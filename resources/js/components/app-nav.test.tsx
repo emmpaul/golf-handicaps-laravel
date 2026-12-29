@@ -321,11 +321,7 @@ describe('AppNav prefetch', () => {
         // Every mount prefetch is queued in the same tick: let them all run.
         await new Promise((resolve) => setTimeout(resolve, 0));
 
-        return prefetch.mock.calls.map(([href, params, options]) => [
-            href,
-            params,
-            options,
-        ]);
+        return prefetch.mock.calls;
     }
 
     const GET = { method: 'get' };

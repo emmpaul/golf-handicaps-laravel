@@ -10,7 +10,20 @@ import {
 } from 'vite-plus/test';
 
 import { Toaster } from '@/components/ui/toaster';
+import { json } from '@/tests/answers';
 import { resetIndexedDb } from '@/tests/indexeddb';
+import {
+    DISABLED,
+    K1,
+    K2,
+    K3,
+    T1,
+    T2,
+    T3,
+    diskFailure,
+    enqueueAt,
+    keys,
+} from '@/tests/photos';
 
 // Spec scorecard-import « Envoi au retour du réseau », « Reprise de l'envoi
 // après la saisie du code », « Photo refusée à l'envoi »; design D7: the
@@ -69,15 +82,6 @@ vi.mock('@inertiajs/react', () => ({
 type Sync = typeof import('@/lib/photo-sync');
 type Queue = typeof import('@/lib/photo-queue');
 
-const K1 = '7f3c1a52-0d4e-4b8a-9c61-2e5f8a9b0c11';
-const K2 = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
-const K3 = '0b9e8d7c-6b5a-4f3e-9d2c-1b0a9f8e7d6c';
-const T1 = '2026-10-31T01:04:00.000Z';
-const T2 = '2026-10-31T01:06:00.000Z';
-const T3 = '2026-10-31T01:09:00.000Z';
-const DISABLED =
-    'Lecture des photos désactivée : aucune clé d’IA n’est configurée.';
-
 const fetchMock = vi.fn<typeof fetch>();
 let online = true;
 let visibility: DocumentVisibilityState = 'visible';
@@ -90,23 +94,6 @@ async function load(): Promise<{ sync: Sync; queue: Queue }> {
         sync: await import('@/lib/photo-sync'),
         queue: await import('@/lib/photo-queue'),
     };
-}
-
-async function enqueueAt(queue: Queue, at: string) {
-    vi.setSystemTime(new Date(at));
-
-    return queue.enqueue(new Blob([at], { type: 'image/jpeg' }));
-}
-
-function json(status: number, body: unknown): Response {
-    return new Response(JSON.stringify(body), {
-        status,
-        headers: { 'Content-Type': 'application/json' },
-    });
-}
-
-async function keys(queue: Queue) {
-    return (await queue.list()).map((photo) => photo.key);
 }
 
 /** Lets the queue reach IndexedDB and fetch until nothing is left to do. */
@@ -127,10 +114,6 @@ function holdNextFetch(): (response: Response) => void {
     fetchMock.mockImplementationOnce(() => response);
 
     return respond;
-}
-
-function diskFailure(): never {
-    throw new DOMException('Disk failure', 'UnknownError');
 }
 
 /** The device deletes no photo any more. */

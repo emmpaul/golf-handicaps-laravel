@@ -47,7 +47,7 @@ import type { CourseWithLookup } from '@/pages/courses/index';
 // router; only the router's verbs are stubbed (jsdom cannot run a visit), and
 // `playWrite` plays the visit callbacks they receive, in the order Inertia
 // plays them. Head needs the head manager of createInertiaApp
-// and renders nothing here; the orb paints on a canvas jsdom cannot draw.
+// and renders nothing here.
 // Mutations: accessible names without the tees (« Rating de BETHPAGE BLACK »)
 // → the naming test goes red; « Retirer la rating » shown on a row without
 // rating → the removal presence test goes red; « Enregistrer » left enabled
@@ -72,10 +72,6 @@ vi.mock('@inertiajs/react', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@inertiajs/react')>()),
     Head: () => null,
     usePage: () => ({ url: '/courses', props: {} }),
-}));
-
-vi.mock('thinking-orbs', () => ({
-    ThinkingOrb: () => <canvas data-testid="orb" />,
 }));
 
 const GOLD_ID = '0190a6b2-7c3e-7000-8000-0000000000d3';

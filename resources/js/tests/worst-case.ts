@@ -8,7 +8,6 @@ export const JEAN_FRANCOIS = 'Jean-François';
 export const JEAN_PHILIPPE = 'Jean-Philippe';
 export const JEAN_FRANCOIS_LONG = 'Jean-François Beauchemin-Lévesque';
 export const PAPADIMITRAKOPOULOS = 'Papadimitrakopoulos-Konstantinidis';
-export const MAXIMILIEN = 'Maximilien Deschênes-Charbonneau de la Durantaye';
 export const JO = 'Jo';
 export const ELOISE = 'Éloïse';
 export const ZOE = 'Zoé';

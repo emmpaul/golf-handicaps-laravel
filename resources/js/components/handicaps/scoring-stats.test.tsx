@@ -63,14 +63,9 @@ const manuPars: ScoringStatsData['pars'] = [
     { par: 5, averageT: 63, deltaT: 13, tint: 'bad' },
 ];
 
-/** The row of a class of the distribution, by its name. */
-function row(name: string): HTMLElement {
-    return screen.getByText(name).closest('li') as HTMLElement;
-}
-
-/** The box of a par, by its label « Par 3 ». */
-function parBox(label: string): HTMLElement {
-    return screen.getByText(label).closest('li') as HTMLElement;
+/** The row of a class or the box of a par, by its text (« Par 3 »). */
+function itemOf(text: string): HTMLElement {
+    return screen.getByText(text).closest('li') as HTMLElement;
 }
 
 /** The value written above a label of the three values. */
@@ -121,8 +116,8 @@ describe('ScoringStats', () => {
     it('shows « Eagle ou mieux » when it counts a hole', () => {
         render(<ScoringStats stats={gabHoleInOne} />);
 
-        expect(within(row('Eagle ou mieux')).getByText('1')).toBeTruthy();
-        expect(within(row('Eagle ou mieux')).getByText('6%')).toBeTruthy();
+        expect(within(itemOf('Eagle ou mieux')).getByText('1')).toBeTruthy();
+        expect(within(itemOf('Eagle ou mieux')).getByText('6%')).toBeTruthy();
         expect(valueOf('Moy. brut')).toBe('70,0');
     });
 
@@ -174,28 +169,28 @@ describe('ScoringStats', () => {
     it('writes each par with its average and its signed delta', () => {
         render(<ScoringStats stats={gabOneRound} />);
 
-        expect(within(parBox('Par 3')).getByText('3,0')).toBeTruthy();
-        expect(within(parBox('Par 3')).getByText('+0,0')).toBeTruthy();
-        expect(within(parBox('Par 4')).getByText('+0,3')).toBeTruthy();
-        expect(within(parBox('Par 5')).getByText('4,3')).toBeTruthy();
-        expect(within(parBox('Par 5')).getByText('−0,7')).toBeTruthy();
+        expect(within(itemOf('Par 3')).getByText('3,0')).toBeTruthy();
+        expect(within(itemOf('Par 3')).getByText('+0,0')).toBeTruthy();
+        expect(within(itemOf('Par 4')).getByText('+0,3')).toBeTruthy();
+        expect(within(itemOf('Par 5')).getByText('4,3')).toBeTruthy();
+        expect(within(itemOf('Par 5')).getByText('−0,7')).toBeTruthy();
         expect(screen.getByText('Par 5')).toHaveClass('uppercase');
     });
 
     it('tints a delta good, neutral or bad with the ok, ink-2 and signal tokens', () => {
         const { unmount } = render(<ScoringStats stats={gabTwoRounds} />);
 
-        expect(within(parBox('Par 3')).getByText('+0,1')).toHaveClass(
+        expect(within(itemOf('Par 3')).getByText('+0,1')).toHaveClass(
             'text-ok',
         );
-        expect(within(parBox('Par 4')).getByText('+0,7')).toHaveClass(
+        expect(within(itemOf('Par 4')).getByText('+0,7')).toHaveClass(
             'text-ink-2',
         );
         unmount();
 
         render(<ScoringStats stats={{ ...gabOneRound, pars: manuPars }} />);
 
-        expect(within(parBox('Par 5')).getByText('+1,3')).toHaveClass(
+        expect(within(itemOf('Par 5')).getByText('+1,3')).toHaveClass(
             'text-signal',
         );
     });
