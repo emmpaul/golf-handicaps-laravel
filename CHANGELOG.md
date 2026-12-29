@@ -72,7 +72,7 @@ All notable changes to this application, version by version. The format follows 
 - Handicaps page and index computation page: choosing a player also reloads the players, so the index, its trend and « PROVISOIRE » match the rounds shown when another member has just saved one.
 - Handicaps page: the bars of the differentials are scaled on the 20 rounds drawn; an older, greater differential no longer flattens them.
 - Handicaps page: when the index of the player shown has just changed, choosing another player fades out that index; the one before it no longer comes back for 140 ms.
-- Tabs: on an address with a fragment, `/rounds#x` for example, touching the tab of the page scrolls it back to the top instead of loading it again, the page is no longer prefetched for itself nor its entrance replayed, and the tab stays current when the history leads back to a typed fragment.
+- Tabs: when the history leads back to an address with a fragment, `/rounds#x` for example, touching the tab of the page scrolls it back to the top instead of loading it again, the page is no longer prefetched for itself nor its entrance replayed, and the tab stays current.
 - Login page: while a code is sent again after a refusal, the field is no longer marked invalid nor described by a message that is not on screen; both come back if the code is refused again.
 - Tests: several tests that stayed green when the code they name was wrong now fail, among them the latest round of the home page when two rounds were played the same day.
 - Tests: the score at par of the round editor, the index and the large « 0 » of the strokes page, and the `/build/` rule of the service worker are now checked.
@@ -84,6 +84,7 @@ All notable changes to this application, version by version. The format follows 
 - Calendar primitive: the arrows move the focus by themselves; the date field no longer needs its own relay.
 - Tests: a rating removed by a request without a session would now be seen; the test only counted the rows, which a removal keeps.
 - Tests: opening the application without network, removing one of two players of the same round from a virtual match, and the double bogey at two over par are now checked.
+- Tests: « Golf » without a link on the home page the history leads back to, a login left without answer after a refusal, and the two floors of the differential bars (110 px for 1.0, never under 4 px) are now checked.
 - Pipeline and factory: a lock released while another run takes it no longer stops that run with a raw `ENOENT`; a disk that refuses the lock gets a message that says so.
 - Pipeline: checking whether a browser is available no longer stops a running `make dev` nor closes a Chrome opened before the pipeline; a Chrome left open by a session is closed when the run ends.
 - `verify-golf-handicaps` driver: a browser that answers but refuses to be driven gets its own message, with the cause and `make browser-stop`; `drive doctor` reports it too.

@@ -89,6 +89,18 @@ describe('PageTopRow, section variant', () => {
         expect(topRow().textContent).toBe('GolfSe déconnecter');
         expect(within(topRow()).queryByRole('link')).toBeNull();
     });
+
+    // Spec app-shell « Fragment d'adresse ignoré », « Accueil rendu par
+    // l'historique »: the history gives back an absolute address.
+    // Mutation: the address cut at `?` and at `#` in `page-top-row.tsx`, its
+    // origin kept → red.
+    it('shows « Golf » without a link on the home page the history leads back to', () => {
+        page.url = 'http://localhost/#x';
+        render(<PageTopRow />);
+
+        expect(topRow().textContent).toBe('Golf');
+        expect(within(topRow()).queryByRole('link')).toBeNull();
+    });
 });
 
 describe('PageTopRow, sub-page variant', () => {
