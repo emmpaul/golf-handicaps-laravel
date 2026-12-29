@@ -8,8 +8,7 @@ import { expectInOrder } from '@/tests/reserved-status';
 
 // Spec rounds « Barre d'enregistrement de l'éditeur » (« Problèmes restants »,
 // « Carte cohérente ») and loading-feedback « Attentes de l'éditeur de
-// round ». The orb paints on a canvas jsdom cannot draw; jsdom has no
-// matchMedia (read by the orb for reduced motion).
+// round ».
 // Mutations:
 // - the button left enabled with a problem → the problems test goes red;
 // - the messages joined by « , » instead of « · » → the two messages test
@@ -26,19 +25,9 @@ import { expectInOrder } from '@/tests/reserved-status';
 // - the problems shown before the wait → the « problem while saving » test
 //   goes red.
 
-vi.mock('thinking-orbs', () => ({
-    ThinkingOrb: () => <canvas data-testid="orb" />,
-}));
-
 vi.mock('@inertiajs/react', async (importOriginal) =>
     (await import('@/tests/page-address')).inertiaAtNewRound(importOriginal),
 );
-
-vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-}));
 
 /** The row reserved above the button: the wait or the problems. */
 const statusRow = () => screen.getByRole('status').parentElement!;

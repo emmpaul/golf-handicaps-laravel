@@ -9,6 +9,7 @@ import {
 } from 'vite-plus/test';
 
 import { fetchWrite } from '@/lib/fetch-write';
+import { json } from '@/tests/answers';
 
 // Design D1, D2 and D3 of `single-fetch-write` (ADR 0020), spec app-shell
 // « Données à jour après une écriture », spec scorecard-import « Correction
@@ -33,10 +34,6 @@ const UPLOAD = { url: '/imports', method: 'post' } as const;
 
 const fetchMock = vi.fn<typeof fetch>();
 let flushAll: ReturnType<typeof vi.spyOn>;
-
-function json(status: number, body: unknown): Response {
-    return Response.json(body, { status });
-}
 
 const expired = () => json(419, { message: 'Page Expired' });
 const page = () => new Response('<html></html>');

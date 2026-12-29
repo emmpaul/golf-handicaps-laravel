@@ -60,8 +60,7 @@ import { playWrite } from '@/tests/writes';
 //   unreadable test goes red;
 // - the tiles left disabled after a failed send → the « fails on the way »
 //   test goes red.
-// Head renders nothing outside createInertiaApp; the orb paints on a canvas
-// jsdom cannot draw.
+// Head renders nothing outside createInertiaApp.
 // Mutations:
 // - the poll never stopped (no `stop()` once nothing waits) → the poll test
 //   records reloads after the import is ready and goes red;
@@ -89,10 +88,6 @@ import { playWrite } from '@/tests/writes';
 // « Imports », « Caméra », « Échec »; the words the design changes
 // (« À VÉRIFIER », « LECTURE… ») are written as such, and so is
 // « ENREGISTRÉ », the pill of a saved import (DO28).
-
-vi.mock('thinking-orbs', () => ({
-    ThinkingOrb: () => <canvas data-testid="orb" />,
-}));
 
 const decoding = vi.hoisted(() => ({
     resolve: (_blob: Blob) => {},

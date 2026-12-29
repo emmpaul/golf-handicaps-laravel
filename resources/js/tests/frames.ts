@@ -35,7 +35,6 @@ export function nextFrame(): void {
 export function reduceMotion(): void {
     vi.stubGlobal('matchMedia', (query: string) => ({
         matches: query === '(prefers-reduced-motion: reduce)',
-        media: query,
         addEventListener: () => {},
         removeEventListener: () => {},
     }));

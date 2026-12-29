@@ -15,6 +15,12 @@ import {
 } from 'vite-plus/test';
 
 import { Toaster } from '@/components/ui/toaster';
+import {
+    browser,
+    installBrowser,
+    servedFromCache,
+    workerMessage,
+} from '@/tests/offline';
 
 // Spec offline-mode « Page jamais visitée hors ligne », « Écritures hors ligne
 // refusées », « Bandeau hors ligne »; design D4, D5. The real Inertia router
@@ -44,8 +50,7 @@ type Method = HttpRequestConfig['method'];
 type Http = typeof import('@inertiajs/react').http;
 
 let uninstall: () => void = () => {};
-let worker: EventTarget;
-let online = true;
+let removeBrowser: () => void = () => {};
 let http: Http;
 let inertiaClient: HttpClient;
 /** Cuts the network of the last request sent. */
@@ -107,23 +112,6 @@ function send(method: Method, path: string): () => Promise<boolean> {
     };
 }
 
-function browser(event: 'online' | 'offline') {
-    online = event === 'online';
-    act(() => {
-        window.dispatchEvent(new Event(event));
-    });
-}
-
-function servedFromCache(url: string, storedAt: string) {
-    act(() => {
-        worker.dispatchEvent(
-            new MessageEvent('message', {
-                data: { type: 'served-from-cache', url, storedAt },
-            }),
-        );
-    });
-}
-
 const toasts = () =>
     screen.queryAllByRole('alert').map((toast) => toast.textContent);
 
@@ -134,13 +122,7 @@ const settleToasts = () =>
     });
 
 beforeEach(() => {
-    online = true;
-    vi.spyOn(navigator, 'onLine', 'get').mockImplementation(() => online);
-    worker = new EventTarget();
-    Object.defineProperty(navigator, 'serviceWorker', {
-        configurable: true,
-        value: worker,
-    });
+    removeBrowser = installBrowser();
     render(<Toaster />);
 });
 
@@ -150,8 +132,7 @@ afterEach(() => {
     act(() => {
         toast.dismiss();
     });
-    vi.restoreAllMocks();
-    Reflect.deleteProperty(navigator, 'serviceWorker');
+    removeBrowser();
 });
 
 describe('page without copy', () => {
@@ -277,11 +258,7 @@ describe('offline state', () => {
     it('ignores the other messages of the service worker', async () => {
         const offline = await install();
 
-        act(() => {
-            worker.dispatchEvent(
-                new MessageEvent('message', { data: { type: 'other' } }),
-            );
-        });
+        workerMessage({ type: 'other' });
 
         expect(offline.offlineSnapshot().copies).toEqual({});
     });

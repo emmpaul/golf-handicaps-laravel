@@ -21,7 +21,7 @@ import { playWrite } from '@/tests/writes';
 // « Suppression annulée ») and loading-feedback « Attentes des joueurs et des
 // rounds ». The router's delete verb is stubbed (jsdom cannot run a visit), and
 // `playWrite` plays the visit callbacks it receives, in the order Inertia plays
-// them. The orb paints on a canvas jsdom cannot draw.
+// them.
 // Mutations:
 // - the date of the sheet written « 17 octobre 2026 » (formatPlayedOn) → the
 //   text test goes red;
@@ -32,10 +32,6 @@ import { playWrite } from '@/tests/writes';
 // - the wait cut by any end of the visit → the test of the round deleted goes
 //   red;
 // - the wait kept whatever the end → the test of the lost network goes red.
-
-vi.mock('thinking-orbs', () => ({
-    ThinkingOrb: () => <canvas data-testid="orb" />,
-}));
 
 let remove: MockInstance<typeof router.delete>;
 

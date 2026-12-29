@@ -3,6 +3,7 @@ import type { ThinkingOrbProps } from 'thinking-orbs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { Pending } from '@/components/ui/pending';
+import { reduceMotion } from '@/tests/frames';
 
 // Spec loading-feedback « Indicateur d'attente », « Indicateur dans les deux
 // thèmes » (dark variant only, text as the metas of the design: Geist Mono 500,
@@ -30,25 +31,8 @@ vi.mock('thinking-orbs', () => ({
     },
 }));
 
-function emulateReducedMotion(reduce: boolean) {
-    vi.stubGlobal(
-        'matchMedia',
-        vi.fn((query: string) => ({
-            matches: reduce && query === '(prefers-reduced-motion: reduce)',
-            media: query,
-            onchange: null,
-            addEventListener: vi.fn(),
-            removeEventListener: vi.fn(),
-            addListener: vi.fn(),
-            removeListener: vi.fn(),
-            dispatchEvent: vi.fn(),
-        })),
-    );
-}
-
 beforeEach(() => {
     orbProps.last = null;
-    emulateReducedMotion(false);
 });
 
 afterEach(() => {
@@ -99,7 +83,7 @@ describe('Pending', () => {
     });
 
     it('freezes the orb when reduced motion is requested', () => {
-        emulateReducedMotion(true);
+        reduceMotion();
 
         render(<Pending label="Enregistrement du joueur…" orb="save" />);
 

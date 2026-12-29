@@ -5,7 +5,6 @@ import { screen, within } from '@testing-library/react';
 // row, header first, in the order of the columns. A score in the wrong
 // column, a sum on the wrong row or a header renamed turns them red.
 
-/** The texts of the row headed `header` of the scorecard, header first. */
 export function cardRow(header: string): string[] {
     const table = screen.getByRole('table', { name: 'Carte de score' });
     const row = within(table)

@@ -7,7 +7,20 @@ import {
     vi,
 } from 'vite-plus/test';
 
+import { deferred, json } from '@/tests/answers';
 import { resetIndexedDb } from '@/tests/indexeddb';
+import {
+    DISABLED,
+    K1,
+    K2,
+    K3,
+    T1,
+    T2,
+    T3,
+    diskFailure,
+    enqueueAt,
+    keys,
+} from '@/tests/photos';
 
 // Spec scorecard-import « Photo gardée hors ligne », « Envoi au retour du
 // réseau », « Envoi interrompu », « Envoi sans doublon », « Reprise de l'envoi
@@ -20,7 +33,7 @@ import { resetIndexedDb } from '@/tests/indexeddb';
 // load would. The headers, the token and its renewal after a 419 are tested
 // on `fetchWrite`, in `fetch-write.test.ts`. Mutations:
 // - list read in key order instead of `takenAt` order → the order test and the
-//   flush order test go red (the keys below sort the other way round);
+//   flush order test go red (their keys sort the other way round);
 // - photo deleted before the response → the 401, 500, network error and
 //   timeout tests go red;
 // - 422 keeps the photo, or the `error` field ignored → the refusal test goes
@@ -54,19 +67,6 @@ import { resetIndexedDb } from '@/tests/indexeddb';
 
 type Queue = typeof import('@/lib/photo-queue');
 
-// Keys are drawn in this order and sort the other way round (K3 < K2 < K1):
-// a list read in key order would not follow the times of the photos.
-const K1 = '7f3c1a52-0d4e-4b8a-9c61-2e5f8a9b0c11';
-const K2 = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
-const K3 = '0b9e8d7c-6b5a-4f3e-9d2c-1b0a9f8e7d6c';
-// 21:04, 21:06 and 21:09 in Montréal.
-const T1 = '2026-10-31T01:04:00.000Z';
-const T2 = '2026-10-31T01:06:00.000Z';
-const T3 = '2026-10-31T01:09:00.000Z';
-
-const DISABLED =
-    'Lecture des photos désactivée : aucune clé d’IA n’est configurée.';
-
 const fetchMock = vi.fn<typeof fetch>();
 
 /** Channels opened during a test, by every tab it loads. */
@@ -78,36 +78,10 @@ async function loadQueue(): Promise<Queue> {
     return import('@/lib/photo-queue');
 }
 
-async function enqueueAt(queue: Queue, at: string, content: string) {
-    vi.setSystemTime(new Date(at));
-
-    return queue.enqueue(new Blob([content], { type: 'image/jpeg' }));
-}
-
 /** Two photos: K1 at 21:04 (« first »), then K2 at 21:06 (« second »). */
 async function twoPhotos(queue: Queue) {
     await enqueueAt(queue, T1, 'first');
     await enqueueAt(queue, T2, 'second');
-}
-
-async function keys(queue: Queue) {
-    return (await queue.list()).map((photo) => photo.key);
-}
-
-function json(status: number, body: unknown): Response {
-    return new Response(JSON.stringify(body), {
-        status,
-        headers: { 'Content-Type': 'application/json' },
-    });
-}
-
-function deferred<T>() {
-    let resolve!: (value: T) => void;
-    const promise = new Promise<T>((done) => {
-        resolve = done;
-    });
-
-    return { promise, resolve };
 }
 
 /** Next `fetch` call stays open until `respond` is called; `called` settles when it starts. */
@@ -189,10 +163,6 @@ function installLocks() {
 /** Leaves the messages between tabs the time to arrive. */
 function settle() {
     return new Promise((resolve) => setTimeout(resolve, 50));
-}
-
-function diskFailure(): never {
-    throw new DOMException('Disk failure', 'UnknownError');
 }
 
 /** The device fails to delete the next photo, and only that one. */

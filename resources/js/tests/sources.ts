@@ -5,7 +5,7 @@ import { join } from 'node:path';
 // The hand-written sources of resources/js, read by the guard tests of the
 // theme (theme-sources, theme-contrast): every .ts and .tsx file outside the
 // generated folders and the tests themselves.
-export const ROOT = 'resources/js';
+const ROOT = 'resources/js';
 const GENERATED = ['actions', 'routes', 'wayfinder'];
 
 export function sources(dir: string = ROOT): string[] {

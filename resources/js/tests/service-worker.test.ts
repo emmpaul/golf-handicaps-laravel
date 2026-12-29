@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { describe, expect, it } from 'vite-plus/test';
 
 import '../../../public/sw.js';
 
@@ -64,8 +64,8 @@ const inertia = (path: string, headers: Record<string, string> = {}) =>
 const ok = () => new Response('<html></html>', { status: 200 });
 
 /** A Response the browser has followed through a redirect, to `url`. */
-function followed(url: string, body = 'page'): Response {
-    const response = new Response(body, { status: 200 });
+function followed(url: string): Response {
+    const response = new Response('page', { status: 200 });
 
     Object.defineProperty(response, 'redirected', { value: true });
     Object.defineProperty(response, 'url', { value: url });
@@ -347,11 +347,11 @@ describe('trimCache', () => {
         const deleted: string[] = [];
         const cache: Cache = {
             keys: () => Promise.resolve(keys),
-            delete: vi.fn((request: Request) => {
+            delete: (request: Request) => {
                 deleted.push(new URL(request.url).pathname);
 
                 return Promise.resolve(true);
-            }),
+            },
         };
 
         return { cache, deleted };

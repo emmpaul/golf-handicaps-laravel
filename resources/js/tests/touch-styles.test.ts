@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vite-plus/test';
+import { declarations } from './css';
 import { sources } from './sources';
 
 // Spec visual-theme « Noms accentués entiers » (design D2). jsdom lays nothing
@@ -15,11 +16,7 @@ function utility(name: string): Record<string, string> {
         new RegExp(`@utility\\s+${name}\\s*\\{([^}]*)\\}`),
     )?.[1];
 
-    return Object.fromEntries(
-        [...(block ?? '').matchAll(/([\w-]+):\s*([^;]+);/g)].map(
-            ([, property, value]) => [property, value.trim()],
-        ),
-    );
+    return declarations(block);
 }
 
 describe('truncate-x utility in app.css', () => {
@@ -55,17 +52,6 @@ describe('html in base.css', () => {
     });
 });
 
-/** The declarations of `block`, its comments and nested rules left out. */
-function declarations(block: string): Record<string, string> {
-    return Object.fromEntries(
-        [
-            ...block
-                .replace(/\/\*[\s\S]*?\*\//g, '')
-                .matchAll(/([\w-]+):\s*([^;{}]+);/g),
-        ].map(([, property, value]) => [property, value.trim()]),
-    );
-}
-
 /** The selectors of every rule of base.css that declares `property`, by its value. */
 function selectorsOf(property: string): Record<string, string[]> {
     const found: Record<string, string[]> = {};
@@ -95,8 +81,8 @@ describe('touch-target utility in app.css', () => {
                 /@utility touch-target\s*\{([^{}]*)&::after\s*\{([^}]*)\}\s*\}/,
             ) ?? [];
 
-        expect(declarations(own ?? '')).toEqual({ position: 'relative' });
-        expect(declarations(after ?? '')).toEqual({
+        expect(declarations(own)).toEqual({ position: 'relative' });
+        expect(declarations(after)).toEqual({
             content: "''",
             position: 'absolute',
             top: '50%',
@@ -119,10 +105,10 @@ describe('press-dim utility in app.css', () => {
                 /@utility press-dim\s*\{([^{}]*)&:active:not\(:disabled\)\s*\{([^}]*)\}\s*\}/,
             ) ?? [];
 
-        expect(declarations(own ?? '')).toEqual({
+        expect(declarations(own)).toEqual({
             transition: 'opacity var(--dur-press) ease',
         });
-        expect(declarations(pressed ?? '')).toEqual({ opacity: '0.6' });
+        expect(declarations(pressed)).toEqual({ opacity: '0.6' });
     });
 });
 

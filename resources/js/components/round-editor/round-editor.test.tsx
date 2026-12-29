@@ -47,9 +47,7 @@ import { playWrite } from '@/tests/writes';
 // la fois dans l'éditeur » and
 // loading-feedback « Attentes de l'éditeur de round ». The router's verbs are
 // stubbed (jsdom cannot run a visit); `playWrite` plays the visit callbacks
-// they receive, in the order Inertia plays them. jsdom has no matchMedia
-// (read by the orb for reduced motion); the orb paints on a canvas jsdom
-// cannot draw.
+// they receive, in the order Inertia plays them.
 // Mutations of the layout (task 6.1):
 // - the « RET. » row dropped → the totals rows test goes red;
 // - an untouched empty score cell painted amber (the empty-cell classes keyed
@@ -91,10 +89,6 @@ import { playWrite } from '@/tests/writes';
 // - « Enregistrement du round… » shown during a creation → the save during a
 //   creation test goes red.
 
-vi.mock('thinking-orbs', () => ({
-    ThinkingOrb: () => <canvas data-testid="orb" />,
-}));
-
 vi.mock('@inertiajs/react', async (importOriginal) =>
     (await import('@/tests/page-address')).inertiaAtNewRound(importOriginal),
 );
@@ -117,11 +111,6 @@ let post: MockInstance<typeof router.post>;
 let put: MockInstance<typeof router.put>;
 
 beforeEach(() => {
-    vi.stubGlobal('matchMedia', () => ({
-        matches: false,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-    }));
     window.history.replaceState({}, '', '/rounds/new');
     post = vi.spyOn(router, 'post').mockImplementation(() => {});
     put = vi.spyOn(router, 'put').mockImplementation(() => {});
@@ -129,7 +118,6 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.restoreAllMocks();
-    vi.unstubAllGlobals();
 });
 
 function editor({
@@ -165,7 +153,6 @@ const problemMessages = () =>
         .split(' · ')
         .filter(Boolean);
 
-/** Opens the « Distances » block under the grid. */
 async function openDistances() {
     await userEvent.click(screen.getByText('Distances'));
 }
@@ -947,16 +934,11 @@ describe('RoundEditor, card of an import', () => {
         );
 
         expect(mark).toHaveClass('text-info');
-        expect(
-            screen
-                .getByRole('img', { name: 'Photo de la carte importée' })
-                .compareDocumentPosition(mark) &
-                Node.DOCUMENT_POSITION_FOLLOWING,
-        ).toBeTruthy();
-        expect(
-            mark.compareDocumentPosition(cell('Parcours')) &
-                Node.DOCUMENT_POSITION_FOLLOWING,
-        ).toBeTruthy();
+        expectInOrder(
+            screen.getByRole('img', { name: 'Photo de la carte importée' }),
+            mark,
+            cell('Parcours'),
+        );
     });
 
     it('shows no mark when the AI gave no draft', () => {
@@ -1293,12 +1275,10 @@ describe('RoundEditor, layout of the design', () => {
             .closest('details') as HTMLDetailsElement;
 
         expect(block.open).toBe(false);
-        expect(
-            screen
-                .getByRole('region', { name: 'Carte à corriger' })
-                .compareDocumentPosition(block) &
-                Node.DOCUMENT_POSITION_FOLLOWING,
-        ).toBeTruthy();
+        expectInOrder(
+            screen.getByRole('region', { name: 'Carte à corriger' }),
+            block,
+        );
 
         await openDistances();
 

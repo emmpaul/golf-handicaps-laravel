@@ -10,8 +10,7 @@ import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 // faux) and loading-feedback « Attente de l'ouverture de session ». The real
 // <Form> renders the form element; only its slot state (errors, processing) is
 // forced, since jsdom cannot run a visit. usePage feeds the version line; Head
-// needs the head manager of createInertiaApp and renders nothing here; the orb
-// paints on a canvas jsdom cannot draw.
+// needs the head manager of createInertiaApp and renders nothing here.
 // Mutations: `disabled={processing}` removed from « Entrer » → the processing
 // test goes red; label « Connexion » without « … » → the processing test goes
 // red; the page left in AppLayout (no own layout) → the « no section link »
@@ -66,10 +65,6 @@ vi.mock('@inertiajs/react', async (importOriginal) => {
         },
     };
 });
-
-vi.mock('thinking-orbs', () => ({
-    ThinkingOrb: () => <canvas data-testid="orb" />,
-}));
 
 /** The page inside the layout it declares, as Inertia mounts it. */
 function page() {

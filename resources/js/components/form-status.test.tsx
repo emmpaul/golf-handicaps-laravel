@@ -1,19 +1,14 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { FormStatus } from '@/components/form-status';
 
 // Spec loading-feedback « Attente et refus sans décalage », « Attente annoncée
-// dès son début »; design D4 of polish-mobile-feel. The orb paints on a canvas
-// jsdom cannot draw; jsdom has no matchMedia (read by the orb).
+// dès son début »; design D4 of polish-mobile-feel.
 // Mutations:
 // - `min-h-6` removed → the test at rest goes red;
 // - the refusal kept while waiting → the waiting test goes red;
 // - `Pending` mounted only while waiting → the test at rest goes red.
-
-vi.mock('thinking-orbs', () => ({
-    ThinkingOrb: () => <canvas data-testid="orb" />,
-}));
 
 const block = () =>
     document.querySelector<HTMLElement>('[data-slot="form-status"]')!;

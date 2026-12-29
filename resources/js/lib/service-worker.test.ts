@@ -42,11 +42,7 @@ vi.mock('@inertiajs/react', () => ({
     },
 }));
 
-vi.mock('@/pages/import/index', () => {
-    chunk.loaded += 1;
-
-    return { default: () => null };
-});
+vi.mock('@/pages/import/index', () => ({ default: () => null }));
 
 const postMessage = vi.fn();
 const register = vi.fn();

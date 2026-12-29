@@ -17,11 +17,7 @@ async function listLinkPrefetches(
 
     try {
         fireEvent.touchStart(link);
-        const touch = prefetch.mock.calls.map(([href, params, options]) => [
-            href,
-            params,
-            options,
-        ]);
+        const touch = prefetch.mock.calls;
         prefetch.mockClear();
 
         fireEvent.mouseEnter(link);
