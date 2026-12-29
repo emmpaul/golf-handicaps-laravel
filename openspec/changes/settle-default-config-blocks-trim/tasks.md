@@ -4,10 +4,10 @@ Aucun code de l'application ne change et aucun test ne s'ajoute : la preuve du m
 
 ## 1. Règle des montées de version
 
-- [ ] 1.1 `docs/adr/0005-ecarts-au-squelette.md` : ajouter la phrase de design D2 à la fin de la puce sur `config/`. Preuve : `git diff --word-diff -- docs/adr` ne montre que cette phrase, juste après « expliquer chaque écart. »
-- [ ] 1.2 Design archivé de `drop-default-config-blocks`, « Risks / Trade-offs » : y mettre le texte de design D3. Preuve : `git diff --stat -- openspec/changes/archive` montre un seul fichier et une seule ligne changée.
-- [ ] 1.3 `CHANGELOG.md`, après la ligne « ADR 0018 » : « ADR 0005: the loaded configuration is compared before and after every Laravel upgrade too, since a default the project no longer writes may change. » Preuve : la ligne est dans le diff.
-- [ ] 1.4 `make format`, puis `make check` au vert. Commiter sous `docs(adr): compare the loaded configuration at every laravel upgrade`. Preuve : `git status` est vide.
+- [x] 1.1 `docs/adr/0005-ecarts-au-squelette.md` : ajouter la phrase de design D2 à la fin de la puce sur `config/`. Preuve : `git diff --word-diff -- docs/adr` ne montre que cette phrase, juste après « expliquer chaque écart. »
+- [x] 1.2 Design archivé de `drop-default-config-blocks`, « Risks / Trade-offs » : y mettre le texte de design D3. Preuve : `git diff --stat -- openspec/changes/archive` montre un seul fichier et une seule ligne changée.
+- [x] 1.3 `CHANGELOG.md`, après la ligne « ADR 0018 » : « ADR 0005: the loaded configuration is compared before and after every Laravel upgrade too, since a default the project no longer writes may change. » Preuve : la ligne est dans le diff.
+- [x] 1.4 `make format`, puis `make check` au vert. Commiter sous `docs(adr): compare the loaded configuration at every laravel upgrade`. Preuve : `git status` est vide.
 
 ## 2. Vite vérifié à la fin du parcours
 
