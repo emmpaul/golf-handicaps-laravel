@@ -79,10 +79,10 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 4. Vérification
 
-- [ ] 4.1 Relever la couverture d'arrivée comme en 1.1, dans `reports/coverage-after.xml`, et comparer les deux fichiers ligne par ligne. Preuve : aucune ligne de `app/` couverte avant ne manque après ; les nombres de tests sont dans le compte rendu (950 attendus si rien d'autre n'a changé). Effacer ensuite les deux fichiers.
-- [ ] 4.2 Relire l'issue 95 et nommer, pour chacun des 66 constats et pour le point « À trancher », le retrait fait et la mutation vue rouge, ou la raison de garder. Preuve : la liste est dans le compte rendu.
-- [ ] 4.3 `git diff --name-only origin/main...HEAD` ne montre que des fichiers sous `tests/` et `openspec/`, `resources/js/lib/round-checks.test.ts` et `CHANGELOG.md`. Pas de passe navigateur : aucune page ne change (design D9). Preuve : la liste des fichiers est dans le compte rendu.
-- [ ] 4.4 `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the duplicate tests`. Preuve : `git status` est vide.
+- [x] 4.1 Relever la couverture d'arrivée comme en 1.1, dans `reports/coverage-after.xml`, et comparer les deux fichiers ligne par ligne. Preuve : aucune ligne de `app/` couverte avant ne manque après ; les nombres de tests sont dans le compte rendu (950 attendus si rien d'autre n'a changé). Effacer ensuite les deux fichiers.
+- [x] 4.2 Relire l'issue 95 et nommer, pour chacun des 66 constats et pour le point « À trancher », le retrait fait et la mutation vue rouge, ou la raison de garder. Preuve : la liste est dans le compte rendu.
+- [x] 4.3 `git diff --name-only origin/main...HEAD` ne montre que des fichiers sous `tests/` et `openspec/`, `resources/js/lib/round-checks.test.ts` et `CHANGELOG.md`. Pas de passe navigateur : aucune page ne change (design D9). Preuve : la liste des fichiers est dans le compte rendu.
+- [x] 4.4 `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the duplicate tests`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 
