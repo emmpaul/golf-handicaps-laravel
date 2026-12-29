@@ -7,10 +7,11 @@ import type {
 } from '@inertiajs/core';
 import { act } from '@testing-library/react';
 
-// jsdom cannot run a visit: the router's verbs are stubbed, and this adapter
-// plays the callbacks they receive, one whole ending at a time, in the order
-// Inertia 3.9.1 plays them (`Response.process`, `Request.send`). The browser
-// pass, network cut, compares it with the real library (design D4).
+// The router's verbs are stubbed, and this adapter plays the callbacks they
+// receive, one whole ending at a time, in the order Inertia 3.9.1 plays them
+// (`Response.process`, `Request.send`). The browser pass, network cut, compares
+// it with the real library (design D4). A real visit can run under jsdom with a
+// simulated HTTP client: see `pages/login-visit.test.tsx`.
 
 /** The page an answer shows: the current address and no prop by default. */
 type Answer = {

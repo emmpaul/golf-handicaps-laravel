@@ -46,8 +46,8 @@ import { playWrite } from '@/tests/writes';
 // « Détection de doublon », « Marques sur le champ de date », « Une écriture à
 // la fois dans l'éditeur » and
 // loading-feedback « Attentes de l'éditeur de round ». The router's verbs are
-// stubbed (jsdom cannot run a visit); `playWrite` plays the visit callbacks
-// they receive, in the order Inertia plays them.
+// stubbed; `playWrite` plays the visit callbacks they receive, in the order
+// Inertia plays them.
 // Mutations of the layout (task 6.1):
 // - the « RET. » row dropped → the totals rows test goes red;
 // - an untouched empty score cell painted amber (the empty-cell classes keyed

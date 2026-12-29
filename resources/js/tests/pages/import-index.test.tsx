@@ -44,8 +44,8 @@ import { playWrite } from '@/tests/writes';
 // de lecture », « Attentes de la suppression d'un import », « Attente de la
 // relance d'une lecture ». The photo decoding is simulated (jsdom decodes no
 // image) and resolved or rejected by each test. The router's verbs are
-// stubbed (jsdom cannot run a visit); `playWrite` plays the visit callbacks
-// they receive, in the order Inertia plays them. The poll of Inertia runs on fake timers; its reload goes
+// stubbed; `playWrite` plays the visit callbacks they receive, in the order
+// Inertia plays them. The poll of Inertia runs on fake timers; its reload goes
 // through the router's `doReload`, stubbed to record the request options
 // (`tests/poll.ts`). The photo goes through the real queue of the device
 // (fake-indexeddb, emptied before each test) and leaves by `fetch`, held or

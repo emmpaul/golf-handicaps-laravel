@@ -4,10 +4,10 @@ Aucun code de l'application ne change et aucun test ne s'ajoute (design D1). Les
 
 ## 1. Textes sur la visite sous jsdom
 
-- [ ] 1.1 `docs/adr/0018-une-ecriture-inertia-a-la-fois.md`, « Conséquences » : remplacer la phrase sur jsdom par le texte de design D2, recopié tel quel. Preuves : `git grep -nF "jsdom n'exécute pas" -- docs` ne renvoie rien ; `git grep -nF "login-visit.test.tsx" -- docs/adr` renvoie une ligne.
-- [ ] 1.2 Corriger les dix commentaires du tableau de design D2, et recouper à la main les lignes touchées. Preuves : `git grep -nE "cannot run a( visit|$)" -- resources/js` ne renvoie rien ; `git diff --stat -- resources/js` montre dix fichiers ; `git diff -U0 -- resources/js` ne montre que des lignes de commentaire (`//`).
-- [ ] 1.3 `CHANGELOG.md` : une ligne dit que l'ADR 0018 et les commentaires des tests React n'affirment plus qu'une vraie visite Inertia est impossible sous jsdom, et renvoient à `login-visit.test.tsx`. Preuve : la ligne est dans le diff, sous `### Changed`.
-- [ ] 1.4 `make format`, puis `make check` au vert. Commiter sous `docs: say where a real inertia visit runs under jsdom`. Preuve : `git status` est vide.
+- [x] 1.1 `docs/adr/0018-une-ecriture-inertia-a-la-fois.md`, « Conséquences » : remplacer la phrase sur jsdom par le texte de design D2, recopié tel quel. Preuves : `git grep -nF "jsdom n'exécute pas" -- docs` ne renvoie rien ; `git grep -nF "login-visit.test.tsx" -- docs/adr` renvoie une ligne.
+- [x] 1.2 Corriger les dix commentaires du tableau de design D2, et recouper à la main les lignes touchées. Preuves : `git grep -nE "cannot run a( visit|$)" -- resources/js` ne renvoie rien ; `git diff --stat -- resources/js` montre dix fichiers ; `git diff -U0 -- resources/js` ne montre que des lignes de commentaire (`//`).
+- [x] 1.3 `CHANGELOG.md` : une ligne dit que l'ADR 0018 et les commentaires des tests React n'affirment plus qu'une vraie visite Inertia est impossible sous jsdom, et renvoient à `login-visit.test.tsx`. Preuve : la ligne est dans le diff, sous `### Changed`.
+- [x] 1.4 `make format`, puis `make check` au vert. Commiter sous `docs: say where a real inertia visit runs under jsdom`. Preuve : `git status` est vide.
 
 ## 2. Carte du skill et passe navigateur
 

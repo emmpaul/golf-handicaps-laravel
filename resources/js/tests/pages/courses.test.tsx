@@ -44,10 +44,9 @@ import type { CourseWithLookup } from '@/pages/courses/index';
 // loading-feedback « Attente de la saisie d'une rating », « Attente du retrait
 // d'une rating ».
 // Each open row submits through its own useForm, hence through the Inertia
-// router; only the router's verbs are stubbed (jsdom cannot run a visit), and
-// `playWrite` plays the visit callbacks they receive, in the order Inertia
-// plays them. Head needs the head manager of createInertiaApp
-// and renders nothing here.
+// router; only the router's verbs are stubbed, and `playWrite` plays the visit
+// callbacks they receive, in the order Inertia plays them. Head needs the head
+// manager of createInertiaApp and renders nothing here.
 // Mutations: accessible names without the tees (« Rating de BETHPAGE BLACK »)
 // → the naming test goes red; « Retirer la rating » shown on a row without
 // rating → the removal presence test goes red; « Enregistrer » left enabled

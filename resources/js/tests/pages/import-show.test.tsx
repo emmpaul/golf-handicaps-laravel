@@ -30,8 +30,8 @@ import { topRow } from '@/tests/top-row';
 // l'ouverture », « Contenu lu sur la carte », « Indicateur
 // d'enregistrement », « Enregistrement d'un import » and design D7: the page
 // mounts the RoundEditor with the props of ImportController@show. The
-// router's verbs and `fetch` are stubbed (jsdom cannot run a visit nor reach
-// the server). Head renders nothing outside createInertiaApp.
+// router's verbs and `fetch` are stubbed. Head renders nothing outside
+// createInertiaApp.
 // Mutations:
 // - the opening highlight applied to the empty screen
 //   (`flagUntouchedEmpty` always true) → the failed import test counts
