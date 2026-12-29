@@ -10,7 +10,6 @@ use App\Http\Requests\ChooseCourseRatingTeeRequest;
 use App\Http\Requests\ChooseSgtCandidateRequest;
 use App\Models\CourseRating;
 use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
 
 /**
  * The actions of the lookup of a rating on the Courses page, addressed by the id of its row
@@ -29,7 +28,7 @@ class CourseRatingLookupController extends Controller
     {
         $confirm->handle($courseRating);
 
-        return $this->back(self::CONFIRMED);
+        return $this->withSuccessToast(back(), self::CONFIRMED);
     }
 
     /**
@@ -39,7 +38,7 @@ class CourseRatingLookupController extends Controller
     {
         $chooseTee->handle($courseRating, $request->string('tee')->value());
 
-        return $this->back(self::CONFIRMED);
+        return $this->withSuccessToast(back(), self::CONFIRMED);
     }
 
     /**
@@ -49,7 +48,7 @@ class CourseRatingLookupController extends Controller
     {
         $chooseCandidate->handle($courseRating, $request->integer('sgtCourseId'));
 
-        return $this->back(self::RELAUNCHED);
+        return $this->withSuccessToast(back(), self::RELAUNCHED);
     }
 
     /**
@@ -59,11 +58,6 @@ class CourseRatingLookupController extends Controller
     {
         $relaunch->handle($courseRating);
 
-        return $this->back(self::RELAUNCHED);
-    }
-
-    private function back(string $message): RedirectResponse
-    {
-        return Inertia::flash('toast', ['type' => 'success', 'message' => $message])->back();
+        return $this->withSuccessToast(back(), self::RELAUNCHED);
     }
 }

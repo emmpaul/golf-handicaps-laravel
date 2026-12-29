@@ -28,7 +28,7 @@ Le squelette du mainteneur (couche 3) demande une palette fermée et des polices
 - **Primitives base-ui possédées par le projet.** Les douze primitives de `resources/js/components/ui/` sont copiées de Next ; seule l'importation de `cn` change. `components.json` documente la provenance et ne sert pas à générer. Les quatre primitives que Next n'importe nulle part (`card`, `checkbox`, `toggle`, `toggle-group`) ne sont pas reprises.
 - **Garde-fou sans Hallmark.** `resources/js/tests/theme-sources.test.ts` échoue en nommant le fichier de `resources/js` qui écrit une couleur en dur ou une transition globale. Seule exception : la couleur de la barre de progression Inertia dans `app.tsx`, qui ne lit pas les variables CSS. `theme-contrast.test.ts` vérifie les contrastes des deux modes et les valeurs hex de la spec.
 - **Icônes statiques générées.** `php artisan app:icons` dessine avec GD les PNG de 180, 192 et 512 px aux couleurs de la palette claire. Les fichiers sont versionnés dans `public/` avec `manifest.webmanifest` et servis par le serveur web, sans session.
-- **Toast par le flash Inertia.** Le serveur joint `Inertia::flash('toast', ['type' => 'error' | 'success', 'message' => …])` ; le layout écoute `router.on('flash', …)` et sonner affiche le message.
+- **Toast par le flash Inertia.** Le serveur joint `Inertia::flash('toast', ['type' => 'error' | 'success', 'message' => …])`, et chaque contrôleur passe par `Controller::withSuccessToast()` pour un toast de succès ; le layout écoute `router.on('flash', …)` et sonner affiche le message.
 
 ## Conséquences
 

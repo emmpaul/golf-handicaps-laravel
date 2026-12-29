@@ -9,8 +9,8 @@ use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 
 /**
- * The answers shared by the controllers that save a round card: the duplicate check and the
- * success toast (design D5 of players-and-rounds).
+ * The duplicate check shared by the controllers that save a round card (design D5 of
+ * players-and-rounds).
  */
 trait SavesRoundCards
 {
@@ -27,12 +27,5 @@ trait SavesRoundCards
         $duplicate = $duplicates->for($request->card(), $except);
 
         return $duplicate === null ? null : Inertia::flash('duplicate', ['roundId' => $duplicate->id])->back();
-    }
-
-    private function saved(RedirectResponse $redirect, string $message): RedirectResponse
-    {
-        Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
-
-        return $redirect;
     }
 }
