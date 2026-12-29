@@ -283,7 +283,7 @@ function importRequests(origin, version) {
  * @param {string} cacheName
  */
 async function trimCache(cache, cacheName) {
-    const limit = LIMITS[cacheName] ?? Infinity;
+    const limit = LIMITS[cacheName];
     const keys = await cache.keys();
 
     for (const key of keys.slice(0, Math.max(0, keys.length - limit))) {
@@ -466,20 +466,7 @@ if (typeof self.registration === 'undefined') {
     });
 
     self.addEventListener('activate', (event) => {
-        const known = [ASSETS, PAGES, OFFLINE];
-
-        event.waitUntil(
-            caches
-                .keys()
-                .then((names) =>
-                    Promise.all(
-                        names
-                            .filter((name) => !known.includes(name))
-                            .map((name) => caches.delete(name)),
-                    ),
-                )
-                .then(() => self.clients.claim()),
-        );
+        event.waitUntil(self.clients.claim());
     });
 
     self.addEventListener('fetch', (event) => {
