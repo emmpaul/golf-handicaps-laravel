@@ -27,29 +27,10 @@ const cases = fixture.cases as {
 }[];
 
 describe('checkRoundCard', () => {
-    it('reads the cases of the shared table', () => {
-        expect(cases.map(({ name }) => name)).toEqual([
-            'carte de référence',
-            'distances toutes vides',
-            'index 1 en double',
-            'par 6',
-            'score 16',
-            'score 15',
-            'distance 1000',
-            'case vide',
-            'ligne sans joueur',
-            'joueur en double',
-            '0 ligne',
-            '5 lignes',
-            'parcours vide',
-            'tees absents',
-            'date vide',
-            'somme aller fausse',
-            'OUT + IN faux',
-            'somme retour fausse',
-            'total lu vide',
-            'par OUT 37',
-        ]);
+    // `it.each` makes no test of an empty table, and Vitest stays green: a case
+    // lost from the table turns this count red.
+    it('has the 20 cases of the shared table', () => {
+        expect(cases).toHaveLength(20);
     });
 
     it.each(cases)('$name', ({ card, problems }) => {

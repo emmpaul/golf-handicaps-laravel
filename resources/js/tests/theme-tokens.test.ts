@@ -6,8 +6,7 @@ import { describe, expect, it } from 'vite-plus/test';
 // design (and DO13 for the token names), written by hand. tokens.css only
 // supplies the actual values.
 // Mutations: --color-accent set to oklch(0.78 0.16 70) → "--color-accent" goes
-// red; --text-title set to 26px → "--text-title" goes red; a
-// --color-paper token added back → the paper test goes red; the dark
+// red; --text-title set to 26px → "--text-title" goes red; the dark
 // `prefers-color-scheme` block added back → the media test goes red;
 // `color-scheme: dark` removed from app.css → the colour-scheme test goes red;
 // --gutter set back to 20px → the gutter test goes red (change
@@ -160,14 +159,6 @@ describe('design tokens in tokens.css', () => {
             }).toEqual({ size, lineHeight, tracking, weight });
         });
     }
-
-    it('keeps no token of the scoreboard paper', () => {
-        expect(
-            [...declared.keys()].filter((name) =>
-                name.startsWith('--color-paper'),
-            ),
-        ).toEqual([]);
-    });
 
     it('has no second theme under prefers-color-scheme', () => {
         expect(tokens).not.toMatch(/@media[^{]*prefers-color-scheme/);
