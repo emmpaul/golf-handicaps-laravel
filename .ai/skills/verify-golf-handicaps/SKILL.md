@@ -7,7 +7,7 @@ description: Lance l'application Golf Handicaps, la pilote comme un joueur dans 
 
 Toutes les commandes partent de la racine du dépôt. `drive` abrège `node .ai/skills/verify-golf-handicaps/scripts/drive.ts` : écrire la commande entière.
 
-Il n'y a qu'un port 80 et qu'une base : une seule vérification à la fois. Avant de commencer, lancer `drive doctor` : la place est libre quand il marque « navigateur » ✗ avec « Aucun navigateur n'écoute ». Si « navigateur » est déjà ✓ sans que tu l'aies lancé, un autre agent pilote l'application : s'arrêter et le dire.
+Il n'y a qu'un port 80 et qu'une base : une seule vérification à la fois. Avant de commencer, lancer `drive doctor` : la place est libre quand il marque « navigateur » ✗ avec « Aucun navigateur n'écoute ». Si un navigateur répond déjà sans que tu l'aies lancé, que « navigateur » soit ✓ ou ✗ avec « refuse le pilotage », la place est prise : s'arrêter et le dire, sans lancer `make browser-stop`. Si « un autre programme tient le port », mettre le même `CDP_PORT=<port libre>` devant `make browser` et chaque commande `drive`, puis relancer `drive doctor`. Si `make browser` annonce un Chrome que tu n'as pas lancé, la place est prise aussi : lancer `make data-restore` si tu as lancé `make data-save`, puis s'arrêter et le dire, sans lancer `make browser-stop` ni `make dev-stop`, qui le fermeraient.
 
 ## Launch
 

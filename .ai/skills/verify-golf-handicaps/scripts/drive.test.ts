@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 // Spec browser-verification « Échec de connexion au navigateur », design D3 et D5 de
-// harden-agent-tooling. Un faux serveur tient le port de débogage : aucun navigateur ne tourne.
+// harden-agent-tooling, D1 de settle-agent-tooling. Un faux serveur tient le port de débogage : aucun navigateur ne tourne.
 
 const DRIVE = join(import.meta.dirname, 'drive.ts');
 
@@ -70,5 +70,32 @@ describe('drive snapshot sans navigateur à piloter', () => {
         expect(stderr).toContain("Aucun navigateur n'écoute");
         expect(stderr).not.toContain('browser-stop');
         expect(code).toBe(1);
+    });
+
+    const expectPortTaken = async () => {
+        const { code, stderr } = await snapshot();
+
+        expect(stderr).toContain('Un autre programme tient le port');
+        expect(stderr).toContain('choisir un autre CDP_PORT');
+        expect(stderr).not.toContain("Aucun navigateur n'écoute");
+        expect(stderr).not.toContain('browser-stop');
+        expect(code).toBe(1);
+    };
+
+    // Mutation nommée : une réponse en erreur prise pour une absence.
+    it("dit qu'un autre programme tient le port quand il répond en erreur", async () => {
+        server.removeAllListeners('request');
+        server.on('request', (_request, response) => {
+            response.writeHead(404).end();
+        });
+
+        await expectPortTaken();
+    });
+
+    // Mutation nommée : tout échec de `fetch` pris pour une absence.
+    it("dit qu'un autre programme tient le port quand il coupe la connexion", async () => {
+        server.on('connection', (socket) => socket.destroy());
+
+        await expectPortTaken();
     });
 });
