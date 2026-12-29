@@ -18,7 +18,7 @@ import type { RouteDefinition } from '@/wayfinder';
 import { DeleteImport } from './delete-import';
 import { PhotoThumbnail } from './photo-thumbnail';
 
-export type ImportStatus = 'queued' | 'reading' | 'ready' | 'failed';
+type ImportStatus = 'queued' | 'reading' | 'ready' | 'failed';
 
 type ImportAction =
     | 'review'

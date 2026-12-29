@@ -4,9 +4,9 @@ Aucun comportement ne change : il n'y a pas de test RED. Chaque section finit pa
 
 ## 1. Types exportés sans lecteur
 
-- [ ] 1.1 Retirer le mot `export` de `ImportStatus` dans `resources/js/components/import/import-list.tsx`, et de `GridRow` et `TotalRow` dans `resources/js/components/round-editor/score-grid.tsx` (design D1). Les types et leurs docblocks restent. Preuves : `git grep -nE "export type (ImportStatus|GridRow|TotalRow)\b" -- resources` ne renvoie rien ; `git grep -n "export type GridRows" -- resources` renvoie une ligne ; `git diff -- resources` ne montre que trois lignes changées ; `make lint` et `make test-frontend FILES="resources/js/components/round-editor resources/js/components/import"` passent.
-- [ ] 1.2 `CHANGELOG.md`, `## [Unreleased]`, `### Removed`, après la ligne « Front-end code nothing used » : « Front end: the `export` of three types that only their own file reads. » Preuve : la ligne est dans le diff.
-- [ ] 1.3 `make format`, puis `make check` au vert. Commiter sous `refactor: stop exporting three types nothing imports`. Preuve : `git status` est vide.
+- [x] 1.1 Retirer le mot `export` de `ImportStatus` dans `resources/js/components/import/import-list.tsx`, et de `GridRow` et `TotalRow` dans `resources/js/components/round-editor/score-grid.tsx` (design D1). Les types et leurs docblocks restent. Preuves : `git grep -nE "export type (ImportStatus|GridRow|TotalRow)\b" -- resources` ne renvoie rien ; `git grep -n "export type GridRows" -- resources` renvoie une ligne ; `git diff -- resources` ne montre que trois lignes changées ; `make lint` et `make test-frontend FILES="resources/js/components/round-editor resources/js/components/import"` passent.
+- [x] 1.2 `CHANGELOG.md`, `## [Unreleased]`, `### Removed`, après la ligne « Front-end code nothing used » : « Front end: the `export` of three types that only their own file reads. » Preuve : la ligne est dans le diff.
+- [x] 1.3 `make format`, puis `make check` au vert. Commiter sous `refactor: stop exporting three types nothing imports`. Preuve : `git status` est vide.
 
 ## 2. Carte du skill et vérification
 

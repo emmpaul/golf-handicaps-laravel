@@ -12,7 +12,7 @@ import type { TotalColumn } from './form-state';
  * affiché change, par exemple « Ligne 1 » pour la ligne de Gab. `headClass` :
  * la couleur du nom en tête de colonne.
  */
-export type GridRow = {
+type GridRow = {
     key: string;
     label: string;
     cellLabel?: string;
@@ -25,7 +25,7 @@ export type GridRow = {
  * `rounds`, « Totaux calculés ») ; lus sur la carte d'un import, modifiables
  * (`readTotals`, spec « Contrôle des totaux lus »).
  */
-export type TotalRow = GridRow & { totals: ReadTotals; readTotals?: boolean };
+type TotalRow = GridRow & { totals: ReadTotals; readTotals?: boolean };
 
 /** Par, index (sans totaux), puis une ligne par joueur. */
 export type GridRows = [TotalRow, GridRow, ...TotalRow[]];
