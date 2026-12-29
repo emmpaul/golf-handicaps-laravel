@@ -60,6 +60,7 @@ All notable changes to this application, version by version. The format follows 
 - Tests: several tests that stayed green when the code they name was wrong now fail, among them the latest round of the home page when two rounds were played the same day.
 - Tests: the score at par of the round editor, the index and the large « 0 » of the strokes page, and the `/build/` rule of the service worker are now checked.
 - Tests: `make test-backend` no longer overwrites then deletes a real report of `reports/perf/`, and a variable absent from the environment stays absent after a test.
+- Development: pages no longer call a server renderer that does not exist while `make dev` runs, which also made most page tests of `make test-backend` answer 500.
 
 ### Removed
 
