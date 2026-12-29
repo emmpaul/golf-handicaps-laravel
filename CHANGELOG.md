@@ -41,6 +41,7 @@ All notable changes to this application, version by version. The format follows 
 - `verify-golf-handicaps`: a section says how to check a scenario that needs `make dev`, started only once `drive doctor` passes.
 - `verify-golf-handicaps` map: a check that the service worker takes over the first page opened, from a browser without service worker nor cache.
 - Design guide: the keyboard focus line names the four components that still draw their own outline.
+- Tests: the list of rounds is read after an import is saved; an import saved without the statistics of its players now turns a test red.
 
 ### Fixed
 
