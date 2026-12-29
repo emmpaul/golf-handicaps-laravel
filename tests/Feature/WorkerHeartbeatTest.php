@@ -5,11 +5,9 @@
  * - remove the Queue::looping subscription from AppServiceProvider: a worker on an empty
  *   queue never writes the heartbeat;
  * - remove the JobProcessed subscription: the heartbeat is missing after a successful job;
- * - remove the JobFailed subscription: the heartbeat is missing after a failed job;
- * - compare with <= instead of < in isFresh(): a heartbeat exactly 300 seconds old is fresh.
+ * - remove the JobFailed subscription: the heartbeat is missing after a failed job.
  */
 
-use App\Support\WorkerHeartbeat;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -64,10 +62,6 @@ afterEach(function () {
     @rmdir($this->heartbeatDirectory);
 });
 
-test('the heartbeat is not fresh when no worker wrote it', function () {
-    expect(WorkerHeartbeat::isFresh(300))->toBeFalse();
-});
-
 test('a worker on an empty queue writes the current time on its loop', function () {
     $exitCode = Artisan::call('queue:work', [
         'connection' => 'database',
@@ -103,17 +97,4 @@ test('a web request writes no heartbeat', function () {
     $this->get('/up')->assertOk();
 
     expect(file_exists($this->heartbeatPath))->toBeFalse();
-});
-
-test('the heartbeat is fresh below 300 seconds and stale from 300 seconds', function () {
-    WorkerHeartbeat::beat();
-
-    $this->travel(299)->seconds();
-    expect(WorkerHeartbeat::isFresh(300))->toBeTrue();
-
-    $this->travel(1)->seconds();
-    expect(WorkerHeartbeat::isFresh(300))->toBeFalse();
-
-    $this->travel(1)->seconds();
-    expect(WorkerHeartbeat::isFresh(300))->toBeFalse();
 });

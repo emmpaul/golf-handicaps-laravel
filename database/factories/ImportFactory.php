@@ -68,11 +68,11 @@ class ImportFactory extends Factory
     }
 
     /**
-     * Sent by the photo queue of the device with this upload key, a new one when none is given.
+     * Sent by the photo queue of the device with this upload key.
      */
-    public function withUploadKey(?string $uploadKey = null): static
+    public function withUploadKey(string $uploadKey): static
     {
-        return $this->state(fn (): array => ['upload_key' => $uploadKey ?? fake()->uuid()]);
+        return $this->state(['upload_key' => $uploadKey]);
     }
 
     /**

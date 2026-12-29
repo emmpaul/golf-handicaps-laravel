@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Domain\Courses\CourseRatingStatus;
 use App\Models\CourseRating;
 
 /**
@@ -19,19 +18,15 @@ class DemoCourseRatingsSeeder extends DemoSeeder
 
         // The name, the place and the par of the course 573 come from the SGT list; the tee Blue
         // at 72,9 / 131 is made up for the demonstration, not read on its card.
-        CourseRating::factory()->state([
+        CourseRating::factory()->proposed()->create([
             'course_name' => 'PAYNES VALLEY',
             'tees' => 'Blue',
-            'rating_t' => null,
-            'slope' => null,
-            'source' => null,
-            'status' => CourseRatingStatus::Proposed,
             'sgt_course_id' => 573,
             'sgt_course_name' => 'Paynes Valley',
             'sgt_course_location' => 'Hollister, MO',
             'tees_read' => [['name' => 'Blue', 'ratingT' => 729, 'slope' => 131]],
             'proposed_tee' => 'Blue',
-        ])->create();
+        ]);
 
         CourseRating::factory()->notFound()->create(['course_name' => 'CALA NOVA', 'tees' => 'White']);
     }

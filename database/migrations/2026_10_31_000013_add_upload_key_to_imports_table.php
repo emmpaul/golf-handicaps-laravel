@@ -21,7 +21,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('imports', function (Blueprint $table) {
-            $table->dropUnique(['upload_key']);
             $table->dropColumn('upload_key');
         });
     }

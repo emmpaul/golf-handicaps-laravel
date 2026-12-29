@@ -7,6 +7,7 @@ use App\Domain\Rounds\RoundCard;
 use App\Models\Player;
 use App\Models\Round;
 use Carbon\CarbonImmutable;
+use Database\Factories\RoundFactory;
 use Illuminate\Support\Facades\Storage;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -39,9 +40,9 @@ class DemoRoundsSeeder extends DemoSeeder
         [
             'courseName' => 'BETHPAGE BLACK',
             'tees' => 'Red',
-            'pars' => [4, 4, 3, 5, 4, 4, 5, 3, 4, 4, 4, 4, 5, 3, 4, 4, 3, 4],
-            'strokeIndexes' => [8, 16, 18, 2, 4, 10, 6, 14, 12, 9, 11, 7, 3, 17, 1, 5, 13, 15],
-            'distances' => [420, 344, 128, 444, 398, 377, 480, 155, 392, 353, 405, 392, 470, 149, 401, 423, 173, 337],
+            'pars' => RoundFactory::PARS,
+            'strokeIndexes' => RoundFactory::STROKE_INDEXES,
+            'distances' => RoundFactory::DISTANCES,
         ],
         [
             'courseName' => 'PAYNES VALLEY',

@@ -36,14 +36,10 @@ final class PerfProbeStatistics
      * The app and db-count measures of a Server-Timing header, in milliseconds and in queries.
      * A measure that the header does not carry is null.
      *
-     * @return array{app: float|null, db-count: float|null}|null null without the header
+     * @return array{app: float|null, db-count: float|null}
      */
-    public static function serverTiming(?string $header): ?array
+    public static function serverTiming(string $header): array
     {
-        if ($header === null || trim($header) === '') {
-            return null;
-        }
-
         $durations = [];
 
         foreach (explode(',', $header) as $metric) {
@@ -72,7 +68,7 @@ final class PerfProbeStatistics
     private static function nearestRank(array $sorted, int $percent): int|float
     {
         // ceil(percent × n / 100) in integers: no rounding of 0.9 × n in floating point.
-        $rank = max(1, intdiv($percent * count($sorted) + 99, 100));
+        $rank = intdiv($percent * count($sorted) + 99, 100);
 
         return $sorted[$rank - 1];
     }
