@@ -103,7 +103,7 @@ L'audit proposait de retirer les seize tests « without a session ». Sa contre-
 - le test de `/players` part aussi, mais `/players` entre dans le jeu d'`AccessTest`, sinon plus rien ne demanderait cette adresse sans session ;
 - tous les autres restent, dont `new`, `edit` et `photo` de `RoundPagesTest`.
 
-`IndexComputationPageTest` garde ses attentes sur les noms et le score : `handicap-index` l'exige pour cette page.
+`IndexComputationPageTest` garde ses attentes sur les noms et le score. Les scénarios « Sans session » de `/`, `/handicaps` et `/strokes` exigent aussi une réponse sans donnée du groupe. `RequirePasscode` construit la même redirection pour toutes les adresses : `IndexComputationPageTest`, pour les noms et le score, et `RoundComparePageTest`, pour les noms et le parcours, prouvent donc cette moitié pour toutes, et `AccessTest` prouve la redirection de chacune. Une fuite propre à une seule de ces adresses n'est plus attrapée, ce qui est accepté.
 
 ### D3. `/strokes` et `/courses` sans joueur gardent leur test (X-tests-php-3)
 

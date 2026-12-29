@@ -44,6 +44,7 @@ All notable changes to this application, version by version. The format follows 
 - Design guide: the keyboard focus line names the four components that still draw their own outline.
 - Tests: the list of rounds is read after an import is saved; an import saved without the statistics of its players now turns a test red.
 - Architecture guide and ADR 0010: `Whs` computes the course handicap and `NetRanking` the playing handicap; they no longer announce a one-for-one port.
+- Tests: `AccessTest` and `PendingImportsShareTest` name the scenarios they prove since their duplicates were removed.
 
 ### Fixed
 

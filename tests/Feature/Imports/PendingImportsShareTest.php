@@ -5,6 +5,10 @@
  * page for the badge of the Importer button; design D7, DO35 (a plain prop, read on the first
  * load: deferred, the badge blinked in and the home page shifted).
  *
+ * Spec home-dashboard, « Imports à vérifier »: « Rien à vérifier », for the number the row reads:
+ * a saved import does not count, and the number is 0 without import. home.test.tsx proves that the
+ * row is hidden at 0.
+ *
  * Mutations that turn these tests red:
  * - the reading imports counted (status ready condition dropped): 3 instead of 2;
  * - the ready import saved as a round counted (`round_id is null` dropped): 3 instead of 2;
