@@ -20,10 +20,10 @@ import { playWrite } from '@/tests/writes';
 // d'un joueur », « Retrait d'un alias », « Mise en page de la page Joueurs »,
 // « Modification repliée d'un joueur », « Une écriture à la fois sur la page
 // Joueurs » and loading-feedback « Attentes des joueurs et des rounds ». The real <Form> of each inline form submits through
-// the Inertia router; only the router's verbs are stubbed (jsdom cannot run a
-// visit), and `playWrite` plays the visit callbacks they receive, in the order
-// Inertia plays them. Head needs the head manager of createInertiaApp and
-// renders nothing here; usePage is simulated for the top row.
+// the Inertia router; only the router's verbs are stubbed, and `playWrite`
+// plays the visit callbacks they receive, in the order Inertia plays them. Head
+// needs the head manager of createInertiaApp and renders nothing here; usePage
+// is simulated for the top row.
 // Mutations: label « Enregistrement du joueur » without « … » → the pending
 // test goes red; `disabled` removed from the submit button → the
 // pending test goes red; `aria-describedby` dropped → the error test goes red;

@@ -19,9 +19,8 @@ import { playWrite } from '@/tests/writes';
 
 // Spec rounds « Suppression d'un round » (« Texte de la feuille »,
 // « Suppression annulée ») and loading-feedback « Attentes des joueurs et des
-// rounds ». The router's delete verb is stubbed (jsdom cannot run a visit), and
-// `playWrite` plays the visit callbacks it receives, in the order Inertia plays
-// them.
+// rounds ». The router's delete verb is stubbed, and `playWrite` plays the
+// visit callbacks it receives, in the order Inertia plays them.
 // Mutations:
 // - the date of the sheet written « 17 octobre 2026 » (formatPlayedOn) → the
 //   text test goes red;

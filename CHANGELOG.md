@@ -48,6 +48,7 @@ All notable changes to this application, version by version. The format follows 
 - Tests: `AccessTest` and `PendingImportsShareTest` name the scenarios they prove since their duplicates were removed.
 - Tests: the shared stylesheet reader says that it takes no nested rule.
 - `verify-golf-handicaps`: a session stops when a browser it did not start refuses to be driven, or that `make browser` reports as already running, instead of closing it.
+- ADR 0018 and the comments of the React tests: they no longer say that a real Inertia visit cannot run under jsdom, and point to `login-visit.test.tsx`, which plays one.
 
 ### Fixed
 

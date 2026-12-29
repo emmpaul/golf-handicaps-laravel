@@ -32,6 +32,6 @@ La page Parcours avait déjà sa règle « une écriture à la fois », écrite 
 ## Conséquences
 
 - Un nouvel écran qui écrit choisit où appeler le hook et ce que vaut `writing` ; il n'a pas à connaître l'ordre des rappels.
-- Une mise à jour d'Inertia qui change cet ordre se corrige dans un fichier, et dans l'adaptateur de test `resources/js/tests/writes.ts`, qui le recopie. jsdom n'exécute pas de vraie visite : la passe navigateur, réseau coupé, reste la seule confrontation avec la bibliothèque.
+- Une mise à jour d'Inertia qui change cet ordre se corrige dans un fichier, et dans l'adaptateur de test `resources/js/tests/writes.ts`, qui le recopie. Les tests des écrans simulent les verbes du routeur. Une vraie visite se joue sous jsdom avec `createInertiaApp` et un client HTTP simulé, comme dans `resources/js/tests/pages/login-visit.test.tsx` ; pour les écritures de ce module, la passe navigateur, réseau coupé, reste la seule confrontation avec la bibliothèque.
 - La navigation n'est pas bloquée : un lien ou un onglet touché pendant un envoi l'interrompt encore. `unanswered` ne dit pas si le serveur a fait l'écriture.
 - Une issue `left` qui ne démonterait pas le composant laisserait ses boutons désactivés. Aucun écran n'est dans ce cas.

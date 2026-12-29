@@ -21,8 +21,7 @@ import { GAB, MANU, SEAN } from '@/tests/reference-round';
 // Spec virtual-match « Pastilles des joueurs-rounds choisis », « Liste
 // d'ajout », « Un seul round par joueur » and design D5: each change of the
 // choice is an Inertia GET visit to the address of the new choice. Only
-// router.get is stubbed (jsdom cannot run a visit); the popover is the real
-// one of components/ui.
+// router.get is stubbed; the popover is the real one of components/ui.
 // Mutations:
 // - the accessible name without the year (« Retirer Gab, 18 nov. ») → the
 //   pill test goes red;

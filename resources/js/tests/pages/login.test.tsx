@@ -9,8 +9,9 @@ import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 // Spec app-access « Page de saisie du code », « Ouverture de session » (code
 // faux) and loading-feedback « Attente de l'ouverture de session ». The real
 // <Form> renders the form element; only its slot state (errors, processing) is
-// forced, since jsdom cannot run a visit. usePage feeds the version line; Head
-// needs the head manager of createInertiaApp and renders nothing here.
+// forced; the real visit is played in `login-visit.test.tsx`. usePage feeds the
+// version line; Head needs the head manager of createInertiaApp and renders
+// nothing here.
 // Mutations: `disabled={processing}` removed from « Entrer » → the processing
 // test goes red; label « Connexion » without « … » → the processing test goes
 // red; the page left in AppLayout (no own layout) → the « no section link »

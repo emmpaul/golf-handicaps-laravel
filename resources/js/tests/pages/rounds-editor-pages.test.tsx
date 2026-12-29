@@ -29,8 +29,7 @@ import { topRow } from '@/tests/top-row';
 // enregistré »: the two pages mount the same RoundEditor, with the props of
 // RoundController@create and @edit, and send through the Wayfinder actions
 // RoundController.store and RoundController.update. The router's verbs are
-// stubbed (jsdom cannot run a visit). Head renders nothing outside
-// createInertiaApp.
+// stubbed. Head renders nothing outside createInertiaApp.
 // Spec rounds « Mise en page de l'éditeur » and app-shell « Navigation masquée
 // pendant l'édition »: titles « Nouveau round » and « Modifier le round »,
 // back links « Rounds » and « Round », the pages declared in the editor
