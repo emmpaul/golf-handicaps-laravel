@@ -7,6 +7,8 @@ Le motif et le périmètre sont dans `proposal.md`. Le retrait complet a été e
 | Fait | Preuve |
 | --- | --- |
 | Deux contrôleurs de types cohabitent | `vp check` (tsgolint) passe, `tsc` 5.9.3 échoue en TS2322 |
+| `vp check` ne contrôle pas les types des fichiers que `lint.ignorePatterns` écarte | dans `components/ui`, une fonction `string` qui rend un nombre et un appel à `cacheKey` sans import passent `vp check` ; `tsc` signale TS2322 et TS2304 |
+| Les primitives passent déjà le lint typé | sans le motif `components/ui/*`, `vp check` passe sur 236 fichiers au lieu de 215, et signale les deux erreurs ci-dessus une fois ajoutées |
 | `forceConsistentCasingInFileNames`, `noImplicitAny` et le motif `*.d.ts` sont redondants | sans eux, `tsc --showConfig` ne perd que `allowJs` et la première option, déjà vraie par défaut |
 | `.npmrc` n'est pas en vigueur | dans un clone neuf, `pnpm install` crée `.git/hooks/commit-msg` malgré `ignore-scripts=true` |
 | `date-fns` reste installé | `react-day-picker` et `@base-ui/react` l'amènent |
@@ -19,7 +21,7 @@ Le motif et le périmètre sont dans `proposal.md`. Le retrait complet a été e
 **Goals :**
 
 - Chaque réglage qui reste est un choix du projet, ou un défaut épinglé exprès.
-- Aucun contrôle de `make check` ne change de verdict, sauf celui de BUG-70, plus strict.
+- Aucun contrôle de `make check` ne change de verdict, sauf `make lint`, plus strict : il refuse les noms du service worker (BUG-70) et contrôle les primitives (D1).
 
 **Non-Goals :**
 
@@ -27,13 +29,16 @@ Le motif et le périmètre sont dans `proposal.md`. Le retrait complet a été e
 
 ## Decisions
 
-### D1. `types:check` : corriger, puis retirer
+### D1. `types:check` : corriger, étendre `make lint`, puis retirer
 
 `flush()` devient `async`. TypeScript 5.9 type `navigator.locks.request(nom, rappel)` par ce que rend le rappel, ici une promesse, d'où `Promise<Promise<FlushOutcome>>`. Une fonction `async` aplatit ce type, comme le navigateur le fait déjà à l'exécution. Le reste du corps ne change pas : la branche sans verrou s'exécute encore d'un trait jusqu'à son `return`.
 
-Le script part ensuite. `make lint` contrôle les types des mêmes fichiers par `vp check`, en local et en CI, et le Makefile est l'interface unique (ADR 0003). Un second contrôleur que la CI ne lance pas redeviendrait rouge sans que personne le voie : c'est BUG-28.
+`'resources/js/components/ui/*'` sort ensuite de `lint.ignorePatterns`, et reste dans `fmt.ignorePatterns` et dans `.jscpd.json`. Sans cela, plus aucune commande ne verrait une erreur de type dans les 21 fichiers du dossier. Les règles de lint s'y appliquent aussi, et aucun fichier n'est à corriger.
+
+Le script part en dernier. `make lint` contrôle alors, en local et en CI, les types de tout le code écrit dans le projet : `resources/js`, `.sandcastle`, `.ai/skills` et `vite.config.ts`. Seul le code généré par Wayfinder (`actions`, `routes`, `wayfinder`) reste écarté ; les modules qui l'appellent sont contrôlés avec ses types. Le Makefile est l'interface unique (ADR 0003). Un second contrôleur que la CI ne lance pas redeviendrait rouge sans que personne le voie : c'est BUG-28.
 
 - *Garder le script* : il faudrait l'ajouter à `make lint` pour qu'il serve, et payer deux contrôleurs qui divergent sur les types du navigateur.
+- *Garder les primitives hors du lint* : l'exigence de `quality-gates` serait fausse pour ce dossier.
 - *Écrire `as Promise<FlushOutcome>`* : un cast masquerait une vraie erreur plus tard.
 
 ### D2. `tsconfig.json`
@@ -99,7 +104,7 @@ Diff attendu du verrou : deux paquets en moins, l'empreinte, `plugin-api-version
 
 ### D8. Pas de nouvelle ADR
 
-Aucune décision d'architecture n'est prise. Deux ADR reçoivent une phrase : la 0016 (D6) et la 0004. Cette dernière dit que les dates se lisent par `parse` de `date-fns`, alors que c'est `isoToLocalDate` de `resources/js/lib/format.ts` qui le fait.
+Aucune décision d'architecture n'est prise. Trois ADR changent d'une phrase : la 0016 (D6), la 0006, qui dit les primitives exclues du lint (D1), et la 0004. Cette dernière dit que les dates se lisent par `parse` de `date-fns`, alors que c'est `isoToLocalDate` de `resources/js/lib/format.ts` qui le fait.
 
 ## Risks / Trade-offs
 

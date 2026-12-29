@@ -16,6 +16,7 @@ Les 40 constats de l'audit du 25 décembre 2026 (issue #91) ont été revérifi�
 
 - **Correctifs** : l'erreur de type de `photo-queue.ts` ; `allowJs` retiré ; `CHANGELOG.md` et les `README.md` de retour dans les archives.
 - **`tsconfig.json`** réduit aux options utiles, sans changer le contrôle, `allowJs` excepté (L03-1, L03-2, L03-3, X-config-et-build-26).
+- **Primitives** : `make lint` contrôle aussi `resources/js/components/ui`, que `lint.ignorePatterns` écartait. Seul `types:check` y voyait les erreurs de type. Le formatage et jscpd les écartent toujours (design D1).
 - **`package.json`** :
   - scripts `build:ssr`, `check`, `check:fix` et `types:check` retirés (L02-3, X-config-et-build-15) ;
   - paquets `concurrently`, `date-fns`, `@laravel/multiplex` et les trois binaires de plateforme retirés (L02-4, L02-5, X-config-et-build-16 et 17).
@@ -25,11 +26,11 @@ Les 40 constats de l'audit du 25 décembre 2026 (issue #91) ont été revérifi�
 - **Service worker** : le repli `?? Infinity` et l'effacement de caches qui n'ont jamais existé partent (L02-15, X-legacy-et-compat-4).
 - **Image, stack et CI** : options d'autoloader, variable d'Ignition, `DB_PORT` et variables de base égales aux défauts, `CI: true`, sortie `fallback`, noms de job redondants et condition toujours vraie de `publish` retirés (L01-9, L01-11, L01-16, L02-2, L02-9 à L02-11, X-config-et-build-23).
 - **Commentaires** du squelette dans `artisan` et `public/index.php` retirés (L01-15, L02-16).
-- **Textes** : l'ADR 0004 décrit la vraie lecture des dates, l'ADR 0016 dit quand remettre l'effacement des caches, la consigne de déploiement renvoie à `docs/deployment.md` (L01-8).
+- **Textes** : l'ADR 0004 décrit la vraie lecture des dates, l'ADR 0006 ne dit plus les primitives exclues du lint, l'ADR 0016 dit quand remettre l'effacement des caches, la consigne de déploiement renvoie à `docs/deployment.md` (L01-8).
 
 Les deux points « À trancher » de l'issue :
 
-- **`types:check`** : l'erreur est corrigée, puis le script retiré. `make lint` contrôle déjà les types de tout le projet (design D1).
+- **`types:check`** : l'erreur est corrigée, `make lint` étendu aux primitives, puis le script retiré. `make lint` contrôle alors les types de tout le code écrit dans le projet (design D1).
 - **Dépendances** : l'étiquette `factory` de l'issue #91 vaut accord du mainteneur (ADR 0021).
 
 Non-objectifs :
@@ -48,7 +49,7 @@ Aucune.
 
 ### Modified Capabilities
 
-- `quality-gates` : nouvelle exigence, `make lint` est le seul contrôle des types et refuse un nom que le module n'a pas.
+- `quality-gates` : nouvelle exigence, `make lint` est le seul contrôle des types, couvre les primitives et refuse un nom que le module n'a pas.
 - `app-version` : l'exigence « Journal des changements » couvre aussi l'archive des sources d'une version.
 
 Le reste ne change aucune exigence. Celles de `ci-pipeline`, `deployment` et `offline-mode` restent vraies telles quelles.
