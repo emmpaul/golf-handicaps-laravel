@@ -38,7 +38,7 @@ use App\Domain\Handicaps\Queries\PlayerIndexComputation;
 use App\Domain\Handicaps\Queries\PlayerStandings;
 use App\Domain\Handicaps\Queries\VirtualMatch;
 use App\Domain\Imports\Queries\PendingImports;
-use App\Domain\Rounds\Queries\RoundList;
+use App\Domain\Rounds\Queries\LatestRound;
 use App\Domain\Rounds\Queries\VirtualMatchSuggestion;
 use App\Domain\Rounds\RoundCard;
 use App\Domain\Rounds\RoundCardChecks;
@@ -288,9 +288,8 @@ test('the demonstration fills the home, the strokes page and the imports to chec
 
     expect(app(PendingImports::class)->count())->toBe(1);
 
-    $latest = app(RoundList::class)->get(1);
-    expect($latest)->toHaveCount(1)
-        ->and([$latest[0]['playedOn'], $latest[0]['courseName'], $latest[0]['tees']])
+    $latest = app(LatestRound::class)->get();
+    expect([$latest['playedOn'], $latest['courseName'], $latest['tees']])
         ->toBe(['2026-10-25', 'PAYNES VALLEY', 'Blue']);
 
     $courses = collect(app(CourseOverview::class)->get())
