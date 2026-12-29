@@ -56,5 +56,5 @@ Aucune décision d'architecture.
 
 ## Risks / Trade-offs
 
-- [`make demo` efface la base locale pendant la passe] → `make data-save` avant, `make data-restore` après, comme le demande le skill.
+- [`make demo` efface la base locale pendant la passe] → `make data-save` avant, `make data-restore` après, comme le demande le skill ; les deux sont sautés quand la consigne de la session dit que les données sont déjà à l'abri, comme dans le pipeline. Celui-ci ne restaure qu'à la fin de l'exécution : `reports/data-backup/pending` existe donc encore après le nettoyage d'une telle session.
 - [La carte cite des textes de l'écran, qui peuvent changer] → la tâche 2.2 les relit à l'écran avant le commit.
