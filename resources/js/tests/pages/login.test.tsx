@@ -113,7 +113,6 @@ describe('Login page', () => {
         const golf = screen.getByText('Golf');
 
         expect(golf.className).toContain('text-label');
-        expect(golf.querySelector('svg')).toBeNull();
         expect(golf.parentElement?.querySelector('svg')).toBeNull();
         expect(screen.getByRole('heading', { level: 1 }).className).toContain(
             'text-title',

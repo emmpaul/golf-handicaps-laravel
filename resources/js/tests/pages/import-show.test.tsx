@@ -31,8 +31,8 @@ import { topRow } from '@/tests/top-row';
 // d'enregistrement », « Enregistrement d'un import » and design D7: the page
 // mounts the RoundEditor with the props of ImportController@show. The
 // router's verbs and `fetch` are stubbed (jsdom cannot run a visit nor reach
-// the server). Head renders nothing outside createInertiaApp; jsdom has no
-// matchMedia nor ResizeObserver; the orb paints on a canvas jsdom cannot draw.
+// the server). Head renders nothing outside createInertiaApp; the orb paints
+// on a canvas jsdom cannot draw.
 // Mutations:
 // - the opening highlight applied to the empty screen
 //   (`flagUntouchedEmpty` always true) → the failed import test counts
@@ -46,7 +46,7 @@ import { topRow } from '@/tests/top-row';
 // app-shell « Navigation masquée pendant l'édition » (task 6.3):
 // - a « Recadrer la photo » link rendered → the no crop test goes red;
 // - the photo without its 16/10 frame → the layout test goes red;
-// - the mark painted `text-ink-2` → the layout test goes red;
+// - the mark painted `text-ink-2` → the « shows the mark… » test goes red;
 // - the saving status left in `text-sm` → the layout test goes red;
 // - `layout` dropped from the page → the chrome test goes red.
 
@@ -68,14 +68,14 @@ const readyImport: ImportSummary = {
 };
 
 /** The reference card as read, Gab's hole 9 not read; the lines matched to Gab and Manu. */
-const readCard = (gabHole9: number | null, playerIds = [GAB, MANU]) => ({
+const readCard = (gabHole9: number | null) => ({
     courseName: 'BETHPAGE BLACK',
     tees: 'Red',
     playedOn: '2026-10-17',
     holes: HOLES,
     lines: [
         {
-            playerId: playerIds[0],
+            playerId: GAB,
             strokes: [
                 ...GAB_STROKES.slice(0, 8),
                 gabHole9,
@@ -85,7 +85,7 @@ const readCard = (gabHole9: number | null, playerIds = [GAB, MANU]) => ({
             totals: { out: 38, in: 34, total: 72 },
         },
         {
-            playerId: playerIds[1],
+            playerId: MANU,
             strokes: MANU_STROKES,
             readName: 'MANU',
             totals: { out: 46, in: 42, total: 88 },
@@ -112,17 +112,11 @@ let post: MockInstance<typeof router.post>;
 let fetchMock: MockInstance<typeof fetch>;
 
 beforeEach(() => {
-    vi.stubGlobal('matchMedia', () => ({
-        matches: false,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-    }));
     fetchMock = vi.fn<typeof fetch>(
         async () => new Response(null, { status: 204 }),
     );
     vi.stubGlobal('fetch', fetchMock);
     document.cookie = 'XSRF-TOKEN=token%3D';
-    window.history.replaceState({}, '', `/imports/${IMPORT}`);
     post = vi.spyOn(router, 'post').mockImplementation(() => {});
 });
 
@@ -317,10 +311,7 @@ describe('Layout of the verification screen', () => {
             '/import',
         );
         expect(title.textContent).toBe('Vérifier la carte');
-        expect(
-            title.compareDocumentPosition(photo) &
-                Node.DOCUMENT_POSITION_FOLLOWING,
-        ).toBeTruthy();
+        expectInOrder(title, photo);
         expect(photo).toHaveClass('aspect-[16/10]', 'rounded-12');
         expect(screen.getByTestId('autosave-status')).toHaveClass(
             'font-mono',

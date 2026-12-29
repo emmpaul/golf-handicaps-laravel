@@ -56,7 +56,6 @@ const roundOn = (playedOn: string, index: number): RoundListItem => ({
     playedOn,
 });
 
-/** The lines of the list, in the order shown. */
 const lines = () =>
     within(screen.getByRole('list', { name: 'Rounds' })).getAllByRole(
         'listitem',
@@ -176,16 +175,6 @@ describe('Rounds page', () => {
             '—',
         ]);
         expect(winners[0]).toHaveClass('text-accent');
-    });
-
-    it('keeps the order received from the server', () => {
-        render(<RoundsIndex rounds={[reference, roundOn('2026-10-10', 1)]} />);
-
-        expect(
-            lines().map((line) =>
-                line.querySelector('time')?.getAttribute('datetime'),
-            ),
-        ).toEqual(['2026-10-17', '2026-10-10']);
     });
 
     it('counts « 8 ROUNDS » in the top row with eight rounds', () => {

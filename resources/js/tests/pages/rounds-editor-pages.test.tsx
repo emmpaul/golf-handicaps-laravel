@@ -30,8 +30,7 @@ import { topRow } from '@/tests/top-row';
 // RoundController@create and @edit, and send through the Wayfinder actions
 // RoundController.store and RoundController.update. The router's verbs are
 // stubbed (jsdom cannot run a visit). Head renders nothing outside
-// createInertiaApp; jsdom has no matchMedia nor ResizeObserver; the orb paints
-// on a canvas jsdom cannot draw.
+// createInertiaApp.
 // Spec rounds « Mise en page de l'éditeur » and app-shell « Navigation masquée
 // pendant l'édition »: titles « Nouveau round » and « Modifier le round »,
 // back links « Rounds » and « Round », the pages declared in the editor
@@ -44,10 +43,6 @@ import { topRow } from '@/tests/top-row';
 // /rounds → the edit back link test goes red; `layout` dropped from a page →
 // its chrome test reads undefined and goes red.
 
-vi.mock('thinking-orbs', () => ({
-    ThinkingOrb: () => <canvas data-testid="orb" />,
-}));
-
 vi.mock('@inertiajs/react', async (importOriginal) =>
     (await import('@/tests/page-address')).inertiaAtNewRound(importOriginal),
 );
@@ -58,18 +53,12 @@ let post: MockInstance<typeof router.post>;
 let put: MockInstance<typeof router.put>;
 
 beforeEach(() => {
-    vi.stubGlobal('matchMedia', () => ({
-        matches: false,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-    }));
     post = vi.spyOn(router, 'post').mockImplementation(() => {});
     put = vi.spyOn(router, 'put').mockImplementation(() => {});
 });
 
 afterEach(() => {
     vi.restoreAllMocks();
-    vi.unstubAllGlobals();
 });
 
 const selectedPlayer = (line: number) =>

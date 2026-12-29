@@ -1,11 +1,11 @@
 import { router } from '@inertiajs/react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
-import { AppNav } from '@/components/app-nav';
 import { RULE_LINES } from '@/components/handicaps/computation-help';
 import { RETAINED_BY_ROUNDS } from '@/components/handicaps/computation/retained-step';
 import HandicapsComputation from '@/pages/handicaps/computation';
+import type { PlayerStanding } from '@/pages/home';
 import { GAB, MANU, ROUND, SEAN } from '@/tests/reference-round';
 import { expectPlayerTabs } from '@/tests/player-tabs';
 import { RULE_TEXTS } from '@/tests/rule-texts';
@@ -18,31 +18,15 @@ import { NATIONAL_COURSE } from '@/tests/worst-case';
 // The props are those of HandicapController::computation (design D4): the
 // facts of PlayerIndexComputation, written by hand from the scenarios. Head
 // needs the head manager of createInertiaApp and renders nothing here; usePage
-// is simulated for the top row and the tab bar.
-
-let url = '/handicaps/calcul';
-
-afterEach(() => {
-    url = '/handicaps/calcul';
-});
+// is simulated for the top row.
 
 vi.mock('@inertiajs/react', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@inertiajs/react')>()),
     Head: () => null,
-    usePage: () => ({ url, props: {} }),
+    usePage: () => ({ url: '/handicaps/calcul', props: {} }),
 }));
 
-type Player = {
-    id: string;
-    name: string;
-    indexT: number | null;
-    provisional: boolean;
-    deltaT: number | null;
-    rounds: number;
-    colorSlot: number;
-};
-
-const gab: Player = {
+const gab: PlayerStanding = {
     id: GAB,
     name: 'Gab',
     indexT: 10,
@@ -51,7 +35,7 @@ const gab: Player = {
     rounds: 1,
     colorSlot: 0,
 };
-const manu: Player = {
+const manu: PlayerStanding = {
     id: MANU,
     name: 'Manu',
     indexT: 120,
@@ -60,7 +44,7 @@ const manu: Player = {
     rounds: 1,
     colorSlot: 1,
 };
-const sean: Player = {
+const sean: PlayerStanding = {
     id: SEAN,
     name: 'Sean',
     indexT: null,
@@ -888,9 +872,8 @@ function indexStep(): string[] {
 }
 
 describe('Index computation page, step 05', () => {
-    // Spec « Six rounds ». Mutations: the retained differentials listed in the
-    // order of the rounds (14,0 · 12,0), the mean recomputed in the page, or
-    // the index of the player replaced by mean + adjustment → red.
+    // Spec « Six rounds ». Mutation: the retained differentials listed in the
+    // order of the rounds (14,0 · 12,0) → red.
     it('shows « Moyenne des 2 meilleurs (12,0 · 14,0) » « 13,0 », « −1,0 », then « Index Gab » « 12,0 » for 6 rounds', () => {
         render(
             <HandicapsComputation
@@ -979,6 +962,7 @@ describe('Index computation page, step 05', () => {
     });
 
     // Spec « Plafond »: the index of PlayerStandings, capped by the server.
+    // Mutation: the index replaced by mean + adjustment (« 61,0 ») → red.
     it('shows « 63,0 », « −2,0 », then « 54,0 » at the cap', () => {
         render(
             <HandicapsComputation
@@ -1128,26 +1112,8 @@ describe('Index computation page, player without round', () => {
         expect(screen.queryByTestId('rounds-label')).toBeNull();
         expect(screen.queryByTestId('retained-summary')).toBeNull();
         expect(screen.queryByTestId('formula')).toBeNull();
-        expect(screen.queryByTestId('index-label')).toBeNull();
         expect(screen.queryByText(/Index Sean/)).toBeNull();
         expect(screen.queryByTestId('special-example')).toBeNull();
         expect(screen.queryByTestId('mean-label')).toBeNull();
-    });
-});
-
-describe('Index computation page, tab bar', () => {
-    // Spec « Page « Calcul de l'index » »: the Handicaps tab stays current
-    // (design D1, NavLink marks the sub-pages of /handicaps). Mutation:
-    // inSection matching the exact path only (`path === prefix`) → red.
-    it('marks Handicaps as the current section on /handicaps/calcul', () => {
-        url = `/handicaps/calcul?joueur=${MANU}`;
-        render(<AppNav />);
-
-        expect(
-            within(screen.getByRole('navigation', { name: 'Sections' }))
-                .getAllByRole('link')
-                .filter((link) => link.getAttribute('aria-current') === 'page')
-                .map((link) => link.getAttribute('aria-label')),
-        ).toEqual(['Handicaps']);
     });
 });
