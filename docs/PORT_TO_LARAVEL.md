@@ -104,7 +104,7 @@ Puis le **cutover**, et un archivage final du repo Next.
 
 ```
 docker-compose.yml (Dokploy)
-├── migrate  image GHCR, `php artisan migrate --force`, restart: no
+├── migrate  image GHCR, `php artisan migrate --force`, puis `golf:initial-players`, `golf:recompute-stats` et `golf:queue-rating-lookups`, restart: no
 ├── web      image GHCR, FrankenPHP :8080, healthcheck /up, depends_on migrate (completed)
 ├── worker   image GHCR, `php artisan queue:work --tries=2`, depends_on migrate (completed)
 └── pgsql    postgres:18-alpine, volume pgdata, healthcheck pg_isready

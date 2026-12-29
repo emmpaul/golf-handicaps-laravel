@@ -4,12 +4,12 @@ Documentation seule : aucun test nouveau (design D3), aucune ligne dans `CHANGEL
 
 ## 1. Lectures de l'accueil et commandes de `migrate`
 
-- [ ] 1.1 `ARCHITECTURE.md:25` (BUG-8) : ajouter `LatestRound` à la liste des Queries de `app/Domain/Rounds`. Preuve : la liste nomme les six classes que montre `ls app/Domain/Rounds/Queries`.
-- [ ] 1.2 `ARCHITECTURE.md:68` (BUG-7 et BUG-8) : ne rien changer, confirmer la correction de 60e74b4. Preuves : `git grep -nF "RoundList::get(1)" -- ARCHITECTURE.md` et `git grep -nF "et rend le plus récent" -- ARCHITECTURE.md` ne renvoient rien.
-- [ ] 1.3 ADR 0008, ligne 30, et ADR 0010, ligne 27 (BUG-26) : corriger selon design D1. Preuves : l'ADR 0008 cite les quatre commandes dans l'ordre de `docker-compose.yml` ; `git grep -n "finit par .php artisan" -- docs/adr` ne renvoie rien ; `docs/adr/README.md` n'est pas dans le diff.
-- [ ] 1.4 `docs/PORT_TO_LARAVEL.md:107` (BUG-26) : la ligne `migrate` de la topologie cite les quatre commandes dans l'ordre. Preuve : `git grep -n "queue-rating-lookups" -- docs/PORT_TO_LARAVEL.md` renvoie cette ligne, et le reste du bloc est inchangé.
-- [ ] 1.5 `docs/deployment.md:383`, « Restauration », étape 6 (BUG-26) : la sortie affiche « N joueurs recalculés. », puis finit par « N recherches de rating mises en file. ». Preuve : la phrase s'accorde avec l'étape 5 de « Déployer une version », et `git grep -n "finit par « N joueurs" -- docs` ne renvoie rien.
-- [ ] 1.6 `make check` au vert. Commiter sous `docs: list the four commands of the migrate service`. Preuve : `git status` est vide.
+- [x] 1.1 `ARCHITECTURE.md:25` (BUG-8) : ajouter `LatestRound` à la liste des Queries de `app/Domain/Rounds`. Preuve : la liste nomme les six classes que montre `ls app/Domain/Rounds/Queries`.
+- [x] 1.2 `ARCHITECTURE.md:68` (BUG-7 et BUG-8) : ne rien changer, confirmer la correction de 60e74b4. Preuves : `git grep -nF "RoundList::get(1)" -- ARCHITECTURE.md` et `git grep -nF "et rend le plus récent" -- ARCHITECTURE.md` ne renvoient rien.
+- [x] 1.3 ADR 0008, ligne 30, et ADR 0010, ligne 27 (BUG-26) : corriger selon design D1. Preuves : l'ADR 0008 cite les quatre commandes dans l'ordre de `docker-compose.yml` ; `git grep -n "finit par .php artisan" -- docs/adr` ne renvoie rien ; `docs/adr/README.md` n'est pas dans le diff.
+- [x] 1.4 `docs/PORT_TO_LARAVEL.md:107` (BUG-26) : la ligne `migrate` de la topologie cite les quatre commandes dans l'ordre. Preuve : `git grep -n "queue-rating-lookups" -- docs/PORT_TO_LARAVEL.md` renvoie cette ligne, et le reste du bloc est inchangé.
+- [x] 1.5 `docs/deployment.md:383`, « Restauration », étape 6 (BUG-26) : la sortie affiche « N joueurs recalculés. », puis finit par « N recherches de rating mises en file. ». Preuve : la phrase s'accorde avec l'étape 5 de « Déployer une version », et `git grep -n "finit par « N joueurs" -- docs` ne renvoie rien.
+- [x] 1.6 `make check` au vert. Commiter sous `docs: list the four commands of the migrate service`. Preuve : `git status` est vide.
 
 ## 2. Essai du retour arrière et vérification
 
