@@ -35,14 +35,9 @@ const cellName = (row: GridRow, column: number | TotalColumn) =>
         ? `${row.cellLabel ?? row.label} trou ${column}`
         : `${row.cellLabel ?? row.label} ${TOTAL_NAMES[column]}`;
 
-/** Focus au clavier : contour d'encre de 2 px décalé de 2 px (spec visual-theme). */
-const FOCUS =
-    'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring';
 /** Case de 44 px, rayon 8 px, Geist Mono 16 px. */
-const CELL = cn(
-    FOCUS,
-    'h-11 min-w-0 rounded-8 border px-0.5 text-center font-mono text-num-m-16 transition-[background-color,border-color] duration-(--dur-press)',
-);
+const CELL =
+    'h-11 min-w-0 rounded-8 border px-0.5 text-center font-mono text-num-m-16 transition-[background-color,border-color] duration-(--dur-press)';
 /** Case en erreur (spec « Mise en page de l'éditeur ») : fond et bordure ambre. */
 const CELL_ERROR = 'border-accent/60 bg-accent/8';
 
@@ -168,7 +163,7 @@ export function ScoreGrid({
                               CELL,
                               error ? CELL_ERROR : 'border-rule bg-surface-1',
                           )
-                        : cn(FOCUS, 'min-w-0 bg-transparent text-center'),
+                        : 'min-w-0 bg-transparent text-center',
                     !row.readTotals && error && 'text-accent',
                 )}
             />

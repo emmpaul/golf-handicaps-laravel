@@ -61,7 +61,7 @@ export function VirtualMatchPicks({
                     <button
                         type="button"
                         aria-label={`Retirer ${pick.name}, ${formatShortPlayedOn(pick.playedOn)}`}
-                        className="flex h-11 items-center gap-2 rounded-pill bg-surface-2 px-4 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                        className="flex h-11 items-center gap-2 rounded-pill bg-surface-2 px-4"
                         onClick={() =>
                             visit(
                                 picks.filter(
@@ -80,7 +80,7 @@ export function VirtualMatchPicks({
             ))}
             <li>
                 <Popover open={open} onOpenChange={setOpen}>
-                    <PopoverTrigger className="flex h-11 items-center rounded-pill border border-dashed border-rule px-4 text-link text-ink-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
+                    <PopoverTrigger className="flex h-11 items-center rounded-pill border border-dashed border-rule px-4 text-link text-ink-2">
                         + Ajouter
                     </PopoverTrigger>
                     <PopoverContent

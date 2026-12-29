@@ -82,7 +82,7 @@ export function RoundScorecard({ card }: { card: SavedCard }) {
             {/* À 320 px avec quatre joueurs, la carte défile dans son cadre, jamais la page (DO47) : 4 px pour l'accent des en-têtes. */}
             <div
                 tabIndex={0}
-                className="-mt-1 overflow-x-auto overscroll-x-contain pt-1 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                className="-mt-1 overflow-x-auto overscroll-x-contain pt-1"
             >
                 <table
                     aria-label="Carte de score"

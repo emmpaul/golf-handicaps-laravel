@@ -23,6 +23,7 @@ All notable changes to this application, version by version. The format follows 
 - Pipeline review: a `medium` bug or security flaw is now corrected like a `high` one, instead of ending as a minor point; the category comes from a closed list.
 - `make lint` also checks the lint rules and the types of the primitives in `resources/js/components/ui`.
 - Agent guidelines: the deployment section points to `docs/deployment.md`.
+- Keyboard focus outline: the editor cells, the score card and the virtual match controls take the single rule of `base.css`; nothing changes on screen.
 
 ### Fixed
 
