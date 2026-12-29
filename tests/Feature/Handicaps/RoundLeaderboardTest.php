@@ -20,8 +20,7 @@ use App\Models\Player;
 use App\Models\Round;
 
 beforeEach(function () {
-    $this->gab = Player::factory()->create(['name' => 'Gab']);
-    $this->manu = Player::factory()->create(['name' => 'Manu']);
+    createPlayersOnTest('Gab', 'Manu');
 });
 
 /**
@@ -30,13 +29,10 @@ beforeEach(function () {
  */
 function referenceCardAfterPaynesValley(Player $gab, Player $manu): Round
 {
-    $paynes = referenceCardOn('2026-10-10', [
+    createRoundCard(referenceCardOn('2026-10-10', [
         [$gab->id, strokesOverPar(1)],
         [$manu->id, strokesOverPar(17)],
-    ]);
-    $paynes['courseName'] = 'PAYNES VALLEY';
-    $paynes['tees'] = 'Blue';
-    createRoundCard($paynes);
+    ], 'PAYNES VALLEY', 'Blue'));
 
     return createRoundCard(referenceCardData($gab->id, $manu->id));
 }

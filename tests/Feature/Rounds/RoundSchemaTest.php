@@ -22,8 +22,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 beforeEach(function () {
-    $this->gab = Player::factory()->create(['name' => 'Gab']);
-    $this->manu = Player::factory()->create(['name' => 'Manu']);
+    createPlayersOnTest('Gab', 'Manu');
 });
 
 test('a par of 6 is refused', function () {

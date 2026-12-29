@@ -27,8 +27,6 @@
  *   rule, and adding or renaming answers 500 instead of 422.
  */
 
-use App\Domain\Rounds\Actions\CreateRound;
-use App\Domain\Rounds\RoundCardShape;
 use App\Models\Player;
 use App\Models\PlayerAlias;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -220,7 +218,7 @@ describe('with a session', function () {
         beforeEach(function () {
             $this->gab = Player::factory()->withAlias()->create(['name' => 'Gab']);
             $this->manu = Player::factory()->withAlias()->create(['name' => 'Manu']);
-            $this->round = app(CreateRound::class)->handle(RoundCardShape::card(referenceCardData($this->gab->id, $this->manu->id)));
+            $this->round = createRoundCard(referenceCardData($this->gab->id, $this->manu->id));
         });
 
         test('removing an alias leaves the rounds already saved as they are', function () {

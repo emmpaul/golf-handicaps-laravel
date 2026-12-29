@@ -40,18 +40,6 @@ function manuReferenceStrokesWith(array $holes): array
 }
 
 /**
- * Rounds played one day after the other from 2026-09-01 by $player, $over strokes over par each.
- *
- * @param  list<int>  $overs
- */
-function createDailyRoundsOf(string $playerId, array $overs): void
-{
-    foreach ($overs as $day => $over) {
-        createRoundCard(referenceCardOn(sprintf('2026-09-%02d', $day + 1), [[$playerId, strokesOverPar($over)]]));
-    }
-}
-
-/**
  * Saves the reference card alone for Manu of the running test on $playedOn, with Manu's strokes
  * changed on the holes of $holes (hole number => strokes).
  *

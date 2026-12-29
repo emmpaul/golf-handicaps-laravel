@@ -29,8 +29,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
-    $this->gab = Player::factory()->create(['name' => 'Gab']);
-    $this->manu = Player::factory()->create(['name' => 'Manu']);
+    createPlayersOnTest('Gab', 'Manu');
 });
 
 function grossOf(Round $round, Player $player): int
@@ -130,14 +129,9 @@ test('a rolled back deletion keeps the photo', function () {
     Storage::fake('photos');
     $round = Round::factory()->withPlayers($this->gab, $this->manu)->withPhoto()->create();
 
-    try {
-        DB::transaction(function () use ($round): void {
-            app(DeleteRound::class)->handle($round);
-
-            throw new RuntimeException('forced rollback');
-        });
-    } catch (RuntimeException) {
-    }
+    DB::beginTransaction();
+    app(DeleteRound::class)->handle($round);
+    DB::rollBack();
 
     expect(Round::query()->pluck('id')->all())->toBe([$round->id]);
     Storage::disk('photos')->assertExists((string) $round->photo_path);

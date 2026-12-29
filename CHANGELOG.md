@@ -32,6 +32,7 @@ All notable changes to this application, version by version. The format follows 
 - Round editor: the types of the grid say which rows have totals; unused props, aliases and guards are removed.
 - Front end: one helper for the error messages born in the page, one reduced-motion hook and one two-second refresh; nothing changes on screen.
 - Front end: one text for the trend of an index, the rating of the chosen course, the name of a course and the sums of a score card; nothing changes on screen.
+- Tests: the helpers copied between the PHP test files have one copy in `tests/Pest.php`; what the tests check does not change.
 
 ### Fixed
 

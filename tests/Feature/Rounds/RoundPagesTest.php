@@ -50,8 +50,6 @@
  *   and the list answers 500 after a corrected score or a replaced player.
  */
 
-use App\Domain\Rounds\Actions\CreateRound;
-use App\Domain\Rounds\RoundCardShape;
 use App\Models\CourseRating;
 use App\Models\Player;
 use App\Models\PlayerRoundStat;
@@ -74,7 +72,7 @@ function storeRoundCard(array $card, string $savedAt = '2026-10-18 10:00:00'): R
 {
     test()->travelTo(CarbonImmutable::parse($savedAt, 'UTC'));
 
-    return app(CreateRound::class)->handle(RoundCardShape::card($card));
+    return createRoundCard($card);
 }
 
 test('without a session every round address redirects to /login', function (string $uri) {
@@ -172,13 +170,10 @@ describe('with a session', function () {
 
     test('the net winners of a round on a rated course follow the course handicap', function () {
         CourseRating::factory()->create(['course_name' => 'Bethpage Black', 'tees' => 'red', 'rating_t' => 714, 'slope' => 144]);
-        $paynes = referenceCardOn('2026-10-10', [
+        storeRoundCard(referenceCardOn('2026-10-10', [
             [$this->gab->id, strokesOverPar(1)],
             [$this->manu->id, strokesOverPar(17)],
-        ]);
-        $paynes['courseName'] = 'PAYNES VALLEY';
-        $paynes['tees'] = 'Blue';
-        storeRoundCard($paynes);
+        ], 'PAYNES VALLEY', 'Blue'));
         storeRoundCard(referenceCardData($this->gab->id, $this->manu->id));
 
         // Handicaps 2 and 22 on 71,4 / 144, par 71: nets 70 and 66.
@@ -213,12 +208,9 @@ describe('with a session', function () {
             storeRoundCard($card);
         }
 
-        $queries = 0;
-        DB::listen(function () use (&$queries) {
-            $queries++;
-        });
-
-        $this->get('/rounds')->assertOk()->assertInertia(fn (Assert $page) => $page->has('rounds', 10));
+        $queries = queriesDuring(fn () => $this->get('/rounds')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('rounds', 10)));
 
         // The rounds, their lines, the players of the lines, the statistics of every line with
         // the rating of its round, and the count of the imports to check shared with every page

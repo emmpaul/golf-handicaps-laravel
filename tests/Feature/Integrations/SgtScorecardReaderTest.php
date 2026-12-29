@@ -24,11 +24,6 @@ use App\Integrations\Ai\SgtScorecardReader;
 use Laravel\Ai\Files\Base64Image;
 use Laravel\Ai\Prompts\AgentPrompt;
 
-function sgtScorecard30(): string
-{
-    return (string) file_get_contents(base_path('tests/fixtures/sgt/scorecard_30.jpg'));
-}
-
 beforeEach(function () {
     config(['ai.providers.anthropic.key' => 'test-key']);
 });
@@ -36,7 +31,7 @@ beforeEach(function () {
 test('the reading of the Bethpage Black scorecard gives its par and its tees in tenths', function () {
     SgtScorecardReader::fake([billedSgtReading(bethpageSgtReading())]);
 
-    $reading = app(SgtScorecardReader::class)->read(sgtScorecard30());
+    $reading = app(SgtScorecardReader::class)->read(sgtFixture('scorecard_30.jpg'));
 
     expect($reading->card?->par)->toBe(71)
         ->and(array_map(fn (SgtTee $tee): array => [$tee->name, $tee->ratingT, $tee->slope], $reading->card->tees ?? []))->toBe([
@@ -52,7 +47,7 @@ test('the reading of the Bethpage Black scorecard gives its par and its tees in 
 test('an unusable reading gives no card and keeps its billed usage', function (array $answer) {
     SgtScorecardReader::fake([billedSgtReading($answer)]);
 
-    $reading = app(SgtScorecardReader::class)->read(sgtScorecard30());
+    $reading = app(SgtScorecardReader::class)->read(sgtFixture('scorecard_30.jpg'));
 
     expect($reading->card)->toBeNull()
         ->and([$reading->usage->inputTokens, $reading->usage->outputTokens])->toBe([1500, 300]);
@@ -73,7 +68,7 @@ test('an unusable reading gives no card and keeps its billed usage', function (a
 test('a tee name of 100 characters is kept', function () {
     SgtScorecardReader::fake([billedSgtReading(['found' => true, 'par' => 71, 'tees' => [['name' => str_repeat('R', 100), 'rating' => 71.4, 'slope' => 144]]])]);
 
-    $reading = app(SgtScorecardReader::class)->read(sgtScorecard30());
+    $reading = app(SgtScorecardReader::class)->read(sgtFixture('scorecard_30.jpg'));
 
     expect(array_map(fn (SgtTee $tee): int => mb_strlen($tee->name), $reading->card->tees ?? []))->toBe([100]);
 });
@@ -84,7 +79,7 @@ test('the reading sends the scorecard as served by SGT and nothing of the applic
     config(['golf.ai.model' => 'claude-opus-5-5']);
     SgtScorecardReader::fake([billedSgtReading(bethpageSgtReading())]);
 
-    app(SgtScorecardReader::class)->read(sgtScorecard30());
+    app(SgtScorecardReader::class)->read(sgtFixture('scorecard_30.jpg'));
 
     $sent = null;
     SgtScorecardReader::assertPrompted(function (AgentPrompt $prompt) use (&$sent): bool {
@@ -96,7 +91,7 @@ test('the reading sends the scorecard as served by SGT and nothing of the applic
         ->and($sent->attachments)->toHaveCount(1)
         ->and($sent->attachments->first())->toBeInstanceOf(Base64Image::class)
         ->and($sent->attachments->first()->mimeType())->toBe('image/jpeg')
-        ->and($sent->attachments->first()->content() === sgtScorecard30())->toBeTrue();
+        ->and($sent->attachments->first()->content() === sgtFixture('scorecard_30.jpg'))->toBeTrue();
     foreach (['BETHPAGE', 'Bethpage', 'Gab', 'Manu', 'Sean'] as $text) {
         expect($sent->prompt)->not->toContain($text)
             ->and($sent->agent->instructions())->not->toContain($text);
@@ -108,7 +103,7 @@ test('the reading sends the scorecard as served by SGT and nothing of the applic
 test('the reading is bounded to 60 s', function () {
     SgtScorecardReader::fake([billedSgtReading(bethpageSgtReading())]);
 
-    app(SgtScorecardReader::class)->read(sgtScorecard30());
+    app(SgtScorecardReader::class)->read(sgtFixture('scorecard_30.jpg'));
 
     SgtScorecardReader::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->timeout === 60);
 });

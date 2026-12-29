@@ -171,16 +171,6 @@ function lookupUsageRows(): array
         ->values()->all();
 }
 
-/**
- * The reading of the Bethpage Black scorecard, with a par or tees of its own.
- *
- * @param  array<string, mixed>  $changes
- */
-function sgtReadingWith(array $changes): array
-{
-    return [...bethpageSgtReading(), ...$changes];
-}
-
 beforeEach(function () {
     config(['golf.sgt.lookup' => 'on', 'ai.providers.anthropic.key' => 'test-key']);
     $this->travelTo(CarbonImmutable::parse('2026-10-20 15:00:00', 'UTC'));
@@ -206,7 +196,7 @@ test('Bethpage Black / Red gets the proposal of the tee Red read on the SGT card
 
 test('THE SANCTUARY / White at par 72 retains the SGT course 477', function () {
     fakeSgtLookup();
-    SgtScorecardReader::fake([billedSgtReading(sgtReadingWith(['par' => 72]))]);
+    SgtScorecardReader::fake([billedSgtReading([...bethpageSgtReading(), 'par' => 72])]);
     $rating = pendingLookupOn('THE SANCTUARY', 'White', 72);
 
     runLookup($rating);
@@ -274,7 +264,7 @@ test('tees with a distance propose the tee of their name', function () {
 
 test('a par read different from the round leaves a manual entry with the SGT course', function () {
     fakeSgtLookup();
-    SgtScorecardReader::fake([billedSgtReading(sgtReadingWith(['par' => 72]))]);
+    SgtScorecardReader::fake([billedSgtReading([...bethpageSgtReading(), 'par' => 72])]);
     $rating = pendingLookupOn('BETHPAGE BLACK', 'Red');
 
     runLookup($rating);
@@ -361,7 +351,7 @@ test('a pair without any round left asks nothing to SGT', function () {
 
 test('a candidate already chosen skips the list and reads its own scorecard', function () {
     fakeSgtLookup();
-    SgtScorecardReader::fake([billedSgtReading(sgtReadingWith(['par' => 72]))]);
+    SgtScorecardReader::fake([billedSgtReading([...bethpageSgtReading(), 'par' => 72])]);
     $rating = pendingLookupOn('SANCTUARY COVE', 'Blue', 72, [
         'sgt_course_id' => 1951,
         'sgt_course_name' => 'The Pines Sanctuary Cove',

@@ -26,8 +26,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
-    $this->gab = Player::factory()->create(['name' => 'Gab']);
-    $this->manu = Player::factory()->create(['name' => 'Manu']);
+    createPlayersOnTest('Gab', 'Manu');
 });
 
 /**
@@ -116,9 +115,7 @@ test('a round saved in the past replays the whole history', function () {
 });
 
 test('the 2 best of 6 rounds count in the current index', function () {
-    foreach ([17, 12, 20, 15, 14, 18] as $day => $over) {
-        createRoundCard(referenceCardOn(sprintf('2026-10-%02d', $day + 1), [[$this->gab->id, strokesOverPar($over)]]));
-    }
+    createDailyRoundsOf($this->gab->id, [17, 12, 20, 15, 14, 18]);
 
     expect(array_column(historyOf($this->gab), 3))->toBe([false, true, false, false, true, false]);
 });

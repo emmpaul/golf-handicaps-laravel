@@ -283,17 +283,16 @@ test('five player rounds are all ranked in three queries, without one query per 
     $alexRound = virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-12', [[$this->alex, strokesOverPar(10), 100]]);
     $maxRound = virtualMatchRound('BETHPAGE BLACK', 'Red', '2026-11-05', [[$this->max, strokesOverPar(30), null]]);
 
-    DB::flushQueryLog();
-    DB::enableQueryLog();
-    $match = bethpageRedMatch([
-        [$gabRound, $this->gab],
-        [$manuRound, $this->manu],
-        [$manuRound, $this->sean],
-        [$alexRound, $this->alex],
-        [$maxRound, $this->max],
-    ]);
-    $queries = count(DB::getQueryLog());
-    DB::disableQueryLog();
+    $match = null;
+    $queries = queriesDuring(function () use (&$match, $gabRound, $manuRound, $alexRound, $maxRound): void {
+        $match = bethpageRedMatch([
+            [$gabRound, $this->gab],
+            [$manuRound, $this->manu],
+            [$manuRound, $this->sean],
+            [$alexRound, $this->alex],
+            [$maxRound, $this->max],
+        ]);
+    });
 
     // Alex at 10,0: 13 on 71,4 / 144, 81 − 13.
     expect($queries)->toBe(3)

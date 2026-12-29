@@ -9,18 +9,16 @@
  * - the gross left out of the signature: Manu at 87 finds the reference round.
  */
 
-use App\Domain\Rounds\Actions\CreateRound;
 use App\Domain\Rounds\Queries\FindDuplicateRound;
 use App\Domain\Rounds\RoundCardShape;
 use App\Models\Player;
 
 beforeEach(function () {
-    $this->gab = Player::factory()->create(['name' => 'Gab']);
-    $this->manu = Player::factory()->create(['name' => 'Manu']);
-    $this->reference = app(CreateRound::class)->handle(RoundCardShape::card(referenceCardData($this->gab->id, $this->manu->id)));
+    createPlayersOnTest('Gab', 'Manu');
+    $this->reference = createRoundCard(referenceCardData($this->gab->id, $this->manu->id));
     // Same course and date, other players: never the duplicate.
     $sean = Player::factory()->create(['name' => 'Sean']);
-    app(CreateRound::class)->handle(RoundCardShape::card(referenceCardData($this->gab->id, $sean->id)));
+    createRoundCard(referenceCardData($this->gab->id, $sean->id));
 });
 
 test('the same card finds the saved round', function () {

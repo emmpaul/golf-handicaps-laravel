@@ -25,7 +25,6 @@ use App\Models\AiUsage;
 use App\Models\Import;
 use App\Models\Round;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
@@ -174,20 +173,7 @@ test('without a session the retry redirects to /login and changes nothing', func
 });
 
 test('the retried reading leaves only once the import is committed', function () {
-    // The sync queue of phpunit.xml, which honours afterCommit: the job would run right away.
-    $ran = false;
-    Queue::before(function () use (&$ran): void {
-        $ran = true;
-    });
-
-    try {
-        DB::transaction(function (): void {
-            app(RetryImportReading::class)->handle($this->import, CarbonImmutable::now());
-
-            throw new LogicException('rolled back');
-        });
-    } catch (LogicException) {
-    }
+    $ran = jobRanBeforeRollback(fn () => app(RetryImportReading::class)->handle($this->import, CarbonImmutable::now()));
 
     expect($ran)->toBeFalse()
         ->and($this->import->fresh()->status)->toBe(ImportStatus::Failed);

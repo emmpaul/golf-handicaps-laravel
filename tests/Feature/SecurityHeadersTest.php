@@ -13,15 +13,6 @@
  */
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Testing\TestResponse;
-
-function assertSecurityHeaders(TestResponse $response): void
-{
-    $response->assertHeader('X-Frame-Options', 'DENY')
-        ->assertHeader('Content-Security-Policy', "frame-ancestors 'none'")
-        ->assertHeader('X-Content-Type-Options', 'nosniff')
-        ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-}
 
 test('the home page with a session carries the four security headers', function () {
     $response = $this->withPasscodeSession()->get('/');
