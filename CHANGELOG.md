@@ -84,6 +84,7 @@ All notable changes to this application, version by version. The format follows 
 - Calendar primitive: ranges, week numbers, right-to-left classes and the button variant, which no screen used.
 - Primitives nothing rendered: `table`, `separator`, and the unused parts and options of `field`, `popover`, `alert-dialog`, `alert` and `native-select`.
 - Button and badge variants and sizes no screen asked for; `default` is the only neutral badge.
+- Styles nothing used: utility classes and rules of `base.css` that Tailwind already sets, seven shadcn color aliases, unused duration and z-index tokens, and the `BrandMark` drawing, whose colors were outdated.
 
 ## [0.5.0] - 2026-12-24
 

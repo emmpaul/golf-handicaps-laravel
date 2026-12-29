@@ -17,7 +17,7 @@ import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
 // red; the page left in AppLayout (no own layout) → the « no section link »
 // test goes red; `aria-describedby` dropped → the error test goes red.
 // Visual-redesign (decision Q9, DO12): the page is recomposed with the
-// elements of the design, labels unchanged. Mutations: the drawn BrandMark
+// elements of the design, labels unchanged. Mutations: a drawn flag
 // kept beside « Golf » (E3) → the design test finds an svg and goes red; the
 // button left in outline → the design test goes red; the narrow column of
 // the former layout (`max-w-sm px-4`) → the column test goes red.

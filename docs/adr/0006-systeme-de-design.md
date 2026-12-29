@@ -36,6 +36,6 @@ Le squelette du mainteneur (couche 3) demande une palette fermée et des polices
 - Un token modifié demande de mettre à jour les littéraux de la spec dans les tests de contraste, les constantes de `GenerateAppIcons`, `public/favicon.svg`, `manifest.webmanifest` et les `theme-color` d'`app.blade.php`, puis de relancer `app:icons`. Les tests Pest et Vitest comparent tous aux mêmes littéraux : un oubli fait rougir l'un ou l'autre.
 - Les primitives ne suivent plus shadcn. Une correction en amont se reporte à la main.
 - Les primitives sont exclues du formatage et de jscpd, mais pas du lint, du contrôle des types ni du test de `theme-sources`.
-- Le dessin de la marque existe deux fois, en SVG (`BrandMark`, `favicon.svg`) et en GD. Les deux utilisent les mêmes coordonnées en centièmes du côté.
+- Le dessin de la marque existe deux fois, en SVG (`favicon.svg`) et en GD. Les deux utilisent les mêmes coordonnées en centièmes du côté.
 - `thinking-orbs` peint ses propres couleurs, hors des tokens. Son thème `auto` suit le mode sombre.
 - Ajouter un jour un réglage d'apparence demandera son propre changement OpenSpec et une ADR qui remplace la partie « mode sombre » de celle-ci.

@@ -40,7 +40,7 @@ Une app de téléphone sombre et typographique : des chiffres en très grand, pe
 - Les fonds à 8, 15 et 22 % et les bordures à 50 et 60 % s'écrivent avec les modificateurs d'opacité (`bg-accent/15`), jamais en nouveau token.
 - `--color-scrim` (`rgba(0, 0, 0, 0.6)`) est le voile de la feuille ; `--shadow-float` (`0 10px 30px rgba(0, 0, 0, 0.5)`) est la seule ombre, portée par la barre d'onglets, le bouton Importer, le toast, le calendrier de l'éditeur et la pilule « Hors ligne ».
 - Rayons nommés par leur valeur : `rounded-pill` (999 px), `rounded-22` (coins du haut de la feuille), `rounded-14` (bouton collé en bas, groupe de tuiles), `rounded-12`, `rounded-10` (champ), `rounded-9`, `rounded-8` (sous-total, case de l'éditeur), `rounded-6` (case de coups), `rounded-4`, `rounded-3`, `rounded-2` (pastille de joueur).
-- `app.css` pointe les variables shadcn des primitives sur ces tokens : `--background` → `bg`, `--foreground` et `--primary` → `ink`, `--primary-foreground` → `bg`, `--muted` → `surface-1`, `--muted-foreground` → `ink-2`, `--border` et `--input` → `rule`, `--destructive` → `signal`, `--destructive-foreground` → `on-signal`, `--ring` → `ink`.
+- `app.css` pointe les variables shadcn des primitives sur ces tokens : `--background` → `bg`, `--border` → `rule`, `--destructive` → `signal`, `--ring` → `ink`.
 - `:root` de `tokens.css` porte les durées (`--dur-*`), les marges (`--gutter` et `--gutter-nav`, 16 px chacune), la colonne (`--column` 390 px) et les z-index (`--z-*`) ; `:root` d'`app.css` les zones sûres (`--safe-top`, `--safe-bottom`).
 - `cn` étend `tailwind-merge` avec les styles `--text-*`, les rayons et l'ombre de `tokens.css` : sans cela, `cn('text-bg', 'text-label')` retirait la couleur. `lib/utils.test.ts` échoue si un style manque.
 
@@ -113,7 +113,6 @@ Composants du cadre et du thème sous `resources/js/components/` :
 - `SegmentedControl` : un choix parmi deux positions ou plus, de même largeur (« Écart » / « Complet » de la page Coups, « Difficulté » / « Récents » / « Nom » de la page Parcours). Radios natives dans un cadre `surface-1` à filet `rule`, rayon 12 px ; le curseur `ink`, rayon 9 px, glisse en 350 ms sous le libellé choisi, en `bg`. Désactivé, le curseur passe en `surface-3` et les libellés en `ink-3`.
 - `PlayerSwatch` : pastille de 6, 8 ou 10 px, rayon 2 ou 3 px, cachée aux lecteurs d'écran. Le rang `colorSlot` (0 à 5) vient du serveur (`Player::withColorSlot()`, rang de création modulo 6, rien en base) ; `PLAYER_BG` et `PLAYER_TEXT` l'associent à `player-1` … `player-6`.
 - `scores/score-mark` : double cercle pour un eagle ou mieux, cercle pour un birdie (chiffre et trait en `signal`), carré pour un bogey, double carré pour un double bogey ou plus (trait `over`, chiffre en encre), rien au par. Annonces « 3, eagle », « 3, birdie », « 5, bogey », « 7, double bogey ou plus », « 4 ».
-- `BrandMark` : le dessin du drapeau, repris par `favicon.svg` et les icônes ; plus affiché dans l'interface, où « Golf » s'écrit en texte.
 
 Composants des pages :
 
@@ -147,7 +146,7 @@ Composants des pages :
 
 ## Mouvement
 
-Les animations du design sont toutes reprises. Courbes `--ease-design` (`cubic-bezier(0.2, 0.8, 0.2, 1)`) et `--ease-pop` (`cubic-bezier(0.3, 1.6, 0.5, 1)`) ; durées `--dur-press` 150 ms, `--dur-fade` 250 ms, `--dur-swap` 300 ms, `--dur-nav` 350 ms, `--dur-sheet` 400 ms, `--dur-enter` 420 ms, `--dur-bar` 600 ms.
+Les animations du design sont toutes reprises. Courbes `--ease-design` (`cubic-bezier(0.2, 0.8, 0.2, 1)`) et `--ease-pop` (`cubic-bezier(0.3, 1.6, 0.5, 1)`) ; durées `--dur-press` 150 ms, `--dur-fade` 250 ms, `--dur-swap` 300 ms, `--dur-nav` 350 ms, `--dur-sheet` 400 ms, `--dur-bar` 600 ms.
 
 - Entrée de page : `main` passe d'une opacité 0 à 1 (320 ms `ease`) et de 10 px plus bas à sa place (420 ms, courbe), à chaque changement de chemin, pas à chaque requête (`useEntered` et `pageEnterStyle` de `lib/motion.ts`, deux `requestAnimationFrame`). Toucher l'onglet de la section courante remonte la page par un défilement doux sans rejouer l'entrée.
 - Appui : ligne de liste à l'opacité 0,6 ; onglet à l'échelle 0,94, onglet de joueur 0,96, Importer 0,92, tuile 0,97, « Enregistrer » 0,98. Tous en 150 ms (`--dur-press`), même quand les couleurs du même élément changent plus lentement : une transition par propriété (`[transition:…]`), pas une durée commune.
@@ -181,7 +180,7 @@ Les animations du design sont toutes reprises. Courbes `--ease-design` (`cubic-b
 - `resources/js/tests/theme-sources.test.ts` parcourt les `.ts` et `.tsx` de `resources/js`, primitives comprises, hors code de Wayfinder et hors tests. Il échoue en nommant le fichier qui écrit une couleur en dur (`#rrggbb` entre guillemets, `[#`, `oklch(`, `rgb(`, `hsl(`) ou une transition globale. Seule exception : la barre de progression d'Inertia dans `app.tsx`, en `#F4F5F7`, qui ne lit pas les variables CSS.
 - `theme-tokens.test.ts` compare chaque token de `tokens.css` aux littéraux du design.
 - `theme-contrast.test.ts` convertit les OKLCH en sRGB, compare aux hex du tableau ci-dessus, vérifie chaque paire et la liste littérale des trois exceptions avec leurs ratios ; un token de couleur hors des paires, des exceptions et de la liste « hors paires » le fait échouer, comme un texte lisible en `text-ink-3` ou `text-ink-4`.
-- `tabular-figures.test.ts`, `reduced-motion.test.ts`, `reveal.test.ts`, `motion.test.tsx` gardent les chiffres en Geist Mono et le mouvement réduit.
+- `reduced-motion.test.ts`, `reveal.test.ts`, `motion.test.tsx` gardent le mouvement réduit.
 
 ## Icônes et manifest
 

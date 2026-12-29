@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\File;
 use RuntimeException;
 
 /**
- * Draws the home screen icons with GD: the flag of BrandMark and of the Next app glyph, on the
+ * Draws the home screen icons with GD: the flag of favicon.svg and of the Next app glyph, on the
  * background of the dark design (design D10 of visual-redesign, decision Q10). Coordinates are hundredths of the side; the
  * drawing stays in the central 80 % for the round masks of Android.
  *

@@ -20,7 +20,7 @@ import { installOfflineHandling } from '@/lib/offline';
 // l'en-tête »; design D3, D4, D5. router.on is simulated and keeps the flash
 // handler it receives; usePage is simulated for the nav, the top row and the
 // version line.
-// Mutations: BrandMark kept beside « Golf » in the top row → the « no drawing »
+// Mutations: a drawn flag kept beside « Golf » in the top row → the « no drawing »
 // test goes red; AppNav rendered in editor mode → the editor test goes red;
 // version line removed from main → the « last element » test goes red; the
 // `router.on('flash', …)` subscription removed → both flash tests go red.
