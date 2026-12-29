@@ -35,7 +35,7 @@ Quand le système d'exploitation ou le navigateur demande de réduire les animat
 - **THEN** l'écran affiche le texte de l'attente avec un motif immobile
 
 ### Requirement: Attente de l'ouverture de session
-Pendant l'envoi du code d'accès, la page de saisie SHALL afficher l'indicateur d'attente avec le texte « Connexion… », et le bouton « Entrer » MUST être désactivé jusqu'à la réponse. Le champ « Code d'accès » MUST être marqué invalide et décrit par le refus seulement tant que ce refus est affiché, donc jamais pendant l'attente.
+Pendant l'envoi du code d'accès, la page de saisie SHALL afficher l'indicateur d'attente avec le texte « Connexion… », et le bouton « Entrer » MUST être désactivé jusqu'à la réponse ou à l'échec de l'envoi. Le champ « Code d'accès » MUST être marqué invalide et décrit par le refus seulement tant que ce refus est affiché, donc jamais pendant l'attente.
 
 #### Scenario: Ouverture de session en cours
 - **WHEN** l'utilisateur saisit le code et appuie sur « Entrer » et que la réponse n'est pas arrivée
@@ -59,6 +59,11 @@ Pendant l'envoi du code d'accès, la page de saisie SHALL afficher l'indicateur 
 - **GIVEN** « Code incorrect » affiché, puis un autre code en cours d'envoi
 - **WHEN** le réseau tombe avant la réponse
 - **THEN** « Connexion… » disparaît, « Code incorrect » s'affiche de nouveau, le champ est marqué invalide et décrit par ce message, et « Entrer » est de nouveau actif
+
+#### Scenario: Premier envoi sans réponse
+- **GIVEN** la page de saisie sans refus affiché, puis un code en cours d'envoi
+- **WHEN** le réseau tombe avant la réponse
+- **THEN** « Connexion… » disparaît, aucun refus ne s'affiche, le champ n'est ni marqué invalide ni relié à une description, et « Entrer » est de nouveau actif
 
 ### Requirement: Attentes de l'éditeur de round
 Dans l'éditeur de round, le système SHALL afficher l'indicateur d'attente pendant l'enregistrement du round (« Enregistrement du round… ») et pendant la création d'un joueur depuis une ligne (« Création du joueur… »). Le bouton d'enregistrement MUST rester désactivé, et l'indicateur affiché, jusqu'à l'ouverture de la page suivante quand l'enregistrement réussit.
