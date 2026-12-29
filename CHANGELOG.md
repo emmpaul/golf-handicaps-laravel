@@ -26,6 +26,7 @@ All notable changes to this application, version by version. The format follows 
 - Keyboard focus outline: the editor cells, the score card and the virtual match controls take the single rule of `base.css`; nothing changes on screen.
 - List of rounds: the gross of each player comes from the saved statistics, one query less. A round whose player has none, which no write produces, is now an error instead of a round without net winner.
 - Rounds and imports: one reading of the holes and strokes of a saved round, of the printed totals and of the limit of four players; nothing changes on screen.
+- Handicaps and courses: one window of 20 rounds, one budget note, simpler reads; no displayed number changes.
 
 ### Fixed
 
@@ -88,6 +89,7 @@ All notable changes to this application, version by version. The format follows 
 - Primitives nothing rendered: `table`, `separator`, and the unused parts and options of `field`, `popover`, `alert-dialog`, `alert` and `native-select`.
 - Button and badge variants and sizes no screen asked for; `default` is the only neutral badge.
 - Styles nothing used: utility classes and rules of `base.css` that Tailwind already sets, seven shadcn color aliases, unused duration and z-index tokens, and the `BrandMark` drawing, whose colors were outdated.
+- PHP playing handicap and provisional mark that no page read, and the `source` of a rating sent to the Courses page, which never showed it.
 
 ## [0.5.0] - 2026-12-24
 

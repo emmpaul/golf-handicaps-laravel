@@ -16,7 +16,7 @@ final class RenamePlayer
     /**
      * @throws DuplicatePlayer when another player has this name, whatever the case
      */
-    public function handle(Player $player, string $name): Player
+    public function handle(Player $player, string $name): void
     {
         try {
             DB::transaction(fn (): bool => $player->update(['name' => PlayerName::name($name)]));
@@ -25,7 +25,5 @@ final class RenamePlayer
 
             throw new DuplicatePlayer;
         }
-
-        return $player;
     }
 }

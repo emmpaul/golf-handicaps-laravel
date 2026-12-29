@@ -27,15 +27,11 @@ use Illuminate\Support\Str;
 final class RecomputePlayerStats
 {
     /**
-     * @param  iterable<string>  $playerIds  duplicates allowed
+     * @param  array<string>  $playerIds  duplicates allowed
      */
-    public function handle(iterable $playerIds): void
+    public function handle(array $playerIds): void
     {
-        $ids = [];
-        foreach ($playerIds as $playerId) {
-            $ids[$playerId] = true;
-        }
-        $ids = array_keys($ids);
+        $ids = array_unique($playerIds);
         sort($ids);
 
         if ($ids === []) {

@@ -28,7 +28,6 @@ final class PlayerOverview
             ->withColorSlot()
             ->with(['aliases' => fn ($query) => $query->orderBy('alias')])
             ->orderByRaw('lower(players.name)')
-            ->orderBy('players.id')
             ->get()
             ->map(function (Player $player) use ($indexes): array {
                 $index = $indexes->get($player->id);

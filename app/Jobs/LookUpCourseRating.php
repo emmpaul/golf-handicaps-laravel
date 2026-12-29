@@ -41,8 +41,6 @@ class LookUpCourseRating implements ShouldQueue
 
     public const string AI_DISABLED = 'Lecture IA désactivée';
 
-    public const string BUDGET_REACHED = 'Budget IA du mois atteint';
-
     public const string AI_UNUSABLE = 'Lecture IA impossible';
 
     public const string PAR_DIFFERS = 'Par de la carte SGT différent';
@@ -145,7 +143,7 @@ class LookUpCourseRating implements ShouldQueue
         $model = config()->string('golf.ai.model');
         $maxCost = AiPricing::cost($model, config()->integer('golf.ai.rating_max_input_tokens'), config()->integer('golf.ai.rating_max_output_tokens'));
         if (! $budget->canSpend(CarbonImmutable::now(), $maxCost)) {
-            return CourseRatingLookupOutcome::manual(self::BUDGET_REACHED, $course);
+            return CourseRatingLookupOutcome::manual(ReadingFailure::BUDGET_REACHED, $course);
         }
 
         $reading = (new SgtScorecardReader)->read($sgt->scorecard($sgtCourseId));

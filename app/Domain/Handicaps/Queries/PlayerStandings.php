@@ -31,7 +31,6 @@ final class PlayerStandings
             ->select('players.id', 'players.name')
             ->withColorSlot()
             ->orderByRaw('lower(players.name)')
-            ->orderBy('players.id')
             ->get()
             ->map(function (Player $player) use ($stats): array {
                 $stat = $stats->get($player->id);

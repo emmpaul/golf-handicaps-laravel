@@ -14,7 +14,7 @@ final class Whs
     public const int MAX_OVER_PAR = 4;
 
     /** The index looks at the 20 latest rounds at most. */
-    private const int WINDOW = 20;
+    public const int WINDOW = 20;
 
     /** The cap of the index: 54,0. */
     private const int MAX_INDEX_T = 540;
@@ -65,10 +65,9 @@ final class Whs
 
         $n = count($recent);
         if ($n === 0) {
-            return new HandicapIndex(null, false, []);
+            return new HandicapIndex(null, []);
         }
 
-        $provisional = $n < 3;
         [$best, $adjustmentT] = self::retainedAndAdjustment($n);
 
         $retained = $recent;
@@ -83,30 +82,16 @@ final class Whs
 
         return new HandicapIndex(
             min(self::roundHalfUp($sumT / $best + $adjustmentT), self::MAX_INDEX_T),
-            $provisional,
             $counts,
         );
     }
 
     /**
-     * The playing handicap: the index (in tenths) rounded to the integer, 0,5 up.
-     */
-    public static function playingHandicap(int $indexT): int
-    {
-        return (int) floor(($indexT + 5) / 10);
-    }
-
-    /**
      * The course handicap: index × slope / 113 + (course rating − par), rounded to the integer,
-     * 0,5 up. Without a rating, the playing handicap: the fallback (par × 10, 113) gives the
-     * same.
+     * 0,5 up.
      */
-    public static function courseHandicap(int $indexT, ?RatedCourse $course): int
+    public static function courseHandicap(int $indexT, RatedCourse $course): int
     {
-        if ($course === null) {
-            return self::playingHandicap($indexT);
-        }
-
         return self::roundHalfUp(($indexT * $course->slope / 113 + $course->ratingT - $course->par * 10) / 10);
     }
 

@@ -41,45 +41,45 @@ const TWENTY_DIFFERENTIALS = [
     105,
 ];
 
-test('the WHS table gives the index of n rounds', function (int $n, int $indexT, bool $provisional) {
+test('the WHS table gives the index of n rounds', function (int $n, int $indexT) {
     $index = Whs::computeIndex(dailyHistory(array_slice(TWENTY_DIFFERENTIALS, 0, $n)));
 
-    expect([$index->indexT, $index->provisional])->toBe([$indexT, $provisional]);
+    expect($index->indexT)->toBe($indexT);
 })->with([
-    [1, 170, true],
-    [2, 145, true],
-    [3, 100, false],
-    [4, 110, false],
-    [5, 120, false],
-    [6, 120, false],
-    [7, 130, false],
-    [8, 125, false],
-    [9, 130, false],
-    [10, 120, false],
-    [11, 120, false],
-    [12, 121, false],
-    [13, 121, false],
-    [14, 121, false],
-    [15, 124, false],
-    [16, 120, false],
-    [17, 123, false],
-    [18, 123, false],
-    [19, 125, false],
-    [20, 123, false],
+    [1, 170],
+    [2, 145],
+    [3, 100],
+    [4, 110],
+    [5, 120],
+    [6, 120],
+    [7, 130],
+    [8, 125],
+    [9, 130],
+    [10, 120],
+    [11, 120],
+    [12, 121],
+    [13, 121],
+    [14, 121],
+    [15, 124],
+    [16, 120],
+    [17, 123],
+    [18, 123],
+    [19, 125],
+    [20, 123],
 ]);
 
-test('the scenarios of the spec', function (array $differentials, ?int $indexT, bool $provisional) {
+test('the scenarios of the spec', function (array $differentials, ?int $indexT) {
     $index = Whs::computeIndex(dailyHistory($differentials));
 
-    expect([$index->indexT, $index->provisional])->toBe([$indexT, $provisional]);
+    expect($index->indexT)->toBe($indexT);
 })->with([
-    'three rounds' => [[170, 120, 200], 100, false],
-    'six rounds' => [[170, 120, 200, 150, 140, 180], 120, false],
-    'two rounds' => [[170, 120], 145, true],
-    'no round' => [[], null, false],
-    'rounding of 13,25' => [[140, 145, 200, 200, 200, 200], 133, false],
-    'cap of 61,0' => [[630, 700, 650], 540, false],
-    'negative index' => [[-10, 50, 60], -30, false],
+    'three rounds' => [[170, 120, 200], 100],
+    'six rounds' => [[170, 120, 200, 150, 140, 180], 120],
+    'two rounds' => [[170, 120], 145],
+    'no round' => [[], null],
+    'rounding of 13,25' => [[140, 145, 200, 200, 200, 200], 133],
+    'cap of 61,0' => [[630, 700, 650], 540],
+    'negative index' => [[-10, 50, 60], -30],
 ]);
 
 /**

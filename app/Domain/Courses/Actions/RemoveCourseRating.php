@@ -65,7 +65,7 @@ final class RemoveCourseRating
 
         return match (true) {
             $rating->status === CourseRatingStatus::Pending => CourseRatingStatus::Pending,
-            $rating->proposed_tee !== null && in_array($rating->proposed_tee, $teesRead, true) => CourseRatingStatus::Proposed,
+            in_array($rating->proposed_tee, $teesRead, true) => CourseRatingStatus::Proposed,
             $teesRead !== [] => CourseRatingStatus::ChooseTee,
             ($rating->candidates ?? []) !== [] => CourseRatingStatus::ChooseCourse,
             default => CourseRatingStatus::Manual,

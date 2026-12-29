@@ -19,7 +19,6 @@ final class PlayerList
             ->select(['players.id', 'players.name'])
             ->withColorSlot()
             ->orderByRaw('lower(players.name)')
-            ->orderBy('players.id')
             ->get()
             ->map(fn (Player $player): array => [
                 'id' => $player->id,
