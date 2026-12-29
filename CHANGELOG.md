@@ -94,6 +94,7 @@ All notable changes to this application, version by version. The format follows 
 - Tests: opening the application without network, removing one of two players of the same round from a virtual match, and the double bogey at two over par are now checked.
 - Tests: « Golf » without a link on the home page the history leads back to, a login left without answer after a refusal, and the two floors of the differential bars (110 px for 1.0, never under 4 px) are now checked.
 - Tests: the background of a score over par in the round editor is checked again.
+- Tests: a send button missing from the course being sent, and the empty correction link missing from the import being read again, turn a test red again.
 - Pipeline and factory: a lock released while another run takes it no longer stops that run with a raw `ENOENT`; a disk that refuses the lock gets a message that says so.
 - Pipeline: checking whether a browser is available no longer stops a running `make dev` nor closes a Chrome opened before the pipeline; a Chrome left open by a session is closed when the run ends.
 - `verify-golf-handicaps` driver: a browser that answers but refuses to be driven gets its own message, with the cause and `make browser-stop`; `drive doctor` reports it too.
