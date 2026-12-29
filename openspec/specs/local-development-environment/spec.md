@@ -74,7 +74,7 @@ Le service PostgreSQL SHALL créer une base `testing` à l'initialisation de son
 - **THEN** la sortie affiche « public/hot supprimé » et la page d'accueil charge les assets compilés
 
 ### Requirement: Navigateur jetable
-`make browser` SHALL lancer sur l'hôte un Chrome sans interface, avec un profil propre sous `reports/browser/`, exposé sur le port de débogage `CDP_PORT` (9333 par défaut), et afficher `BU_CDP_URL=http://127.0.0.1:9333`. Si ce navigateur répond déjà, il affiche l'URL sans en lancer un second.
+`make browser` SHALL lancer sur l'hôte un Chrome sans interface, avec un profil propre sous `reports/browser/`, exposé sur le port de débogage `CDP_PORT` (9333 par défaut), et afficher `BU_CDP_URL=http://127.0.0.1:9333`. Si ce navigateur répond déjà, il affiche l'URL sans en lancer un second. `make browser-stop` SHALL fermer ce navigateur, et rien d'autre.
 
 #### Scenario: Premier lancement
 - **WHEN** on lance `make browser` sur un hôte qui a Chrome
@@ -88,6 +88,15 @@ Le service PostgreSQL SHALL créer une base `testing` à l'initialisation de son
 #### Scenario: Chrome absent
 - **WHEN** aucun binaire Chrome ou Chromium n'est trouvé
 - **THEN** la commande échoue avec un message qui demande de régler `CHROME`
+
+#### Scenario: Fermeture du navigateur seul
+- **GIVEN** `make dev` et `make browser` tournent
+- **WHEN** on lance `make browser-stop`
+- **THEN** plus rien ne répond sur le port 9333, Vite répond toujours et `public/hot` existe
+
+#### Scenario: Aucun navigateur à fermer
+- **WHEN** on lance `make browser-stop` sans navigateur lancé
+- **THEN** la commande sort en code 0
 
 ### Requirement: CLI OpenSpec épinglée
 `make openspec ARGS="…"` SHALL lancer la version de la CLI OpenSpec verrouillée dans `pnpm-lock.yaml`, dans le conteneur, sans installation globale.

@@ -90,7 +90,7 @@ La suite backend SHALL tourner sur PostgreSQL, dans une base `testing` distincte
 - **THEN** ces lignes sont toujours présentes après les tests
 
 ### Requirement: Tests frontend
-`make test-frontend` SHALL lancer les tests Vitest des dossiers `resources/js` et `.sandcastle` sous le fuseau `America/Montreal`, quel que soit le fuseau du poste ou du runner. `FILES=` et `JUNIT=` se comportent comme pour le backend.
+`make test-frontend` SHALL lancer les tests Vitest des dossiers `resources/js`, `.sandcastle` et `.ai/skills` sous le fuseau `America/Montreal`, quel que soit le fuseau du poste ou du runner. `FILES=` et `JUNIT=` se comportent comme pour le backend.
 
 #### Scenario: Poste réglé sur un autre fuseau
 - **WHEN** le poste est réglé sur `Europe/Paris` et qu'on lance `make test-frontend`
@@ -99,6 +99,10 @@ La suite backend SHALL tourner sur PostgreSQL, dans une base `testing` distincte
 #### Scenario: Test du pipeline
 - **WHEN** un test sous `.sandcastle` échoue et qu'on lance `make check`
 - **THEN** l'étape `test-frontend` est rouge, sans qu'aucune session d'agent ait été lancée
+
+#### Scenario: Test d'un script de skill en échec
+- **WHEN** un test sous `.ai/skills` échoue et qu'on lance `make check`
+- **THEN** `make check` échoue en nommant l'étape `test-frontend`
 
 ### Requirement: Analyse statique et duplication
 `make analyse` SHALL lancer Larastan au niveau 8 sur `app/`, `bootstrap/app.php`, `config/`, `database/` et `routes/`. `make duplicates` SHALL échouer dès qu'un bloc dupliqué est trouvé dans le code PHP ou TypeScript du projet, pipeline IA compris (seuil 0), hors exclusions nommées.
