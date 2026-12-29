@@ -11,9 +11,9 @@ Aucun code de l'application ne change et aucun test ne s'ajoute : la preuve du m
 
 ## 2. Vite vérifié à la fin du parcours
 
-- [ ] 2.1 `.ai/skills/verify-golf-handicaps/SKILL.md`, section « Dev server » : remplacer les étapes 2 et 3 par celles de design D1. Preuve : le diff du fichier ne montre que ces deux étapes.
-- [ ] 2.2 `CHANGELOG.md`, après la ligne « a section says how to check a scenario that needs `make dev` » : « `verify-golf-handicaps`: a pass that needs `make dev` ends by checking that Vite still answers; if it stopped, the pass is done again. » Preuve : la ligne est dans le diff.
-- [ ] 2.3 `make check` au vert, puis suivre le skill du lancement au nettoyage, section « Dev server » comprise. Le parcours est court : `drive login`, l'accueil, `/rounds`. « La commande `curl` » est celle de l'étape 2 du skill. Dans l'ordre, `make dev` lancé :
+- [x] 2.1 `.ai/skills/verify-golf-handicaps/SKILL.md`, section « Dev server » : remplacer les étapes 2 et 3 par celles de design D1. Preuve : le diff du fichier ne montre que ces deux étapes.
+- [x] 2.2 `CHANGELOG.md`, après la ligne « a section says how to check a scenario that needs `make dev` » : « `verify-golf-handicaps`: a pass that needs `make dev` ends by checking that Vite still answers; if it stopped, the pass is done again. » Preuve : la ligne est dans le diff.
+- [x] 2.3 `make check` au vert, puis suivre le skill du lancement au nettoyage, section « Dev server » comprise. Le parcours est court : `drive login`, l'accueil, `/rounds`. « La commande `curl` » est celle de l'étape 2 du skill. Dans l'ordre, `make dev` lancé :
     1. Faire le parcours, puis `drive doctor` : « assets compilés » est le seul ✗.
     2. `make browser-stop`, puis `drive doctor` : « navigateur » est aussi ✗ et indique `make browser`. Lancer `make browser`, puis `drive doctor` : « assets compilés » redevient le seul ✗, `public/hot` existe toujours et la commande `curl` sort en code 0.
     3. Tuer Vite : `vendor/bin/sail exec laravel.test pkill -KILL -f 'node_modules/.*(vp|vite\.js) dev'`. `public/hot` existe toujours, `drive doctor` affiche le même ✗, et la commande `curl` échoue. Suivre l'étape 3 du skill : relancer `make dev`, attendre que Vite réponde, refaire le parcours, puis la commande `curl` sort en code 0.
@@ -21,8 +21,8 @@ Aucun code de l'application ne change et aucun test ne s'ajoute : la preuve du m
     5. Nettoyer : `public/hot` n'existe plus et `drive doctor` dit « Aucun navigateur n'écoute ».
 
   Preuves : pour chaque étape, les points ✗ de `drive doctor` et le code de sortie de chaque commande, écrits dans le compte rendu ; une capture de `/rounds` par parcours dans `reports/captures/settle-default-config-blocks-trim/`, relue ; la console de chaque page. Aucune page ne change : la carte du skill reste telle quelle. Si un texte du skill ne décrit pas ce qui est vu, s'arrêter et poser la question.
-- [ ] 2.4 Relire les cinq scénarios du delta `browser-verification` et nommer la preuve de chacun, tirée de 2.3. Preuve : la liste est dans le compte rendu, sans scénario « non vérifié ».
-- [ ] 2.5 `make format`, `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: check that vite still answers at the end of a browser pass`. Preuve : `git status` est vide.
+- [x] 2.4 Relire les cinq scénarios du delta `browser-verification` et nommer la preuve de chacun, tirée de 2.3. Preuve : la liste est dans le compte rendu, sans scénario « non vérifié ».
+- [x] 2.5 `make format`, `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: check that vite still answers at the end of a browser pass`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 

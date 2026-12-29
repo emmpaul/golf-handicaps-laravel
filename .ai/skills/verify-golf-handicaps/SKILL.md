@@ -38,8 +38,8 @@ La page fait 390 × 844, la taille d'un téléphone. `drive viewport 1280 900` l
 Seulement pour un scénario qui demande `make dev` ou `public/hot`. Toute autre passe se fait sur les assets compilés.
 
 1. Suivre « Launch » jusqu'à `drive doctor` en code 0.
-2. Lancer `make dev` en arrière-plan et attendre que `public/hot` existe.
-3. Faire le parcours, et les commandes que le scénario demande, `make dev` tournant toujours.
+2. Lancer `make dev` en arrière-plan et attendre que Vite réponde : `curl -fs -o /dev/null "$(cat public/hot)/@vite/client"` sort en code 0.
+3. Faire le parcours, et les commandes que le scénario demande, `make dev` tournant toujours. À la fin du parcours, relancer la commande `curl` de l'étape 2. Si elle échoue, ou si `drive doctor` ne marque plus « assets compilés » ✗, Vite s'est arrêté : reprendre à l'étape 2 et refaire le parcours.
 4. Finir par « Cleanup » : `make dev-stop` y arrête Vite et le navigateur.
 
 Entre 2 et 4, `drive doctor` marque « assets compilés » ✗ et sort en code 1. C'est attendu : ne pas lancer `make dev-stop`, qui fermerait aussi le navigateur. Tout autre ✗ se corrige avant de continuer.
