@@ -13,6 +13,7 @@ import {
     SEAN,
 } from '@/tests/reference-round';
 import { cardRow } from '@/tests/scorecard-rows';
+import { topRow } from '@/tests/top-row';
 import { ELOISE, JEAN_FRANCOIS, JEAN_PHILIPPE, ZOE } from '@/tests/worst-case';
 
 const SEAN_ROUND = '0190a6b2-7c3e-7000-8000-0000000000b1';
@@ -108,9 +109,6 @@ const unrated: RoundDetail = {
     ...round,
     rating: null,
 };
-
-const topRow = () =>
-    document.querySelector('[data-slot="page-top-row"]') as HTMLElement;
 
 describe('Round page', () => {
     it('titles the page with the course and joins the meta by « · »', () => {

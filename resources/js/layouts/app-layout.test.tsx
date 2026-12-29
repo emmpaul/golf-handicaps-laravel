@@ -12,6 +12,7 @@ import {
 import { PageTopRow } from '@/components/page-top-row';
 import AppLayout from '@/layouts/app-layout';
 import { installOfflineHandling } from '@/lib/offline';
+import { topRow } from '@/tests/top-row';
 
 // Spec app-shell « Rangée du haut des pages », « Colonne unique à toute
 // largeur », « En-tête net sous la barre d'état », « Navigation masquée
@@ -68,10 +69,6 @@ afterEach(() => {
         toast.dismiss();
     });
 });
-
-function topRow() {
-    return document.querySelector<HTMLElement>('[data-slot="page-top-row"]')!;
-}
 
 describe('PageTopRow, section variant', () => {
     it('links « Golf » to home, with no drawing beside it', () => {

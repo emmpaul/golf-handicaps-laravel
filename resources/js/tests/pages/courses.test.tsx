@@ -32,6 +32,7 @@ import {
 } from '@/tests/poll';
 import type { PollReload } from '@/tests/poll';
 import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
+import { topRow } from '@/tests/top-row';
 import { LLANFAIR_PLACE, LONG_TEE } from '@/tests/worst-case';
 import { playWrite } from '@/tests/writes';
 import CoursesIndex from '@/pages/courses/index';
@@ -507,16 +508,12 @@ describe('Courses page', () => {
             ),
         );
 
-        const topRow = document.querySelector(
-            '[data-slot="page-top-row"]',
-        ) as HTMLElement;
-
         expect(
-            within(topRow)
+            within(topRow())
                 .getByRole('link', { name: 'Golf' })
                 .getAttribute('href'),
         ).toBe('/');
-        expect(within(topRow).getByText('25 PARCOURS')).toBeInTheDocument();
+        expect(within(topRow()).getByText('25 PARCOURS')).toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Rounds' })).toBeNull();
         expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
             'Parcours',

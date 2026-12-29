@@ -28,6 +28,15 @@ export const HOLES = PARS.map((par, hole) => ({
     distance: DISTANCES[hole],
 }));
 
+/** The course of the reference round, as the editor offers it (`KnownCourse`). */
+export const REFERENCE_COURSE = {
+    courseName: 'BETHPAGE BLACK',
+    tees: 'Red',
+    pars: PARS,
+    strokeIndexes: STROKE_INDEXES,
+    distances: DISTANCES,
+};
+
 /** The card as RoundController@edit sends it (RoundCard::toArray). */
 export const REFERENCE_CARD = {
     courseName: 'BETHPAGE BLACK',

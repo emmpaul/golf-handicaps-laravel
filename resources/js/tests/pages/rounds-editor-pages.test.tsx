@@ -15,16 +15,15 @@ import RoundsCreate from '@/pages/rounds/create';
 import RoundsEdit from '@/pages/rounds/edit';
 import { holeCells } from '@/tests/grid-cells';
 import {
-    DISTANCES,
     GAB,
     GAB_STROKES,
     MANU,
-    PARS,
     PLAYERS,
     REFERENCE_CARD,
+    REFERENCE_COURSE,
     ROUND,
-    STROKE_INDEXES,
 } from '@/tests/reference-round';
+import { topRow } from '@/tests/top-row';
 
 // Spec rounds « Saisie entièrement manuelle » and « Correction d'un round
 // enregistré »: the two pages mount the same RoundEditor, with the props of
@@ -49,16 +48,11 @@ vi.mock('thinking-orbs', () => ({
     ThinkingOrb: () => <canvas data-testid="orb" />,
 }));
 
-vi.mock('@inertiajs/react', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@inertiajs/react')>()),
-    Head: () => null,
-    usePage: () => ({ url: '/rounds/new', props: {} }),
-}));
+vi.mock('@inertiajs/react', async (importOriginal) =>
+    (await import('@/tests/page-address')).inertiaAtNewRound(importOriginal),
+);
 
-const backLink = () =>
-    within(
-        document.querySelector('[data-slot="page-top-row"]') as HTMLElement,
-    ).getByRole('link');
+const backLink = () => within(topRow()).getByRole('link');
 
 let post: MockInstance<typeof router.post>;
 let put: MockInstance<typeof router.put>;
@@ -114,19 +108,11 @@ describe('Manual entry page', () => {
     });
 
     it('sends the card to POST /rounds', async () => {
-        const course = {
-            courseName: 'BETHPAGE BLACK',
-            tees: 'Red',
-            pars: PARS,
-            strokeIndexes: STROKE_INDEXES,
-            distances: DISTANCES,
-        };
-
         render(
             <RoundsCreate
                 today="2026-10-17"
                 players={PLAYERS}
-                courses={[course]}
+                courses={[REFERENCE_COURSE]}
             />,
         );
 
