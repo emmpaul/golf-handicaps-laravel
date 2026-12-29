@@ -39,7 +39,8 @@ Non-objectifs :
 - retirer les valeurs épinglées exprès : `OCTANE_SERVER`, `SESSION_DRIVER`, `QUEUE_CONNECTION`, `CACHE_STORE`, et `DB_CONNECTION` de `docker-compose.yml` ;
 - retirer `/public/storage` de `.gitignore`, que `artisan storage:link` peut encore créer ;
 - retirer le paquet `typescript`, ou monter la version d'un paquet ;
-- toucher au reste de `photo-queue.ts`, que l'issue #94 reprend.
+- toucher au reste de `photo-queue.ts`, que l'issue #94 reprend ;
+- refuser dans `resources/js` les noms globaux de Node, `Buffer` ou `process` par exemple : il faudrait un programme TypeScript séparé, à laisser à un autre changement (design D2).
 
 ## Capabilities
 
@@ -49,7 +50,7 @@ Aucune.
 
 ### Modified Capabilities
 
-- `quality-gates` : nouvelle exigence, `make lint` est le seul contrôle des types, couvre les primitives et refuse un nom que le module n'a pas.
+- `quality-gates` : nouvelle exigence, `make lint` est le seul contrôle des types, couvre les primitives et refuse un nom que seul le service worker déclare, employé sans import.
 - `app-version` : l'exigence « Journal des changements » couvre aussi l'archive des sources d'une version.
 
 Le reste ne change aucune exigence. Celles de `ci-pipeline`, `deployment` et `offline-mode` restent vraies telles quelles.

@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Types contrôlés par une seule commande
-`make lint` SHALL être le seul contrôle des types TypeScript que le dépôt propose. Il MUST couvrir tout le code TypeScript écrit dans le projet, primitives de `resources/js/components/ui` comprises ; seul le code généré par Wayfinder en est écarté. Il MUST échouer quand un module emploie un nom qu'il n'importe pas, ne déclare pas et que le navigateur ne fournit pas, même si ce nom existe dans le service worker.
+`make lint` SHALL être le seul contrôle des types TypeScript que le dépôt propose. Il MUST couvrir tout le code TypeScript écrit dans le projet, primitives de `resources/js/components/ui` comprises ; seul le code généré par Wayfinder en est écarté. Il MUST échouer quand un module emploie, sans l'importer ni le déclarer, un nom que seul le service worker (`public/sw.js`) déclare.
 
 #### Scenario: Fonction du service worker employée sans import
 - **GIVEN** `public/sw.js` déclare `cacheKey`, et un test l'importe
