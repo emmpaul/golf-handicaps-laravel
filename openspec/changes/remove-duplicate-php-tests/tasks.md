@@ -53,29 +53,29 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Parcours, calculs, fabriques et table partagée
 
-- [ ] 3.1 L52-1 et L52-2 : retirer « the reference rating gives Gab 0,5, Manu and Sean 13,0 » de `RemoveCourseRatingTest` et « a pair without row has no id nor status and no lookup pending » de `CoursesPageTest`. Preuve : les trois mutations des constats.
-- [ ] 3.2 L52-3 (design D8), `RemoveCourseRatingTest` : les trois `count()` deviennent `expect(CourseRating::query()->pluck('rating_t')->all())->toBe([714])`. Preuve : sous la mutation du constat, le test sans session est vert avant et rouge après.
-- [ ] 3.3 L52-4 et L52-5 (design D8) : retirer le `count()` de `SaveCourseRatingTest` que `ratingRows()` contient ; dans `LookUpCourseRatingTest`, ne garder du test des délais que l'inégalité. Preuve : lecture à 90 s, rouge dans `LookUpCourseRatingTest`.
-- [ ] 3.4 L49-2, L49-3, L49-6, L50-2, L50-3 et L58-8. Preuve : mutation de chaque constat.
+- [x] 3.1 L52-1 et L52-2 : retirer « the reference rating gives Gab 0,5, Manu and Sean 13,0 » de `RemoveCourseRatingTest` et « a pair without row has no id nor status and no lookup pending » de `CoursesPageTest`. Preuve : les trois mutations des constats.
+- [x] 3.2 L52-3 (design D8), `RemoveCourseRatingTest` : les trois `count()` deviennent `expect(CourseRating::query()->pluck('rating_t')->all())->toBe([714])`. Preuve : sous la mutation du constat, le test sans session est vert avant et rouge après.
+- [x] 3.3 L52-4 et L52-5 (design D8) : retirer le `count()` de `SaveCourseRatingTest` que `ratingRows()` contient ; dans `LookUpCourseRatingTest`, ne garder du test des délais que l'inégalité. Preuve : lecture à 90 s, rouge dans `LookUpCourseRatingTest`.
+- [x] 3.4 L49-2, L49-3, L49-6, L50-2, L50-3 et L58-8. Preuve : mutation de chaque constat.
   - `ComputeIndexTest` : les jeux « three rounds », « six rounds » et « two rounds » de « the scenarios of the spec » ;
   - `AppBuildTest` : « the version is read from the configuration » ;
   - `SgtCourseMatcherTest` : « the retained course carries its SGT name, location and par » ;
   - `PerfProbeStatisticsTest` : « five trials give… » ; celui qui reste s'appelle « the trials are sorted, then give the median, the 90th percentile and the minimum of the spec » ;
   - `SgtCoursesPageTest` : « a row without difficulty is read » ;
   - `ScoresPlayerIndexTest` : « scores carry an index on player_id alone » ; celui qui reste s'appelle « the migration puts an index on player_id alone and rolls back ».
-- [ ] 3.5 L48-1, `ArchitectureTest` : retirer « the domain layer does not reach Simulator Golf Tour » et corriger le commentaire, qui nomme maintenant la règle sur `App\Integrations`. Preuve : la mutation rougit les deux règles restantes.
-- [ ] 3.6 L53-7 et L53-8 : retirer le `toHaveCount(5)` répété de `FontLoadingTest` ; `FaviconTest` ne garde que `isFallback`. Preuves : les deux fichiers passent ; mutation de la route `/favicon.ico`.
-- [ ] 3.7 L53-4 et X-tests-php-10 (design D5), `FactoryDiscoveryTest` : réduire le jeu des états de `CourseRatingFactory` à deux lignes ; retirer les deux tests de la proposition et des candidats, la partie `CourseRating` du test des fabriques d'historique, et la mutation d'en-tête qui en parlait. Le jeu réduit s'appelle « a rating left to a manual entry or failed keeps its reason, without rating », avec sa mutation en en-tête, et attend `[status, rating_t, slope, source, note]` :
+- [x] 3.5 L48-1, `ArchitectureTest` : retirer « the domain layer does not reach Simulator Golf Tour » et corriger le commentaire, qui nomme maintenant la règle sur `App\Integrations`. Preuve : la mutation rougit les deux règles restantes.
+- [x] 3.6 L53-7 et L53-8 : retirer le `toHaveCount(5)` répété de `FontLoadingTest` ; `FaviconTest` ne garde que `isFallback`. Preuves : les deux fichiers passent ; mutation de la route `/favicon.ico`.
+- [x] 3.7 L53-4 et X-tests-php-10 (design D5), `FactoryDiscoveryTest` : réduire le jeu des états de `CourseRatingFactory` à deux lignes ; retirer les deux tests de la proposition et des candidats, la partie `CourseRating` du test des fabriques d'historique, et la mutation d'en-tête qui en parlait. Le jeu réduit s'appelle « a rating left to a manual entry or failed keeps its reason, without rating », avec sa mutation en en-tête, et attend `[status, rating_t, slope, source, note]` :
   - `manual('Lecture IA impossible')` : `[Manual, null, null, null, 'Lecture IA impossible']`, seul usage de `manual()` ;
   - `failed()` : `[Failed, null, null, null, 'SGT injoignable']`.
 
   Preuves : `manual()` qui pose `Failed`, puis sans note, rouge dans le jeu réduit ; `manual()` puis `failed()` qui posent une rating, un slope et une source, rouges dans le jeu réduit ; pour chacun des autres états, les mutations du constat, celle de la rating comprise, rouges dans `tests/Feature/Courses`.
-- [ ] 3.8 L59-6, `DemoDatabaseSeederTest` : « the demonstration fills the home… » se réduit aux index des trois joueurs et s'appelle « the demonstration gives an index to its three players » ; sa mutation en commentaire disparaît. Preuve : les trois mutations du constat.
-- [ ] 3.9 L48-3, L48-4 et L50-4 (design D6), `tests/fixtures/round-checks.json` : retirer le cas « carte sans totaux lus » et les clés `readName`. Dans `RoundCardChecksTest`, la liste des noms devient `toHaveCount(20)`, sous le titre « the shared table has its 20 cases ». Retirer le nom du cas dans `resources/js/lib/round-checks.test.ts`. Le test de compte de `CourseHandicapTest` reste. Preuves : les deux mutations du constat ; un cas retiré de la table rougit les deux côtés ; `make test-frontend FILES=resources/js/lib/round-checks.test.ts` passe.
-- [ ] 3.10 `CHANGELOG.md`. Preuve : les deux lignes sont dans le diff.
+- [x] 3.8 L59-6, `DemoDatabaseSeederTest` : « the demonstration fills the home… » se réduit aux index des trois joueurs et s'appelle « the demonstration gives an index to its three players » ; sa mutation en commentaire disparaît. Preuve : les trois mutations du constat.
+- [x] 3.9 L48-3, L48-4 et L50-4 (design D6), `tests/fixtures/round-checks.json` : retirer le cas « carte sans totaux lus » et les clés `readName`. Dans `RoundCardChecksTest`, la liste des noms devient `toHaveCount(20)`, sous le titre « the shared table has its 20 cases ». Retirer le nom du cas dans `resources/js/lib/round-checks.test.ts`. Le test de compte de `CourseHandicapTest` reste. Preuves : les deux mutations du constat ; un cas retiré de la table rougit les deux côtés ; `make test-frontend FILES=resources/js/lib/round-checks.test.ts` passe.
+- [x] 3.10 `CHANGELOG.md`. Preuve : les deux lignes sont dans le diff.
   - `### Removed` : « Tests: the PHP tests of the courses, the computations and the factories that repeated a neighbour, and one case of the table shared with TypeScript. »
   - `### Fixed` : « Tests: a rating removed by a request without a session would now be seen; the test only counted the rows, which a removal keeps. »
-- [ ] 3.11 `make format`, puis `make check` au vert. Commiter sous `test: remove the duplicate tests of the courses and the factories`. Preuve : `git status` est vide.
+- [x] 3.11 `make format`, puis `make check` au vert. Commiter sous `test: remove the duplicate tests of the courses and the factories`. Preuve : `git status` est vide.
 
 ## 4. Vérification
 

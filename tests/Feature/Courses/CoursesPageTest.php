@@ -359,12 +359,5 @@ describe('with a session', function () {
                 ->where('courses.0.label', 'Recherche en cours')
                 ->where('lookupPending', true));
         });
-
-        test('a pair without row has no id nor status and no lookup pending', function () {
-            $this->get('/courses')->assertInertia(fn (Assert $page) => $page
-                ->where('courses.0.id', null)
-                ->where('courses.0.status', null)
-                ->where('lookupPending', false));
-        });
     });
 });

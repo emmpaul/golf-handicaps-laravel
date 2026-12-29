@@ -32,13 +32,10 @@
  *   DemoImportsSeeder refuses the base.
  */
 
-use App\Domain\Courses\Queries\CourseOverview;
 use App\Domain\Handicaps\Pick;
 use App\Domain\Handicaps\Queries\PlayerIndexComputation;
 use App\Domain\Handicaps\Queries\PlayerStandings;
 use App\Domain\Handicaps\Queries\VirtualMatch;
-use App\Domain\Imports\Queries\PendingImports;
-use App\Domain\Rounds\Queries\LatestRound;
 use App\Domain\Rounds\Queries\VirtualMatchSuggestion;
 use App\Domain\Rounds\RoundCard;
 use App\Domain\Rounds\RoundCardChecks;
@@ -277,29 +274,13 @@ test('the demonstration confirms BETHPAGE BLACK / Red from SGT, proposes PAYNES 
         ->toBe(['Gab' => 5, 'Manu' => 130]);
 });
 
-// Mutation: DemoImportsSeeder removed from DemoDatabaseSeeder: PendingImports counts 0.
-test('the demonstration fills the home, the strokes page and the imports to check', function () {
+test('the demonstration gives an index to its three players', function () {
     $this->seed(DemoDatabaseSeeder::class);
 
     $standings = collect(app(PlayerStandings::class)->get())
         ->map(fn (array $player): array => [$player['name'], $player['indexT'] !== null])
         ->all();
     expect($standings)->toBe([['Gab', true], ['Manu', true], ['Sean', true]]);
-
-    expect(app(PendingImports::class)->count())->toBe(1);
-
-    $latest = app(LatestRound::class)->get();
-    expect([$latest['playedOn'], $latest['courseName'], $latest['tees']])
-        ->toBe(['2026-10-25', 'PAYNES VALLEY', 'Blue']);
-
-    $courses = collect(app(CourseOverview::class)->get())
-        ->map(fn (array $course): array => [$course['courseName'], $course['tees'], $course['ratingT'], $course['slope']])
-        ->all();
-    expect($courses)->toBe([
-        ['BETHPAGE BLACK', 'Red', 714, 144],
-        ['CALA NOVA', 'White', null, null],
-        ['PAYNES VALLEY', 'Blue', null, null],
-    ]);
 });
 
 // The page « Calcul de l'index » (index-computation-page, task 7.1) has a full example in the

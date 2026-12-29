@@ -14,14 +14,10 @@
  */
 
 use Illuminate\Http\Request;
-use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 
 test('no Laravel route of its own answers /favicon.ico', function () {
-    $uris = collect(Route::getRoutes()->getRoutes())->map(fn (RoutingRoute $route): string => $route->uri());
-
-    expect($uris)->not->toContain('favicon.ico')
-        ->and(Route::getRoutes()->match(Request::create('/favicon.ico'))->isFallback)->toBeTrue();
+    expect(Route::getRoutes()->match(Request::create('/favicon.ico'))->isFallback)->toBeTrue();
 });
 
 test('public/favicon.ico is an icon of 16 and 32 pixels', function () {

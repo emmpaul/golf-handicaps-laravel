@@ -30,11 +30,6 @@ test('the page gives its 14 courses in the order of the page', function () {
         ->and($courses[0])->toEqual(new SgtCourse(2341, '3 Ponds Farm', 'Bridgehampton, New York, USA', 71));
 });
 
-test('a row without difficulty is read', function () {
-    expect(SgtCoursesPage::parse(sgtCoursesFixture())[1])
-        ->toEqual(new SgtCourse(1841, '401 Par Golf, Par 3 Course.', 'Raleigh, NC', 63));
-});
-
 test('a page in another format is unreadable', function (Closure $alter, string $message) {
     expect(fn () => SgtCoursesPage::parse($alter(sgtCoursesFixture())))
         ->toThrow(SgtUnavailable::class, $message);

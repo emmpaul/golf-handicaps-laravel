@@ -15,12 +15,7 @@
 
 use App\Support\PerfProbeStatistics;
 
-test('five trials give the median, the 90th percentile and the minimum of the spec', function () {
-    expect(PerfProbeStatistics::summarize([100, 120, 110, 300, 105]))
-        ->toBe(['median' => 110, 'p90' => 300, 'min' => 100]);
-});
-
-test('the trials are sorted before the ranks are read', function () {
+test('the trials are sorted, then give the median, the 90th percentile and the minimum of the spec', function () {
     expect(PerfProbeStatistics::summarize([300, 100, 120, 105, 110]))
         ->toBe(['median' => 110, 'p90' => 300, 'min' => 100]);
 });

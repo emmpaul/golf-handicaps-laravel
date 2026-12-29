@@ -77,6 +77,7 @@ All notable changes to this application, version by version. The format follows 
 - Types: a module that uses a function of the service worker without importing it now fails `make lint` instead of the browser.
 - Source archives of a release: `CHANGELOG.md` is included, so the test suite passes from the archive.
 - Calendar primitive: the arrows move the focus by themselves; the date field no longer needs its own relay.
+- Tests: a rating removed by a request without a session would now be seen; the test only counted the rows, which a removal keeps.
 
 ### Removed
 
@@ -101,6 +102,7 @@ All notable changes to this application, version by version. The format follows 
 - Fields sent to the pages that no page read: the index before the round in the leaderboards, the status of an import on its own screen, the colour of the suggested players and of the lines of a score card, and two counts of the STATS block.
 - Front-end code nothing used: two number formatters, optional props every caller filled, guards that never applied and types of the Laravel template.
 - Tests: the PHP tests of the access, the pages, the players and the imports that repeated a neighbour.
+- Tests: the PHP tests of the courses, the computations and the factories that repeated a neighbour, and one case of the table shared with TypeScript.
 
 ## [0.5.0] - 2026-12-24
 
