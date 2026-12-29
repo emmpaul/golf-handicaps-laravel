@@ -7,7 +7,7 @@ namespace App\Support;
  * config('queue.heartbeat_path').
  *
  * Only queue:work fires the events that call beat(), so the web never writes it. The container
- * healthcheck reads the same file in plain PHP, with the same 300 second threshold.
+ * healthcheck reads this file in plain PHP: the worker is healthy below 300 seconds.
  */
 final class WorkerHeartbeat
 {
@@ -21,20 +21,6 @@ final class WorkerHeartbeat
 
         file_put_contents($temporaryPath, (string) now()->getTimestamp());
         rename($temporaryPath, $path);
-    }
-
-    /**
-     * Whether the last heartbeat is younger than the given age; false when none was written.
-     */
-    public static function isFresh(int $maxAgeSeconds): bool
-    {
-        $path = self::path();
-
-        if (! is_file($path)) {
-            return false;
-        }
-
-        return now()->getTimestamp() - (int) file_get_contents($path) < $maxAgeSeconds;
     }
 
     private static function path(): string

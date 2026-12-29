@@ -40,7 +40,8 @@ test('the app and db-count measures are read from Server-Timing', function () {
 });
 
 test('a response without Server-Timing gives no measure', function () {
-    expect(PerfProbeStatistics::serverTiming(null))->toBeNull();
+    expect(PerfProbeStatistics::serverTiming(''))
+        ->toBe(['app' => null, 'db-count' => null]);
 });
 
 test('a missing value is shown as a dash', function () {

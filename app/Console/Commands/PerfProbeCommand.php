@@ -214,7 +214,7 @@ class PerfProbeCommand extends Command
             $sizes[] = (float) $stats['size_download'];
         }
 
-        $serverTiming = PerfProbeStatistics::serverTiming($response->header('Server-Timing') ?: null);
+        $serverTiming = PerfProbeStatistics::serverTiming($response->header('Server-Timing'));
 
         if (isset($serverTiming['app'])) {
             $appTimes[] = $serverTiming['app'];

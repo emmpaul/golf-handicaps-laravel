@@ -19,8 +19,7 @@ use Laravel\Ai\Promptable;
  *
  * - Key: config('ai.providers.anthropic.key'), from ANTHROPIC_API_KEY (configuration of the
  *   laravel/ai package). A faked agent never reads it: the fake answers with the key empty.
- * - Call: $agent->prompt($text, attachments: [...], provider: Lab::Anthropic, model: $model,
- *   timeout: $seconds). The SDK HTTP timeout defaults to 60 s.
+ * - Call: the SDK HTTP timeout defaults to 60 s.
  * - Structured output: implement HasStructuredOutput; schema(JsonSchema $schema) returns
  *   ['name' => $schema->string()->nullable()->required(), 'holes' => $schema->array()
  *   ->items($schema->integer()->nullable())->required(), 'par' => $schema->object([...])
@@ -31,9 +30,6 @@ use Laravel\Ai\Promptable;
  *   AnthropicSchemaSanitizer and folded into the description.
  * - Image: Laravel\Ai\Files\Image::fromPath($path, 'image/jpeg') gives a LocalImage, sent in
  *   base64 in the user message, before the prompt text.
- * - Output bound: a maxTokens(): int method (or #[MaxTokens]); without it the SDK sends
- *   max_tokens 64 000. On Sonnet 5.5 and Opus 5.5 thinking is always on and its tokens count in
- *   max_tokens and in output_tokens.
  * - Effort: implement HasProviderOptions; providerOptions(Lab|string $provider) returning
  *   ['output_config' => ['effort' => 'low']] is merged into output_config next to format.
  * - Usage: $response->usage is a Laravel\Ai\Responses\Data\TextUsage (inputTokens, which
@@ -58,8 +54,6 @@ use Laravel\Ai\Promptable;
  *   an unanswered prompt throw RuntimeException « Attempted prompt [...] without a fake agent
  *   response. ». assertPrompted(fn (AgentPrompt $prompt) => ...) sees ->prompt, ->attachments
  *   (LocalImage with ->path), ->model; assertPromptedTimes(), assertNeverPrompted().
- * - Migrations: the SDK only publishes create_agent_conversations_table, used by agents that
- *   remember conversations. This agent does not: nothing is published.
  */
 /**
  * Reads the whole photo of a GSPro scorecard with a vision model of Anthropic, once per attempt

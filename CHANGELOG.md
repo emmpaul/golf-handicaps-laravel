@@ -92,6 +92,7 @@ All notable changes to this application, version by version. The format follows 
 - Styles nothing used: utility classes and rules of `base.css` that Tailwind already sets, seven shadcn color aliases, unused duration and z-index tokens, and the `BrandMark` drawing, whose colors were outdated.
 - PHP playing handicap and provisional mark that no page read, and the `source` of a rating sent to the Courses page, which never showed it.
 - The application name shared with every page, which no page read.
+- Laravel template leftovers in PHP: the `inspire` command, the password rule of an application without passwords, comments and members equal to the framework's; and `WorkerHeartbeat::isFresh()`, which only its tests called.
 
 ## [0.5.0] - 2026-12-24
 
