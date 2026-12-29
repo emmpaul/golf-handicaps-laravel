@@ -22,7 +22,7 @@ Monolithe Laravel 13 + Inertia 3 + React 19, PostgreSQL 18, monté selon le sque
 
 ## Joueurs et rounds (ADR 0009)
 
-- Domaines `app/Domain/Players` (Actions `AddPlayer`, `RenamePlayer`, `AssignAlias`, `RemoveAlias`, `CreateInitialPlayers` ; normalisation `PlayerName`) et `app/Domain/Rounds` (Actions `CreateRound`, `UpdateRound`, `DeleteRound` ; Queries `RoundList`, `RoundDetail`, `KnownCourses`, `FindDuplicateRound`, `VirtualMatchSuggestion`).
+- Domaines `app/Domain/Players` (Actions `AddPlayer`, `RenamePlayer`, `AssignAlias`, `RemoveAlias`, `CreateInitialPlayers` ; normalisation `PlayerName`) et `app/Domain/Rounds` (Actions `CreateRound`, `UpdateRound`, `DeleteRound` ; Queries `RoundList`, `RoundDetail`, `LatestRound`, `KnownCourses`, `FindDuplicateRound`, `VirtualMatchSuggestion`).
 - Tables, toutes en UUID v7 avec leur modèle et leur fabrique :
 
 | Table            | Rôle                                           | Contraintes principales                                                               |

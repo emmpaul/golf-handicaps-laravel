@@ -380,7 +380,7 @@ Essai sur staging : **à faire (tâche 8.3 de `production-deployment`), date à 
     docker start -a "$P-migrate-1"
     ```
 
-    Le même conteneur recalcule ensuite l'historique d'index de tous les joueurs à partir des rounds et des ratings du dump : la sortie finit par « N joueurs recalculés. ».
+    Le même conteneur recalcule ensuite l'historique d'index de tous les joueurs à partir des rounds et des ratings du dump : la sortie affiche « N joueurs recalculés. », puis finit par « N recherches de rating mises en file. ».
 
 7. Redémarrer, puis vérifier :
 
