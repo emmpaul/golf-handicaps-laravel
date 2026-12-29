@@ -28,7 +28,7 @@ Le pipeline SHALL refuser de démarrer pendant qu'une autre exécution tourne da
 - **THEN** la commande échoue en disant que le verrou ne peut pas être posé, avec son chemin et l'erreur du système
 
 ### Requirement: Poste du mainteneur pendant la vérification du navigateur
-Quand il vérifie si un navigateur est disponible, le pipeline MUST NOT arrêter Vite, supprimer `public/hot`, ni fermer un navigateur ouvert avant son lancement. Il SHALL fermer alors tout navigateur lancé par `make browser` depuis son lancement, quel qu'en soit l'auteur. À la fin de l'exécution, succès, arrêt ou interruption compris, il SHALL faire de même.
+Quand il vérifie si un navigateur est disponible, le pipeline MUST NOT arrêter Vite, supprimer `public/hot`, ni fermer un navigateur ouvert avant son lancement. Il SHALL fermer alors tout navigateur lancé par `make browser` depuis son lancement, quels qu'en soient l'auteur et le port de débogage. À la fin de l'exécution, succès, arrêt ou interruption compris, il SHALL faire de même.
 
 #### Scenario: Vite et navigateur déjà ouverts
 - **GIVEN** le mainteneur a lancé `make dev` et `make browser`
@@ -64,3 +64,8 @@ Quand il vérifie si un navigateur est disponible, le pipeline MUST NOT arrêter
 - **GIVEN** aucun navigateur n'était ouvert au lancement
 - **WHEN** le mainteneur lance `make browser` pendant l'exécution
 - **THEN** ce Chrome est fermé à la vérification suivante ou à la fin de l'exécution
+
+#### Scenario: Navigateur lancé sur un autre port pendant l'exécution
+- **GIVEN** aucun navigateur n'était ouvert au lancement, et `CDP_PORT=9444 make browser` a été lancé pendant l'exécution
+- **WHEN** le pipeline vérifie le navigateur sur le port 9333, ou que l'exécution se termine
+- **THEN** ce Chrome est fermé
