@@ -21,6 +21,7 @@ All notable changes to this application, version by version. The format follows 
 - Courses page: the rules of the list (open rows, search, sort, pages, focus) live in one module tested without a render; nothing changes on screen.
 - Pipeline: a session that stops on a question also gives the answer it recommends, or says it has none; the stop message shows both.
 - Pipeline review: a `medium` bug or security flaw is now corrected like a `high` one, instead of ending as a minor point; the category comes from a closed list.
+- `make lint` also checks the lint rules and the types of the primitives in `resources/js/components/ui`.
 
 ### Fixed
 
@@ -62,6 +63,7 @@ All notable changes to this application, version by version. The format follows 
 - Tests: `make test-backend` no longer overwrites then deletes a real report of `reports/perf/`, and a variable absent from the environment stays absent after a test.
 - Development: pages no longer call a server renderer that does not exist while `make dev` runs, which also made most page tests of `make test-backend` answer 500.
 - Tests: the session lifetime and encryption are tested with the defaults production uses; in an existing `.env`, remove `SESSION_LIFETIME` and `SESSION_ENCRYPT` to get the same.
+- Types: a module that uses a function of the service worker without importing it now fails `make lint` instead of the browser.
 
 ### Removed
 
@@ -70,6 +72,7 @@ All notable changes to this application, version by version. The format follows 
 - Configuration: the `ai`, `auth`, `logging`, `mail` and `services` files, equal to the defaults of Laravel and its packages for every setting in use.
 - Configuration: the settings of MySQL, MariaDB, SQL Server, SQLite, Redis, Memcached, DynamoDB, SQS, Beanstalkd, S3, Swoole and RoadRunner, which the application never uses.
 - `.env.example`: the variables of services the application does not have and those that repeat a default.
+- `package.json`: the scripts `build:ssr`, `check`, `check:fix` and `types:check`; `make lint` is the only type check.
 
 ## [0.5.0] - 2026-12-24
 
