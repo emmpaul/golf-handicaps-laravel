@@ -28,6 +28,8 @@ All notable changes to this application, version by version. The format follows 
 - Rounds and imports: one reading of the holes and strokes of a saved round, of the printed totals and of the limit of four players; nothing changes on screen.
 - Handicaps and courses: one window of 20 rounds, one budget note, simpler reads; no displayed number changes.
 - Success messages: every controller sends them through one helper; the texts do not change.
+- Round editor: a cell of « Distances » fades to amber in 150 ms when it becomes an error, like the score cells; at once under reduced motion.
+- Round editor: the types of the grid say which rows have totals; unused props, aliases and guards are removed.
 
 ### Fixed
 

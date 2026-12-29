@@ -161,7 +161,7 @@ const saveButton = () =>
 
 /** The messages of the save bar, joined there by « · ». */
 const problemMessages = () =>
-    (screen.queryByTestId('problem-messages')?.textContent ?? '')
+    (screen.queryByRole('list', { name: 'Problèmes' })?.textContent ?? '')
         .split(' · ')
         .filter(Boolean);
 
@@ -1271,6 +1271,25 @@ describe('RoundEditor, layout of the design', () => {
         expect(cell('Par trou 1')).toHaveClass('border-rule');
         expect(cell('Index trou 1')).toHaveClass('border-rule');
         expect(cell('Par trou 1')).not.toHaveClass('border-rule-soft');
+    });
+
+    // Spec visual-theme « Fondu des cases de l'éditeur » (design D1).
+    // Mutation: the cells of « Distances » without the shared cell class → only
+    // the « Distance trou 3 » case goes red.
+    it.each([
+        'Par trou 3',
+        'Index trou 3',
+        'Ligne 1 trou 3',
+        'Distance trou 3',
+    ])('fades the fill and border of « %s » in 150 ms', async (name) => {
+        render(editor({ initial: cardEditorState(REFERENCE_CARD) }));
+
+        await openDistances();
+
+        expect(cell(name)).toHaveClass(
+            'transition-[background-color,border-color]',
+            'duration-(--dur-press)',
+        );
     });
 
     it('keeps the distances in the « Distances » block, closed under the grid', async () => {

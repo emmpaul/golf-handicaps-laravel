@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import type { CellValue } from '@/lib/round-checks';
+import type { CellValue, ReadTotals } from '@/lib/round-checks';
 import { cn } from '@/lib/utils';
 import { parseCell } from './form-state';
 import type { TotalColumn } from './form-state';
@@ -10,9 +10,7 @@ import type { TotalColumn } from './form-state';
  * où les contrôles écrivent `player<n>`). `cellLabel` préfixe le
  * nom accessible des cases (`label` par défaut) : il reste stable quand le nom
  * affiché change, par exemple « Ligne 1 » pour la ligne de Gab. `headClass` :
- * la couleur du nom en tête de colonne. `totals` : OUT, IN et TOT calculés, en
- * lecture seule (spec `rounds`, « Totaux calculés ») ; lus sur la carte d'un
- * import, modifiables (`readTotals`, spec « Contrôle des totaux lus »).
+ * la couleur du nom en tête de colonne.
  */
 export type GridRow = {
     key: string;
@@ -20,9 +18,17 @@ export type GridRow = {
     cellLabel?: string;
     headClass?: string;
     holes: CellValue[];
-    totals?: { out: CellValue; in: CellValue; total: CellValue };
-    readTotals?: boolean;
 };
+
+/**
+ * Ligne avec ses totaux : OUT, IN et TOT calculés, en lecture seule (spec
+ * `rounds`, « Totaux calculés ») ; lus sur la carte d'un import, modifiables
+ * (`readTotals`, spec « Contrôle des totaux lus »).
+ */
+export type TotalRow = GridRow & { totals: ReadTotals; readTotals?: boolean };
+
+/** Par, index (sans totaux), puis une ligne par joueur. */
+export type GridRows = [TotalRow, GridRow, ...TotalRow[]];
 
 /** Noms accessibles des totaux, gardés de la grille d'avant (« Ligne 1 OUT »). */
 const TOTAL_NAMES = { out: 'OUT', in: 'IN', total: 'TOT' } as const;
@@ -35,11 +41,11 @@ const cellName = (row: GridRow, column: number | TotalColumn) =>
         ? `${row.cellLabel ?? row.label} trou ${column}`
         : `${row.cellLabel ?? row.label} ${TOTAL_NAMES[column]}`;
 
-/** Case de 44 px, rayon 8 px, Geist Mono 16 px. */
-const CELL =
+/** Case de 44 px, rayon 8 px, Geist Mono 16 px ; celles des distances comprises. */
+export const CELL =
     'h-11 min-w-0 rounded-8 border px-0.5 text-center font-mono text-num-m-16 transition-[background-color,border-color] duration-(--dur-press)';
 /** Case en erreur (spec « Mise en page de l'éditeur ») : fond et bordure ambre. */
-const CELL_ERROR = 'border-accent/60 bg-accent/8';
+export const CELL_ERROR = 'border-accent/60 bg-accent/8';
 
 /** Champ d'une case : texte saisi lu par `parseCell`. */
 export function GridInput({
@@ -75,13 +81,12 @@ export function GridInput({
 }
 
 type GridProps = {
-    /** Par, index, puis une ligne par joueur. */
-    rows: GridRow[];
+    rows: GridRows;
     invalid: ReadonlySet<string>;
     onCell: (row: string, hole: number, value: CellValue) => void;
     /** Total lu modifié (lignes à `readTotals`). */
-    onTotal?: (row: string, column: TotalColumn, value: CellValue) => void;
-    onLeave?: (cell: string) => void;
+    onTotal: (row: string, column: TotalColumn, value: CellValue) => void;
+    onLeave: (cell: string) => void;
 };
 
 /** Rangées des sous-totaux : après le trou 9, puis après le trou 18. */
@@ -119,7 +124,7 @@ export function ScoreGrid({
                 value={row.holes[hole - 1]}
                 invalid={invalid.has(key)}
                 onChange={(value) => onCell(row.key, hole, value)}
-                onBlur={() => onLeave?.(key)}
+                onBlur={() => onLeave(key)}
                 className={className}
             />
         );
@@ -138,24 +143,18 @@ export function ScoreGrid({
             : 'border-rule bg-surface-1';
     }
 
-    function totalCell(row: GridRow, column: TotalColumn, className: string) {
-        const value = row.totals?.[column];
-
-        if (value === undefined) {
-            return <span className={className} />;
-        }
-
+    function totalCell(row: TotalRow, column: TotalColumn, className: string) {
         const key = cellKey(row, column);
         const error = invalid.has(key);
 
         return (
             <GridInput
                 label={cellName(row, column)}
-                value={value}
+                value={row.totals[column]}
                 invalid={error}
                 readOnly={!row.readTotals}
-                onChange={(next) => onTotal?.(row.key, column, next)}
-                onBlur={() => onLeave?.(key)}
+                onChange={(next) => onTotal(row.key, column, next)}
+                onBlur={() => onLeave(key)}
                 className={cn(
                     className,
                     row.readTotals

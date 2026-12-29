@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { OfflinePill } from '@/components/offline-banner';
 import { Button } from '@/components/ui/button';
 import { Pending } from '@/components/ui/pending';
@@ -28,9 +27,8 @@ function groupedMessages(problems: readonly Problem[]): string[] {
  * de l'attente. Puis le bouton de 56 px, rayon 14 px, bloqué tant que la carte
  * est incohérente (fond `surface-3`, texte `ink-3`), pendant l'enregistrement
  * (`saving`, qui affiche l'attente) ou pendant une autre écriture de l'éditeur
- * (`busy`, sans attente ici). `children` : ce qui accompagne l'attente (indicateur de
- * sauvegarde d'un import). Le bouton change de fond et de texte en 300 ms et
- * s'enfonce à 0,98 en 150 ms (D8).
+ * (`busy`, sans attente ici). Le bouton change de fond et de texte en 300 ms
+ * et s'enfonce à 0,98 en 150 ms (D8).
  * Hors ligne, la pilule « Hors ligne » est posée sur le bord haut de la barre.
  */
 export function EditorSaveBar({
@@ -38,13 +36,11 @@ export function EditorSaveBar({
     saving,
     busy = false,
     onSave,
-    children,
 }: {
     problems: readonly Problem[];
     saving: boolean;
     busy?: boolean;
     onSave: () => void;
-    children?: ReactNode;
 }) {
     return (
         <div className="sticky bottom-0 z-20 -mx-(--gutter) mt-6 flex flex-col gap-2.5 bg-linear-to-t from-bg from-70% to-bg/0 px-(--gutter-nav) pt-3.5 pb-[max(30px,var(--safe-bottom))]">
@@ -61,11 +57,7 @@ export function EditorSaveBar({
                             className="size-1.5 flex-none rounded-full bg-accent"
                         />
                         {/* Une liste nommée pour les lecteurs d'écran ; à l'œil, les messages joints par « · » (DO43). */}
-                        <ul
-                            aria-label="Problèmes"
-                            data-testid="problem-messages"
-                            className="inline"
-                        >
+                        <ul aria-label="Problèmes" className="inline">
                             {groupedMessages(problems).map((message, index) => (
                                 <li key={message} className="inline">
                                     {index > 0 ? (
@@ -88,7 +80,6 @@ export function EditorSaveBar({
                     ? problemCountLabel(problems.length)
                     : 'Enregistrer'}
             </Button>
-            {children}
         </div>
     );
 }

@@ -101,7 +101,7 @@ function LinePlayer({
     pending: boolean;
     canRemove: boolean;
     onAssociate: (key: string, playerId: string | null) => void;
-    onLeave?: (cell: string) => void;
+    onLeave: (cell: string) => void;
     onRemove: (key: string) => void;
     onCreate: CreatePlayer;
 }) {
@@ -143,7 +143,7 @@ function LinePlayer({
                     )}
                     aria-label={`Joueur de la ligne ${number}`}
                     aria-invalid={invalid || undefined}
-                    onBlur={() => onLeave?.(playerCell(line.key))}
+                    onBlur={() => onLeave(playerCell(line.key))}
                     value={creating ? NEW_PLAYER : (line.playerId ?? '')}
                     onChange={(event) => {
                         const { value } = event.currentTarget;
@@ -221,7 +221,7 @@ export function LinePlayers({
     creatingKey: string | null;
     canAdd: boolean;
     onAssociate: (key: string, playerId: string | null) => void;
-    onLeave?: (cell: string) => void;
+    onLeave: (cell: string) => void;
     onCreate: CreatePlayer;
     onRemove: (key: string) => void;
     onAdd: () => void;
