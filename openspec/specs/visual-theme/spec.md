@@ -79,6 +79,19 @@ Chaque élément interactif (lien, bouton, onglet, champ, case, liste) SHALL mon
 - **WHEN** l'utilisateur passe au clavier sur l'onglet « Handicaps »
 - **THEN** l'onglet montre le contour de focus dans la même image, sans transition
 
+#### Scenario: Case de l'éditeur de round
+- **WHEN** l'utilisateur arrive avec la touche Tab sur la case « Par trou 1 », puis sur une case « Distance » du bloc « Distances » ouvert
+- **THEN** chacune montre le contour de 2 px en `oklch(0.97 0.003 260)` décalé de 2 px, et garde sa propre bordure
+
+#### Scenario: Case en erreur
+- **GIVEN** une saisie manuelle où l'utilisateur a quitté vide la case « Par trou 1 », marquée en erreur
+- **WHEN** il y revient au clavier
+- **THEN** elle montre à la fois sa bordure ambre et le contour de focus
+
+#### Scenario: Contrôles dessinés hors des primitives
+- **WHEN** l'utilisateur arrive avec la touche Tab sur « Ajouter une ligne » de l'éditeur, sur la carte de score d'un round, sur le lien vers la partie virtuelle de cette page, puis sur un joueur choisi et sur « + Ajouter » de la partie virtuelle
+- **THEN** chacun montre le même contour de 2 px, décalé de 2 px
+
 ### Requirement: Couleurs du manifest
 Le manifest de l'application SHALL déclarer comme `theme_color` et `background_color` la couleur de fond du design.
 
@@ -145,7 +158,7 @@ Chaque joueur SHALL avoir une couleur, prise dans la palette de six du design se
 - **THEN** la pastille d'Emmanuel reste `oklch(0.62 0.22 260)`
 
 ### Requirement: Pastilles d'état
-Les états courts (premier net, provisoire, à vérifier, lecture, confirmé, sans rating, échec) SHALL s'afficher en pastille : Geist Mono 500, 10 ou 12 px, en capitales, rayon 999 px, texte dans la couleur de l'état sur un fond de cette couleur à 15 %. Un état neutre prend le texte gris sur la surface `oklch(0.22 0.006 260)`.
+Les états courts (premier net, provisoire, à vérifier, lecture, sans rating, échec) SHALL s'afficher en pastille : Geist Mono 500, 10 ou 12 px, en capitales, rayon 999 px, texte dans la couleur de l'état sur un fond de cette couleur à 15 %. Un état neutre prend le texte gris sur la surface `oklch(0.22 0.006 260)`.
 
 #### Scenario: Premier net
 - **WHEN** la page d'un round montre le vainqueur net
@@ -154,6 +167,10 @@ Les états courts (premier net, provisoire, à vérifier, lecture, confirmé, sa
 #### Scenario: Parcours sans rating
 - **WHEN** la page Parcours montre un parcours sans rating, « Introuvable sur SGT »
 - **THEN** sa pastille a le texte `oklch(0.68 0.01 260)` sur le fond `oklch(0.22 0.006 260)`
+
+#### Scenario: Parcours confirmé
+- **WHEN** la page Parcours montre « BETHPAGE BLACK · Red » avec sa rating confirmée 71,4 / 144
+- **THEN** sa ligne n'a aucune pastille d'état
 
 ### Requirement: Contraste sur le thème sombre
 Le texte courant et le texte secondaire MUST garder au moins 4,5:1 avec chacun de leurs fonds (page, surfaces 1 à 3, pastilles), et les marques non textuelles (contour de focus, marque « au-dessus du par ») au moins 3:1 contre le fond de la page. Trois cas exactement en sont exemptés et gardent la valeur du design (décision Q4 du mainteneur) : contour de champ, case à cocher décochée, texte du bouton rouge « Supprimer ». Aucune autre paire MUST NOT passer sous ces seuils.
@@ -202,7 +219,7 @@ L'application SHALL utiliser la palette du design, commune à toutes les pages. 
 
 #### Scenario: Couleurs porteuses de sens
 - **WHEN** une page affiche l'accent, le rouge, l'information et la confirmation
-- **THEN** l'accent (bouton Importer, imports à vérifier, premier net, provisoire, case vide) vaut `oklch(0.78 0.16 60)`, le rouge (sous le par, suppression, baisse de forme) `oklch(0.7 0.17 25)`, l'information (lecture en cours, repère IA) `oklch(0.8 0.12 200)` et la confirmation (rating confirmée, moyenne bonne) `oklch(0.8 0.14 145)`
+- **THEN** l'accent (bouton Importer, imports à vérifier, premier net, provisoire, case vide) vaut `oklch(0.78 0.16 60)`, le rouge (sous le par, suppression, baisse de forme) `oklch(0.7 0.17 25)`, l'information (lecture en cours, repère IA) `oklch(0.8 0.12 200)` et la confirmation (moyenne bonne) `oklch(0.8 0.14 145)`
 
 #### Scenario: Palette des joueurs
 - **WHEN** le thème déclare les couleurs de joueur
