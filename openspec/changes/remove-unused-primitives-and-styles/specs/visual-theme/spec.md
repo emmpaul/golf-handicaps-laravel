@@ -14,8 +14,8 @@ Chaque élément interactif (lien, bouton, onglet, champ, case, liste) SHALL mon
 - **THEN** chacune montre le contour de 2 px en `oklch(0.97 0.003 260)` décalé de 2 px, et garde sa propre bordure
 
 #### Scenario: Case en erreur
-- **GIVEN** la case « Par trou 1 » vide et marquée en erreur après un envoi
-- **WHEN** elle a le focus
+- **GIVEN** une saisie manuelle où l'utilisateur a quitté vide la case « Par trou 1 », marquée en erreur
+- **WHEN** il y revient au clavier
 - **THEN** elle montre à la fois sa bordure ambre et le contour de focus
 
 #### Scenario: Contrôles dessinés hors des primitives
