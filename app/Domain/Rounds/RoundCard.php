@@ -85,7 +85,6 @@ final readonly class RoundCard
                 'playerId' => $line->player_id,
                 'strokes' => array_values($round->scores
                     ->where('player_id', $line->player_id)
-                    ->sortBy('hole')
                     ->map(fn (Score $score): int => $score->strokes)
                     ->all()),
             ])->all()),

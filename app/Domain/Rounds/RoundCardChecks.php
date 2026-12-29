@@ -95,13 +95,13 @@ final class RoundCardChecks
     /**
      * Required cells: empty or out of bounds, one problem per cell.
      *
-     * @param  array<int, int|null>  $values
+     * @param  list<int|null>  $values
      * @return list<Problem>
      */
     private static function cellProblems(string $row, array $values, int $min, int $max, string $label): array
     {
         $problems = [];
-        foreach (array_values($values) as $hole => $value) {
+        foreach ($values as $hole => $value) {
             $cells = [self::holeKey($row, $hole)];
             if ($value === null) {
                 $problems[] = new Problem(self::EMPTY, $cells);
@@ -116,7 +116,7 @@ final class RoundCardChecks
     /**
      * The indexes form a permutation of 1 to 18: each duplicate highlights all its cells.
      *
-     * @param  array<int, int|null>  $indexes
+     * @param  list<int|null>  $indexes
      * @return list<Problem>
      */
     private static function strokeIndexProblems(array $indexes): array
@@ -124,7 +124,7 @@ final class RoundCardChecks
         $problems = self::cellProblems('strokeIndex', $indexes, 1, 18, 'Index');
 
         $holesByIndex = [];
-        foreach (array_values($indexes) as $hole => $value) {
+        foreach ($indexes as $hole => $value) {
             if ($value !== null) {
                 $holesByIndex[$value][] = $hole;
             }
@@ -145,13 +145,13 @@ final class RoundCardChecks
     /**
      * The distance is optional: only a filled cell out of 1 to 999 is a problem.
      *
-     * @param  array<int, int|null>  $distances
+     * @param  list<int|null>  $distances
      * @return list<Problem>
      */
     private static function distanceProblems(array $distances): array
     {
         $problems = [];
-        foreach (array_values($distances) as $hole => $distance) {
+        foreach ($distances as $hole => $distance) {
             if ($distance !== null && ($distance < 1 || $distance > 999)) {
                 $problems[] = new Problem("Distance {$distance} hors de 1 à 999", [self::holeKey('distance', $hole)]);
             }
@@ -165,7 +165,7 @@ final class RoundCardChecks
      * must equal OUT, that of holes 10 to 18 IN, and OUT + IN must equal TOT (sumProblems of the
      * Next application). A sum with an empty cell is not compared. No totals read: no problem.
      *
-     * @param  array<int, int|null>  $holes
+     * @param  list<int|null>  $holes
      * @param  array{out: int|null, in: int|null, total: int|null}|null  $totals
      * @return list<Problem>
      */
@@ -182,7 +182,6 @@ final class RoundCardChecks
             }
         }
 
-        $holes = array_values($holes);
         foreach ([['Somme aller', 0, 'out', 'OUT'], ['Somme retour', 9, 'in', 'IN']] as [$label, $from, $total, $printed]) {
             $range = array_slice($holes, $from, 9, preserve_keys: true);
             $computed = self::sum($range);

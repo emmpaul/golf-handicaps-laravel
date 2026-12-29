@@ -2,6 +2,8 @@
 
 namespace App\Domain\Imports;
 
+use App\Domain\Rounds\RoundCardChecks;
+
 /**
  * The card as the AI read it, before the user checks it: the shape of src/scorecard/draft of the
  * Next application. Every cell is an integer, or null when it could not be read. toArray() is
@@ -14,8 +16,6 @@ namespace App\Domain\Imports;
 final readonly class ScorecardDraft
 {
     public const int HOLES = 18;
-
-    public const int MAX_PLAYERS = 4;
 
     /**
      * @param  string|null  $playedOn  `Y-m-d`
@@ -150,7 +150,7 @@ final readonly class ScorecardDraft
      */
     private static function players(mixed $players): ?array
     {
-        if (! is_array($players) || ! array_is_list($players) || count($players) > self::MAX_PLAYERS) {
+        if (! is_array($players) || ! array_is_list($players) || count($players) > RoundCardChecks::MAX_PLAYERS) {
             return null;
         }
 

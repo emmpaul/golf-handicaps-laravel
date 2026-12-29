@@ -30,7 +30,6 @@ final class SaveImportCorrection
             ->whereIn('status', [ImportStatus::Ready, ImportStatus::Failed])
             ->update([
                 'correction' => json_encode(ImportCorrection::toArray($card), JSON_THROW_ON_ERROR),
-                'updated_at' => now(),
             ]);
 
         if ($updated > 0) {

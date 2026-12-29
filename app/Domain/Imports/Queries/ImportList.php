@@ -33,7 +33,7 @@ final class ImportList
                 'label' => $import->status->label(),
                 'failure' => $import->failure,
                 'roundId' => $import->round_id,
-                'createdAt' => LocalTime::format($import->created_at ?? now()),
+                'createdAt' => LocalTime::format($import->created_at),
                 'actions' => self::actions($import, $readingEnabled),
             ])
             ->all());

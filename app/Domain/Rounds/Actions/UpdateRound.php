@@ -30,9 +30,9 @@ final class UpdateRound
     /**
      * @throws IncoherentRoundCard before any write
      */
-    public function handle(Round $round, RoundCard $card): Round
+    public function handle(Round $round, RoundCard $card): void
     {
-        return DB::transaction(function () use ($round, $card): Round {
+        DB::transaction(function () use ($round, $card): void {
             RoundCardChecks::ensureCoherent($card);
 
             // A player taken off the round is recomputed too (« Joueur remplacé »).
@@ -44,8 +44,6 @@ final class UpdateRound
             $this->writer->write($round, $card);
             $this->recomputePlayerStats->handle([...$formerPlayerIds, ...$card->playerIds()]);
             $this->queueCourseRatingLookup->handle($round->course_name, $round->tees);
-
-            return $round;
         });
     }
 }

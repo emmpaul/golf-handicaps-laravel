@@ -4,6 +4,7 @@ namespace App\Domain\Imports;
 
 use App\Domain\Players\PlayerNameMatcher;
 use App\Domain\Rounds\RoundCard;
+use App\Domain\Rounds\RoundCardShape;
 use App\Models\Import;
 use App\Models\Player;
 use Illuminate\Support\Collection;
@@ -59,7 +60,7 @@ final class ImportEditorState
                 'playerId' => $name === null ? null : PlayerNameMatcher::match($name, $players)?->playerId,
                 'strokes' => $player['scores']['holes'],
                 ...($name === null ? [] : ['readName' => $name]),
-                'totals' => self::totals($player['scores']),
+                'totals' => RoundCardShape::totals($player['scores']),
             ];
         }, $draft->players);
 
@@ -69,7 +70,7 @@ final class ImportEditorState
             playedOn: $draft->playedOn ?? $today,
             holes: $holes,
             lines: $lines,
-            parTotals: self::totals($draft->par),
+            parTotals: RoundCardShape::totals($draft->par),
         );
     }
 
@@ -107,14 +108,5 @@ final class ImportEditorState
             holes: array_fill(0, ScorecardDraft::HOLES, ['par' => null, 'strokeIndex' => null, 'distance' => null]),
             lines: [['playerId' => null, 'strokes' => array_fill(0, ScorecardDraft::HOLES, null)]],
         );
-    }
-
-    /**
-     * @param  array{out: int|null, in: int|null, total: int|null}  $row
-     * @return array{out: int|null, in: int|null, total: int|null}
-     */
-    private static function totals(array $row): array
-    {
-        return ['out' => $row['out'], 'in' => $row['in'], 'total' => $row['total']];
     }
 }
