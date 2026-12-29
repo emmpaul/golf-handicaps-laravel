@@ -6,6 +6,11 @@ function mediaQuery(query: string): MediaQueryList | null {
         : null;
 }
 
+/** Vrai si la requête média `query` correspond maintenant ; faux sans `matchMedia`. */
+export function matchesMedia(query: string): boolean {
+    return mediaQuery(query)?.matches ?? false;
+}
+
 /** Vrai tant que la requête média `query` correspond ; faux sans `matchMedia`. */
 export function useMediaQuery(query: string): boolean {
     const subscribe = useCallback(
@@ -20,7 +25,7 @@ export function useMediaQuery(query: string): boolean {
 
     return useSyncExternalStore(
         subscribe,
-        () => mediaQuery(query)?.matches ?? false,
+        () => matchesMedia(query),
         () => false,
     );
 }

@@ -203,11 +203,9 @@ function failNextDelete() {
 }
 
 const NOTHING_SENT = {
-    sent: 0,
     sentKeys: [],
     rejected: [],
     login: false,
-    stopped: false,
 };
 
 beforeEach(() => {
@@ -359,11 +357,9 @@ describe('flush', () => {
         first.respond(json(201, { id: 7 }));
 
         expect(await outcome).toEqual({
-            sent: 2,
             sentKeys: [K1, K2],
             rejected: [],
             login: false,
-            stopped: false,
         });
         expect(fetchMock).toHaveBeenCalledTimes(2);
         expect(call(0).url).toBe('/imports');
@@ -400,14 +396,12 @@ describe('flush', () => {
             .mockResolvedValueOnce(json(201, { id: 9 }));
 
         expect(await queue.flush()).toEqual({
-            sent: 1,
             sentKeys: [K3],
             rejected: [
                 { key: K1, takenAt: T1, message: DISABLED },
                 { key: K2, takenAt: T2, message: 'La photo dépasse 20 Mo' },
             ],
             login: false,
-            stopped: false,
         });
         expect(await queue.list()).toEqual([]);
     });
@@ -427,13 +421,11 @@ describe('flush', () => {
             .mockResolvedValueOnce(json(201, { id: 9 }));
 
         expect(await queue.flush()).toEqual({
-            sent: 1,
             sentKeys: [K2],
             rejected: [
                 { key: K1, takenAt: T1, message: 'La photo dépasse 20 Mo' },
             ],
             login: false,
-            stopped: false,
         });
         expect(await queue.list()).toEqual([]);
     });
@@ -448,7 +440,6 @@ describe('flush', () => {
         expect(await queue.flush()).toEqual({
             ...NOTHING_SENT,
             login: true,
-            stopped: true,
         });
         expect(fetchMock).toHaveBeenCalledTimes(1);
         expect(await keys(queue)).toEqual([K1, K2]);
@@ -470,10 +461,7 @@ describe('flush', () => {
             await twoPhotos(queue);
             fetchMock.mockImplementationOnce(respond);
 
-            expect(await queue.flush()).toEqual({
-                ...NOTHING_SENT,
-                stopped: true,
-            });
+            expect(await queue.flush()).toEqual(NOTHING_SENT);
             expect(fetchMock).toHaveBeenCalledTimes(1);
             expect(await keys(queue)).toEqual([K1, K2]);
         },
@@ -503,7 +491,7 @@ describe('flush', () => {
 
         await vi.advanceTimersByTimeAsync(1);
         expect(signal.aborted).toBe(true);
-        expect(await outcome).toEqual({ ...NOTHING_SENT, stopped: true });
+        expect(await outcome).toEqual(NOTHING_SENT);
         expect(await keys(queue)).toEqual([K1, K2]);
     });
 
@@ -516,11 +504,9 @@ describe('flush', () => {
             .mockResolvedValueOnce(json(201, { id: 8 }));
 
         expect(await queue.flush()).toEqual({
-            sent: 2,
             sentKeys: [K1, K2],
             rejected: [],
             login: false,
-            stopped: false,
         });
         expect(fetchMock).toHaveBeenCalledTimes(2);
         expect(await keys(queue)).toEqual([K1]);
@@ -528,11 +514,9 @@ describe('flush', () => {
         fetchMock.mockResolvedValueOnce(json(200, { id: 7 }));
 
         expect(await queue.flush()).toEqual({
-            sent: 1,
             sentKeys: [K1],
             rejected: [],
             login: false,
-            stopped: false,
         });
         expect(fetchMock).toHaveBeenCalledTimes(3);
         expect(await sentPhoto(2)).toMatchObject({ uploadKey: K1 });
@@ -548,13 +532,11 @@ describe('flush', () => {
             .mockResolvedValueOnce(json(201, { id: 8 }));
 
         expect(await queue.flush()).toEqual({
-            sent: 1,
             sentKeys: [K2],
             rejected: [
                 { key: K1, takenAt: T1, message: 'La photo dépasse 20 Mo' },
             ],
             login: false,
-            stopped: false,
         });
         expect(fetchMock).toHaveBeenCalledTimes(2);
         expect(await keys(queue)).toEqual([K1]);
@@ -572,11 +554,9 @@ describe('flush', () => {
         });
 
         expect(await queue.flush()).toEqual({
-            sent: 1,
             sentKeys: [K1],
             rejected: [],
             login: false,
-            stopped: true,
         });
         expect(await keys(queue)).toEqual([K2]);
     });
@@ -593,11 +573,9 @@ describe('flush', () => {
         expect(fetchMock).toHaveBeenCalledTimes(2);
         expect(outcomes).toEqual([
             {
-                sent: 2,
                 sentKeys: [K1, K2],
                 rejected: [],
                 login: false,
-                stopped: false,
             },
             NOTHING_SENT,
         ]);
@@ -675,11 +653,9 @@ describe('changes', () => {
         );
 
         expect(await queue.flush()).toEqual({
-            sent: 1,
             sentKeys: [K1],
             rejected: [],
             login: false,
-            stopped: false,
         });
         stop();
 
@@ -761,7 +737,7 @@ describe('several tabs', () => {
 
         locks.closeHolder();
 
-        expect(await outcome).toEqual({ ...NOTHING_SENT, stopped: true });
+        expect(await outcome).toEqual(NOTHING_SENT);
         await vi.waitFor(() => expect(otherTab.sendingKey()).toBeNull());
         expect(seen.at(-1)).toBeNull();
         expect(fetchMock).toHaveBeenCalledTimes(2);

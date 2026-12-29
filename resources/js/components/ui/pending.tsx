@@ -2,7 +2,7 @@
 import { ThinkingOrb } from 'thinking-orbs';
 import type { OrbState } from 'thinking-orbs';
 
-import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { useReducedMotion } from '@/lib/motion';
 
 /**
  * Animation de l'orbe selon le type d'attente : `prepare` pour la photo

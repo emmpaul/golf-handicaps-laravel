@@ -1,7 +1,5 @@
 import { router } from '@inertiajs/react';
-import { createElement } from 'react';
-import { toast } from 'sonner';
-import { ToastPill } from '@/components/ui/toaster';
+import { showErrorToast, showFlashToast } from '@/lib/flash-toast';
 import { enqueue, flush, list } from '@/lib/photo-queue';
 import type { FlushOutcome, Rejection } from '@/lib/photo-queue';
 import { index as importIndex } from '@/routes/import';
@@ -88,25 +86,12 @@ export function clearRefusals(): void {
     }
 }
 
-function showSuccess(message: string): void {
-    toast.custom((id) =>
-        createElement(ToastPill, { id, type: 'success', message }),
-    );
-}
-
-export function showError(message: string): void {
-    toast.custom(
-        (id) => createElement(ToastPill, { id, type: 'error', message }),
-        { id: message },
-    );
-}
-
 const onImportScreen = () => window.location.pathname === importIndex.url();
 
 /**
  * Envoie les photos en attente, sauf hors ligne (rien ne partirait). `ownKey`
  * est la photo que l'écran Importer vient de choisir : envoyée seule, elle
- * garde le message « Lecture en file d'attente… » d'avant ce changement.
+ * affiche « Lecture en file d'attente… » au lieu de « 1 photo envoyée. ».
  */
 export async function sendPendingPhotos(
     ownKey?: string,
@@ -124,15 +109,18 @@ export async function sendPendingPhotos(
         update({ refusals: [...state.refusals, ...outcome.rejected] });
     }
 
-    if (outcome.sent > 0) {
-        showSuccess(
-            outcome.sent === 1 && outcome.sentKeys[0] === ownKey
+    const sent = outcome.sentKeys.length;
+
+    if (sent > 0) {
+        const message =
+            sent === 1 && outcome.sentKeys[0] === ownKey
                 ? QUEUED_MESSAGE
-                : sentMessage(outcome.sent),
-        );
+                : sentMessage(sent);
+
+        showFlashToast({ toast: { type: 'success', message } });
     }
 
-    if (outcome.sent > 0 && onImportScreen()) {
+    if (sent > 0 && onImportScreen()) {
         router.reload({ only: ['imports', 'pendingImports'] });
     }
 
@@ -164,7 +152,7 @@ export async function uploadPhoto(
     try {
         ({ key } = await enqueue(blob));
     } catch {
-        showError(UNSAVED_MESSAGE);
+        showErrorToast(UNSAVED_MESSAGE);
 
         return 'unsaved';
     }

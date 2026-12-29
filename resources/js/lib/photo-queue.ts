@@ -46,14 +46,11 @@ export type Rejection = {
 
 export type FlushOutcome = {
     /** Photos créées par le serveur pendant ce passage. */
-    sent: number;
     sentKeys: string[];
     /** Photos refusées (`422`, `413`), effacées ou non de l'appareil, dans l'ordre d'envoi. */
     rejected: Rejection[];
     /** `401` : la session manque, l'application doit afficher `/login`. */
     login: boolean;
-    /** Envoi arrêté avant la fin de la file (`401`, réseau, `5xx`, délai, file illisible). */
-    stopped: boolean;
 };
 
 type Result =
@@ -279,11 +276,9 @@ export async function flush(): Promise<FlushOutcome> {
 
 async function drain(): Promise<FlushOutcome> {
     const outcome: FlushOutcome = {
-        sent: 0,
         sentKeys: [],
         rejected: [],
         login: false,
-        stopped: false,
     };
     /** Photos réglées que l'appareil n'a pas effacées : pas deux envois dans un passage. */
     const notErased = new Set<string>();
@@ -294,8 +289,6 @@ async function drain(): Promise<FlushOutcome> {
         try {
             photo = (await list()).find(({ key }) => !notErased.has(key));
         } catch {
-            outcome.stopped = true;
-
             return outcome;
         }
 
@@ -322,7 +315,6 @@ async function drain(): Promise<FlushOutcome> {
         }
 
         if (result.kind === 'sent') {
-            outcome.sent += 1;
             outcome.sentKeys.push(key);
         } else if (result.kind === 'rejected') {
             outcome.rejected.push({
@@ -332,7 +324,6 @@ async function drain(): Promise<FlushOutcome> {
             });
         } else {
             outcome.login = result.kind === 'login';
-            outcome.stopped = true;
 
             return outcome;
         }

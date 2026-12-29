@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { Toaster } from '@/components/ui/toaster';
-import { showFlashToast } from '@/lib/flash-toast';
+import { showErrorToast, showFlashToast } from '@/lib/flash-toast';
 
 // Spec app-shell « Message éphémère » (decision Q7): a confirmation in the
 // light pill with the check, announced politely (role="status"); an error in
@@ -73,6 +73,27 @@ describe('Toaster with the flash toast', () => {
         expect(
             document.querySelectorAll('[data-slot="toast-pill"]'),
         ).toHaveLength(0);
+    });
+
+    // Spec app-shell « Message éphémère », design D4. The confirmation shown
+    // last is the witness: once it is drawn, a second alert would be too.
+    // Mutation: `{ id: message }` dropped from showErrorToast → two alerts, red.
+    it('shows once an error repeated while it is on screen', async () => {
+        render(<Toaster />);
+
+        act(() => {
+            showErrorToast('Photo non retirée. Réessaie.');
+        });
+        await screen.findByRole('alert');
+        act(() => {
+            showErrorToast('Photo non retirée. Réessaie.');
+        });
+        show('success', 'Round enregistré.');
+        await screen.findByRole('status');
+
+        expect(
+            screen.getAllByRole('alert').map((alert) => alert.textContent),
+        ).toEqual(['Photo non retirée. Réessaie.']);
     });
 
     it('closes the pill on a tap', async () => {

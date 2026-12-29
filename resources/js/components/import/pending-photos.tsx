@@ -3,12 +3,12 @@ import { FormStatus } from '@/components/form-status';
 import { SectionLabel } from '@/components/section-label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { showErrorToast } from '@/lib/flash-toast';
 import { formatClockTime } from '@/lib/format';
 import { list, remove, sendingKey, subscribe } from '@/lib/photo-queue';
 import {
     clearRefusals,
     NOT_REMOVED_MESSAGE,
-    showError,
     subscribeSync,
     syncSnapshot,
     UNREADABLE_MESSAGE,
@@ -19,7 +19,6 @@ import { ManualEntryLink } from './unreadable-photo';
 /** Photo gardée, prête à l'affichage : sa miniature est une adresse `blob:`. */
 type ShownPhoto = { key: string; takenAt: string; src: string };
 
-/** « Envoi d'1 photo… », « Envoi de 2 photos… » */
 const sendingLabel = (count: number) =>
     count === 1 ? 'Envoi d’1 photo…' : `Envoi de ${count} photos…`;
 
@@ -65,7 +64,7 @@ function usePendingPhotos(): ShownPhoto[] {
                     }
 
                     failureShown = true;
-                    showError(UNREADABLE_MESSAGE);
+                    showErrorToast(UNREADABLE_MESSAGE);
                 });
         };
 
@@ -84,7 +83,7 @@ function usePendingPhotos(): ShownPhoto[] {
 
 /** Efface la photo de l'appareil ; un effacement raté la laisse dans la liste et le dit. */
 function removePhoto(key: string): void {
-    remove(key).catch(() => showError(NOT_REMOVED_MESSAGE));
+    remove(key).catch(() => showErrorToast(NOT_REMOVED_MESSAGE));
 }
 
 /**
