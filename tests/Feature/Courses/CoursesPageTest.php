@@ -65,28 +65,13 @@ function withoutLookup(): array
 }
 
 /**
- * The five tees read on scorecard_30.jpg, as the page receives them.
- *
- * @return list<array{name: string, ratingT: int, slope: int}>
- */
-function bethpageTeesRead(): array
-{
-    return array_map(
-        fn (array $tee): array => ['name' => $tee[0], 'ratingT' => $tee[1], 'slope' => $tee[2]],
-        [['Blue', 775, 155], ['White', 742, 148], ['Red', 714, 144], ['Junior', 710, 120], ['PAR3', 540, 120]],
-    );
-}
-
-/**
  * The reference card on another course and tees, its first hole a par $par1.
  *
  * @return array<string, mixed>
  */
 function referenceCardOnCourse(string $playerId, string $courseName, string $tees, string $playedOn, int $par1 = 4): array
 {
-    $card = referenceCardOn($playedOn, [[$playerId, referenceCardData(null, null)['lines'][0]['strokes']]]);
-    $card['courseName'] = $courseName;
-    $card['tees'] = $tees;
+    $card = referenceCardOn($playedOn, [[$playerId, referenceStrokes(0)]], $courseName, $tees);
     $card['holes'][0]['par'] = $par1;
 
     return $card;
@@ -307,7 +292,11 @@ describe('with a session', function () {
                     'id' => $rating->id, 'status' => 'proposed', 'label' => 'Proposition à confirmer', 'note' => null,
                     'sgtCourseName' => 'Bethpage Black', 'sgtCourseLocation' => 'Farmingdale, NY',
                     'proposal' => ['name' => 'Red', 'ratingT' => 714, 'slope' => 144],
-                    'teesRead' => bethpageTeesRead(), 'candidates' => [],
+                    'teesRead' => array_map(
+                        fn (array $tee): array => ['name' => $tee[0], 'ratingT' => $tee[1], 'slope' => $tee[2]],
+                        [['Blue', 775, 155], ['White', 742, 148], ['Red', 714, 144], ['Junior', 710, 120], ['PAR3', 540, 120]],
+                    ),
+                    'candidates' => [],
                     'scorecardUrl' => 'https://simulatorgolftour.com/public/assets/courseImages/scorecards/scorecard_30.jpg',
                     'courseViewUrl' => 'https://thecourseview.com/courses/bethpage-black',
                 ]])

@@ -55,10 +55,7 @@ test('confirming the proposal writes 71,4 / 144 from SGT and recomputes Gab and 
 
 test('the confirmation recomputes the index of Manu on his earlier round', function () {
     // Manu 88 on 2026-10-10 on another course of par 71, without rating: 17,0.
-    $earlier = referenceCardOn('2026-10-10', [[$this->manu->id, strokesOverPar(17)]]);
-    $earlier['courseName'] = 'CALA NOVA';
-    $earlier['tees'] = 'White';
-    createRoundCard($earlier);
+    createRoundCard(referenceCardOn('2026-10-10', [[$this->manu->id, strokesOverPar(17)]], 'CALA NOVA', 'White'));
     $rating = CourseRating::factory()->proposed()->create();
 
     app(ConfirmCourseRatingProposal::class)->handle($rating);

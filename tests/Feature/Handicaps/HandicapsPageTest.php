@@ -115,10 +115,7 @@ describe('with a session', function () {
         // array_slice to the 20 latest removed from Whs::computeIndex): the round of
         // 2026-09-01 counts.
         createPlayersOnTest('Manu');
-        createRoundCard(referenceCardOn('2026-09-01', [[$this->manu->id, strokesOverPar(0)]]));
-        foreach (range(2, 21) as $day) {
-            createRoundCard(referenceCardOn(sprintf('2026-09-%02d', $day), [[$this->manu->id, strokesOverPar(17)]]));
-        }
+        createDailyRoundsOf($this->manu->id, [0, ...array_fill(0, 20, 17)]);
 
         $this->get('/handicaps?joueur='.$this->manu->id)
             ->assertOk()

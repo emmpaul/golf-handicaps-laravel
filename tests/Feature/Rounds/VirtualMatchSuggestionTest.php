@@ -17,7 +17,6 @@
 
 use App\Domain\Rounds\Queries\VirtualMatchSuggestion;
 use App\Models\Round;
-use Illuminate\Support\Facades\DB;
 
 /** A round of these players, in this order, on BETHPAGE BLACK / $tees. */
 function suggestionRound(string $playedOn, array $players, string $tees = 'Red', string $courseName = 'BETHPAGE BLACK'): Round
@@ -147,8 +146,5 @@ test('the suggestion is one query', function () {
     suggestionRound('2026-11-18', [$this->gab]);
     suggestionRound('2026-11-20', [$this->sean]);
 
-    DB::enableQueryLog();
-    app(VirtualMatchSuggestion::class)->for($round);
-
-    expect(DB::getQueryLog())->toHaveCount(1);
+    expect(queriesDuring(fn () => app(VirtualMatchSuggestion::class)->for($round)))->toBe(1);
 });

@@ -37,12 +37,9 @@ use Inertia\Testing\AssertableInertia as Assert;
  */
 function compareRoundCard(string $courseName, string $tees, string $playedOn, array $playerIds): Round
 {
-    $strokes = referenceCardData(null, null)['lines'][0]['strokes'];
-    $card = referenceCardOn($playedOn, array_map(fn (string $playerId): array => [$playerId, $strokes], $playerIds));
-    $card['courseName'] = $courseName;
-    $card['tees'] = $tees;
+    $lines = array_map(fn (string $playerId): array => [$playerId, referenceStrokes(0)], $playerIds);
 
-    return createRoundCard($card);
+    return createRoundCard(referenceCardOn($playedOn, $lines, $courseName, $tees));
 }
 
 /**

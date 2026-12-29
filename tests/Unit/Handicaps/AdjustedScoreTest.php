@@ -22,13 +22,7 @@ test('a hole counts at most par + 4', function (int $strokes, int $par, int $adj
 ]);
 
 test('the adjusted score of the reference card', function (int $line, ?int $firstHole, int $adjusted) {
-    $card = referenceCardData(null, null);
-    $strokes = $card['lines'][$line]['strokes'];
-    if ($firstHole !== null) {
-        $strokes[0] = $firstHole;
-    }
-
-    expect(Whs::adjustedScore($strokes, array_column($card['holes'], 'par')))->toBe($adjusted);
+    expect(Whs::adjustedScore(referenceStrokes($line, $firstHole), referencePars()))->toBe($adjusted);
 })->with([
     'Gab' => [0, null, 72],
     'Manu' => [1, null, 88],

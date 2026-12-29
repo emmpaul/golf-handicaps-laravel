@@ -28,44 +28,6 @@ use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Process;
 
 /**
- * Runs the callback under these environment values (null: variable absent), then restores them.
- *
- * @param  array<string, string|null>  $environment
- */
-function underEnvironment(array $environment, Closure $callback): mixed
-{
-    $saved = [];
-    foreach ($environment as $key => $value) {
-        $saved[$key] = [getenv($key), $_ENV[$key] ?? null, $_SERVER[$key] ?? null];
-        if ($value === null) {
-            putenv($key);
-            unset($_ENV[$key], $_SERVER[$key]);
-        } else {
-            putenv("{$key}={$value}");
-            $_ENV[$key] = $_SERVER[$key] = $value;
-        }
-    }
-
-    try {
-        return $callback();
-    } finally {
-        foreach ($saved as $key => [$getenv, $env, $server]) {
-            putenv($getenv === false ? $key : "{$key}={$getenv}");
-            if ($env === null) {
-                unset($_ENV[$key]);
-            } else {
-                $_ENV[$key] = $env;
-            }
-            if ($server === null) {
-                unset($_SERVER[$key]);
-            } else {
-                $_SERVER[$key] = $server;
-            }
-        }
-    }
-}
-
-/**
  * Boots a fresh application as a web request does under these environment values and asks it
  * for /up: the status, or the message of the exception that stopped the boot.
  *

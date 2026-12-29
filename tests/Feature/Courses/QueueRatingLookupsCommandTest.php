@@ -23,18 +23,6 @@ beforeEach(function () {
 });
 
 /**
- * The rows of course_ratings as [course_name, tees, status], by name then tees.
- *
- * @return list<list<mixed>>
- */
-function queuedRatingRows(): array
-{
-    return CourseRating::query()->orderBy('course_name')->orderBy('tees')->get()
-        ->map(fn (CourseRating $rating): array => [$rating->course_name, $rating->tees, $rating->status])
-        ->values()->all();
-}
-
-/**
  * Six courses and tees, two of them on PAYNES VALLEY with tees that differ by their distance.
  */
 function createSixPairs(): void
@@ -59,7 +47,7 @@ test('the first run queues the lookup of each course and tees', function () {
         ->assertExitCode(0);
 
     $pending = CourseRatingStatus::Pending;
-    expect(queuedRatingRows())->toBe([
+    expect(ratingPairs())->toBe([
         ['BETHPAGE BLACK', 'Red', $pending],
         ['CALA NOVA', 'White', $pending],
         ['PAYNES VALLEY', 'Blue', $pending],
@@ -108,6 +96,6 @@ test('the row keeps the text of the oldest round of the course', function () {
         ->expectsOutput('1 recherche de rating mise en file.')
         ->assertExitCode(0);
 
-    expect(queuedRatingRows())->toBe([['Bethpage Black', 'red', CourseRatingStatus::Pending]]);
+    expect(ratingPairs())->toBe([['Bethpage Black', 'red', CourseRatingStatus::Pending]]);
     Queue::assertPushed(LookUpCourseRating::class, 1);
 });

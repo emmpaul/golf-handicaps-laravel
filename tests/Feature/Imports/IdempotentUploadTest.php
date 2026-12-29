@@ -33,11 +33,6 @@ use Illuminate\Testing\TestResponse;
 const FIRST_UPLOAD_KEY = '0195f3a2-7c4e-7b1a-9d2f-3e8c1a5b6d70';
 const SECOND_UPLOAD_KEY = '0195f3a2-7c4e-7b1a-9d2f-3e8c1a5b6d71';
 
-function referencePhoto(): UploadedFile
-{
-    return new UploadedFile(base_path('tests/fixtures/scorecards/gspro-img3064.jpg'), 'gspro-img3064.jpg', 'image/jpeg', test: true);
-}
-
 /**
  * A request sent by the photo queue of the device: JSON, outside Inertia.
  *
@@ -60,7 +55,7 @@ describe('with a session', function () {
     });
 
     test('a photo sent as JSON with its key creates the import and answers 201 with its id', function () {
-        $response = queueUpload(['photo' => referencePhoto(), 'upload_key' => FIRST_UPLOAD_KEY])
+        $response = queueUpload(['photo' => scorecardUpload('gspro-img3064.jpg'), 'upload_key' => FIRST_UPLOAD_KEY])
             ->assertStatus(201);
 
         $import = Import::query()->sole();
@@ -72,10 +67,10 @@ describe('with a session', function () {
     });
 
     test('the same photo sent again with the same key answers 200 with the same id and creates nothing', function () {
-        $first = queueUpload(['photo' => referencePhoto(), 'upload_key' => FIRST_UPLOAD_KEY])->assertStatus(201);
+        $first = queueUpload(['photo' => scorecardUpload('gspro-img3064.jpg'), 'upload_key' => FIRST_UPLOAD_KEY])->assertStatus(201);
         $import = Import::query()->sole();
 
-        queueUpload(['photo' => referencePhoto(), 'upload_key' => FIRST_UPLOAD_KEY])
+        queueUpload(['photo' => scorecardUpload('gspro-img3064.jpg'), 'upload_key' => FIRST_UPLOAD_KEY])
             ->assertStatus(200)
             ->assertExactJson(['id' => $first->json('id')]);
 
@@ -85,8 +80,8 @@ describe('with a session', function () {
     });
 
     test('two photos with two different keys create two imports', function () {
-        queueUpload(['photo' => referencePhoto(), 'upload_key' => FIRST_UPLOAD_KEY])->assertStatus(201);
-        queueUpload(['photo' => referencePhoto(), 'upload_key' => SECOND_UPLOAD_KEY])->assertStatus(201);
+        queueUpload(['photo' => scorecardUpload('gspro-img3064.jpg'), 'upload_key' => FIRST_UPLOAD_KEY])->assertStatus(201);
+        queueUpload(['photo' => scorecardUpload('gspro-img3064.jpg'), 'upload_key' => SECOND_UPLOAD_KEY])->assertStatus(201);
 
         expect(Import::query()->orderBy('upload_key')->pluck('upload_key')->all())->toBe([FIRST_UPLOAD_KEY, SECOND_UPLOAD_KEY])
             ->and(Storage::disk('photos')->allFiles())->toHaveCount(2);
@@ -94,7 +89,7 @@ describe('with a session', function () {
     });
 
     test('a photo without key is refused with 422 and creates nothing', function () {
-        queueUpload(['photo' => referencePhoto()])
+        queueUpload(['photo' => scorecardUpload('gspro-img3064.jpg')])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['upload_key' => 'Clé d’envoi manquante']);
 
@@ -103,7 +98,7 @@ describe('with a session', function () {
     });
 
     test('a key that is not a uuid is refused with 422 and creates nothing', function () {
-        queueUpload(['photo' => referencePhoto(), 'upload_key' => '12'])
+        queueUpload(['photo' => scorecardUpload('gspro-img3064.jpg'), 'upload_key' => '12'])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['upload_key' => 'Clé d’envoi invalide']);
 
@@ -114,7 +109,7 @@ describe('with a session', function () {
     test('with the reading disabled the JSON upload answers 422 with the refusal and creates nothing', function () {
         config(['ai.providers.anthropic.key' => '']);
 
-        queueUpload(['photo' => referencePhoto(), 'upload_key' => FIRST_UPLOAD_KEY])
+        queueUpload(['photo' => scorecardUpload('gspro-img3064.jpg'), 'upload_key' => FIRST_UPLOAD_KEY])
             ->assertStatus(422)
             ->assertExactJson(['error' => 'Lecture des photos désactivée : aucune clé d’IA n’est configurée.']);
 
@@ -133,7 +128,7 @@ describe('with a session', function () {
 });
 
 test('without a session the JSON upload answers 401 Session requise and creates nothing', function () {
-    queueUpload(['photo' => referencePhoto(), 'upload_key' => FIRST_UPLOAD_KEY])
+    queueUpload(['photo' => scorecardUpload('gspro-img3064.jpg'), 'upload_key' => FIRST_UPLOAD_KEY])
         ->assertStatus(401)
         ->assertExactJson(['error' => 'Session requise']);
 
@@ -162,7 +157,7 @@ test('a concurrent insertion of the same key returns the first import and leaves
         }
     });
 
-    $import = app(CreateImport::class)->handle(referencePhoto(), FIRST_UPLOAD_KEY);
+    $import = app(CreateImport::class)->handle(scorecardUpload('gspro-img3064.jpg'), FIRST_UPLOAD_KEY);
 
     expect($competitor)->not->toBeNull()
         ->and($import->id)->toBe($competitor->id)

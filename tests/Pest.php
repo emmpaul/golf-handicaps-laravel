@@ -4,14 +4,18 @@ use App\Domain\Rounds\Actions\CreateRound;
 use App\Domain\Rounds\RoundCardShape;
 use App\Integrations\Ai\ScorecardPhotoReader;
 use App\Integrations\Ai\SgtScorecardReader;
+use App\Models\CourseRating;
 use App\Models\Player;
 use App\Models\PlayerRoundStat;
 use App\Models\Round;
 use Carbon\CarbonImmutable;
 use Database\Factories\ImportFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 use Laravel\Ai\Responses\Data\Meta;
 use Laravel\Ai\Responses\Data\TextUsage;
 use Laravel\Ai\Responses\StructuredTextResponse;
@@ -82,6 +86,27 @@ function referenceCardData(?string $gabId, ?string $manuId): array
 }
 
 /**
+ * @return list<int> the strokes of a line of the reference card, hole 1 replaced when given
+ */
+function referenceStrokes(int $line, ?int $firstHole = null): array
+{
+    $strokes = referenceCardData(null, null)['lines'][$line]['strokes'];
+    if ($firstHole !== null) {
+        $strokes[0] = $firstHole;
+    }
+
+    return $strokes;
+}
+
+/**
+ * @return list<int> the 18 pars of the reference card
+ */
+function referencePars(): array
+{
+    return array_column(referenceCardData(null, null)['holes'], 'par');
+}
+
+/**
  * Strokes on the 18 holes of the reference card, $over strokes over its par 71 in all: one
  * more (or one less) on the first holes, never above par + 4. Port of strokesOverPar of the
  * Next.js tests.
@@ -101,15 +126,15 @@ function strokesOverPar(int $over): array
 }
 
 /**
- * The reference card played on another day by other lines, keyed as the editor sends it.
+ * The reference card played on another day by other lines, on another course and tees when
+ * given, keyed as the editor sends it.
  *
  * @param  list<array{string, list<int>}>  $lines  [playerId, strokes] in the order of the card
  * @return array{courseName: string, tees: string, playedOn: string, holes: list<array{par: int, strokeIndex: int, distance: int}>, lines: list<array{playerId: string|null, strokes: list<int>}>}
  */
-function referenceCardOn(string $playedOn, array $lines): array
+function referenceCardOn(string $playedOn, array $lines, string $courseName = 'BETHPAGE BLACK', string $tees = 'Red'): array
 {
-    $card = referenceCardData(null, null);
-    $card['playedOn'] = $playedOn;
+    $card = [...referenceCardData(null, null), 'courseName' => $courseName, 'tees' => $tees, 'playedOn' => $playedOn];
     $card['lines'] = array_map(fn (array $line): array => ['playerId' => $line[0], 'strokes' => $line[1]], $lines);
 
     return $card;
@@ -149,11 +174,7 @@ function statsByDateOf(Player $player, array $columns): array
  */
 function createManuStrokesInAnotherCase(Player $player): Round
 {
-    $card = referenceCardOn('2026-10-24', [[$player->id, referenceCardData(null, null)['lines'][1]['strokes']]]);
-    $card['courseName'] = 'Bethpage Black';
-    $card['tees'] = 'RED';
-
-    return createRoundCard($card);
+    return createRoundCard(referenceCardOn('2026-10-24', [[$player->id, referenceStrokes(1)]], 'Bethpage Black', 'RED'));
 }
 
 /**
@@ -169,6 +190,18 @@ function differentialsByName(): array
         ->orderBy('players.name')
         ->pluck('player_round_stats.differential_t', 'players.name')
         ->all();
+}
+
+/**
+ * The rows of course_ratings as [course_name, tees, status], by name then tees.
+ *
+ * @return list<list<mixed>>
+ */
+function ratingPairs(): array
+{
+    return CourseRating::query()->orderBy('course_name')->orderBy('tees')->get()
+        ->map(fn (CourseRating $rating): array => [$rating->course_name, $rating->tees, $rating->status])
+        ->values()->all();
 }
 
 /**
@@ -238,11 +271,32 @@ function bethpageSgtReading(): array
 }
 
 /**
+ * A photo of tests/fixtures/scorecards, as the browser sends it.
+ */
+function scorecardUpload(string $fixture): UploadedFile
+{
+    return new UploadedFile(base_path("tests/fixtures/scorecards/{$fixture}"), $fixture, 'image/jpeg', test: true);
+}
+
+/**
  * The bytes of a copy of tests/fixtures/sgt, as Simulator Golf Tour serves it.
  */
 function sgtFixture(string $name): string
 {
     return (string) file_get_contents(base_path("tests/fixtures/sgt/{$name}"));
+}
+
+/**
+ * Rounds played one day after the other from 2026-09-01 by $playerId, at $overs strokes over
+ * par in turn.
+ *
+ * @param  list<int>  $overs
+ */
+function createDailyRoundsOf(string $playerId, array $overs): void
+{
+    foreach ($overs as $day => $over) {
+        createRoundCard(referenceCardOn(sprintf('2026-09-%02d', $day + 1), [[$playerId, strokesOverPar($over)]]));
+    }
 }
 
 /**
@@ -299,4 +353,72 @@ function queriesDuring(Closure $callback): int
     $callback();
 
     return $queries;
+}
+
+/**
+ * Plays $action in a transaction that is then rolled back, and tells whether a job ran before
+ * the rollback. The sync queue of phpunit.xml honours afterCommit: a job pushed before the
+ * commit would run right away.
+ */
+function jobRanBeforeRollback(Closure $action): bool
+{
+    $ran = false;
+    Queue::before(function () use (&$ran): void {
+        $ran = true;
+    });
+
+    DB::beginTransaction();
+    $action();
+    DB::rollBack();
+
+    return $ran;
+}
+
+/**
+ * The four security headers every response carries, error pages included.
+ */
+function assertSecurityHeaders(TestResponse $response): void
+{
+    $response->assertHeader('X-Frame-Options', 'DENY')
+        ->assertHeader('Content-Security-Policy', "frame-ancestors 'none'")
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+}
+
+/**
+ * Runs the callback under these environment values (null: variable absent), then restores them.
+ *
+ * @param  array<string, string|null>  $environment
+ */
+function underEnvironment(array $environment, Closure $callback): mixed
+{
+    $saved = [];
+    foreach ($environment as $key => $value) {
+        $saved[$key] = [getenv($key), $_ENV[$key] ?? null, $_SERVER[$key] ?? null];
+        if ($value === null) {
+            putenv($key);
+            unset($_ENV[$key], $_SERVER[$key]);
+        } else {
+            putenv("{$key}={$value}");
+            $_ENV[$key] = $_SERVER[$key] = $value;
+        }
+    }
+
+    try {
+        return $callback();
+    } finally {
+        foreach ($saved as $key => [$getenv, $env, $server]) {
+            putenv($getenv === false ? $key : "{$key}={$getenv}");
+            if ($env === null) {
+                unset($_ENV[$key]);
+            } else {
+                $_ENV[$key] = $env;
+            }
+            if ($server === null) {
+                unset($_SERVER[$key]);
+            } else {
+                $_SERVER[$key] = $server;
+            }
+        }
+    }
 }

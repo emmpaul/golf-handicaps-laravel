@@ -13,27 +13,6 @@
 use App\Domain\Handicaps\CourseRating;
 use App\Domain\Handicaps\Whs;
 
-/**
- * @return list<int> the strokes of a line of the reference card, hole 1 replaced when given
- */
-function referenceStrokes(int $line, ?int $firstHole = null): array
-{
-    $strokes = referenceCardData(null, null)['lines'][$line]['strokes'];
-    if ($firstHole !== null) {
-        $strokes[0] = $firstHole;
-    }
-
-    return $strokes;
-}
-
-/**
- * @return list<int>
- */
-function referencePars(): array
-{
-    return array_column(referenceCardData(null, null)['holes'], 'par');
-}
-
 test('the differential without rating falls back on par 71 and slope 113', function (int $line, ?int $firstHole, int $differentialT) {
     expect(Whs::differentialTenths(referenceStrokes($line, $firstHole), referencePars(), new CourseRating(710, 113)))
         ->toBe($differentialT);

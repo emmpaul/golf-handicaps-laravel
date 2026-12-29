@@ -38,9 +38,7 @@ describe('with a session', function () {
     test('the page receives every player with his index and the known courses with their rating and stroke indexes', function () {
         // Gab: 72 on PAYNES VALLEY (par 72), differential 0,0, then 72 on the reference card
         // (par 71), 1,0: a provisional index of 0,5.
-        $paynes = referenceCardOn('2026-10-10', [[$this->gab->id, strokesOverPar(1)]]);
-        $paynes['courseName'] = 'PAYNES VALLEY';
-        $paynes['tees'] = 'Blue';
+        $paynes = referenceCardOn('2026-10-10', [[$this->gab->id, strokesOverPar(1)]], 'PAYNES VALLEY', 'Blue');
         $paynes['holes'][0]['par'] = 5;
         createRoundCard($paynes);
         createRoundCard(referenceCardData($this->gab->id, $this->manu->id));

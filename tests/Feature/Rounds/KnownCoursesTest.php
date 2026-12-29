@@ -11,14 +11,11 @@
  * - the tees left out of the key: Red and Blue make one entry.
  */
 
-use App\Domain\Rounds\Actions\CreateRound;
 use App\Domain\Rounds\Queries\KnownCourses;
-use App\Domain\Rounds\RoundCardShape;
 use App\Models\Player;
 
 beforeEach(function () {
-    $this->gab = Player::factory()->create(['name' => 'Gab']);
-    $this->manu = Player::factory()->create(['name' => 'Manu']);
+    createPlayersOnTest('Gab', 'Manu');
 });
 
 /**
@@ -33,7 +30,7 @@ function saveReferenceRound(Player $gab, Player $manu, array $changes, string $s
     $card['holes'][0]['par'] = $changes['par1'] ?? $card['holes'][0]['par'];
 
     test()->travelTo($savedAt);
-    app(CreateRound::class)->handle(RoundCardShape::card($card));
+    createRoundCard($card);
 }
 
 test('the same course with other tees makes two entries', function () {

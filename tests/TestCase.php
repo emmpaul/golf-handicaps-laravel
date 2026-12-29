@@ -70,30 +70,11 @@ abstract class TestCase extends BaseTestCase
      * Read config/{$name}.php again under these environment values, as a fresh boot would, then
      * restore the environment.
      *
-     * @param  array<string, string>  $environment
+     * @param  array<string, string|null>  $environment
      */
     public function loadConfigUnder(string $name, array $environment): void
     {
-        $savedEnv = $_ENV;
-        $savedServer = $_SERVER;
-        $savedGetenv = [];
-
-        foreach ($environment as $key => $value) {
-            $savedGetenv[$key] = getenv($key);
-            putenv("{$key}={$value}");
-            $_ENV[$key] = $_SERVER[$key] = $value;
-        }
-
-        try {
-            config([$name => require config_path("{$name}.php")]);
-        } finally {
-            $_ENV = $savedEnv;
-            $_SERVER = $savedServer;
-
-            foreach ($savedGetenv as $key => $value) {
-                putenv($value === false ? $key : "{$key}={$value}");
-            }
-        }
+        underEnvironment($environment, fn () => config([$name => require config_path("{$name}.php")]));
     }
 
     private function withSessionCookie(string $sessionId): static

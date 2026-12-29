@@ -35,15 +35,9 @@ use App\Domain\Imports\ImportStatus;
 use App\Jobs\ReadScorecardImport;
 use App\Models\Import;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
-
-function scorecardUpload(string $fixture): UploadedFile
-{
-    return new UploadedFile(base_path("tests/fixtures/scorecards/{$fixture}"), $fixture, 'image/jpeg', test: true);
-}
 
 function postPhoto(UploadedFile $photo): TestResponse
 {
@@ -166,20 +160,8 @@ test('without a session the upload is sent to /login without import', function (
 });
 
 test('the reading job leaves only once the import is committed', function () {
-    // The sync queue of phpunit.xml, which honours afterCommit: the job would run right away.
-    $ran = false;
-    Queue::before(function () use (&$ran): void {
-        $ran = true;
-    });
-
-    try {
-        DB::transaction(function (): void {
-            app(CreateImport::class)->handle(scorecardUpload('gspro-img3064.jpg'), '0195f3a2-7c4e-7b1a-9d2f-3e8c1a5b6d72');
-
-            throw new LogicException('rolled back');
-        });
-    } catch (LogicException) {
-    }
+    $ran = jobRanBeforeRollback(fn () => app(CreateImport::class)
+        ->handle(scorecardUpload('gspro-img3064.jpg'), '0195f3a2-7c4e-7b1a-9d2f-3e8c1a5b6d72'));
 
     expect($ran)->toBeFalse()
         ->and(Import::query()->count())->toBe(0);

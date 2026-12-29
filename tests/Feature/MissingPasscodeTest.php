@@ -18,12 +18,7 @@ test('without a passcode an HTTP request fails with an error naming APP_PASSCODE
     Exceptions::fake();
     config(['app.passcode' => '']);
 
-    $this->get($uri)
-        ->assertInternalServerError()
-        ->assertHeader('X-Frame-Options', 'DENY')
-        ->assertHeader('Content-Security-Policy', "frame-ancestors 'none'")
-        ->assertHeader('X-Content-Type-Options', 'nosniff')
-        ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    assertSecurityHeaders($this->get($uri)->assertInternalServerError());
 
     Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception->getMessage()
         === 'APP_PASSCODE must be set: the shared passcode protects every page.');
@@ -34,24 +29,22 @@ test('without a passcode an HTTP request fails with an error naming APP_PASSCODE
 
 test('artisan commands run without a passcode', function () {
     // config:cache boots a fresh application that reads the environment, not the test config.
-    $saved = [getenv('APP_PASSCODE'), $_ENV['APP_PASSCODE'] ?? null, $_SERVER['APP_PASSCODE'] ?? null];
+    // APP_CONFIG_CACHE keeps the cached configuration away from bootstrap/cache, shared with the
+    // running app.
     $cachePath = sys_get_temp_dir().'/missing-passcode-config-'.getmypid().'.php';
-    putenv('APP_PASSCODE=');
-    $_ENV['APP_PASSCODE'] = $_SERVER['APP_PASSCODE'] = '';
-    // Keeps the cached configuration away from bootstrap/cache, shared with the running app.
-    putenv("APP_CONFIG_CACHE={$cachePath}");
-    $_ENV['APP_CONFIG_CACHE'] = $_SERVER['APP_CONFIG_CACHE'] = $cachePath;
 
     try {
-        $exitCode = Artisan::call('config:cache');
-        $cachedPasscode = (require $cachePath)['app']['passcode'];
-        Artisan::call('config:clear');
+        [$exitCode, $cachedPasscode] = underEnvironment(
+            ['APP_PASSCODE' => '', 'APP_CONFIG_CACHE' => $cachePath],
+            function () use ($cachePath): array {
+                $exitCode = Artisan::call('config:cache');
+                $cachedPasscode = (require $cachePath)['app']['passcode'];
+                Artisan::call('config:clear');
+
+                return [$exitCode, $cachedPasscode];
+            },
+        );
     } finally {
-        putenv($saved[0] === false ? 'APP_PASSCODE' : "APP_PASSCODE={$saved[0]}");
-        $_ENV['APP_PASSCODE'] = $saved[1];
-        $_SERVER['APP_PASSCODE'] = $saved[2];
-        putenv('APP_CONFIG_CACHE');
-        unset($_ENV['APP_CONFIG_CACHE'], $_SERVER['APP_CONFIG_CACHE']);
         @unlink($cachePath);
     }
 

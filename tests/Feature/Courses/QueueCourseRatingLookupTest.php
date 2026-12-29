@@ -21,7 +21,6 @@ use App\Domain\Rounds\Exceptions\IncoherentRoundCard;
 use App\Domain\Rounds\RoundCardShape;
 use App\Jobs\LookUpCourseRating;
 use App\Models\CourseRating;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
 /**
@@ -31,23 +30,10 @@ use Illuminate\Support\Facades\Queue;
  */
 function gabAndManuCardOnCourse(string $courseName, string $tees, string $playedOn = '2026-10-17'): array
 {
-    $card = referenceCardOn($playedOn, [[test()->gab->id, strokesOverPar(1)], [test()->manu->id, strokesOverPar(17)]]);
-    $card['courseName'] = $courseName;
-    $card['tees'] = $tees;
-
-    return $card;
-}
-
-/**
- * The rows of course_ratings as [course_name, tees, status], by name.
- *
- * @return list<list<mixed>>
- */
-function ratingPairs(): array
-{
-    return CourseRating::query()->orderBy('course_name')->get()
-        ->map(fn (CourseRating $rating): array => [$rating->course_name, $rating->tees, $rating->status])
-        ->values()->all();
+    return referenceCardOn($playedOn, [
+        [test()->gab->id, strokesOverPar(1)],
+        [test()->manu->id, strokesOverPar(17)],
+    ], $courseName, $tees);
 }
 
 beforeEach(function () {
@@ -114,20 +100,7 @@ describe('with the queue faked', function () {
 });
 
 test('the lookup job leaves only once the round is committed', function () {
-    // The sync queue of phpunit.xml, which honours afterCommit: the job would run right away.
-    $ran = false;
-    Queue::before(function () use (&$ran): void {
-        $ran = true;
-    });
-
-    try {
-        DB::transaction(function (): void {
-            createRoundCard(gabAndManuCardOnCourse('CALANOVA GOLF CLUB', 'Yellow'));
-
-            throw new LogicException('rolled back');
-        });
-    } catch (LogicException) {
-    }
+    $ran = jobRanBeforeRollback(fn () => createRoundCard(gabAndManuCardOnCourse('CALANOVA GOLF CLUB', 'Yellow')));
 
     expect($ran)->toBeFalse()
         ->and(CourseRating::query()->count())->toBe(0);
