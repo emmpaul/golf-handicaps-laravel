@@ -45,7 +45,7 @@ Aucune.
 
 ### Modified Capabilities
 
-Aucune : seuls les tests changent. Les scénarios concernés existent déjà, dans les specs `handicap-index` (« Sans session »), `scorecard-import` (« Suppression d'un import »), `home-dashboard` (« Même jour »), `match-strokes` (« Handicap de jeu sur le parcours choisi », « Ligne de joueur », « Le meilleur joueur en mode « Écart » »), `rounds` (case sous le par) et `offline-mode` (pages gardées). `.openspec.yaml` porte donc `skip_specs: true`.
+Aucune : seuls les tests changent. Les exigences concernées existent déjà : `handicap-index` (scénario « Sans session » de « Page « Calcul de l'index » »), `scorecard-import` (exigence « Suppression d'un import »), `home-dashboard` (scénario « Même jour »), `match-strokes` (exigence « Handicap de jeu sur le parcours choisi », scénarios « Ligne de joueur » et « Le meilleur joueur en mode « Écart » »), `rounds` (scénario « Cases de la grille »), `visual-theme` (exigence « Couleur de joueur ») et `offline-mode` (exigence « Pages visitées gardées sur l'appareil »). Trois preuves tiennent une règle du code qu'aucun scénario n'énonce : le départage par `id` de deux joueurs créés au même instant, la photo gardée après une transaction annulée et l'exclusion de `/build/` des pages gardées. Le comportement ne change pas, les specs non plus. `.openspec.yaml` porte donc `skip_specs: true`.
 
 ## Impact
 
