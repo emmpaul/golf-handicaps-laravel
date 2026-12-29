@@ -4,13 +4,13 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 1. Configuration réduite
 
-- [ ] 1.1 Avant d'éditer, écrire la sortie de `vendor/bin/sail artisan config:show <nom>` pour `cache`, `queue`, `database` et `filesystems` dans un dossier de `mktemp -d`. Ces relevés contiennent des secrets : ne citer que des noms de clés. Preuve : quatre fichiers non vides.
-- [ ] 1.2 Réduire `config/cache.php`, `queue.php`, `database.php` et `filesystems.php` selon le tableau de design D1. Chaque bloc part avec sa bannière et sa ligne vide ; les blocs gardés et leurs commentaires ne changent pas. Preuves : refaire les relevés de 1.1, `diff` ne montre aucun écart ; `git diff config` ne montre que des lignes retirées. Effacer ensuite le dossier des relevés.
-- [ ] 1.3 `tests/Feature/ProtectedRoutesTest.php` : retirer « (config/filesystems.php) » du commentaire sur le disque `local`. Preuve : `make test-backend FILES="tests/Feature/ProtectedRoutesTest.php tests/Feature/QueryExceptionLogTest.php"` passe.
-- [ ] 1.4 ADR 0005 : ajouter à la puce sur `config/` les phrases de design D2, sans toucher au reste. Preuve : elles sont dans le diff, à leur place.
-- [ ] 1.5 `CHANGELOG.md`, sous `## [Unreleased]`, `### Removed`, après les lignes « Configuration: » : « Configuration: the blocks of `cache`, `database`, `filesystems` and `queue` equal to the defaults of Laravel; every loaded value stays the same. » Preuve : la ligne est dans le diff.
-- [ ] 1.6 `make image`, puis `make image-smoke`. Preuve : la commande sort en code 0, `/up` et `/login` répondent 200.
-- [ ] 1.7 `make format`, puis `make check` au vert. Commiter sous `refactor: drop the config blocks equal to the defaults`. Preuve : `git status` est vide.
+- [x] 1.1 Avant d'éditer, écrire la sortie de `vendor/bin/sail artisan config:show <nom>` pour `cache`, `queue`, `database` et `filesystems` dans un dossier de `mktemp -d`. Ces relevés contiennent des secrets : ne citer que des noms de clés. Preuve : quatre fichiers non vides.
+- [x] 1.2 Réduire `config/cache.php`, `queue.php`, `database.php` et `filesystems.php` selon le tableau de design D1. Chaque bloc part avec sa bannière et sa ligne vide ; les blocs gardés et leurs commentaires ne changent pas. Preuves : refaire les relevés de 1.1, `diff` ne montre aucun écart ; `git diff config` ne montre que des lignes retirées. Effacer ensuite le dossier des relevés.
+- [x] 1.3 `tests/Feature/ProtectedRoutesTest.php` : retirer « (config/filesystems.php) » du commentaire sur le disque `local`. Preuve : `make test-backend FILES="tests/Feature/ProtectedRoutesTest.php tests/Feature/QueryExceptionLogTest.php"` passe.
+- [x] 1.4 ADR 0005 : ajouter à la puce sur `config/` les phrases de design D2, sans toucher au reste. Preuve : elles sont dans le diff, à leur place.
+- [x] 1.5 `CHANGELOG.md`, sous `## [Unreleased]`, `### Removed`, après les lignes « Configuration: » : « Configuration: the blocks of `cache`, `database`, `filesystems` and `queue` equal to the defaults of Laravel; every loaded value stays the same. » Preuve : la ligne est dans le diff.
+- [x] 1.6 `make image`, puis `make image-smoke`. Preuve : la commande sort en code 0, `/up` et `/login` répondent 200.
+- [x] 1.7 `make format`, puis `make check` au vert. Commiter sous `refactor: drop the config blocks equal to the defaults`. Preuve : `git status` est vide.
 
 ## 2. Passe navigateur avec `make dev`
 

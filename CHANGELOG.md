@@ -97,6 +97,7 @@ All notable changes to this application, version by version. The format follows 
 - Cutover procedure of `docs/deployment.md`, replaced by a short section that keeps a copy of the Next.js base and photos off the server before its volume is deleted.
 - Configuration: the `ai`, `auth`, `logging`, `mail` and `services` files, equal to the defaults of Laravel and its packages for every setting in use.
 - Configuration: the settings of MySQL, MariaDB, SQL Server, SQLite, Redis, Memcached, DynamoDB, SQS, Beanstalkd, S3, Swoole and RoadRunner, which the application never uses.
+- Configuration: the blocks of `cache`, `database`, `filesystems` and `queue` equal to the defaults of Laravel; every loaded value stays the same.
 - `.env.example`: the variables of services the application does not have and those that repeat a default.
 - `package.json`: the scripts `build:ssr`, `check`, `check:fix` and `types:check`; `make lint` is the only type check.
 - Dependencies nothing uses: `concurrently`, `date-fns` as a direct dependency, `@laravel/multiplex`, three platform binaries, `laravel/pail` and `pestphp/pest-plugin-drift`, with the `composer dev` script.
