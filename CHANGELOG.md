@@ -73,6 +73,8 @@ All notable changes to this application, version by version. The format follows 
 - Configuration: the settings of MySQL, MariaDB, SQL Server, SQLite, Redis, Memcached, DynamoDB, SQS, Beanstalkd, S3, Swoole and RoadRunner, which the application never uses.
 - `.env.example`: the variables of services the application does not have and those that repeat a default.
 - `package.json`: the scripts `build:ssr`, `check`, `check:fix` and `types:check`; `make lint` is the only type check.
+- Dependencies nothing uses: `concurrently`, `date-fns` as a direct dependency, `@laravel/multiplex`, three platform binaries, `laravel/pail` and `pestphp/pest-plugin-drift`, with the `composer dev` script.
+- `.npmrc`, whose only setting PNPM ignored.
 
 ## [0.5.0] - 2026-12-24
 
