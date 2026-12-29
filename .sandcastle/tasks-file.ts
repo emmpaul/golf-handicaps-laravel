@@ -4,7 +4,6 @@ export type Task = { id: string; text: string; done: boolean };
 
 export type Section = {
     number: string;
-    title: string;
     text: string;
     tasks: Task[];
 };
@@ -23,7 +22,7 @@ export function taskId(text: string): string {
 }
 
 function parseTasks(lines: string[]): Task[] {
-    const tasks: Task[] = [];
+    const tasks: Omit<Task, 'id'>[] = [];
     let open = false;
 
     for (const line of lines) {
@@ -31,7 +30,6 @@ function parseTasks(lines: string[]): Task[] {
 
         if (box) {
             tasks.push({
-                id: '',
                 text: box[3],
                 done: box[2].trim().toLowerCase() === 'x',
             });
@@ -54,13 +52,12 @@ function parseTasks(lines: string[]): Task[] {
 export function parseSections(markdown: string): Section[] {
     return markdown
         .split(/^(?=## )/m)
-        .map((text) => ({ text, heading: /^## (\d+)\.? (.+)/.exec(text) }))
+        .map((text) => ({ text, heading: /^## (\d+)\.? .+/.exec(text) }))
         .flatMap(({ text, heading }) =>
             heading
                 ? [
                       {
                           number: heading[1],
-                          title: heading[2].trim(),
                           text: text.trimEnd(),
                           tasks: parseTasks(text.split('\n')),
                       },

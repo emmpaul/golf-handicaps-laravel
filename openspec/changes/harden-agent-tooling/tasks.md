@@ -49,17 +49,17 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 4. Ménage (design D6)
 
-- [ ] 4.1 `.sandcastle/pipeline.test.ts` :
+- [x] 4.1 `.sandcastle/pipeline.test.ts` :
     - L45-1 : retirer cinq réinitialisations sans effet. Ce sont `world.failures = {}` dans `resume()` ; `world.failures = {}` dans le `beforeEach` de « reprise » ; le premier `world.handlers = {}` de « reprend une correction interrompue pendant qu'une tâche est ouverte » ; le second `world.handlers = {}` de « reprend la section interrompue après une révision du plan » ; `world.handlers = {}` de « relance la section dont la tâche était restée ouverte ».
     - L45-2 : retirer l'assertion sur `world.commits[1].message`.
     - L45-3 : écrire `const start = () => runPipeline({ change: 'virtual-match' }, world.ports);`.
 
     Preuve : `make test-frontend FILES=.sandcastle/pipeline.test.ts` passe avec le même nombre de tests qu'avant.
-- [ ] 4.2 `.sandcastle/tasks-file.ts` : retirer `title` de `Section` et de `parseSections`, avec le groupe qui le capture (L47-2), et `id: ''` en typant le tableau `Omit<Task, 'id'>[]` (L47-3). `tasks-file.test.ts` compare les numéros à `['1', '2', '3']`. Preuve : `make test-frontend FILES=.sandcastle/tasks-file.test.ts` passe.
-- [ ] 4.3 Retirer `IntakeReport` et `PullRequestReport` de `reports.ts` (L47-1), le mot `export` de `TASKS` et `SPEC` dans `fake-world.ts` (L44-2), l'annotation de retour de `readPlan` et l'import de `Plan` dans `host.ts` (L44-3). Preuves : `git grep -nE "IntakeReport|PullRequestReport" .sandcastle` ne renvoie rien ; `make lint` passe.
-- [ ] 4.4 `drive.ts` : `const [first, second] = args;` et `const [command, ...args] = positionals;` (L01-13). Preuve : le script lancé sans argument affiche l'usage et sort en 2.
-- [ ] 4.5 `CHANGELOG.md`, `### Removed` : « Pipeline and `verify-golf-handicaps` driver: unused types, exports, a field and default values, and test lines without effect. » Preuve : la ligne est dans le diff.
-- [ ] 4.6 `make format`, puis `make check` au vert. Commiter sous `refactor(pipeline): remove what nothing uses`. Preuve : `git status` est vide.
+- [x] 4.2 `.sandcastle/tasks-file.ts` : retirer `title` de `Section` et de `parseSections`, avec le groupe qui le capture (L47-2), et `id: ''` en typant le tableau `Omit<Task, 'id'>[]` (L47-3). `tasks-file.test.ts` compare les numéros à `['1', '2', '3']`. Preuve : `make test-frontend FILES=.sandcastle/tasks-file.test.ts` passe.
+- [x] 4.3 Retirer `IntakeReport` et `PullRequestReport` de `reports.ts` (L47-1), le mot `export` de `TASKS` et `SPEC` dans `fake-world.ts` (L44-2), l'annotation de retour de `readPlan` et l'import de `Plan` dans `host.ts` (L44-3). Preuves : `git grep -nE "IntakeReport|PullRequestReport" .sandcastle` ne renvoie rien ; `make lint` passe.
+- [x] 4.4 `drive.ts` : `const [first, second] = args;` et `const [command, ...args] = positionals;` (L01-13). Preuve : le script lancé sans argument affiche l'usage et sort en 2.
+- [x] 4.5 `CHANGELOG.md`, `### Removed` : « Pipeline and `verify-golf-handicaps` driver: unused types, exports, a field and default values, and test lines without effect. » Preuve : la ligne est dans le diff.
+- [x] 4.6 `make format`, puis `make check` au vert. Commiter sous `refactor(pipeline): remove what nothing uses`. Preuve : `git status` est vide.
 
 ## 5. Vérification
 

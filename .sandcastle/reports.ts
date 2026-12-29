@@ -123,13 +123,11 @@ export function pullRequestReport(mentions: string[]) {
         });
 }
 
-export type IntakeReport = z.infer<typeof intakeReport>;
 export type Blocked = z.infer<typeof blocked>;
 export type OutcomeReport = z.infer<typeof outcomeReport>;
 export type ApplyReport = z.infer<typeof applyReport>;
 export type CouncilReport = z.infer<typeof councilReport>;
 export type ConformityReport = z.infer<typeof conformityReport>;
-export type PullRequestReport = { title: string; body: string };
 export type Objection = CouncilReport['objections'][number];
 export type OpenTask = { task: string; reason: 'browser' | 'maintainer' };
 export type Scenario = { spec: string; title: string };

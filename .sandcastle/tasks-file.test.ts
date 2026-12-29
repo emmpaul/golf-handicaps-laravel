@@ -36,12 +36,10 @@ const TASKS = `# Tasks
 
 describe('parseSections', () => {
     it('garde les trois sections numérotées et écarte « Workflow follow-up »', () => {
-        expect(
-            parseSections(TASKS).map(({ number, title }) => [number, title]),
-        ).toEqual([
-            ['1', 'Préalables'],
-            ['2', 'Domaine'],
-            ['3', 'Interface'],
+        expect(parseSections(TASKS).map(({ number }) => number)).toEqual([
+            '1',
+            '2',
+            '3',
         ]);
     });
 
