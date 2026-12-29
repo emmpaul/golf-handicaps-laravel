@@ -751,6 +751,11 @@ Chaque joueur d'un round enregistré SHALL avoir ses statistiques pour ce round,
 - **WHEN** l'utilisateur remplace Manu par Sean sur la carte, enregistre, puis ouvre `/rounds`
 - **THEN** la ligne du round montre « Gab 72 » et « Sean 88 », sans Manu
 
+#### Scenario: Import enregistré
+- **GIVEN** un import prêt de la carte `IMG_3064`, dont les lignes sont associées à Gab et à Manu
+- **WHEN** l'utilisateur l'enregistre, puis ouvre `/rounds`
+- **THEN** la ligne du round montre « Gab 72 » et « Manu 88 »
+
 #### Scenario: Statistiques absentes
 - **GIVEN** le round de référence, dont les statistiques de Manu ont été effacées de la base
 - **WHEN** l'utilisateur ouvre `/rounds`
