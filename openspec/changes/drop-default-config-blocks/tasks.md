@@ -14,9 +14,9 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 2. Passe navigateur avec `make dev`
 
-- [ ] 2.1 `.ai/skills/verify-golf-handicaps/SKILL.md` : ajouter la section « Dev server » de design D3 entre « Drive » et « Evidence », et à la fin de « Doctor » la phrase « Seule exception : pendant que `make dev` tourne, suivre « Dev server ». » Preuve : le diff du fichier ne montre que ces ajouts.
-- [ ] 2.2 `CHANGELOG.md`, `### Changed`, après la ligne « `verify-golf-handicaps` map » : « `verify-golf-handicaps`: a section says how to check a scenario that needs `make dev`, started only once `drive doctor` passes. » Preuve : la ligne est dans le diff.
-- [ ] 2.3 Suivre le skill du lancement au nettoyage, section « Dev server » comprise. Pendant que `make dev` tourne : `drive login`, l'accueil, `/rounds`, la page d'un round qui a une photo et sa photo, puis `drive doctor`, puis `make test-backend FILES=tests/Feature/ServerRenderingTest.php`. Preuves, à citer dans le compte rendu, pour les scénarios de `specs/browser-verification` :
+- [x] 2.1 `.ai/skills/verify-golf-handicaps/SKILL.md` : ajouter la section « Dev server » de design D3 entre « Drive » et « Evidence », et à la fin de « Doctor » la phrase « Seule exception : pendant que `make dev` tourne, suivre « Dev server ». » Preuve : le diff du fichier ne montre que ces ajouts.
+- [x] 2.2 `CHANGELOG.md`, `### Changed`, après la ligne « `verify-golf-handicaps` map » : « `verify-golf-handicaps`: a section says how to check a scenario that needs `make dev`, started only once `drive doctor` passes. » Preuve : la ligne est dans le diff.
+- [x] 2.3 Suivre le skill du lancement au nettoyage, section « Dev server » comprise. Pendant que `make dev` tourne : `drive login`, l'accueil, `/rounds`, la page d'un round qui a une photo et sa photo, puis `drive doctor`, puis `make test-backend FILES=tests/Feature/ServerRenderingTest.php`. Preuves, à citer dans le compte rendu, pour les scénarios de `specs/browser-verification` :
   - `drive doctor` sort en code 0 avant `make dev`, puis en code 1 avec « assets compilés » pour seul ✗ ;
   - `public/hot` existe avant la première page et après le test, qui passe ;
   - les pages et la photo s'affichent, la console est sans erreur ;
@@ -24,7 +24,7 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
   - `reports/data-backup/pending` n'existe plus non plus, sauf si la consigne de la session dit que les données sont déjà à l'abri : `make data-save` et `make data-restore` sont alors sautés, et la sauvegarde reste en place (design D3).
 
   Aucune page ne change : la carte du skill reste telle quelle.
-- [ ] 2.4 Relire « What Changes » et nommer la preuve de chaque ligne dans le compte rendu. `make format`, `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: say how to run the browser pass with the development server`. Preuve : `git status` est vide.
+- [x] 2.4 Relire « What Changes » et nommer la preuve de chaque ligne dans le compte rendu. `make format`, `make openspec ARGS="validate --all --strict"` et `make check` au vert. Commiter sous `docs: say how to run the browser pass with the development server`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 

@@ -21,7 +21,7 @@ Fini quand `drive doctor` sort en code 0.
 
 ## Doctor
 
-`drive doctor` vérifie l'application, la version servie, les assets, le code d'accès et le navigateur, sans rien modifier. Chaque point en échec donne la commande qui le corrige. Le relancer dès qu'une page se comporte de façon inattendue.
+`drive doctor` vérifie l'application, la version servie, les assets, le code d'accès et le navigateur, sans rien modifier. Chaque point en échec donne la commande qui le corrige. Le relancer dès qu'une page se comporte de façon inattendue. Seule exception : pendant que `make dev` tourne, suivre « Dev server ».
 
 ## Drive
 
@@ -32,6 +32,17 @@ Fini quand `drive doctor` sort en code 0.
 Un élément se désigne par son rôle et son nom exact, copiés de la sortie précédente. « Introuvable » : lire les repères avec `drive snapshot`. « Ambigu » : ajouter la zone, par exemple `--in listitem --heading "Gab"`.
 
 La page fait 390 × 844, la taille d'un téléphone. `drive viewport 1280 900` la change jusqu'à l'arrêt du navigateur.
+
+## Dev server
+
+Seulement pour un scénario qui demande `make dev` ou `public/hot`. Toute autre passe se fait sur les assets compilés.
+
+1. Suivre « Launch » jusqu'à `drive doctor` en code 0.
+2. Lancer `make dev` en arrière-plan et attendre que `public/hot` existe.
+3. Faire le parcours, et les commandes que le scénario demande, `make dev` tournant toujours.
+4. Finir par « Cleanup » : `make dev-stop` y arrête Vite et le navigateur.
+
+Entre 2 et 4, `drive doctor` marque « assets compilés » ✗ et sort en code 1. C'est attendu : ne pas lancer `make dev-stop`, qui fermerait aussi le navigateur. Tout autre ✗ se corrige avant de continuer.
 
 ## Evidence
 
