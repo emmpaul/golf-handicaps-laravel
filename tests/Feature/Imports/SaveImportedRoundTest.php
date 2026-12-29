@@ -3,7 +3,8 @@
 /*
  * Spec scorecard-import « Enregistrement d'un import », « Contrôle des totaux lus » (demande
  * incohérente reçue par le serveur), « Import retiré avec son round », « Conservation de la
- * photo »; spec players « Apprentissage des alias »; design D5, D6.
+ * photo »; spec players « Apprentissage des alias »; spec rounds « Brut tiré des statistiques du
+ * joueur »; design D5, D6, D1 of settle-dead-php-trim.
  *
  * Mutations that turn these tests red:
  * - the aliases learned before CreateRound, outside the transaction of SaveImportedRound: the
@@ -21,7 +22,10 @@
  * - only ready imports saved (failed refused like queued and reading): the card typed by hand
  *   on a failed import past the monthly ceiling is refused with « Lecture en cours »;
  * - the count of the problems put back as the message of IncoherentRoundCard: the refusals say
- *   « 1 problème à corriger » and « 2 problèmes à corriger » instead of the sums that differ.
+ *   « 1 problème à corriger » and « 2 problèmes à corriger » instead of the sums that differ;
+ * - the card checked and written by SaveImportedRound itself (RoundCardChecks::ensureCoherent()
+ *   then RoundCardWriter::write()) instead of CreateRound: the players of the import have no
+ *   statistics and the list of rounds answers 500.
  */
 
 use App\Domain\Imports\Actions\SaveImportedRound;
@@ -35,6 +39,7 @@ use App\Models\PlayerAlias;
 use App\Models\Round;
 use App\Models\Score;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 
 /**
  * The reference card as the correction screen sends it: line 0 read « GAB », line 1 read
@@ -109,6 +114,14 @@ test('the reference card saves its round with the photo of the import and learns
             'Sean' => ['SEAN', 'SEANP'],
         ])
         ->and(PlayerAlias::query()->where('alias', 'GAB')->sole()->id)->toBe($gabAlias->id);
+});
+
+test('the list shows the gross of a round saved from an import', function () {
+    $this->post("/imports/{$this->import->id}/round", importedReferenceCard($this->gab->id, $this->manu->id))
+        ->assertRedirect('/rounds');
+
+    $this->get('/rounds')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('rounds.0.players', [['name' => 'Gab', 'gross' => 72, 'colorSlot' => 0], ['name' => 'Manu', 'gross' => 88, 'colorSlot' => 1]]));
 });
 
 test('a pre-selected close name kept by the person becomes an alias', function () {
