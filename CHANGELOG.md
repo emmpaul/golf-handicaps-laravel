@@ -42,6 +42,7 @@ All notable changes to this application, version by version. The format follows 
 - `verify-golf-handicaps` map: a check that the service worker takes over the first page opened, from a browser without service worker nor cache.
 - Design guide: the keyboard focus line names the four components that still draw their own outline.
 - Tests: the list of rounds is read after an import is saved; an import saved without the statistics of its players now turns a test red.
+- Architecture guide and ADR 0010: `Whs` computes the course handicap and `NetRanking` the playing handicap; they no longer announce a one-for-one port.
 
 ### Fixed
 
