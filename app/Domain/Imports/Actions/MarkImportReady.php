@@ -20,7 +20,6 @@ final class MarkImportReady
                 'status' => ImportStatus::Ready,
                 'draft' => json_encode($draft->toArray(), JSON_THROW_ON_ERROR),
                 'failure' => null,
-                'updated_at' => now(),
             ]);
     }
 }

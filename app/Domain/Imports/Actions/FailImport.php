@@ -16,6 +16,6 @@ final class FailImport
         Import::query()
             ->whereKey($importId)
             ->where('status', ImportStatus::Reading)
-            ->update(['status' => ImportStatus::Failed, 'failure' => $failure, 'updated_at' => now()]);
+            ->update(['status' => ImportStatus::Failed, 'failure' => $failure]);
     }
 }

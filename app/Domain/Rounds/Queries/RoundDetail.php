@@ -3,16 +3,17 @@
 namespace App\Domain\Rounds\Queries;
 
 use App\Domain\Handicaps\Queries\RoundLeaderboard;
+use App\Domain\Rounds\RoundCard;
 use App\Models\Round;
-use App\Models\RoundHole;
 use App\Models\RoundPlayer;
-use App\Models\Score;
 
 /**
  * The page of a round (spec rounds, « En-tête d'un round », « Classement net d'un round »,
  * « Rating affichée sur le round », « Carte de score d'un round », « Photo d'un round »):
  * header, total par, the net leaderboard (gross of each player in the order of the card), the
  * confirmed rating (null without it), the card itself and whether the round has a photo.
+ *
+ * @phpstan-import-type Hole from RoundCard
  */
 final class RoundDetail
 {
@@ -29,8 +30,8 @@ final class RoundDetail
      *     leaderboard: list<array{playerId: string, name: string, colorSlot: int, gross: int, indexBeforeT: int|null, playingHandicap: int|null, net: int|null, rank: int|null}>,
      *     rating: array{ratingT: int, slope: int}|null,
      *     card: array{
-     *         holes: list<array{par: int, strokeIndex: int, distance: int|null}>,
-     *         lines: list<array{playerId: string, name: string, colorSlot: int, strokes: list<int>}>,
+     *         holes: list<Hole>,
+     *         lines: list<array{playerId: string, name: string, colorSlot: int, strokes: list<int|null>}>,
      *     },
      * }
      */
@@ -43,15 +44,12 @@ final class RoundDetail
         ]);
         ['rating' => $rating, 'lines' => $leaderboard] = $this->leaderboard->for($round);
 
-        $lines = array_values($round->lines->map(fn (RoundPlayer $line): array => [
+        $card = RoundCard::fromRound($round);
+        $lines = array_values($round->lines->map(fn (RoundPlayer $line, int $position): array => [
             'playerId' => $line->player_id,
             'name' => $line->player->name,
             'colorSlot' => (int) $line->player->color_slot,
-            'strokes' => array_values($round->scores
-                ->where('player_id', $line->player_id)
-                ->sortBy('hole')
-                ->map(fn (Score $score): int => $score->strokes)
-                ->all()),
+            'strokes' => $card->lines[$position]['strokes'],
         ])->all());
 
         return [
@@ -64,11 +62,7 @@ final class RoundDetail
             'leaderboard' => $leaderboard,
             'rating' => $rating,
             'card' => [
-                'holes' => array_values($round->holes->map(fn (RoundHole $hole): array => [
-                    'par' => $hole->par,
-                    'strokeIndex' => $hole->stroke_index,
-                    'distance' => $hole->distance,
-                ])->all()),
+                'holes' => $card->holes,
                 'lines' => $lines,
             ],
         ];

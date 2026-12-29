@@ -11,7 +11,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * coherence checks of RoundCardChecks run afterwards in the Action. A card of another shape
  * never comes from the editor and is an ordinary validation error.
  */
-abstract class RoundCardRequest extends FormRequest
+class RoundCardRequest extends FormRequest
 {
     /**
      * @return array<string, list<mixed>>

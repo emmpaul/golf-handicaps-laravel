@@ -25,6 +25,7 @@ All notable changes to this application, version by version. The format follows 
 - Agent guidelines: the deployment section points to `docs/deployment.md`.
 - Keyboard focus outline: the editor cells, the score card and the virtual match controls take the single rule of `base.css`; nothing changes on screen.
 - List of rounds: the gross of each player comes from the saved statistics, one query less. A round whose player has none, which no write produces, is now an error instead of a round without net winner.
+- Rounds and imports: one reading of the holes and strokes of a saved round, of the printed totals and of the limit of four players; nothing changes on screen.
 
 ### Fixed
 

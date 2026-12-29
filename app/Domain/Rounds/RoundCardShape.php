@@ -95,10 +95,12 @@ final class RoundCardShape
     }
 
     /**
+     * The totals printed on a card, alone: the other keys of the row are dropped.
+     *
      * @param  array<array-key, mixed>  $totals
      * @return array{out: int|null, in: int|null, total: int|null}
      */
-    private static function totals(array $totals): array
+    public static function totals(array $totals): array
     {
         return [
             'out' => self::int($totals['out'] ?? null),

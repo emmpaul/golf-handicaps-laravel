@@ -16,8 +16,7 @@ use App\Domain\Rounds\Queries\VirtualMatchSuggestion;
 use App\Domain\Rounds\RoundCard;
 use App\Http\Controllers\Concerns\SavesRoundCards;
 use App\Http\Requests\CompareRoundsRequest;
-use App\Http\Requests\StoreRoundRequest;
-use App\Http\Requests\UpdateRoundRequest;
+use App\Http\Requests\RoundCardRequest;
 use App\Models\Round;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -115,7 +114,7 @@ class RoundController extends Controller
      * Save a new round, then open the list. A card that looks like a saved round goes back to
      * the editor with that round, unless the person saves it anyway (design D5).
      */
-    public function store(StoreRoundRequest $request, FindDuplicateRound $duplicates, CreateRound $createRound): RedirectResponse
+    public function store(RoundCardRequest $request, FindDuplicateRound $duplicates, CreateRound $createRound): RedirectResponse
     {
         if (($duplicate = $this->duplicateOf($request, $duplicates)) !== null) {
             return $duplicate;
@@ -129,7 +128,7 @@ class RoundController extends Controller
     /**
      * Correct a saved round, then open its page; the round is never its own duplicate.
      */
-    public function update(UpdateRoundRequest $request, Round $round, FindDuplicateRound $duplicates, UpdateRound $updateRound): RedirectResponse
+    public function update(RoundCardRequest $request, Round $round, FindDuplicateRound $duplicates, UpdateRound $updateRound): RedirectResponse
     {
         if (($duplicate = $this->duplicateOf($request, $duplicates, $round)) !== null) {
             return $duplicate;
