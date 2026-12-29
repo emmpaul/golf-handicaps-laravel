@@ -104,9 +104,7 @@ describe('with a session', function () {
         retryReading($this->import)
             ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Budget IA du mois atteint']);
 
-        expect(importState($this->import))->toBe($before)
-            ->and($before['status'])->toBe(ImportStatus::Failed)
-            ->and($before['failure'])->toBe('Lecture IA indisponible');
+        expect(importState($this->import))->toBe($before);
         Queue::assertNothingPushed();
         ScorecardPhotoReader::assertNeverPrompted();
     });

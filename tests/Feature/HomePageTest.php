@@ -1,8 +1,8 @@
 <?php
 
 /*
- * Spec home-dashboard, « Accueil protégé », « Index des joueurs », « Dernier round », « Imports à
- * vérifier »; design D6 and D8.
+ * Spec home-dashboard, « Index des joueurs », « Dernier round », « Imports à vérifier »; design D6
+ * and D8. « Accueil protégé » is in AccessTest.
  *
  * Mutations that turn these tests red:
  * - in App\Support\AppBuild::commit(), accept 7 characters ('/^[0-9a-f]{7,40}$/'): the short
@@ -32,21 +32,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('without a session the home page redirects to /login and shows no player', function () {
-    createPlayersOnTest('Gab');
-
-    $this->get('/')
-        ->assertRedirect('/login')
-        ->assertDontSee('Gab');
-});
-
 describe('with a session', function () {
     beforeEach(function () {
         $this->withPasscodeSession();
-    });
-
-    test('the home page responds', function () {
-        $this->get('/')->assertOk();
     });
 
     test('the home page receives the version and the full commit sha', function () {

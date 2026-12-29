@@ -30,7 +30,7 @@ function runImageTags(string $ref, string $version, string $sha = IMAGE_TAGS_SHA
         ]);
 
         return [
-            'exit' => $result->exitCode() ?? -1,
+            'exit' => $result->exitCode(),
             'stdout' => $result->output(),
             'stderr' => $result->errorOutput(),
         ];

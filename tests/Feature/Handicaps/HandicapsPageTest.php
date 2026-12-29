@@ -2,8 +2,8 @@
 
 /*
  * Spec handicap-index, « Un joueur à la fois sur la page Handicaps »: « Ouverture », « Choix d'un
- * joueur », « Joueur inconnu », « Aucun joueur », « Sans session », « Sous-adresse inconnue »;
- * design D4 and D8.
+ * joueur », « Joueur inconnu », « Aucun joueur »; design D4 and D8. « Sans session » and
+ * « Sous-adresse inconnue » are in AccessTest.
  *
  * Mutations that turn these tests red:
  * - an unknown player identifier that answers 404 (abort_unless(in_array(...), 404) in
@@ -14,14 +14,6 @@
  */
 
 use Inertia\Testing\AssertableInertia as Assert;
-
-test('without a session /handicaps redirects to /login and shows no player', function () {
-    createPlayersOnTest('Gab');
-
-    $this->get('/handicaps')
-        ->assertRedirect('/login')
-        ->assertDontSee('Gab');
-});
 
 describe('with a session', function () {
     beforeEach(function () {
@@ -36,10 +28,6 @@ describe('with a session', function () {
                 ->where('players', [])
                 ->where('selectedPlayerId', null)
                 ->where('history', []));
-    });
-
-    test('a sub-address of the Handicaps page answers 404', function () {
-        $this->get('/handicaps/0190a6b2-7c3e-7000-8000-000000000001')->assertNotFound();
     });
 
     describe('with Gab, Manu and Sean and the reference card', function () {

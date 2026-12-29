@@ -25,7 +25,7 @@ function runPasscodeCheck(string $env): array
         $result = Process::path($directory)->run(['make', '--no-print-directory', 'passcode-check']);
 
         return [
-            'exit' => $result->exitCode() ?? -1,
+            'exit' => $result->exitCode(),
             'stdout' => $result->output(),
             'stderr' => $result->errorOutput(),
             'env' => (string) file_get_contents($directory.'/.env'),
