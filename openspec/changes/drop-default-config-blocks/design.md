@@ -59,6 +59,8 @@ L'issue propose de corriger la tâche 5.3 de `remove-unused-config`. Cette tâch
 
 La section « Doctor » y renvoie, car elle dit que chaque point en échec donne sa correction.
 
+« Launch » et « Cleanup » ne changent pas : ils disent déjà de sauter `make data-save` et `make data-restore` quand la consigne dit que les données sont à l'abri. C'est le cas dans le pipeline, qui sauvegarde avant la première section et ne restaure qu'à la fin de l'exécution. `reports/data-backup/pending` existe donc encore après le nettoyage d'une telle session : la fin de « Cleanup », qui demande son absence, ne vaut que pour une session qui a lancé `make data-save` elle-même.
+
 - *Faire accepter `public/hot` par `drive doctor`* : la passe ordinaire perdrait la garantie de porter sur les assets de production.
 
 ### D4. L'archive reste telle quelle
