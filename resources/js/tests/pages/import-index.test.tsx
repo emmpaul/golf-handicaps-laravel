@@ -784,7 +784,7 @@ describe('List of imports', () => {
     });
 
     // Spec « Ligne d'un import ». Mutations: the ready pill left neutral
-    // (`secondary`) → red; the reading pill in `accent` → red; the failed pill
+    // (`default`) → red; the reading pill in `accent` → red; the failed pill
     // without `text-signal` → red; the saved import shown « Prêt à vérifier »
     // in amber like a ready one (its status stays `ready`, DO28) → red.
     it('colours the pills: « À VÉRIFIER » amber, « LECTURE… » cyan, « ÉCHEC » red, « En attente » and « ENREGISTRÉ » neutral', () => {

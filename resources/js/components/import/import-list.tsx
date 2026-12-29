@@ -69,10 +69,10 @@ const createdLabel = (createdAt: string) => {
  */
 function statusPill(item: ImportListItem): {
     text: string;
-    variant: 'accent' | 'info' | 'destructive' | 'secondary';
+    variant: 'accent' | 'info' | 'destructive' | 'default';
 } {
     if (item.roundId !== null) {
-        return { text: 'ENREGISTRÉ', variant: 'secondary' };
+        return { text: 'ENREGISTRÉ', variant: 'default' };
     }
 
     switch (item.status) {
@@ -83,7 +83,7 @@ function statusPill(item: ImportListItem): {
         case 'failed':
             return { text: item.label, variant: 'destructive' };
         default:
-            return { text: item.label, variant: 'secondary' };
+            return { text: item.label, variant: 'default' };
     }
 }
 
