@@ -40,9 +40,9 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 4. Service worker
 
-- [ ] 4.1 `public/sw.js` (design D6) : `const limit = LIMITS[cacheName];`, et l'écouteur `activate` réduit à `event.waitUntil(self.clients.claim());`. Preuves : `make test-frontend FILES=resources/js/tests/service-worker.test.ts` passe ; `git grep -n "trimCache(" public/sw.js` ne montre que des appels avec `ASSETS` ou `PAGES`.
-- [ ] 4.2 ADR 0016, « Conséquences » : ajouter que renommer un cache demande d'effacer l'ancien à l'activation, dans le même changement et avec son test. `CHANGELOG.md`, `### Removed` : « Service worker: the deletion of caches under other names, which no version ever created. » Preuve : les deux textes sont dans le diff.
-- [ ] 4.3 `make format`, puis `make check` au vert. Commiter sous `refactor: drop the service worker cleanup of caches that never existed`. Preuve : `git status` est vide.
+- [x] 4.1 `public/sw.js` (design D6) : `const limit = LIMITS[cacheName];`, et l'écouteur `activate` réduit à `event.waitUntil(self.clients.claim());`. Preuves : `make test-frontend FILES=resources/js/tests/service-worker.test.ts` passe ; `git grep -n "trimCache(" public/sw.js` ne montre que des appels avec `ASSETS` ou `PAGES`.
+- [x] 4.2 ADR 0016, « Conséquences » : ajouter que renommer un cache demande d'effacer l'ancien à l'activation, dans le même changement et avec son test. `CHANGELOG.md`, `### Removed` : « Service worker: the deletion of caches under other names, which no version ever created. » Preuve : les deux textes sont dans le diff.
+- [x] 4.3 `make format`, puis `make check` au vert. Commiter sous `refactor: drop the service worker cleanup of caches that never existed`. Preuve : `git status` est vide.
 
 ## 5. Image, stack et CI
 

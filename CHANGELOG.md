@@ -77,6 +77,7 @@ All notable changes to this application, version by version. The format follows 
 - Dependencies nothing uses: `concurrently`, `date-fns` as a direct dependency, `@laravel/multiplex`, three platform binaries, `laravel/pail` and `pestphp/pest-plugin-drift`, with the `composer dev` script.
 - `.npmrc`, whose only setting PNPM ignored.
 - Template leftovers: `public/.htaccess`, `pint.json`, the unused `.form()` variants of Wayfinder, and tool settings without effect or equal to the defaults.
+- Service worker: the deletion of caches under other names, which no version ever created.
 
 ## [0.5.0] - 2026-12-24
 
