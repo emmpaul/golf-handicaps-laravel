@@ -7,10 +7,13 @@ import type { HandicapHistoryRow } from './round-history';
 /** Les 20 derniers rounds dessinés (spec « Graphique des différentiels »). */
 const SHOWN = 20;
 
-/** Hauteur de la barre du plus grand différentiel, dans un graphique de 150 px. */
+/**
+ * Hauteur de la barre du plus grand différentiel dessiné, ou de 1,0 s'ils sont
+ * tous dessous, dans un graphique de 150 px.
+ */
 const TALLEST_PX = 110;
 
-/** Hauteur d'une barre nulle ou négative. */
+/** Hauteur minimale d'une barre : petit différentiel, nul ou négatif. */
 const FLOOR_PX = 4;
 
 /**
@@ -40,11 +43,11 @@ const dayMonth = (playedOn: string) => {
 /**
  * Graphique des différentiels de la page Handicaps (spec « Graphique des
  * différentiels », D5) : une barre par round pour les 20 derniers, du plus
- * ancien au plus récent, à l'échelle du plus grand différentiel dessiné
- * (110 px) ; 4 px pour un différentiel nul ou négatif. Une barre qui compte
- * prend la couleur du joueur, les autres `bar` : l'historique dit « Compte »
- * en texte (DO22). Les barres partent de 4 px et grandissent jusqu'à leur
- * hauteur en 600 ms (D8).
+ * ancien au plus récent. 110 px valent le plus grand différentiel dessiné, ou
+ * 1,0 s'ils sont tous dessous ; une barre ne fait jamais moins de 4 px. Une
+ * barre qui compte prend la couleur du joueur, les autres `bar` : l'historique
+ * dit « Compte » en texte (DO22). Les barres partent de 4 px et grandissent
+ * jusqu'à leur hauteur en 600 ms (D8).
  */
 export function DifferentialBars({
     history,

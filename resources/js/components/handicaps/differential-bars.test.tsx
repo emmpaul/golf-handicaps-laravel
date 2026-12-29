@@ -137,13 +137,21 @@ describe('DifferentialBars labels', () => {
 // cases go red; on 21 rounds → the 21st case goes red; on 19 rounds → the
 // 20th case goes red.
 describe('DifferentialBars scale', () => {
+    /** One round per differential in tenths, newest first. */
+    function historyOf(differentials: number[]) {
+        return history(differentials.length).map((round, position) => ({
+            ...round,
+            differentialT: differentials[position],
+        }));
+    }
+
     /** 25 rounds, newest first, with 40,0 at `rank` (1 is the newest). */
     function historyWithPeakAt(rank: number) {
-        return history(25).map((round, position) => ({
-            ...round,
-            differentialT:
-                position === 0 ? 200 : position === rank - 1 ? 400 : 100,
-        }));
+        const differentials = Array.from({ length: 25 }, () => 100);
+        differentials[0] = 200;
+        differentials[rank - 1] = 400;
+
+        return historyOf(differentials);
     }
 
     /** The heights of the bars, oldest first. */
@@ -186,5 +194,22 @@ describe('DifferentialBars scale', () => {
                 '55px',
             ]),
         );
+    });
+
+    // Mutation: the floor of 1,0 removed from `largest` → `110px`, red.
+    it('draws a single differential under 1,0 on the scale of 1,0', async () => {
+        render(<DifferentialBars history={historyOf([5])} colorSlot={0} />);
+
+        await waitFor(() => expect(heights()).toEqual(['55px']));
+    });
+
+    // Mutation: the 4 px given to the null or negative differentials only →
+    // the newest is `1px`, red.
+    it('keeps 4 px for a small differential beside a great one', async () => {
+        render(
+            <DifferentialBars history={historyOf([5, 400])} colorSlot={0} />,
+        );
+
+        await waitFor(() => expect(heights()).toEqual(['110px', '4px']));
     });
 });

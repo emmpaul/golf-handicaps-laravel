@@ -401,6 +401,46 @@ describe('Handicaps page', () => {
         expect(index().style.opacity).toBe('1');
         expect(index().style.transform).toBe('translateY(0)');
     });
+
+    // Spec handicap-index « Index changé, puis autre joueur choisi », design
+    // D1. Mutation: the update on the same key removed from `useSwap` → the
+    // third step fades « 10,0 » out instead of « 11,0 », red.
+    it('fades out the index last shown when it changed before another player is chosen', () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        page.url = '/handicaps';
+        const reloadedPlayers = swapPlayers.map((player) =>
+            player.id === GAB ? { ...player, indexT: 110, rounds: 4 } : player,
+        );
+        const handicaps = (players: typeof swapPlayers, chosen: string) => (
+            <HandicapsIndex
+                players={players}
+                selectedPlayerId={chosen}
+                history={[]}
+            />
+        );
+        const { rerender } = render(handicaps(swapPlayers, GAB));
+        const index = () => screen.getByTestId('player-index');
+
+        expect(index().textContent).toBe('10,0');
+        expect(index().style.opacity).toBe('1');
+
+        rerender(handicaps(reloadedPlayers, GAB));
+
+        expect(index().textContent).toBe('11,0');
+        expect(index().style.opacity).toBe('1');
+
+        rerender(handicaps(reloadedPlayers, MANU));
+
+        expect(index().textContent).toBe('11,0');
+        expect(index().style.opacity).toBe('0');
+
+        act(() => {
+            vi.advanceTimersByTime(140);
+        });
+
+        expect(index().textContent).toBe('15,8');
+        expect(index().style.opacity).toBe('1');
+    });
 });
 
 describe('swap towards a player without index', () => {
