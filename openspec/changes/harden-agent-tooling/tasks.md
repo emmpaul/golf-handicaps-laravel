@@ -8,11 +8,11 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 1. Verrou (BUG-6, design D4)
 
-- [ ] 1.1 RED : dans `.sandcastle/state.test.ts`, l'exécution 100 tient le verrou de `virtual-match` ; l'exécution 200 le prend pour `course-page` avec un `isAlive` qui libère d'abord celui de 100, puis rend `false`. Attendu : 200 l'obtient, un troisième lancement est refusé en nommant `course-page`, et le dossier ne contient que `lock.json`. Mutation : l'`ENOENT` du renommage relancé. Preuve : le test échoue sur « ENOENT … rename ».
-- [ ] 1.2 RED : même fichier, `vi.mock('node:fs')` qui garde le vrai module et rend seul `linkSync` remplaçable ; une fois, il lève une erreur de code `EPERM`. Attendu : `acquireLock` échoue avec le chemin de `lock.json`, « ne peut pas être posé » et `EPERM`, et le dossier reste vide. Mutation : `placeLock` qui rend `false` pour toute erreur. Preuve : le test échoue sur « ENOENT … rename ».
-- [ ] 1.3 GREEN : `.sandcastle/state.ts` selon design D4. Preuve : 1.1 et 1.2 passent, et les autres tests du fichier passent sans avoir changé.
-- [ ] 1.4 `CHANGELOG.md`, `### Fixed` : « Pipeline and factory: a lock released while another run takes it no longer stops that run with a raw `ENOENT`; a disk that refuses the lock gets a message that says so. » Preuve : la ligne est dans le diff.
-- [ ] 1.5 `make format`, puis `make check` au vert. Commiter sous `fix(pipeline): take a lock released in the meantime`. Preuve : `git status` est vide.
+- [x] 1.1 RED : dans `.sandcastle/state.test.ts`, l'exécution 100 tient le verrou de `virtual-match` ; l'exécution 200 le prend pour `course-page` avec un `isAlive` qui libère d'abord celui de 100, puis rend `false`. Attendu : 200 l'obtient, un troisième lancement est refusé en nommant `course-page`, et le dossier ne contient que `lock.json`. Mutation : l'`ENOENT` du renommage relancé. Preuve : le test échoue sur « ENOENT … rename ».
+- [x] 1.2 RED : même fichier, `vi.mock('node:fs')` qui garde le vrai module et rend seul `linkSync` remplaçable ; une fois, il lève une erreur de code `EPERM`. Attendu : `acquireLock` échoue avec le chemin de `lock.json`, « ne peut pas être posé » et `EPERM`, et le dossier reste vide. Mutation : `placeLock` qui rend `false` pour toute erreur. Preuve : le test échoue sur « ENOENT … rename ».
+- [x] 1.3 GREEN : `.sandcastle/state.ts` selon design D4. Preuve : 1.1 et 1.2 passent, et les autres tests du fichier passent sans avoir changé.
+- [x] 1.4 `CHANGELOG.md`, `### Fixed` : « Pipeline and factory: a lock released while another run takes it no longer stops that run with a raw `ENOENT`; a disk that refuses the lock gets a message that says so. » Preuve : la ligne est dans le diff.
+- [x] 1.5 `make format`, puis `make check` au vert. Commiter sous `fix(pipeline): take a lock released in the meantime`. Preuve : `git status` est vide.
 
 ## 2. Vérification du navigateur (BUG-4, design D1 et D2)
 
