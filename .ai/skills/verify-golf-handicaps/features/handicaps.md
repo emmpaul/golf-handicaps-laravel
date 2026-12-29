@@ -35,12 +35,18 @@ Onglet d'un joueur touché après un round écrit ailleurs : `/handicaps` ouvert
 
 État qui prouve : l'index, la tendance et la pastille « PROVISOIRE », ou son absence, sont ceux d'un rechargement complet, et la première ligne de l'historique porte cet index sous « APRÈS ». Sur `/handicaps/calcul`, l'index de l'étape 05 suit de la même façon.
 
+Trois suites du même parcours, sur `/handicaps` :
+
+- Premier round d'un joueur : ajouter un joueur sur `/players`, ouvrir `/handicaps` sur Gab, écrire son premier round, puis toucher son onglet. Son index et la pastille « PROVISOIRE » s'affichent, sans « Pas encore d'index. ».
+- Index retouché, puis autre joueur choisi : ce joueur affiché, écrire un autre de ses rounds, toucher de nouveau son onglet, puis celui de Manu. Le nouvel index s'efface et « 18,1 » le remplace ; l'index d'avant la relecture ne revient à aucune image. L'effacement dure 140 ms : un script `playwright-core` jetable sous `reports/` relève à chaque image (`requestAnimationFrame`) le texte et l'opacité de `[data-testid=player-index]`.
+- Session fermée entre-temps : `/handicaps` ouvert sur Gab, « Se déconnecter » depuis l'accueil dans un second onglet du même navigateur, puis toucher l'onglet de Sean dans le premier. L'adresse devient `/login`, et aucune réponse reçue après le toucher ne contient un nom de joueur ni un index. Le même script ouvre le second onglet et lit les réponses.
+
 ## Gotchas
 
 - Le signe des index est le vrai moins « − », pas le tiret. Copier le nom d'un `snapshot`.
 - Tout round ajouté, modifié ou supprimé change les index : ceux cités valent juste après `make demo`.
 - Le bloc STATS arrive avec la page : il est là dès le premier relevé, et la liste des rounds ne descend pas.
 - Sans deux joueurs cochés, `/strokes` demande d'en choisir et n'affiche aucun coup.
-- Échec connu : aucun joueur de démonstration n'a d'index provisoire (1 ou 2 rounds). La page de calcul en donne seulement la règle.
+- Échec connu : aucun joueur de démonstration n'a d'index provisoire (1 ou 2 rounds). La page de calcul en donne seulement la règle ; pour voir la pastille, suivre « Premier round d'un joueur ».
 - Sur `/strokes`, le bloc de coups d'un joueur entre en 250 ms. `drive` attend 400 ms de calme avant de capturer : une capture montre toujours l'état final, jamais l'entrée.
 - L'échelle du graphique se lit sur les 20 barres dessinées : la plus haute fait 110 px, même si un round plus ancien a un plus grand différentiel. `drive` ne lit pas une hauteur : un script `playwright-core` jetable sous `reports/` mesure les `[data-part=bar]`, une fois l'animation de 600 ms finie.
