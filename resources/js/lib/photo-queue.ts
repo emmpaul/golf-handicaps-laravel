@@ -266,7 +266,7 @@ export function sendingKey(): string | null {
  * le fait pas rejeter : un effacement raté laisse partir les photos suivantes,
  * une lecture ratée arrête le passage.
  */
-export function flush(): Promise<FlushOutcome> {
+export async function flush(): Promise<FlushOutcome> {
     if (navigator.locks) {
         return navigator.locks.request(LOCK, drain);
     }
