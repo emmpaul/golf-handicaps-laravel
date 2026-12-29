@@ -5,6 +5,7 @@
 La pull request #126 (changement archivé `harden-agent-tooling`) a laissé huit points mineurs, repris par l'issue #127. Relus dans le dépôt, une partie est déjà réglée ou n'a plus d'objet. Il reste :
 
 - `drive` dit « Aucun navigateur n'écoute : make browser » quand un autre programme tient le port 9333. `make browser` ne peut pas prendre ce port : il échoue après 15 s, et l'agent tourne en rond ;
+- `make browser` n'a qu'un profil et qu'un `chrome.pid` pour tous les ports. Si son Chrome vit déjà sur un autre port, ou est figé, le relancer écrase ce PID et échoue après 15 s : `make browser-stop` et le pipeline ne savent plus le fermer. Conseiller un autre `CDP_PORT` rend ce cas plus fréquent ;
 - le skill `verify-golf-handicaps` ne dit pas quoi faire si un navigateur refuse le pilotage avant que la session ait rien lancé. Le message lui indique `make browser-stop`, qui peut fermer le Chrome du mainteneur ou d'un autre agent ;
 - la spec `ai-pipeline` n'annonce pas que le Chrome ouvert par le mainteneur pendant l'exécution est fermé lui aussi ;
 - aucun scénario ni test ne couvre le verrou sur un disque en lecture seule. Si le dossier des exécutions n'existe pas encore, l'erreur sort toujours brute.
@@ -13,8 +14,10 @@ La pull request #126 (changement archivé `harden-agent-tooling`) a laissé huit
 
 - **`drive`** : un troisième message, quand le port est tenu par un programme qui ne répond pas comme un navigateur. Il indique de choisir un autre `CDP_PORT`. `drive doctor` le reprend.
 - **`make browser`** : s'il échoue après 15 s, il ferme le Chrome qu'il vient de lancer. Sans cela, ce Chrome garde le profil, et le relancer sur un autre `CDP_PORT` échoue aussi (design, « Context »).
-- **Skill, ouverture** : la place est prise si un navigateur répond déjà, qu'il se laisse piloter ou non. La session s'arrête sans lancer `make browser-stop`. Si un autre programme tient le port, elle en choisit un autre.
-- **Spec `ai-pipeline`** : tout navigateur lancé par `make browser` depuis le lancement est fermé, quel qu'en soit l'auteur. Le code le fait déjà.
+- **`make browser`, Chrome déjà lancé** : si le sien vit déjà sans répondre sur l'adresse demandée, il refuse aussitôt, nomme son PID et ne touche à rien.
+- **`make browser-stop`** : il attend la fin du Chrome, et le force à s'arrêter après 5 s. Un Chrome figé survit au signal actuel, alors que `chrome.pid` est supprimé.
+- **Skill, ouverture** : la place est prise si un navigateur répond déjà, qu'il se laisse piloter ou non. La session s'arrête sans lancer `make browser-stop`. Si un autre programme tient le port, elle en choisit un autre. Si `make browser` annonce alors un Chrome qu'elle n'a pas lancé, elle s'arrête aussi.
+- **Spec `ai-pipeline`** : tout navigateur lancé par `make browser` depuis le lancement est fermé, quels qu'en soient l'auteur et le port. Le code du pipeline ne change pas : il ferme le Chrome que désigne `chrome.pid`, et le refus de `make browser` empêche maintenant de perdre ce PID.
 - **Verrou** : la création du dossier passe par le même message que la pose. Un test couvre le disque en lecture seule.
 - **`CHANGELOG.md`** : une ligne par changement.
 
@@ -40,8 +43,8 @@ Aucune.
 ### Modified Capabilities
 
 - `browser-verification` : l'échec de connexion distingue trois cas ; le mode d'emploi couvre un navigateur qui refuse le pilotage et un port pris.
-- `ai-pipeline` : le navigateur fermé quel qu'en soit l'auteur ; le verrou sur un disque en lecture seule.
-- `local-development-environment` : `make browser` ne laisse pas de Chrome derrière un échec.
+- `ai-pipeline` : le navigateur fermé quels qu'en soient l'auteur et le port ; le verrou sur un disque en lecture seule.
+- `local-development-environment` : `make browser` ne laisse pas de Chrome derrière un échec et refuse d'en lancer un second ; `make browser-stop` ferme aussi un Chrome figé.
 
 ## Impact
 
