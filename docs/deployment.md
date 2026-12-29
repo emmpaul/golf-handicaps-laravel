@@ -407,7 +407,7 @@ git diff --name-only <ancien-tag> <nouveau-tag> -- database/migrations
 
 Puis lire la méthode `up()` de chacune.
 
-Le retour à l'image précédente sera essayé à la première paire de versions publiées, `v0.1.0` puis `v0.1.1`, et noté ici.
+Aucun essai du retour à l'image précédente n'a été consigné sur le serveur. Seul le retour du mode worker à l'image `v0.2.0` a été essayé, sur la stack locale le 2026-10-29 (« Retour arrière du mode worker »). Un essai fait plus tard se note ici, avec sa date et ses versions.
 
 ### Retour arrière du mode worker
 
