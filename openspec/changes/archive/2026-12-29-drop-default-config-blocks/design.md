@@ -69,5 +69,5 @@ L'issue propose aussi d'aligner la liste de la proposition archivée. Cette list
 
 ## Risks / Trade-offs
 
-- [Une montée de version de Laravel change un défaut que le projet n'écrit plus : pilote par défaut, préfixe du cache, table des migrations ou des jobs échoués] → `docker-compose.yml` et `.env.example` fixent `DB_CONNECTION`, `CACHE_STORE` et `QUEUE_CONNECTION`. Pour le reste, l'ADR demande déjà le relevé `config:show` à chaque retrait ; la pile de fumée montre un démarrage cassé.
+- [Une montée de version de Laravel change un défaut que le projet n'écrit plus : pilote par défaut, préfixe du cache, table des migrations ou des jobs échoués] → `docker-compose.yml` et `.env.example` fixent `DB_CONNECTION`, `CACHE_STORE` et `QUEUE_CONNECTION`. Pour le reste, l'ADR demande le relevé `config:show` à chaque retrait et, depuis `settle-default-config-blocks-trim`, à chaque montée de version ; la pile de fumée, qui part d'une base vide, ne verrait pas une table renommée.
 - [Un `config:show` affiche des secrets] → Les relevés vont dans un dossier de `mktemp -d`, effacé en fin de section, jamais recopiés dans un compte rendu.
