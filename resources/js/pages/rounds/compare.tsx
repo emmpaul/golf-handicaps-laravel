@@ -116,10 +116,7 @@ export default function RoundsCompare({ courses, match }: VirtualMatchPage) {
                                 <div className="mt-6">
                                     <RoundScorecard
                                         card={{
-                                            holes: match.holes.map((hole) => ({
-                                                ...hole,
-                                                distance: null,
-                                            })),
+                                            holes: match.holes,
                                             lines: match.picks,
                                         }}
                                     />

@@ -16,7 +16,7 @@ final class LatestRound
     public function __construct(private readonly RoundLeaderboard $leaderboard) {}
 
     /**
-     * @return array{id: string, playedOn: string, courseName: string, tees: string, leaderboard: list<array{playerId: string, name: string, colorSlot: int, gross: int, indexBeforeT: int|null, playingHandicap: int|null, net: int|null, rank: int|null}>}|null
+     * @return array{id: string, playedOn: string, courseName: string, tees: string, leaderboard: list<array{playerId: string, name: string, colorSlot: int, gross: int, playingHandicap: int|null, net: int|null, rank: int|null}>}|null
      */
     public function get(): ?array
     {

@@ -29,7 +29,6 @@ final class NetRanking
         return array_map(
             fn (NetEntry $entry, ?int $handicap, ?int $net, ?int $rank): RankedNet => new RankedNet(
                 gross: $entry->gross,
-                indexBeforeT: $entry->indexBeforeT,
                 playingHandicap: $handicap,
                 net: $net,
                 rank: $rank,

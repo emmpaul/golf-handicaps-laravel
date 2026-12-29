@@ -97,7 +97,6 @@ const match: NonNullable<VirtualMatchPage['match']> = {
         {
             ...manu,
             gross: 88,
-            indexBeforeT: 174,
             playingHandicap: 23,
             net: 65,
             rank: 1,
@@ -105,7 +104,6 @@ const match: NonNullable<VirtualMatchPage['match']> = {
         {
             ...sean,
             gross: 84,
-            indexBeforeT: 125,
             playingHandicap: 16,
             net: 68,
             rank: 2,
@@ -113,7 +111,6 @@ const match: NonNullable<VirtualMatchPage['match']> = {
         {
             ...gab,
             gross: 74,
-            indexBeforeT: 10,
             playingHandicap: 2,
             net: 72,
             rank: 3,
@@ -248,7 +245,6 @@ describe('Virtual match page', () => {
                         {
                             ...match.leaderboard[1],
                             gross: 95,
-                            indexBeforeT: null,
                             playingHandicap: null,
                             net: null,
                             rank: null,

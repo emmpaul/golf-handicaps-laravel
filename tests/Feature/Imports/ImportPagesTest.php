@@ -166,8 +166,6 @@ describe('with a session', function () {
 
         expect($response->inertiaProps('import'))->toBe([
             'id' => $import->id,
-            'status' => 'ready',
-            'label' => 'Prêt à vérifier',
             'failure' => null,
         ])->and($response->inertiaProps('editor'))->toBe([
             'card' => [

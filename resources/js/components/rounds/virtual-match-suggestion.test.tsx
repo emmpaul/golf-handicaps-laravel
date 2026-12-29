@@ -23,8 +23,8 @@ const SEAN_ROUND = '0190a6b2-7c3e-7000-8000-0000000000b3';
 
 const PICKS = `${ROUND}.${MANU},${GAB_ROUND}.${GAB}`;
 
-const gab = { name: 'Gab', colorSlot: 0, playedOn: '2026-11-18' };
-const sean = { name: 'Sean', colorSlot: 2, playedOn: '2026-11-20' };
+const gab = { name: 'Gab', playedOn: '2026-11-18' };
+const sean = { name: 'Sean', playedOn: '2026-11-20' };
 
 describe('VirtualMatchSuggestion', () => {
     it('says « Gab (18 nov.) a joué ce parcours. » and links to the virtual match', () => {

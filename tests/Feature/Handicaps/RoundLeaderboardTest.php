@@ -6,8 +6,8 @@
  * « Classement net avec rating »; design D5.
  *
  * Mutations that turn these tests red:
- * - index_after_t read instead of index_before_t: Sean, on his first round, gets an index of
- *   11,0, a playing handicap of 11, a net of 70 and the rank 1;
+ * - index_after_t read instead of index_before_t: Sean, on his first round, gets a playing
+ *   handicap of 11, a net of 70 and the rank 1;
  * - the rating of the round not passed to its NetEntry: on 71,4 / 144 the handicaps are 1
  *   and 17, Gab and Manu share the rank 1;
  * - a par of 72 hard-coded instead of the par total of the round: on 71,4 / 144 the handicaps
@@ -52,9 +52,9 @@ test('the reference card is ranked with the index of each player just before it'
     $round = createRoundCard($card);
 
     expect(app(RoundLeaderboard::class)->for($round)['lines'])->toBe([
-        ['playerId' => $this->gab->id, 'name' => 'Gab', 'colorSlot' => 0, 'gross' => 72, 'indexBeforeT' => 10, 'playingHandicap' => 1, 'net' => 71, 'rank' => 1],
-        ['playerId' => $this->manu->id, 'name' => 'Manu', 'colorSlot' => 1, 'gross' => 88, 'indexBeforeT' => 170, 'playingHandicap' => 17, 'net' => 71, 'rank' => 1],
-        ['playerId' => $sean->id, 'name' => 'Sean', 'colorSlot' => 2, 'gross' => 81, 'indexBeforeT' => null, 'playingHandicap' => null, 'net' => null, 'rank' => null],
+        ['playerId' => $this->gab->id, 'name' => 'Gab', 'colorSlot' => 0, 'gross' => 72, 'playingHandicap' => 1, 'net' => 71, 'rank' => 1],
+        ['playerId' => $this->manu->id, 'name' => 'Manu', 'colorSlot' => 1, 'gross' => 88, 'playingHandicap' => 17, 'net' => 71, 'rank' => 1],
+        ['playerId' => $sean->id, 'name' => 'Sean', 'colorSlot' => 2, 'gross' => 81, 'playingHandicap' => null, 'net' => null, 'rank' => null],
     ]);
 });
 
@@ -64,7 +64,7 @@ test('the round after Paynes Valley is ranked with the course handicap of a conf
 
     $leaderboard = app(RoundLeaderboard::class)->for($round);
     $ranking = array_map(
-        fn (array $row): array => [$row['name'], $row['gross'], $row['indexBeforeT'], $row['playingHandicap'], $row['net'], $row['rank']],
+        fn (array $row): array => [$row['name'], $row['gross'], $row['playingHandicap'], $row['net'], $row['rank']],
         $leaderboard['lines'],
     );
 
@@ -74,7 +74,7 @@ test('the round after Paynes Valley is ranked with the course handicap of a conf
     'a rating typed for BETHPAGE BLACK / Red' => [
         fn () => CourseRating::factory()->bethpageRed()->create(),
         ['ratingT' => 714, 'slope' => 144],
-        [['Gab', 72, 10, 2, 70, 2], ['Manu', 88, 170, 22, 66, 1]],
+        [['Gab', 72, 2, 70, 2], ['Manu', 88, 22, 66, 1]],
     ],
     // Mutations: the round rated as soon as its row exists, whatever rating_t (a TypeError on
     // the null rating), the rating read in tees_read (71,4 / 144 of the tee Red, handicaps
@@ -82,12 +82,12 @@ test('the round after Paynes Valley is ranked with the course handicap of a conf
     'a proposal of 71,4 / 144 not confirmed leaves the round without rating' => [
         fn () => CourseRating::factory()->proposed()->create(),
         null,
-        [['Gab', 72, 10, 1, 71, 1], ['Manu', 88, 170, 17, 71, 1]],
+        [['Gab', 72, 1, 71, 1], ['Manu', 88, 17, 71, 1]],
     ],
     // Mutation: the round rated only on a source manual, the handicaps then 1 and 17.
     'the proposal confirmed from SGT' => [
         fn () => CourseRating::factory()->confirmedFromSgt()->create(),
         ['ratingT' => 714, 'slope' => 144],
-        [['Gab', 72, 10, 2, 70, 2], ['Manu', 88, 170, 22, 66, 1]],
+        [['Gab', 72, 2, 70, 2], ['Manu', 88, 22, 66, 1]],
     ],
 ]);

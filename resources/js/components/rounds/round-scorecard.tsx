@@ -6,11 +6,10 @@ import { cn } from '@/lib/utils';
 
 /** The card of a saved round, as RoundDetail sends it. */
 export type SavedCard = {
-    holes: { par: number; strokeIndex: number; distance: number | null }[];
+    holes: { par: number; strokeIndex: number }[];
     lines: {
         playerId: string;
         name: string;
-        colorSlot: number;
         strokes: number[];
         /** Date of the round, given by a virtual match only: « 18 nov. » under the name. */
         playedOn?: string;

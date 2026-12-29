@@ -8,7 +8,6 @@ export type ScoreTint = 'good' | 'neutral' | 'bad';
 
 /** Le bloc STATS d'un joueur tel que `PlayerScoringStats` l'envoie (D13). */
 export type ScoringStatsData = {
-    rounds: number;
     holes: number;
     averageGrossT: number;
     bestGross: number;
@@ -18,7 +17,6 @@ export type ScoringStatsData = {
     classPercents: number[];
     pars: {
         par: number;
-        holes: number;
         averageT: number;
         deltaT: number;
         tint: ScoreTint;

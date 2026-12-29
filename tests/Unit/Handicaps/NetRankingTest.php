@@ -25,9 +25,9 @@ test('Gab (10) and Manu (174) at 72 and 88 are tied first at 71 net; without ind
         new NetEntry(88, 174, 71, null),
         new NetEntry(80, null, 71, null),
     ]))->toEqual([
-        new RankedNet(gross: 72, indexBeforeT: 10, playingHandicap: 1, net: 71, rank: 1),
-        new RankedNet(gross: 88, indexBeforeT: 174, playingHandicap: 17, net: 71, rank: 1),
-        new RankedNet(gross: 80, indexBeforeT: null, playingHandicap: null, net: null, rank: null),
+        new RankedNet(gross: 72, playingHandicap: 1, net: 71, rank: 1),
+        new RankedNet(gross: 88, playingHandicap: 17, net: 71, rank: 1),
+        new RankedNet(gross: 80, playingHandicap: null, net: null, rank: null),
     ]);
 });
 
@@ -36,14 +36,14 @@ test('Gab (10) and Manu (174) at 72 and 88 on 71,4 / 144: handicaps 2 and 23, ne
         new NetEntry(72, 10, 71, new CourseRating(714, 144)),
         new NetEntry(88, 174, 71, new CourseRating(714, 144)),
     ]))->toEqual([
-        new RankedNet(gross: 72, indexBeforeT: 10, playingHandicap: 2, net: 70, rank: 2),
-        new RankedNet(gross: 88, indexBeforeT: 174, playingHandicap: 23, net: 65, rank: 1),
+        new RankedNet(gross: 72, playingHandicap: 2, net: 70, rank: 2),
+        new RankedNet(gross: 88, playingHandicap: 23, net: 65, rank: 1),
     ]);
 });
 
 test('a plus player at −1,6 before a round without rating plays 70: handicap −2, net 72', function () {
     expect(NetRanking::rank([new NetEntry(70, -16, 71, null)]))->toEqual([
-        new RankedNet(gross: 70, indexBeforeT: -16, playingHandicap: -2, net: 72, rank: 1),
+        new RankedNet(gross: 70, playingHandicap: -2, net: 72, rank: 1),
     ]);
 });
 
@@ -67,12 +67,12 @@ test('each line plays on the par of its own round', function (?CourseRating $rat
 })->with([
     // Gab 1,0 × 144 / 113 + 71,4 − 71 = 1,67: 2; Manu 17,4 × 144 / 113 + 71,4 − 72 = 21,57: 22.
     'rated 71,4 / 144' => [new CourseRating(714, 144), [
-        new RankedNet(gross: 74, indexBeforeT: 10, playingHandicap: 2, net: 72, rank: 2),
-        new RankedNet(gross: 88, indexBeforeT: 174, playingHandicap: 22, net: 66, rank: 1),
+        new RankedNet(gross: 74, playingHandicap: 2, net: 72, rank: 2),
+        new RankedNet(gross: 88, playingHandicap: 22, net: 66, rank: 1),
     ]],
     // Gab 1,0 + 71 − 71: 1; Manu 17,4 + 72 − 72: 17.
     'without a rating' => [null, [
-        new RankedNet(gross: 74, indexBeforeT: 10, playingHandicap: 1, net: 73, rank: 2),
-        new RankedNet(gross: 88, indexBeforeT: 174, playingHandicap: 17, net: 71, rank: 1),
+        new RankedNet(gross: 74, playingHandicap: 1, net: 73, rank: 2),
+        new RankedNet(gross: 88, playingHandicap: 17, net: 71, rank: 1),
     ]],
 ]);

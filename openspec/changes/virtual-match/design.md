@@ -64,7 +64,7 @@ Alternative écartée : envoyer tous les joueurs-rounds du parcours avec leurs s
 
 ### D6. Suggestion portée par la page du round
 
-`RoundController::show` ajoute la prop `virtualMatch: { suggested: list<{ name, colorSlot, playedOn }>, picks: string }`. `picks` contient les joueurs de la carte dans l'ordre, puis les suggérés dans l'ordre de la liste. Le front choisit le texte :
+`RoundController::show` ajoute la prop `virtualMatch: { suggested: list<{ name, playedOn }>, picks: string }`. `picks` contient les joueurs de la carte dans l'ordre, puis les suggérés dans l'ordre de la liste. Le front choisit le texte :
 
 - avec des suggérés, l'encadré (« Gab (18 nov.) a joué ce parcours. » ou « … et … ont joué ce parcours. ») et son lien « Voir la partie virtuelle » ;
 - sans suggéré, le lien « Comparer avec d'autres rounds ».

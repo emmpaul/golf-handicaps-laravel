@@ -19,7 +19,6 @@ import {
 
 /** Gab on the reference card IMG_3064 alone. */
 const gabOneRound: ScoringStatsData = {
-    rounds: 1,
     holes: 18,
     averageGrossT: 720,
     bestGross: 72,
@@ -27,9 +26,9 @@ const gabOneRound: ScoringStatsData = {
     classes: [0, 3, 11, 4, 0],
     classPercents: [0, 17, 61, 22, 0],
     pars: [
-        { par: 3, holes: 4, averageT: 30, deltaT: 0, tint: 'good' },
-        { par: 4, holes: 11, averageT: 43, deltaT: 3, tint: 'good' },
-        { par: 5, holes: 3, averageT: 43, deltaT: -7, tint: 'good' },
+        { par: 3, averageT: 30, deltaT: 0, tint: 'good' },
+        { par: 4, averageT: 43, deltaT: 3, tint: 'good' },
+        { par: 5, averageT: 43, deltaT: -7, tint: 'good' },
     ],
 };
 
@@ -44,7 +43,6 @@ const gabHoleInOne: ScoringStatsData = {
 
 /** Gab on the reference card and a second round with Manu's strokes. */
 const gabTwoRounds: ScoringStatsData = {
-    rounds: 2,
     holes: 36,
     averageGrossT: 800,
     bestGross: 72,
@@ -52,17 +50,17 @@ const gabTwoRounds: ScoringStatsData = {
     classes: [0, 4, 16, 11, 5],
     classPercents: [0, 11, 44, 31, 14],
     pars: [
-        { par: 3, holes: 8, averageT: 31, deltaT: 1, tint: 'good' },
-        { par: 4, holes: 22, averageT: 47, deltaT: 7, tint: 'neutral' },
-        { par: 5, holes: 6, averageT: 53, deltaT: 3, tint: 'neutral' },
+        { par: 3, averageT: 31, deltaT: 1, tint: 'good' },
+        { par: 4, averageT: 47, deltaT: 7, tint: 'neutral' },
+        { par: 5, averageT: 53, deltaT: 3, tint: 'neutral' },
     ],
 };
 
 /** Manu on the reference card alone (averages by par only). */
 const manuPars: ScoringStatsData['pars'] = [
-    { par: 3, holes: 4, averageT: 33, deltaT: 3, tint: 'good' },
-    { par: 4, holes: 11, averageT: 51, deltaT: 11, tint: 'bad' },
-    { par: 5, holes: 3, averageT: 63, deltaT: 13, tint: 'bad' },
+    { par: 3, averageT: 33, deltaT: 3, tint: 'good' },
+    { par: 4, averageT: 51, deltaT: 11, tint: 'bad' },
+    { par: 5, averageT: 63, deltaT: 13, tint: 'bad' },
 ];
 
 /** The row of a class of the distribution, by its name. */

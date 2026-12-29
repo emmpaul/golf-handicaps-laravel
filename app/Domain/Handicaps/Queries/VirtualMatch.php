@@ -36,7 +36,7 @@ final class VirtualMatch
      *     rating: array{ratingT: int, slope: int}|null,
      *     candidates: list<array{roundId: string, playerId: string, name: string, colorSlot: int, playedOn: string, partners: list<string>, gross: int}>,
      *     picks: list<array{roundId: string, playerId: string, name: string, colorSlot: int, playedOn: string, strokes: list<int>}>,
-     *     leaderboard: list<array{roundId: string, playerId: string, name: string, colorSlot: int, playedOn: string, gross: int, indexBeforeT: int|null, playingHandicap: int|null, net: int|null, rank: int|null}>,
+     *     leaderboard: list<array{roundId: string, playerId: string, name: string, colorSlot: int, playedOn: string, gross: int, playingHandicap: int|null, net: int|null, rank: int|null}>,
      *     holes: list<array{par: int, strokeIndex: int}>,
      *     holesDiffer: bool,
      * }
@@ -179,7 +179,7 @@ final class VirtualMatch
      *
      * @param  list<PlayerRound>  $chosen
      * @param  array<string, list<array{par: int, strokeIndex: int}>>  $holes
-     * @return list<array{roundId: string, playerId: string, name: string, colorSlot: int, playedOn: string, gross: int, indexBeforeT: int|null, playingHandicap: int|null, net: int|null, rank: int|null}>
+     * @return list<array{roundId: string, playerId: string, name: string, colorSlot: int, playedOn: string, gross: int, playingHandicap: int|null, net: int|null, rank: int|null}>
      */
     private function leaderboard(array $chosen, array $holes, ?CourseRating $rating): array
     {
@@ -197,7 +197,6 @@ final class VirtualMatch
             'colorSlot' => $line['colorSlot'],
             'playedOn' => $line['playedOn'],
             'gross' => $net->gross,
-            'indexBeforeT' => $net->indexBeforeT,
             'playingHandicap' => $net->playingHandicap,
             'net' => $net->net,
             'rank' => $net->rank,

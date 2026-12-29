@@ -103,8 +103,8 @@ describe('with a session', function () {
                     'courseName' => 'BETHPAGE BLACK',
                     'tees' => 'Red',
                     'leaderboard' => [
-                        ['playerId' => $this->gab->id, 'name' => 'Gab', 'colorSlot' => 0, 'gross' => 72, 'indexBeforeT' => 10, 'playingHandicap' => 1, 'net' => 71, 'rank' => 1],
-                        ['playerId' => $this->manu->id, 'name' => 'Manu', 'colorSlot' => 1, 'gross' => 88, 'indexBeforeT' => 170, 'playingHandicap' => 17, 'net' => 71, 'rank' => 1],
+                        ['playerId' => $this->gab->id, 'name' => 'Gab', 'colorSlot' => 0, 'gross' => 72, 'playingHandicap' => 1, 'net' => 71, 'rank' => 1],
+                        ['playerId' => $this->manu->id, 'name' => 'Manu', 'colorSlot' => 1, 'gross' => 88, 'playingHandicap' => 17, 'net' => 71, 'rank' => 1],
                     ],
                 ])
                 ->where('pendingImports', 1));

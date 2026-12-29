@@ -27,14 +27,12 @@ describe('RoundScorecard', () => {
                         {
                             playerId: GAB,
                             name: 'Gab',
-                            colorSlot: 0,
                             strokes: GAB_STROKES,
                             playedOn: '2026-11-18',
                         },
                         {
                             playerId: MANU,
                             name: 'Manu',
-                            colorSlot: 1,
                             strokes: MANU_STROKES,
                             playedOn: '2026-11-19',
                         },
@@ -65,9 +63,8 @@ describe('RoundScorecard', () => {
         const lines = [
             { playerId: GAB, name: JEAN_FRANCOIS, playedOn: '2026-11-18' },
             { playerId: MANU, name: JEAN_PHILIPPE, playedOn: '2026-11-19' },
-        ].map((player, colorSlot) => ({
+        ].map((player) => ({
             ...player,
-            colorSlot,
             strokes: GAB_STROKES,
         }));
 
