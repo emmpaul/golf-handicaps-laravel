@@ -51,9 +51,9 @@ import type { CourseWithLookup } from '@/pages/courses/index';
 // Mutations: accessible names without the tees (« Rating de BETHPAGE BLACK »)
 // → the naming test goes red; « Retirer la rating » shown on a row without
 // rating → the removal presence test goes red; « Enregistrer » left enabled
-// during the removal → the removal pending test goes red; `aria-describedby`
-// dropped → the error test goes red; ComputationLink removed → the link test
-// goes red.
+// during the removal → the case « a removal » of « lets $other open and fill
+// during $write… » goes red; `aria-describedby` dropped → the error test goes
+// red; ComputationLink removed → the link test goes red.
 // Spec course-ratings « Mise en page de la page Parcours » and « Recherche SGT
 // dans le bloc d'un parcours »:
 // - a relaunched course left in « Confirmés » (the rating alone looked at) →
@@ -302,8 +302,29 @@ const title = () => screen.getByRole('heading', { level: 1 });
 const waitOf = (label: string) =>
     within(row(label)).getByRole('status').textContent;
 
+/** Opens a row, types its slope and sends it. */
+async function sendSlope(label: string, value: string): Promise<void> {
+    await userEvent.click(toggle(label));
+    await fill(slope(label), value);
+    await send(saveButton(label));
+}
+
+/** BETHPAGE BLACK keeps the refused « 160 », its message under the field. */
+function expectRefused160(): void {
+    expect(slope(BETHPAGE)).toHaveValue('160');
+    expect(within(row(BETHPAGE)).getByRole('alert').textContent).toBe(
+        'Slope entre 55 et 155',
+    );
+}
+
+/** The scale of each slope bar, in the order of the page. */
+const bars = () =>
+    Array.from(
+        document.querySelectorAll<HTMLElement>('[data-part="fill"]'),
+    ).map((bar) => bar.style.transform);
+
 describe('Courses page', () => {
-    it('shows « BETHPAGE BLACK · Red », its slope 144 and « Rating 71,4 · Par 71 · 3 rounds », without pill, then the prefilled fields', () => {
+    it('shows « BETHPAGE BLACK · Red », its slope 144 and « Rating 71,4 · Par 71 · 3 rounds », without pill', () => {
         render(<CoursesIndex courses={courses} lookupPending={false} />);
 
         const line = row(BETHPAGE);
@@ -328,14 +349,9 @@ describe('Courses page', () => {
         );
         expect(within(line).queryByTestId('course-status')).toBeNull();
         expect(within(line).queryByText(/confirmé/i)).toBeNull();
-
-        touch(BETHPAGE);
-
-        expect(rating(BETHPAGE)).toHaveValue('71,4');
-        expect(slope(BETHPAGE)).toHaveValue('144');
     });
 
-    it('shows « Sans rating · Par 72 · 1 round » without slope, bar nor status, then empty fields for PAYNES VALLEY', () => {
+    it('shows « Sans rating · Par 72 · 1 round » without slope, bar nor status for PAYNES VALLEY', () => {
         render(<CoursesIndex courses={courses} lookupPending={false} />);
 
         const line = row(PAYNES);
@@ -345,11 +361,6 @@ describe('Courses page', () => {
         expect(line.querySelector('[data-slot="slope-bar"]')).toBeNull();
         expect(within(line).queryByTestId('course-status')).toBeNull();
         expect(groupRows('À régler')).toEqual([PAYNES]);
-
-        touch(PAYNES);
-
-        expect(rating(PAYNES)).toHaveValue('');
-        expect(slope(PAYNES)).toHaveValue('');
     });
 
     // Spec « Groupes de la page Parcours ».
@@ -518,18 +529,14 @@ describe('Courses page', () => {
         expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
             'Parcours',
         );
-        expect(
-            screen.queryByText(/Course rating et slope par parcours/),
-        ).toBeNull();
     });
 
     it("shows « Aucun parcours : enregistrez d'abord un round. » without course", () => {
         render(<CoursesIndex courses={[]} lookupPending={false} />);
 
         expect(
-            screen.getByText("Aucun parcours : enregistrez d'abord un round.")
-                .textContent,
-        ).toBe("Aucun parcours : enregistrez d'abord un round.");
+            screen.getByText("Aucun parcours : enregistrez d'abord un round."),
+        ).toBeInTheDocument();
         expect(groupRows('À régler')).toBeNull();
         expect(groupRows('Confirmés')).toBeNull();
     });
@@ -550,20 +557,9 @@ describe('Courses page', () => {
             rating: '74,1',
             slope: '140',
         });
-        expect(
-            (put.mock.calls[0][2] as { preserveScroll?: boolean })
-                .preserveScroll,
-        ).toBe(true);
-    });
-
-    it('shows « Enregistrement de la rating… » on the sent row, its button disabled', async () => {
-        render(<CoursesIndex courses={courses} lookupPending={false} />);
-        touch(BETHPAGE);
-
-        await send(saveButton(BETHPAGE));
-
-        expect(waitOf(BETHPAGE)).toBe('Enregistrement de la rating…');
-        expect(saveButton(BETHPAGE)).toBeDisabled();
+        expect((put.mock.calls[0][2] as VisitOptions).preserveScroll).toBe(
+            true,
+        );
     });
 
     it('shows « Slope entre 55 et 155 » tied to the slope field of its row', async () => {
@@ -690,19 +686,6 @@ describe('Courses page', () => {
         expect(options.preserveScroll).toBe(true);
     });
 
-    it('shows « Retrait de la rating… » and disables both buttons of the row while removing', async () => {
-        render(<CoursesIndex courses={courses} lookupPending={false} />);
-        touch(BETHPAGE);
-
-        await pressSend(REMOVE_BETHPAGE);
-
-        expect(waitOf(BETHPAGE)).toBe('Retrait de la rating…');
-        expect(saveButton(BETHPAGE)).toBeDisabled();
-        expect(
-            screen.getByRole('button', { name: REMOVE_BETHPAGE }),
-        ).toBeDisabled();
-    });
-
     // Spec handicap-index « Lien vers le calcul de l'index »: a link to the
     // computation page, none of the rule lines on the page. Mutations: the
     // former folded block kept, or the link sent to /handicaps → red.
@@ -742,8 +725,8 @@ describe('Courses page', () => {
 //   relaunch presence test goes red;
 // - the proposal shown only without tees read → the poll test, whose reload
 //   brings the proposal of BETHPAGE BLACK / Red, goes red;
-// - the manual form keyed on the status too → the reload keeps-typing tests
-//   go red.
+// - the manual form keyed on the status too → « keeps the row open, « 71 »
+//   typed… » goes red.
 describe('Courses page, lookup on Simulator Golf Tour', () => {
     it('shows « Recherche en cours » in cyan with the pending indicator, and a confirmed row without status, indicator nor note', () => {
         render(
@@ -768,22 +751,19 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
 
     it('colours the statuts: a choice to make in amber, a failure in red, the others neutral', () => {
         render(
-            <CoursesIndex
-                courses={[
-                    proposed,
-                    chooseTee,
-                    chooseCourse,
-                    failed,
-                    notFound,
-                    course('PAYNES VALLEY', 'White', {
-                        id: PAYNES_ID,
-                        status: 'manual',
-                        label: 'Saisie manuelle',
-                        note: 'Lecture IA impossible',
-                    }),
-                ]}
-                lookupPending={false}
-            />,
+            page([
+                proposed,
+                chooseTee,
+                chooseCourse,
+                failed,
+                notFound,
+                course('PAYNES VALLEY', 'White', {
+                    id: PAYNES_ID,
+                    status: 'manual',
+                    label: 'Saisie manuelle',
+                    note: 'Lecture IA impossible',
+                }),
+            ]),
         );
 
         const statusOf = (label: string) =>
@@ -817,12 +797,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
     });
 
     it('keeps the slope 144, its bar and « Rating 71,4 » in « À régler » beside « Proposition à confirmer » after a relaunch of a confirmed course', () => {
-        render(
-            <CoursesIndex
-                courses={[{ ...proposed, ratingT: 714, slope: 144 }]}
-                lookupPending={false}
-            />,
-        );
+        render(page([{ ...proposed, ratingT: 714, slope: 144 }]));
 
         const line = row('BETHPAGE BLACK / Red');
 
@@ -865,11 +840,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         expect(confirmButton).toHaveClass('bg-ink', 'text-bg');
         expect(confirmButton.className).toContain('h-11');
         // Above the fields of the block.
-        expect(
-            confirmButton.compareDocumentPosition(
-                screen.getByLabelText('Rating de BETHPAGE BLACK / Red'),
-            ) & Node.DOCUMENT_POSITION_FOLLOWING,
-        ).toBeTruthy();
+        expectInOrder(confirmButton, rating(BETHPAGE));
 
         const card = within(line).getByRole('link', { name: 'Carte SGT' });
         const view = within(line).getByRole('link', {
@@ -967,11 +938,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         expect(
             within(items[1]).getByText('The Pines Sanctuary Cove').textContent,
         ).toBe('The Pines Sanctuary Cove');
-        expect(
-            within(candidates)
-                .getAllByText('Par 72')
-                .map((par) => par.textContent),
-        ).toEqual(['Par 72', 'Par 72']);
+        expect(within(candidates).getAllByText('Par 72')).toHaveLength(2);
         expect(
             within(items[1])
                 .getByRole('link', { name: 'Carte SGT' })
@@ -1004,20 +971,17 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
 
         it('wraps the place of a candidate inside a word', () => {
             render(
-                <CoursesIndex
-                    courses={[
-                        {
-                            ...chooseCourse,
-                            candidates: [
-                                {
-                                    ...chooseCourse.candidates[0],
-                                    location: LLANFAIR_PLACE,
-                                },
-                            ],
-                        },
-                    ]}
-                    lookupPending={false}
-                />,
+                page([
+                    {
+                        ...chooseCourse,
+                        candidates: [
+                            {
+                                ...chooseCourse.candidates[0],
+                                location: LLANFAIR_PLACE,
+                            },
+                        ],
+                    },
+                ]),
             );
             touch(SANCTUARY);
 
@@ -1029,12 +993,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         });
 
         it('wraps the name of a tee and keeps « 77,1 / 155 » on one line', () => {
-            render(
-                <CoursesIndex
-                    courses={[{ ...chooseTee, teesRead: [longTee] }]}
-                    lookupPending={false}
-                />,
-            );
+            render(page([{ ...chooseTee, teesRead: [longTee] }]));
             touch(GOLD);
 
             expect(
@@ -1048,12 +1007,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         });
 
         it('wraps the proposal and keeps « 77,1 / 155 » on one line', () => {
-            render(
-                <CoursesIndex
-                    courses={[{ ...proposed, proposal: longTee }]}
-                    lookupPending={false}
-                />,
-            );
+            render(page([{ ...proposed, proposal: longTee }]));
             touch(BETHPAGE);
 
             const proposal = screen.getByTestId('course-proposal');
@@ -1070,12 +1024,7 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
     });
 
     it('offers « Relancer la recherche » on every row with an id, pending included, and on none without', () => {
-        render(
-            <CoursesIndex
-                courses={[pending, failed, notFound, withoutRow]}
-                lookupPending
-            />,
-        );
+        render(page([pending, failed, notFound, withoutRow]));
 
         const relaunchNames = [
             BETHPAGE,
@@ -1108,15 +1057,13 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
         label: string,
         name: string,
     ): Promise<void> {
-        render(
-            <CoursesIndex courses={[proposed, failed]} lookupPending={false} />,
-        );
+        render(page([proposed, failed]));
         touch(label);
 
         await pressSend(name);
     }
 
-    it('posts « Confirmer » on its Wayfinder action, « Confirmation de la rating… » on its row, its send buttons disabled', async () => {
+    it('posts « Confirmer » on its Wayfinder action, the row still free to close', async () => {
         await clickWhileSending(
             BETHPAGE,
             'Confirmer 71,4 / 144 pour BETHPAGE BLACK / Red',
@@ -1131,26 +1078,10 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
             true,
         );
 
-        const sent = row('BETHPAGE BLACK / Red');
-
-        expect(within(sent).getByRole('status').textContent).toBe(
-            'Confirmation de la rating…',
-        );
-        expect(sendButtons(BETHPAGE)).toHaveLength(3);
-        for (const button of sendButtons(BETHPAGE)) {
-            expect(button).toBeDisabled();
-        }
-        // The one that opens the row stays active.
         expect(toggle(BETHPAGE)).toBeEnabled();
-
-        await write.lose();
-        expect(within(sent).getByRole('status')).toBeEmptyDOMElement();
-        expect(
-            within(sent).getByRole('button', { name: 'Enregistrer' }),
-        ).toBeEnabled();
     });
 
-    it('shows « Relance de la recherche… » while relaunching', async () => {
+    it('posts « Relancer la recherche » on its Wayfinder action', async () => {
         await clickWhileSending(
             PAYNES,
             'Relancer la recherche pour PAYNES VALLEY / Blue',
@@ -1160,32 +1091,19 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
             url: `/courses/ratings/${PAYNES_ID}/lookup`,
             method: 'post',
         });
-
-        const line = row('PAYNES VALLEY / Blue');
-
-        expect(within(line).getByRole('status').textContent).toBe(
-            'Relance de la recherche…',
-        );
-        expect(
-            within(line).getByRole('button', {
-                name: 'Relancer la recherche pour PAYNES VALLEY / Blue',
-            }),
-        ).toBeDisabled();
     });
 
     it('reloads the courses and lookupPending every 2 s while a lookup runs, and stops once none runs', async () => {
         vi.useFakeTimers();
 
-        const { rerender } = render(
-            <CoursesIndex courses={[pending]} lookupPending />,
-        );
+        const update = show([pending]);
         touch(BETHPAGE);
 
         await expectReloadsEvery2s(reload, ['courses', 'lookupPending']);
 
         // The reload brings the outcome of the lookup: the open row shows the
         // proposal without any action, and the poll stops.
-        rerender(<CoursesIndex courses={[proposed]} lookupPending={false} />);
+        update([proposed]);
 
         const line = row('BETHPAGE BLACK / Red');
 
@@ -1206,36 +1124,6 @@ describe('Courses page, lookup on Simulator Golf Tour', () => {
 
         await advancePoll(10_000);
         expect(reload).not.toHaveBeenCalled();
-    });
-
-    it('keeps a field being typed when a reload keeps 71,4 / 144', async () => {
-        const relaunched: CourseWithLookup = {
-            ...confirmed,
-            status: 'pending',
-            label: 'Recherche en cours',
-        };
-        const { rerender } = render(
-            <CoursesIndex courses={[relaunched]} lookupPending />,
-        );
-        touch(PAYNES);
-
-        await userEvent.clear(slope(PAYNES));
-        await userEvent.type(slope(PAYNES), '150');
-
-        rerender(
-            <CoursesIndex
-                courses={[
-                    {
-                        ...relaunched,
-                        status: 'proposed',
-                        label: 'Proposition à confirmer',
-                    },
-                ]}
-                lookupPending={false}
-            />,
-        );
-
-        expect(slope(PAYNES)).toHaveValue('150');
     });
 
     it('keeps the row open, « 71 » typed in « Rating », when the lookup finds a proposal', async () => {
@@ -1482,12 +1370,6 @@ describe('Courses page, opening a row', () => {
     });
 
     describe('bars', () => {
-        /** The scale of each bar, in the order of the page. */
-        const bars = () =>
-            Array.from(
-                document.querySelectorAll<HTMLElement>('[data-part="fill"]'),
-            ).map((bar) => bar.style.transform);
-
         it('grow from the left when the page opens', () => {
             render(page([bethpage, paynesConfirmed]));
 
@@ -1535,23 +1417,9 @@ describe('Courses page, opening a row', () => {
 // - every toast taken for a refusal → the correction accepted after another
 //   row opened goes red.
 describe('Courses page, writes', () => {
-    /** Opens BETHPAGE BLACK, types the slope 160 and sends it. */
-    async function send160(): Promise<void> {
-        await userEvent.click(toggle(BETHPAGE));
-        await fill(slope(BETHPAGE), '160');
-        await send(saveButton(BETHPAGE));
-    }
-
-    function expectRefused160(): void {
-        expect(slope(BETHPAGE)).toHaveValue('160');
-        expect(within(row(BETHPAGE)).getByRole('alert').textContent).toBe(
-            'Slope entre 55 et 155',
-        );
-    }
-
     it('keeps both rows open when a refusal arrives after another row opened', async () => {
         render(page([paynesProposed, bethpage]));
-        await send160();
+        await sendSlope(BETHPAGE, '160');
         await userEvent.click(toggle(PAYNES));
         expect(openRows()).toEqual([PAYNES_ROW, BETHPAGE_ROW]);
 
@@ -1563,7 +1431,7 @@ describe('Courses page, writes', () => {
 
     it('stays open when touched while it waits, then shows the refusal', async () => {
         render(page([bethpage]));
-        await send160();
+        await sendSlope(BETHPAGE, '160');
 
         await userEvent.click(toggle(BETHPAGE));
         expect(openRows()).toEqual([BETHPAGE_ROW]);
@@ -1576,7 +1444,7 @@ describe('Courses page, writes', () => {
 
     it('closes when touched after the refusal, and opens again on 71,4 and 144 without message', async () => {
         render(page([bethpage]));
-        await send160();
+        await sendSlope(BETHPAGE, '160');
         await refuseSlope();
 
         await userEvent.click(toggle(BETHPAGE));
@@ -1590,7 +1458,7 @@ describe('Courses page, writes', () => {
 
     it('keeps « 160 » and its message while PAYNES VALLEY is saved', async () => {
         const update = show([paynesProposed, bethpage]);
-        await send160();
+        await sendSlope(BETHPAGE, '160');
         await refuseSlope();
         await userEvent.click(toggle(PAYNES));
         await fill(rating(PAYNES), '72,0');
@@ -1711,7 +1579,7 @@ describe('Courses page, writes', () => {
 
     it('starts again from 70,0 and 130, corrected elsewhere, when 160 is refused', async () => {
         const update = show([bethpage]);
-        await send160();
+        await sendSlope(BETHPAGE, '160');
 
         await refuseSlope(() =>
             update([{ ...bethpage, ratingT: 700, slope: 130 }]),
@@ -1833,13 +1701,6 @@ function stubScrollIntoView() {
     return scrollIntoView;
 }
 
-/** Opens a row, types its slope and sends it. */
-async function sendSlope(label: string, value: string): Promise<void> {
-    await userEvent.click(toggle(label));
-    await fill(slope(label), value);
-    await send(saveButton(label));
-}
-
 // Spec course-ratings « Tri des parcours confirmés », « Recherche dans la page
 // Parcours », « Pagination des parcours confirmés », « Slope moyen des
 // parcours » and « Une écriture à la fois » (design D8 and D9). The first page
@@ -1901,11 +1762,7 @@ describe('Courses page, search, sort and pages', () => {
             BETHPAGE,
             ...rowsOf('01', '02', '03', '04', '05', '06', '07', '08', '09'),
         ]);
-        expect(
-            [
-                ...document.querySelectorAll<HTMLElement>('[data-part="fill"]'),
-            ].map((bar) => bar.style.transform),
-        ).toEqual(Array.from({ length: 10 }, () => 'scaleX(1)'));
+        expect(bars()).toEqual(Array.from({ length: 10 }, () => 'scaleX(1)'));
     });
 
     it('goes from « 1–10 sur 25 » to « 21–25 sur 25 », each end without its arrow', async () => {
@@ -2076,10 +1933,6 @@ describe('Courses page, search, sort and pages', () => {
 //   the corrected row leaves the page: every test of the correction goes red;
 // - a row of `held` left out of the page → the refused row test goes red.
 describe('Courses page, page of the open row', () => {
-    beforeEach(() => {
-        stubScrollIntoView();
-    });
-
     /** Corrects a course of the first page to 100, the lowest slope of the 25. */
     async function correctTo100(
         label: string,
@@ -2123,10 +1976,7 @@ describe('Courses page, page of the open row', () => {
             PAYNES,
         ]);
         expect(openRows()).toEqual([BETHPAGE_ROW, PAYNES_ROW]);
-        expect(slope(BETHPAGE)).toHaveValue('160');
-        expect(within(row(BETHPAGE)).getByRole('alert').textContent).toBe(
-            'Slope entre 55 et 155',
-        );
+        expectRefused160();
         const focus = vi.spyOn(title(), 'focus');
 
         await userEvent.click(toggle(BETHPAGE));
