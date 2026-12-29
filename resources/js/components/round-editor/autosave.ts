@@ -14,7 +14,7 @@ const NOT_SAVED = 'Modifications non enregistrées';
 export const SAVING = 'Enregistrement…';
 
 /** Texte de l'indicateur d'enregistrement ; `error` : à afficher en couleur d'erreur. */
-export type AutosaveStatus = { message: string; error: boolean };
+type AutosaveStatus = { message: string; error: boolean };
 
 const IDLE: AutosaveStatus = { message: '', error: false };
 
@@ -216,8 +216,6 @@ export function createCorrectionAutosave(options: AutosaveOptions) {
         dispose() {
             flush();
             stopped = true;
-            queued = false;
-            clearTimer();
             options.window.removeEventListener('pagehide', flush);
             options.document.removeEventListener(
                 'visibilitychange',

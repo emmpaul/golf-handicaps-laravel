@@ -188,7 +188,7 @@ function readTotalProblems(
     return problems;
 }
 
-type TextField = 'courseName' | 'tees' | 'playedOn';
+export type TextField = 'courseName' | 'tees' | 'playedOn';
 
 function fieldProblems(
     card: RoundCard,

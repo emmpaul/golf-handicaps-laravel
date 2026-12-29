@@ -73,7 +73,7 @@ describe('EditorSaveBar', () => {
             />,
         );
 
-        const messages = screen.getByTestId('problem-messages');
+        const messages = screen.getByRole('list', { name: 'Problèmes' });
         const button = screen.getByRole('button', {
             name: '1 problème à corriger',
         });
@@ -102,9 +102,9 @@ describe('EditorSaveBar', () => {
             />,
         );
 
-        expect(screen.getByTestId('problem-messages').textContent).toBe(
-            'Ligne sans joueur · Case vide (×2)',
-        );
+        expect(
+            screen.getByRole('list', { name: 'Problèmes' }).textContent,
+        ).toBe('Ligne sans joueur · Case vide (×2)');
         expect(
             screen.getByRole('button', { name: '3 problèmes à corriger' }),
         ).toBeDisabled();
@@ -146,7 +146,7 @@ describe('EditorSaveBar', () => {
 
         const button = screen.getByRole('button', { name: 'Enregistrer' });
 
-        expect(screen.queryByTestId('problem-messages')).toBeNull();
+        expect(screen.queryByRole('list', { name: 'Problèmes' })).toBeNull();
         expect(button).toBeEnabled();
         expect(button).toHaveClass('bg-ink', 'text-bg');
 
@@ -183,7 +183,9 @@ describe('EditorSaveBar', () => {
 
         rerender(bar([unassigned], false));
 
-        expect(row).toContainElement(screen.getByTestId('problem-messages'));
+        expect(row).toContainElement(
+            screen.getByRole('list', { name: 'Problèmes' }),
+        );
         expect(row.textContent).toBe('Ligne sans joueur');
 
         rerender(bar([], true));

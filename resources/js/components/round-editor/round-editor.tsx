@@ -13,8 +13,8 @@ import {
 } from '@/components/ui/native-select';
 import { PLAYER_TEXT } from '@/components/player-swatch';
 import { ORB_FOR, PendingOrb } from '@/components/ui/pending';
-import { withTotals } from '@/lib/round-checks';
-import type { CellValue, HoleRow, ReadTotals } from '@/lib/round-checks';
+import { MAX_PLAYERS, withTotals } from '@/lib/round-checks';
+import type { HoleRow, ReadTotals, TextField } from '@/lib/round-checks';
 import { useSingleWrite } from '@/lib/single-write';
 import type { WriteOutcome } from '@/lib/single-write';
 import { cn, NAME_FIELD } from '@/lib/utils';
@@ -28,18 +28,12 @@ import {
     createdPlayer,
     formReducer,
     formView,
-    MAX_LINES,
     openForm,
 } from './form-state';
-import type {
-    EditorState,
-    KnownCourse,
-    PlayerOption,
-    TextField,
-} from './form-state';
+import type { EditorState, KnownCourse, PlayerOption } from './form-state';
 import { LinePlayers } from './line-players';
 import { ScoreGrid } from './score-grid';
-import type { GridRow } from './score-grid';
+import type { GridRows } from './score-grid';
 
 /**
  * Envoi de la carte : `RoundController.store` (saisie), `RoundController.update`
@@ -63,15 +57,9 @@ export type ImportContext = {
 /** Les écritures de l'éditeur : la carte, ou le joueur créé depuis une ligne. */
 type EditorWrite = { kind: 'save' } | { kind: 'create'; key: string };
 
-const totals = (row: HoleRow) => ({
-    out: row.out,
-    in: row.in,
-    total: row.total,
-});
-
 /** Totaux d'une ligne : ceux lus sur la carte, modifiables, sinon calculés. */
 const rowTotals = (row: HoleRow, read: ReadTotals | null | undefined) =>
-    read ? { totals: { ...read }, readTotals: true } : { totals: totals(row) };
+    read ? { totals: read, readTotals: true } : { totals: row };
 
 /**
  * Lignes de la grille : par, index, puis une par ligne de joueur, nommée en
@@ -80,7 +68,7 @@ const rowTotals = (row: HoleRow, read: ReadTotals | null | undefined) =>
 function gridRows(
     state: EditorState,
     players: readonly PlayerOption[],
-): GridRow[] {
+): GridRows {
     const par = withTotals(state.holes.map((hole) => hole.par));
 
     return [
@@ -312,14 +300,13 @@ export function RoundEditor({
                             className="w-full"
                             defaultValue=""
                             onChange={(event) => {
-                                const course =
-                                    courses[Number(event.currentTarget.value)];
+                                const { value } = event.currentTarget;
 
-                                if (
-                                    event.currentTarget.value !== '' &&
-                                    course
-                                ) {
-                                    dispatch({ type: 'course', course });
+                                if (value !== '') {
+                                    dispatch({
+                                        type: 'course',
+                                        course: courses[Number(value)],
+                                    });
                                 }
                             }}
                         >
@@ -372,7 +359,7 @@ export function RoundEditor({
                 invalid={invalid}
                 busy={busy}
                 creatingKey={writing?.kind === 'create' ? writing.key : null}
-                canAdd={card.lines.length < MAX_LINES}
+                canAdd={card.lines.length < MAX_PLAYERS}
                 onAssociate={(key, playerId) =>
                     dispatch({ type: 'associate', key, playerId })
                 }
@@ -384,7 +371,7 @@ export function RoundEditor({
             <ScoreGrid
                 rows={gridRows(card, players)}
                 invalid={invalid}
-                onCell={(row, hole, value: CellValue) =>
+                onCell={(row, hole, value) =>
                     dispatch({ type: 'cell', row, hole, value })
                 }
                 onTotal={(row, column, value) =>

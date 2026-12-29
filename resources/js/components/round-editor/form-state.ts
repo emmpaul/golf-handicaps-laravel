@@ -9,12 +9,11 @@ import type {
     Problem,
     ReadTotals,
     RoundCard,
-    RoundCardHole,
     RoundCardLine,
+    TextField,
 } from '@/lib/round-checks';
 
-export const HOLES = 18;
-export const MAX_LINES = MAX_PLAYERS;
+const HOLES = 18;
 
 /** Parcours connu (nom, tees) et ses valeurs de référence (spec `rounds`, KnownCourses). */
 export type KnownCourse = {
@@ -36,8 +35,6 @@ export type EditorLine = RoundCardLine & { key: string };
 
 /** La carte en cours d'édition (design D9), ses lignes avec leur `key`. */
 export type EditorState = Omit<RoundCard, 'lines'> & { lines: EditorLine[] };
-
-export type TextField = 'courseName' | 'tees' | 'playedOn';
 
 /** Total imprimé sur la carte : OUT, IN ou TOT. */
 export type TotalColumn = keyof ReadTotals;
@@ -144,12 +141,6 @@ export function toRoundCard(state: EditorState): RoundCard {
     };
 }
 
-const HOLE_ROWS = {
-    par: 'par',
-    strokeIndex: 'strokeIndex',
-    distance: 'distance',
-} as const satisfies Record<string, keyof RoundCardHole>;
-
 /** Case `row` du trou `hole` (1 à 18) remplacée par `value`. */
 function setCell(
     state: EditorState,
@@ -157,13 +148,11 @@ function setCell(
     hole: number,
     value: CellValue,
 ): EditorState {
-    if (row in HOLE_ROWS) {
-        const field = HOLE_ROWS[row as keyof typeof HOLE_ROWS];
-
+    if (row === 'par' || row === 'strokeIndex' || row === 'distance') {
         return {
             ...state,
             holes: state.holes.map((current, i) =>
-                i === hole - 1 ? { ...current, [field]: value } : current,
+                i === hole - 1 ? { ...current, [row]: value } : current,
             ),
         };
     }
@@ -217,8 +206,8 @@ function applyCourse(state: EditorState, course: KnownCourse): EditorState {
         tees: course.tees,
         holes: course.pars.map((par, hole) => ({
             par,
-            strokeIndex: course.strokeIndexes[hole] ?? null,
-            distance: course.distances[hole] ?? null,
+            strokeIndex: course.strokeIndexes[hole],
+            distance: course.distances[hole],
         })),
     };
 }
@@ -241,7 +230,7 @@ function editorReducer(state: EditorState, action: EditorAction): EditorState {
                 ),
             };
         case 'addLine':
-            return state.lines.length < MAX_LINES
+            return state.lines.length < MAX_PLAYERS
                 ? { ...state, lines: [...state.lines, newLine()] }
                 : state;
         case 'removeLine':

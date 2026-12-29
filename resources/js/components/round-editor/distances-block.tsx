@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useChangedSinceMount } from '@/lib/motion';
 import type { CellValue } from '@/lib/round-checks';
 import { cn } from '@/lib/utils';
-import { GridInput } from './score-grid';
+import { CELL, CELL_ERROR, GridInput } from './score-grid';
 
 /**
  * Bloc « Distances », replié sous la grille (décision Q6, spec `rounds`,
@@ -86,9 +86,10 @@ export function DistancesBlock({
                                 }
                                 onBlur={() => onLeave?.(key)}
                                 className={cn(
-                                    'h-11 w-full min-w-0 rounded-8 border px-0.5 text-center font-mono text-num-m-16 text-ink-2',
+                                    CELL,
+                                    'w-full text-ink-2',
                                     error
-                                        ? 'border-accent/60 bg-accent/8'
+                                        ? CELL_ERROR
                                         : 'border-rule bg-transparent',
                                 )}
                             />
