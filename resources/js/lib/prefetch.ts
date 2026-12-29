@@ -24,13 +24,11 @@ export function prefetchPage(href: string): void {
  * `mousedown`, qu'un toucher n'émet qu'après le relâchement : le toucher est
  * donc écouté ici.
  */
-export function listLinkPrefetch(href: string | UrlMethodPair) {
-    const url = typeof href === 'string' ? href : href.url;
-
+export function listLinkPrefetch(href: UrlMethodPair) {
     return {
         prefetch: 'hover' as const,
         cacheFor: PREFETCH_CACHE_FOR,
-        onTouchStart: () => prefetchPage(url),
+        onTouchStart: () => prefetchPage(href.url),
     };
 }
 

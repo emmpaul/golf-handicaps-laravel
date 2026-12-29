@@ -22,3 +22,14 @@ export function showFlashToast(flash: { toast?: FlashToast }): void {
 
     toast.custom((id) => createElement(ToastPill, { id, type, message }));
 }
+
+/**
+ * Affiche une erreur née dans la page, une seule fois à l'écran si elle
+ * revient avant de disparaître : son message sert d'identifiant.
+ */
+export function showErrorToast(message: string): void {
+    toast.custom(
+        (id) => createElement(ToastPill, { id, type: 'error', message }),
+        { id: message },
+    );
+}

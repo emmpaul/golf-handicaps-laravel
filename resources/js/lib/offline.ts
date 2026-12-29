@@ -1,7 +1,5 @@
 import { http, router } from '@inertiajs/react';
-import { createElement } from 'react';
-import { toast } from 'sonner';
-import { ToastPill } from '@/components/ui/toaster';
+import { showErrorToast } from '@/lib/flash-toast';
 
 /**
  * L'application sans réseau, côté page (spec `offline-mode`, design D4, D5) :
@@ -53,14 +51,6 @@ function update(next: OfflineState): void {
 
     state = next;
     listeners.forEach((listener) => listener());
-}
-
-/** Message éphémère d'erreur, une seule fois s'il revient avant de disparaître. */
-function showError(message: string): void {
-    toast.custom(
-        (id) => createElement(ToastPill, { id, type: 'error', message }),
-        { id: message },
-    );
 }
 
 const pageKey = ({ pathname, search }: URL) => `${pathname}${search}`;
@@ -147,7 +137,7 @@ export function installOfflineHandling(): () => void {
                 return;
             }
 
-            showError(PAGE_UNAVAILABLE);
+            showErrorToast(PAGE_UNAVAILABLE);
 
             return false;
         }),
@@ -156,7 +146,7 @@ export function installOfflineHandling(): () => void {
                 return;
             }
 
-            showError(NOTHING_SENT);
+            showErrorToast(NOTHING_SENT);
 
             return false;
         }),

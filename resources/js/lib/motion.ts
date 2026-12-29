@@ -1,31 +1,17 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { matchesMedia, useMediaQuery } from '@/hooks/use-media-query';
 
 const REDUCE = '(prefers-reduced-motion: reduce)';
 
-/** The query of reduced motion, or null where the browser has no matchMedia (jsdom). */
-function reduceQuery(): MediaQueryList | null {
-    return typeof window !== 'undefined' &&
-        typeof window.matchMedia === 'function'
-        ? window.matchMedia(REDUCE)
-        : null;
-}
-
-function subscribe(onChange: () => void): () => void {
-    const query = reduceQuery();
-    query?.addEventListener('change', onChange);
-
-    return () => query?.removeEventListener('change', onChange);
-}
-
 /** Whether the device asks for reduced motion now. */
 export function prefersReducedMotion(): boolean {
-    return reduceQuery()?.matches ?? false;
+    return matchesMedia(REDUCE);
 }
 
 /** Whether the device asks for reduced motion, kept up to date. */
 export function useReducedMotion(): boolean {
-    return useSyncExternalStore(subscribe, prefersReducedMotion, () => false);
+    return useMediaQuery(REDUCE);
 }
 
 const NOT_ENTERED = Symbol('not entered');

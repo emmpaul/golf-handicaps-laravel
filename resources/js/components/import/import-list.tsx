@@ -1,5 +1,4 @@
-import { Link, router, usePoll } from '@inertiajs/react';
-import { useEffect } from 'react';
+import { Link, router } from '@inertiajs/react';
 import { show } from '@/actions/App/Http/Controllers/ImportController';
 import ImportPhotoController from '@/actions/App/Http/Controllers/ImportPhotoController';
 import ImportReadingController from '@/actions/App/Http/Controllers/ImportReadingController';
@@ -9,6 +8,7 @@ import { FormStatus } from '@/components/form-status';
 import { SectionLabel } from '@/components/section-label';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ORB_FOR, PendingOrb } from '@/components/ui/pending';
+import { usePollWhile } from '@/hooks/use-poll-while';
 import { formatShortPlayedOn } from '@/lib/format';
 import { useChangedSinceMount } from '@/lib/motion';
 import { listLinkPrefetch } from '@/lib/prefetch';
@@ -46,9 +46,6 @@ export type ImportListItem = {
 export type ImportWrites = ReturnType<
     typeof useSingleWrite<{ importId: string; kind: 'retry' | 'delete' }>
 >;
-
-/** La liste se recharge toutes les 2 s tant qu'un import attend sa lecture (design D6). */
-export const POLL_INTERVAL_MS = 2000;
 
 const isWaiting = ({ status }: ImportListItem) =>
     status === 'queued' || status === 'reading';
@@ -247,21 +244,8 @@ function ImportLine({
  * pas une écriture et ne l'interrompt pas.
  */
 export function ImportList({ imports }: { imports: ImportListItem[] }) {
-    const waiting = imports.some(isWaiting);
     const writes: ImportWrites = useSingleWrite();
-    const { start, stop } = usePoll(
-        POLL_INTERVAL_MS,
-        { only: ['imports', 'pendingImports'] },
-        { autoStart: false },
-    );
-
-    useEffect(() => {
-        if (waiting) {
-            start();
-        } else {
-            stop();
-        }
-    }, [waiting, start, stop]);
+    usePollWhile(imports.some(isWaiting), ['imports', 'pendingImports']);
 
     return (
         <section aria-labelledby="imports-title" className="mt-[30px]">

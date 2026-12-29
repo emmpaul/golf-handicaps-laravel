@@ -126,6 +126,7 @@ describe('prefetch cache after a visit', () => {
 // prefetching the URL without `method: 'get'` or with another `cacheFor` →
 // the touch tests go red.
 describe('listLinkPrefetch', () => {
+    const ROUND = { url: '/rounds/r-1', method: 'get' } as const;
     let prefetch: ReturnType<typeof vi.spyOn>;
 
     beforeEach(() => {
@@ -137,24 +138,16 @@ describe('listLinkPrefetch', () => {
     });
 
     it('prefetches on hover, fresh 30 s then stale up to 5 min', () => {
-        const { prefetch: mode, cacheFor } = listLinkPrefetch('/rounds/r-1');
+        const { prefetch: mode, cacheFor } = listLinkPrefetch(ROUND);
 
         expect([mode, cacheFor]).toEqual(['hover', ['30s', '5m']]);
     });
 
     it('prefetches the page with a GET when a finger touches the link', () => {
-        listLinkPrefetch('/rounds/r-1').onTouchStart();
+        listLinkPrefetch(ROUND).onTouchStart();
 
         expect(prefetch.mock.calls).toEqual([
             ['/rounds/r-1', { method: 'get' }, { cacheFor: ['30s', '5m'] }],
-        ]);
-    });
-
-    it('takes the URL of a Wayfinder route', () => {
-        listLinkPrefetch({ url: '/imports/i-1', method: 'get' }).onTouchStart();
-
-        expect(prefetch.mock.calls).toEqual([
-            ['/imports/i-1', { method: 'get' }, { cacheFor: ['30s', '5m'] }],
         ]);
     });
 });

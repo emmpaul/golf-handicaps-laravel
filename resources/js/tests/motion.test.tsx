@@ -285,6 +285,15 @@ describe('tab bar', () => {
         },
     );
 
+    // Spec visual-theme « Même onglet touché », reduced motion. Mutation:
+    // `prefersReducedMotion()` always false → `smooth`, red.
+    it('scrolls back to the top at once under reduced motion', async () => {
+        reduceMotion();
+        const { scrollTo } = await touchRounds('/rounds');
+
+        expect(scrollTo.mock.calls).toEqual([[{ top: 0, behavior: 'auto' }]]);
+    });
+
     // Mutation: `onOwnPage` replaced by `current` in NavLink → the sub-page
     // scrolls instead of opening the list, red.
     it('opens the list of rounds from a round opened with a fragment, without a scroll', async () => {

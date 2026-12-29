@@ -30,6 +30,7 @@ All notable changes to this application, version by version. The format follows 
 - Success messages: every controller sends them through one helper; the texts do not change.
 - Round editor: a cell of « Distances » fades to amber in 150 ms when it becomes an error, like the score cells; at once under reduced motion.
 - Round editor: the types of the grid say which rows have totals; unused props, aliases and guards are removed.
+- Front end: one helper for the error messages born in the page, one reduced-motion hook and one two-second refresh; nothing changes on screen.
 
 ### Fixed
 

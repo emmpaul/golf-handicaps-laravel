@@ -1,4 +1,4 @@
-import { Head, usePoll } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { useEffect, useId, useReducer, useRef } from 'react';
 import type { ReactNode, Ref } from 'react';
 import type { CourseWriteKind } from '@/components/courses/course-action';
@@ -15,6 +15,7 @@ import { ComputationLink } from '@/components/handicaps/computation-help';
 import { PageTopRow } from '@/components/page-top-row';
 import { SectionLabel } from '@/components/section-label';
 import { SegmentedControl } from '@/components/segmented-control';
+import { usePollWhile } from '@/hooks/use-poll-while';
 import { averageSlope } from '@/lib/courses';
 import type { CourseSort } from '@/lib/courses';
 import { useEntered } from '@/lib/motion';
@@ -76,9 +77,6 @@ export type CourseWithLookup = CourseOverview & {
     scorecardUrl: string | null;
     courseViewUrl: string | null;
 };
-
-/** La page se relit toutes les 2 s tant qu'une recherche est en cours (design D9). */
-const POLL_INTERVAL_MS = 2000;
 
 /** Tris du groupe « Confirmés », « Difficulté » à l'arrivée. */
 const SORTS = [
@@ -161,19 +159,7 @@ export default function CoursesIndex({
     // Un seul pour la page : une barre montée plus tard est entière (design D6).
     const entered = useEntered();
     const slope = averageSlope(courses);
-    const { start, stop } = usePoll(
-        POLL_INTERVAL_MS,
-        { only: ['courses', 'lookupPending'] },
-        { autoStart: false },
-    );
-
-    useEffect(() => {
-        if (lookupPending) {
-            start();
-        } else {
-            stop();
-        }
-    }, [lookupPending, start, stop]);
+    usePollWhile(lookupPending, ['courses', 'lookupPending']);
 
     // Pendant le rendu, et non dans un effet, qui montrerait une image avec
     // l'ancienne liste (design D2 de unify-courses-list-state).

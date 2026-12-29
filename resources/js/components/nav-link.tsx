@@ -13,15 +13,13 @@ import { inSection, pagePath } from '@/lib/sections';
  * Touché sur la page même de sa section, il remonte en haut par un défilement
  * doux, sans visite ni entrée de page (spec « Même onglet touché »). Sa propre
  * page se reconnaît au chemin seul (`pagePath`) : `/rounds#x` est `/rounds`.
- * Hors de sa propre page, il précharge sa page dès l'affichage (spec « Sections
- * préchargées », design D5) : fraîche 30 s, puis affichée et rechargée en
- * arrière-plan jusqu'à 5 min. Il repart à chaque page affichée : la barre
- * reste montée, et une écriture vide le cache avant sa redirection. Le
- * préchargement passe par un effet du lien et
- * non par `prefetch="mount"` : la barre reste montée d'une page à l'autre, et
- * basculer `prefetch` entre `false` et `'mount'` change la taille des
- * dépendances d'un effet du `Link` d'Inertia (avertissement React, et l'onglet
- * qui cesse d'être la page courante ne se préchargeait plus).
+ * Hors de sa propre page, il précharge sa page (spec « Sections préchargées »,
+ * fraîcheur : `PREFETCH_CACHE_FOR`) à chaque page affichée, puisqu'une écriture
+ * vide le cache avant sa redirection. Le préchargement passe par un effet du
+ * lien et non par `prefetch="mount"` : la barre reste montée d'une page à
+ * l'autre, et basculer `prefetch` entre `false` et `'mount'` change la taille
+ * des dépendances d'un effet du `Link` d'Inertia (avertissement React, et
+ * l'onglet qui cesse d'être la page courante ne se précharge plus).
  */
 export function NavLink({
     href,
