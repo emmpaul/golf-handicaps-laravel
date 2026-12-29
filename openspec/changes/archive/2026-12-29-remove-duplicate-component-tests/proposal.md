@@ -21,7 +21,9 @@ Seuls les tests et leurs aides changent. Chaque ligne nomme les constats de l'is
 
 **Aides déjà là, appelées au lieu d'être recopiées** : L26-2, L30-4, L34-10, L35-1.
 
-**Tests et cas retirés**, car un voisin rougit sous la même mutation : L19-5, L20-1, L20-2, L23-3, L23-4, L24-4, L26-1, L28-2, L28-3, L28-4, L29-2, L30-1, L36-1 avec X-tests-ts-2, L36-5, L36-11, X-tests-ts-16 et X-tests-ts-17.
+**Tests et cas retirés**, car un voisin rougit sous la même mutation : L19-5, L20-1, L20-2, L23-3, L23-4, L24-4, L26-1, L28-2, L28-3, L28-4, L29-2, L30-1, L36-5, L36-11, X-tests-ts-16 et X-tests-ts-17.
+
+**Tests retirés sans voisin** : L36-1 avec X-tests-ts-2. Ces deux tests comparaient une constante du fichier de test à sa copie ; aucune mutation du code ne les rougissait.
 
 **Assertions et contrôles réduits** : L17-2, L19-7, L23-7, L25-1, L28-5, L30-3, L32-6, L36-2.
 

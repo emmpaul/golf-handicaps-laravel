@@ -44,6 +44,7 @@ Voir `proposal.md` pour le besoin. Le changement entier a été essayé dans une
 | L34-10 | `paused={false}` | « freezes the orb when reduced motion is requested » |
 | L35-1 | délai de l'index à 0 | « clears the swap of the index when unmounted before 140 ms » |
 | L36-2 | `--color-rule` à la valeur d'`ink-3` | « keeps the exception color-rule/color-bg at 1.34:1… » |
+| L36-5 | `--color-paper: #ffffff;` ajouté à `tokens.css` (jouée après coup, `settle-duplicate-component-tests-trim`) | « classifies every colour token of tokens.css… », `theme-contrast.test.ts` |
 | L36-7, L35-3 | valeur changée dans `reveal`, `truncate-x` et le bloc du mouvement réduit | le test de chaque feuille |
 | L36-11 | visite sans réponse prise pour acceptée | les cas `lose()` et `interrupt()` de `writeCallbacks` |
 | X-tests-ts-10 | message du service worker ignoré ; `offline` non écouté | `offline.test.tsx` ; `offline-banner.test.tsx` |
@@ -69,7 +70,7 @@ Voir `proposal.md` pour le besoin. Le changement entier a été essayé dans une
 
 ### D1. La mutation décide, pas la ressemblance
 
-Un test part seulement si un voisin gardé rougit sous la mutation qu'il attrape, comme l'issue le demande. L'apply rejoue les mutations du tableau. Si un voisin reste vert, le test reste et le compte rendu le dit.
+Un test part seulement si un voisin gardé rougit sous la mutation qu'il attrape, comme l'issue le demande. L'apply rejoue les mutations du tableau. Si un voisin reste vert, le test reste et le compte rendu le dit. L36-1 et X-tests-ts-2 font exception : ces deux tests comparent une constante du fichier de test à sa copie, aucune mutation du code ne les rougit, ils partent donc sans voisin.
 
 X-tests-ts-16 retire un cas que la tâche 1.2 de `unify-courses-list-state` demandait nommément. L'issue le propose et le réserve au mainteneur ; son étiquette `factory` l'approuve, et les deux cas « stays on page 3 when… » partent du même état.
 
@@ -93,7 +94,7 @@ Un `vi.mock` posé dans un fichier de `setupFiles` vaut pour tous les fichiers d
 
 - `tests/answers.ts` : `json(status, body)` et `deferred()`. `fetch-write.test.ts` s'en sert sans avoir de photo, d'où un module à part.
 - `tests/photos.ts` : les clés, les heures, `DISABLED`, `enqueueAt()`, `keys()` et `diskFailure()`. Les fonctions reçoivent la file, car chaque test en charge une neuve. Le contenu d'une photo vaut son heure par défaut, ce que fait `photo-sync.test.tsx`.
-- `tests/css.ts` : `declarations(block)`, la version de `touch-styles.test.ts`, qui ignore commentaires et règles imbriquées. `selectorsOf()` n'a plus qu'un usage et reste où elle est.
+- `tests/css.ts` : `declarations(block)`, la version de `touch-styles.test.ts`, qui ignore les commentaires ; le bloc ne doit pas contenir de règle imbriquée. `selectorsOf()` n'a plus qu'un usage et reste où elle est.
 
 ### D6. Un test faux se corrige
 
