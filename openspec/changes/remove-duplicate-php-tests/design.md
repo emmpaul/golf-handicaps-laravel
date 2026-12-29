@@ -4,15 +4,17 @@
 
 Voir `proposal.md` pour le besoin. Le changement entier a été essayé dans une copie du dépôt, retirée depuis :
 
-| Mesure | Avant | Après |
+| Mesure | Avant | Après, à l'essai |
 | ------ | ----- | ----- |
 | Tests, assertions | 997, 3757 | 948, 3614 |
 | Instructions de `app/` couvertes | 2255 sur 2281 | 2255 sur 2281, aucune ligne perdue |
 | Lignes sous `tests/` | | 262 ajoutées, 773 retirées |
 
+La relecture a ensuite gardé deux cas de plus que l'essai : la ligne `/courses` d'`AccessTest` (D3) et l'état `failed()` (D5). L'apply doit donc arriver à 950 tests, avec quelques assertions et lignes de plus que l'essai.
+
 Chaque fichier modifié passe aussi seul, sans ses voisins. jscpd ne trouve aucun clone et Pint n'a rien à redire.
 
-La couverture ne suffit pas comme preuve : une ligne reste couverte même si plus rien ne vérifie son résultat. La preuve d'un retrait est la mutation. Toutes celles des tableaux ont été appliquées à la suite réduite.
+La couverture ne suffit pas comme preuve : une ligne reste couverte même si plus rien ne vérifie son résultat. La preuve d'un retrait est la mutation. Celles des tableaux ont été appliquées à la suite réduite, sauf celles des sections sans joueur autres que `/strokes` (X-tests-php-3) et des états qui posent une rating (X-tests-php-10) : la relecture les a jouées sur la suite entière, en écartant les tests qui partent.
 
 ### Accès et adresses
 
@@ -26,8 +28,9 @@ La couverture ne suffit pas comme preuve : une ligne reste couverte même si plu
 | L57-5 | <code>P &#124;&#124; $request->is('players')</code> | `AccessTest`, par sa nouvelle ligne `/players` |
 | L58-7 | <code>P &#124;&#124; $request->is('rounds')</code> ; `is('rounds/0*1')` | `ServerTimingTest` ; `AccessTest` |
 | X-tests-php-2, L53-1 | routes `/handicaps/{any}` et `/strokes/{any}` ajoutées | `AccessTest` |
-| X-tests-php-3, L51-1 | `StrokesController` lit `$standings->get()[0]['id']` | `AccessTest`, test réduit à `/strokes` |
-| X-tests-php-3 | `RoundController::index()` exige un joueur ; `CourseController` aussi | `PendingImportsShareTest` ; `CoursesPageTest` |
+| X-tests-php-3, L51-1 | `StrokesController` lit `$standings->get()[0]['id']` | `AccessTest`, ligne `strokes` gardée |
+| X-tests-php-3 | `CourseController::index()` : `if ($courses === []) { Player::query()->firstOrFail(); }` | `AccessTest`, ligne `courses` gardée, **seule à rougir** (design D3) |
+| X-tests-php-3 | `index()` répond 404 sans joueur dans `RoundController` ; `PlayerController` ; `ImportController` ; `HandicapController` | `PendingImportsShareTest` ; `PendingImportsShareTest` ; `ImportPagesTest` ; `HandicapsPageTest` |
 | X-tests-php-6 | `Passcode::matches()` par `strcasecmp` ; vide accepté ; toujours faux | `LoginTest` |
 | X-tests-php-6 | `Passcode::fingerprint()` constante | `AccessTest`, `LoginTest` |
 | X-tests-php-6 | `Passcode::hmac()` rend la valeur en clair | `PasscodeTest`, test gardé |
@@ -69,6 +72,8 @@ La couverture ne suffit pas comme preuve : une ligne reste couverte même si plu
 | L48-3 | des totaux absents deviennent un problème | `RoundCardChecksTest` |
 | L48-4 | `RoundCardShape` perd `readName` | `ImportCorrectionTest` |
 | L53-4, X-tests-php-10 | chaque état de `CourseRatingFactory` changé : statut, note, tees lus, candidats, lieu | les tests de `Feature/Courses`, **sauf `manual()`** (design D5) |
+| L53-4, X-tests-php-10 | l'état pose une rating, un slope et une source (714, 144, `'sgt'`) : `pending()` ; `proposed()` ; `chooseCourse()` ; `chooseTee()` ; `notFound()` | `LookUpCourseRatingTest` ; `CoursesPageTest` ; `RelaunchCourseRatingTest` ; `ConfirmCourseRatingTest` ; `ConfirmCourseRatingTest` |
+| L53-4, X-tests-php-10 | la même, sur `manual()` puis `failed()` | **aucun voisin** : le petit test gardé de `FactoryDiscoveryTest` (design D5) |
 | L59-6 | `DemoImportsSeeder` retiré | `DemoImportsSeederTest` |
 | L59-6 | dernier round de la démonstration déplacé ; `CALA NOVA` renommé | les autres tests de `DemoDatabaseSeederTest` |
 
@@ -100,9 +105,13 @@ L'audit proposait de retirer les seize tests « without a session ». Sa contre-
 
 `IndexComputationPageTest` garde ses attentes sur les noms et le score : `handicap-index` l'exige pour cette page.
 
-### D3. `/strokes` sans joueur garde son test (X-tests-php-3)
+### D3. `/strokes` et `/courses` sans joueur gardent leur test (X-tests-php-3)
 
-Le composant de chaque section est déjà vérifié par le test de sa page. Le test « each section answers 200 » n'a qu'une ligne utile : la seule qui ouvre `/strokes` sur une base sans joueur, état réel d'une installation sans `INITIAL_PLAYERS`. Il devient « the Coups page is served, even without any player », pour le scénario « Page Coups toujours servie » d'`app-shell`.
+Le composant de chaque section est déjà vérifié par le test de sa page. Le test « each section answers 200 » a deux lignes utiles : les seules qui ouvrent `/strokes` et `/courses` sur une base sans joueur, état réel d'une installation sans `INITIAL_PLAYERS`. Il devient « the Coups and Parcours pages are served, even without any player », pour les scénarios « Page Coups toujours servie » et « Section qui a sa page » d'`app-shell`.
+
+`CoursesPageTest` ne remplace pas la ligne `courses` : son `beforeEach` crée Gab et Manu, même pour « without round the page lists no course ». Un `firstOrFail()` sans condition dans `CourseController` y rougit bien, mais seulement parce que sa requête fausse le compte du test des requêtes. La même exigence posée quand aucun parcours n'est connu ne rougit que la ligne `courses` : c'est la mutation à rejouer.
+
+Les quatre autres lignes partent : `/rounds`, `/players`, `/import` et `/handicaps` sont ouvertes sans joueur par un test gardé (tableau « Accès et adresses »).
 
 ### D4. Des fonctions dans `tests/Pest.php`
 
@@ -120,9 +129,14 @@ Trois signatures ou contenus changent :
 
 Écarté : une aide commune `ratingColumns()` pour tous les lecteurs de `course_ratings`. Chaque appel répéterait jusqu'à sept noms de colonnes, pour un gain à peu près nul.
 
-### D5. L'état `manual()` de la fabrique garde un test
+### D5. Les états `manual()` et `failed()` de la fabrique gardent un test
 
-L53-4 veut garder le jeu des états et X-tests-php-10 le retirer. Les mutations tranchent : les tests de `Feature/Courses` rougissent pour chaque état, sauf `manual()`, que rien d'autre n'exerce. Tout le jeu part, et un petit test tient cet état : « a rating left to a manual entry keeps its reason, without rating ».
+L53-4 veut garder le jeu des états et X-tests-php-10 le retirer. Les mutations tranchent : les tests de `Feature/Courses` rougissent pour chaque état, sauf deux.
+
+- `manual()` : rien d'autre ne l'exerce.
+- `failed()` : `CoursesPageTest` et `CourseRatingLookupRoutesTest` lisent son statut et sa note, jamais sa rating. S'il en posait une, les CHECK de `course_ratings` l'accepteraient, car ils n'en exigent une que pour « Confirmé » et n'en interdisent pas ailleurs.
+
+Le jeu se réduit donc à ces deux lignes, sous le titre « a rating left to a manual entry or failed keeps its reason, without rating ». Chacune attend le statut, la rating, le slope, la source et la note. Avec les voisins des autres états, le scénario « Rating dans chaque état » de `development-seed-data` reste prouvé.
 
 ### D6. Un compte garde les tables partagées (L50-4, L49-7)
 
