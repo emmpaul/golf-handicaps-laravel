@@ -407,7 +407,7 @@ git diff --name-only <ancien-tag> <nouveau-tag> -- database/migrations
 
 Puis lire la méthode `up()` de chacune.
 
-Aucun essai du retour à l'image précédente n'a été consigné sur le serveur. Seul le retour du mode worker à l'image `v0.2.0` a été essayé, sur la stack locale le 2026-10-29 (« Retour arrière du mode worker »). Un essai fait plus tard se note ici, avec sa date et ses versions.
+Aucun essai du retour à l'image précédente n'a été consigné sur le serveur. Seul le retour du mode worker à l'image `v0.2.0` a été essayé, avec succès, sur la stack locale le 2026-10-29 (« Retour arrière du mode worker »). Un essai fait plus tard se note ici, réussi ou non, avec sa date, ses versions, son lieu et son résultat. Le premier noté retire « Seul » de la deuxième phrase ; le premier fait sur le serveur remplace aussi la première.
 
 ### Retour arrière du mode worker
 

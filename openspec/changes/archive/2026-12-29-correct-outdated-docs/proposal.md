@@ -38,7 +38,7 @@ Aucune.
 
 ### Modified Capabilities
 
-- `deployment` : l'exigence « Retour à l'image précédente » demande en plus que la doc dise ce qui a été essayé, avec la date et les versions, ou qu'aucun essai n'a été consigné sur le serveur.
+- `deployment` : l'exigence « Retour à l'image précédente » demande en plus que la doc dise ce qui a été essayé, avec la date, les versions et le lieu, ou qu'aucun essai n'a été consigné sur le serveur.
 
 L'exigence « Migrations avant le web et le worker » décrit déjà les quatre étapes de `migrate` : elle ne change pas.
 
