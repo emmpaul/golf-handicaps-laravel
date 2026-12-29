@@ -55,6 +55,11 @@ Pendant l'envoi du code d'accès, la page de saisie SHALL afficher l'indicateur 
 - **WHEN** la réponse arrive
 - **THEN** « Code incorrect » s'affiche de nouveau, et le champ est marqué invalide et décrit par ce message
 
+#### Scenario: Envoi sans réponse après un refus
+- **GIVEN** « Code incorrect » affiché, puis un autre code en cours d'envoi
+- **WHEN** le réseau tombe avant la réponse
+- **THEN** « Connexion… » disparaît, « Code incorrect » s'affiche de nouveau, le champ est marqué invalide et décrit par ce message, et « Entrer » est de nouveau actif
+
 ### Requirement: Attentes de l'éditeur de round
 Dans l'éditeur de round, le système SHALL afficher l'indicateur d'attente pendant l'enregistrement du round (« Enregistrement du round… ») et pendant la création d'un joueur depuis une ligne (« Création du joueur… »). Le bouton d'enregistrement MUST rester désactivé, et l'indicateur affiché, jusqu'à l'ouverture de la page suivante quand l'enregistrement réussit.
 

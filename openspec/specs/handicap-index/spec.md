@@ -700,8 +700,13 @@ Sur les pages Handicaps et « Calcul de l'index », toucher l'onglet d'un joueur
 - **WHEN** l'utilisateur touche l'onglet de Sean
 - **THEN** le navigateur affiche `/login`, et la réponse ne contient ni nom de joueur ni index
 
+#### Scenario: Index changé, puis autre joueur choisi
+- **GIVEN** Gab à 10,0 avec 3 rounds de différentiels 17,0, 12,0 et 20,0, Manu à 15,8, et `/handicaps` ouvert sur Gab
+- **WHEN** un autre membre enregistre le quatrième round de Gab, de différentiel 15,0, puis l'utilisateur touche l'onglet de Gab, lit « 11,0 » et touche l'onglet de Manu
+- **THEN** « 11,0 » s'efface, puis « 15,8 » le remplace, et « 10,0 » ne revient à aucun moment à la place de l'index
+
 ### Requirement: Échelle du graphique des différentiels
-Les hauteurs des barres du graphique des différentiels SHALL se calculer sur les seuls rounds dessinés : la barre du plus grand de leurs différentiels fait 110 px, sauf s'il est sous 1,0, et les autres lui sont proportionnelles. Un round trop ancien pour être dessiné MUST NOT changer la hauteur d'une barre.
+Les hauteurs des barres du graphique des différentiels SHALL se calculer sur les seuls rounds dessinés : 110 px pour le plus grand de leurs différentiels, ou pour 1,0 s'ils sont tous sous 1,0, et une hauteur proportionnelle pour les autres, jamais sous 4 px. Un round trop ancien pour être dessiné MUST NOT changer la hauteur d'une barre.
 
 #### Scenario: Grand différentiel hors du graphique
 - **GIVEN** Manu avec 25 rounds : 20,0 au plus récent, 40,0 au 22e plus récent et 10,0 à tous les autres
@@ -712,3 +717,13 @@ Les hauteurs des barres du graphique des différentiels SHALL se calculer sur le
 - **GIVEN** Manu avec 25 rounds : 20,0 au plus récent, 40,0 au 20e plus récent et 10,0 à tous les autres
 - **WHEN** l'utilisateur ouvre `/handicaps` sur Manu
 - **THEN** la barre la plus ancienne du graphique fait 110 px et la plus récente 55 px
+
+#### Scenario: Seul différentiel sous 1,0
+- **GIVEN** Gab avec un seul round, de différentiel 0,5
+- **WHEN** l'utilisateur ouvre `/handicaps` sur Gab
+- **THEN** sa barre fait 55 px de haut
+
+#### Scenario: Petit différentiel face à un grand
+- **GIVEN** Manu avec deux rounds, de différentiels 40,0 puis 0,5
+- **WHEN** l'utilisateur ouvre `/handicaps` sur Manu
+- **THEN** la barre de 40,0 fait 110 px et celle de 0,5 fait 4 px
