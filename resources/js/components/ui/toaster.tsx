@@ -81,7 +81,6 @@ export function ToastPill({
 
     return (
         <div className="flex w-full justify-center">
-            {/* The tap target is a convenience; the button is the keyboard way. */}
             <div
                 data-slot="toast-pill"
                 onClick={close}
