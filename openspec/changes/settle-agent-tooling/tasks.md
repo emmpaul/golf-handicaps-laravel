@@ -38,9 +38,9 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Vérification
 
-- [ ] 3.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage : `drive login`, `drive open /rounds`, puis toucher « Handicaps » dans la barre d'onglets. Preuves : chaque commande sort en 0, la console est sans erreur, et `drive doctor` dit « Aucun navigateur n'écoute » après le nettoyage. Aucune page ne change : la carte du skill reste telle quelle.
-- [ ] 3.2 Relire chaque scénario ajouté par les trois deltas et nommer sa preuve dans le compte rendu, avec l'état des huit points de l'issue #127 (design, « Context »). Pour « Port tenu sans réponse », le cas muet se vérifie à la main : `node -e "require('node:net').createServer(() => {}).listen(9444, '127.0.0.1')"` en tâche de fond, puis `CDP_PORT=9444 node .ai/skills/verify-golf-handicaps/scripts/drive.ts snapshot`, qui sort en 1 après 10 s avec « Un autre programme tient le port » ; arrêter ensuite le faux serveur. Preuves : `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état.
-- [ ] 3.3 Commiter les cases cochées sous `docs(openspec): tick the verification of the settled agent tooling`. Preuve : `git status` est vide.
+- [x] 3.1 Passe navigateur avec le skill `verify-golf-handicaps`, du lancement au nettoyage : `drive login`, `drive open /rounds`, puis toucher « Handicaps » dans la barre d'onglets. Preuves : chaque commande sort en 0, la console est sans erreur, et `drive doctor` dit « Aucun navigateur n'écoute » après le nettoyage. Aucune page ne change : la carte du skill reste telle quelle.
+- [x] 3.2 Relire chaque scénario ajouté par les trois deltas et nommer sa preuve dans le compte rendu, avec l'état des huit points de l'issue #127 (design, « Context »). Pour « Port tenu sans réponse », le cas muet se vérifie à la main : `node -e "require('node:net').createServer(() => {}).listen(9444, '127.0.0.1')"` en tâche de fond, puis `CDP_PORT=9444 node .ai/skills/verify-golf-handicaps/scripts/drive.ts snapshot`, qui sort en 1 après 10 s avec « Un autre programme tient le port » ; arrêter ensuite le faux serveur. Preuves : `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état.
+- [x] 3.3 Commiter les cases cochées sous `docs(openspec): tick the verification of the settled agent tooling`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 
