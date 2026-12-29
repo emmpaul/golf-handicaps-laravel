@@ -119,6 +119,7 @@ All notable changes to this application, version by version. The format follows 
 - Laravel template leftovers in PHP: the `inspire` command, the password rule of an application without passwords, comments and members equal to the framework's; and `WorkerHeartbeat::isFresh()`, which only its tests called.
 - Fields sent to the pages that no page read: the index before the round in the leaderboards, the status of an import on its own screen, the colour of the suggested players and of the lines of a score card, and two counts of the STATS block.
 - Front-end code nothing used: two number formatters, optional props every caller filled, guards that never applied and types of the Laravel template.
+- Front end: the `export` of three types that only their own file reads.
 - Tests: the PHP tests of the access, the pages, the players and the imports that repeated a neighbour.
 - Tests: the PHP tests of the courses, the computations and the factories that repeated a neighbour, and one case of the table shared with TypeScript.
 - Tests: the React tests of the pages that repeated a neighbour, and the stubs and setup without effect.
