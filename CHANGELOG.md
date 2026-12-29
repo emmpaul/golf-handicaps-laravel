@@ -42,9 +42,11 @@ All notable changes to this application, version by version. The format follows 
 - `verify-golf-handicaps` map: a check that the service worker takes over the first page opened, from a browser without service worker nor cache.
 - `verify-golf-handicaps` map: how to get an import that opens with a distance already in error.
 - Design guide: the keyboard focus line names the four components that still draw their own outline.
+- Design guide: the line of the contrast test names the three colours and three aliases it compares with the hex table.
 - Tests: the list of rounds is read after an import is saved; an import saved without the statistics of its players now turns a test red.
 - Architecture guide and ADR 0010: `Whs` computes the course handicap and `NetRanking` the playing handicap; they no longer announce a one-for-one port.
 - Tests: `AccessTest` and `PendingImportsShareTest` name the scenarios they prove since their duplicates were removed.
+- Tests: the shared stylesheet reader says that it takes no nested rule.
 
 ### Fixed
 

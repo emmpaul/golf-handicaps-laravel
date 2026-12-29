@@ -1,4 +1,7 @@
-/** The declarations of `block`, its comments and nested rules left out. */
+/**
+ * The declarations of `block`, its comments left out. `block` must hold no
+ * nested rule: its declarations would be read as those of the block.
+ */
 export function declarations(block = ''): Record<string, string> {
     return Object.fromEntries(
         [

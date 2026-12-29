@@ -179,7 +179,7 @@ Les animations du design sont toutes reprises. Courbes `--ease-design` (`cubic-b
 
 - `resources/js/tests/theme-sources.test.ts` parcourt les `.ts` et `.tsx` de `resources/js`, primitives comprises, hors code de Wayfinder et hors tests. Il échoue en nommant le fichier qui écrit une couleur en dur (`#rrggbb` entre guillemets, `[#`, `oklch(`, `rgb(`, `hsl(`) ou une transition globale. Seule exception : la barre de progression d'Inertia dans `app.tsx`, en `#F4F5F7`, qui ne lit pas les variables CSS.
 - `theme-tokens.test.ts` compare chaque token de `tokens.css` aux littéraux du design.
-- `theme-contrast.test.ts` convertit les OKLCH en sRGB, compare aux hex du tableau ci-dessus, vérifie chaque paire et la liste littérale des trois exceptions avec leurs ratios ; un token de couleur hors des paires, des exceptions et de la liste « hors paires » le fait échouer, comme un texte lisible en `text-ink-3` ou `text-ink-4`.
+- `theme-contrast.test.ts` convertit les OKLCH en sRGB, compare aux hex du tableau ci-dessus `rule-soft`, `bar`, `ink-3` et les alias `background`, `destructive` et `ring` (les autres jetons sont tenus par leur valeur dans `theme-tokens.test.ts`), vérifie chaque paire et la liste littérale des trois exceptions avec leurs ratios ; un token de couleur hors des paires, des exceptions et de la liste « hors paires » le fait échouer, comme un texte lisible en `text-ink-3` ou `text-ink-4`.
 - `reduced-motion.test.ts`, `reveal.test.ts`, `motion.test.tsx` gardent le mouvement réduit.
 
 ## Icônes et manifest
