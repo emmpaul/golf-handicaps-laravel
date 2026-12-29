@@ -77,6 +77,6 @@ L04-2 et L04-3 s'excluent : l'un remplit `Controller`, l'autre la supprime. Le h
 ## Risks / Trade-offs
 
 - [Un round de production sans statistiques rendrait `/rounds` inutilisable] → Le service `migrate` lance `golf:recompute-stats` à chaque déploiement, avant `web` : la garantie est vraie au démarrage. Les écritures la gardent ensuite.
-- [Une correction qui change de joueur entre la lecture des rounds et celle des statistiques donne une erreur 500] → Quelques millisecondes, pour un groupe d'amis ; recharger suffit. Aujourd'hui, le même croisement affiche un brut de 0.
+- [Une correction qui change de joueur, ou la suppression d'un round, entre la lecture des rounds et celle des statistiques donne une erreur 500] → Quelques millisecondes, pour un groupe d'amis ; recharger suffit. Aujourd'hui, le même croisement affiche un brut de 0.
 - [Une future écriture oublie le recalcul] → La page échoue aussitôt, au lieu d'un gagnant qui manque sans bruit. L'ADR 0010 le dit.
 - [Un retrait casse un appelant] → Larastan au niveau 8 et `vp check` contrôlent les types ; la tâche 6.1 compare les données des pages.

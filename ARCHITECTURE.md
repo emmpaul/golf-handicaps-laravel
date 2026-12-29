@@ -44,7 +44,7 @@ Monolithe Laravel 13 + Inertia 3 + React 19, PostgreSQL 18, monté selon le sque
 
 ## Index et ratings (ADR 0010, ADR 0012)
 
-- Calcul pur : `App\Domain\Handicaps\Whs` (score ajusté, différentiel, index, handicap de jeu et de parcours) et `NetRanking`, ports un pour un de `handicap.ts` et `strokes.ts` de Next, sur des valeurs `final readonly` (`CourseRating`, `RatedCourse`, `RoundDifferential`, `HandicapIndex`, `NetEntry`, `RankedNet`). `NetRanking` calcule le handicap de jeu, le net et le rang de compétition de chaque joueur-round sur le par et la rating que porte sa `NetEntry`, ou sur le repli `CourseRating::fallback()` sans rating. Une règle d'architecture leur interdit `Illuminate` et `App\Models` ; leurs tests reprennent les valeurs des tests Next.
+- Calcul pur : `App\Domain\Handicaps\Whs` (score ajusté, différentiel, index, handicap de parcours) et `NetRanking`, aux formules reprises de `handicap.ts` et `strokes.ts` de Next, sur des valeurs `final readonly` (`CourseRating`, `RatedCourse`, `RoundDifferential`, `HandicapIndex`, `NetEntry`, `RankedNet`). `NetRanking` calcule le handicap de jeu, le net et le rang de compétition de chaque joueur-round sur le par et la rating que porte sa `NetEntry`, ou sur le repli `CourseRating::fallback()` sans rating. Une règle d'architecture leur interdit `Illuminate` et `App\Models` ; leurs tests reprennent les valeurs des tests Next.
 - Dixièmes entiers : différentiels, index et ratings sont des entiers en dixièmes (`differential_t`, `index_before_t`, `index_after_t`, `rating_t`). Chaque division flottante est suivie de `(int) floor($x + 0.5)`, l'arrondi de Next. Le front formate (`formatTenths(174)` → « 17,4 »).
 - Tables, en UUID v7 avec leur modèle et leur fabrique :
 

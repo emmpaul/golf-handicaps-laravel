@@ -4,9 +4,10 @@ namespace App\Domain\Handicaps;
 
 /**
  * The WHS-inspired computation of the Next.js application (src/domain/handicap.ts and the
- * course handicap of src/domain/strokes.ts), ported one for one: pure, without base nor
- * framework. Differentials and indexes are integer tenths (174 = 17,4), rounded as Next does
- * with floor(x + 0.5): 0,05 up, negative values included.
+ * course handicap of src/domain/strokes.ts): pure, without base nor framework. The course
+ * handicap always takes a rating: without a confirmed one, NetRanking passes the fallback.
+ * Differentials and indexes are integer tenths (174 = 17,4), rounded as Next does with
+ * floor(x + 0.5): 0,05 up, negative values included.
  */
 final class Whs
 {
