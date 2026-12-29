@@ -7,9 +7,10 @@ import { DistancesBlock } from '@/components/round-editor/distances-block';
 // L11, DO42: the « Distances » block, folded under the grid (decision Q6),
 // opens by itself when one of its distances is a problem, so the amber cell
 // named by the save bar is in sight (an import read with a distance of 1200).
-// Mutations: the block always folded (`open` dropped) → the first and third
-// tests go red; open whenever any cell is invalid (not only `distance:*`) →
-// the second test goes red.
+// Mutations: the block always folded (`open` dropped) → « opens when a distance
+// becomes invalid… » and « leaves the cells open with the page… » go red; open
+// whenever any cell is invalid (not only `distance:*`) → « stays folded when
+// only a cell of the grid is invalid » goes red.
 
 const distances = Array.from({ length: 18 }, (_, hole) => 300 + hole);
 
@@ -20,18 +21,6 @@ function block(): HTMLDetailsElement {
 }
 
 describe('DistancesBlock', () => {
-    it('opens by itself when a distance is invalid', () => {
-        render(
-            <DistancesBlock
-                distances={distances}
-                invalid={new Set(['distance:3'])}
-                onCell={() => {}}
-            />,
-        );
-
-        expect(block().open).toBe(true);
-    });
-
     it('stays folded when only a cell of the grid is invalid', () => {
         render(
             <DistancesBlock

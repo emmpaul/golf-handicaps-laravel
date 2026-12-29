@@ -50,7 +50,6 @@ describe('VirtualMatchSuggestion', () => {
         expect(
             screen.queryByRole('button', { name: /Ignorer/ }),
         ).not.toBeInTheDocument();
-        expect(screen.queryByText(/Ignorer/)).not.toBeInTheDocument();
     });
 
     it('says « Gab (18 nov.) et Sean (20 nov.) ont joué ce parcours. » in one box', () => {

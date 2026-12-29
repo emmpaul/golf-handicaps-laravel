@@ -76,7 +76,7 @@ describe('AppVersion', () => {
 
     // V3, DO45: the closed scale of the theme has no `text-xs` (it gave no
     // style): the line is in Geist Mono 500, 11 px (`text-section`), grey.
-    // Mutation: `text-xs` back → red.
+    // Mutation: `text-xs` back in place of `text-section` → red.
     it('writes the line in Geist Mono 11 px, grey', () => {
         render(<AppVersion version="0.6.0" commit={null} />);
 
@@ -88,6 +88,5 @@ describe('AppVersion', () => {
             'tracking-normal',
             'text-ink-2',
         );
-        expect(footer).not.toHaveClass('text-xs');
     });
 });

@@ -11,8 +11,9 @@ import { expectInOrder } from '@/tests/reserved-status';
 // round ».
 // Mutations:
 // - the button left enabled with a problem → the problems test goes red;
-// - the messages joined by « , » instead of « · » → the two messages test
-//   goes red;
+// - the messages joined by « , » instead of « · », or the grouped messages
+//   counted on the button instead of the problems → « lists the remaining
+//   messages… » goes red;
 // - the messages painted `text-ink-2` instead of `text-accent` → the problems
 //   test goes red;
 // - « Enregistrer » enabled while saving → the saving test goes red.
@@ -78,27 +79,6 @@ describe('EditorSaveBar', () => {
         );
     });
 
-    it('joins the remaining messages by « · », the identical ones counted', () => {
-        render(
-            <EditorSaveBar
-                problems={[
-                    unassigned,
-                    { message: 'Case vide', cells: ['player1:3'] },
-                    { message: 'Case vide', cells: ['player1:4'] },
-                ]}
-                saving={false}
-                onSave={() => {}}
-            />,
-        );
-
-        expect(
-            screen.getByRole('list', { name: 'Problèmes' }).textContent,
-        ).toBe('Ligne sans joueur · Case vide (×2)');
-        expect(
-            screen.getByRole('button', { name: '3 problèmes à corriger' }),
-        ).toBeDisabled();
-    });
-
     // L12, DO43: a screen reader hears the problems as a list named
     // « Problèmes », one item per message, the « · » between them being
     // decoration. Mutation: the messages joined in one span again → no list,
@@ -126,6 +106,9 @@ describe('EditorSaveBar', () => {
         expect(list.querySelector('[aria-hidden="true"]')?.textContent).toBe(
             ' · ',
         );
+        expect(
+            screen.getByRole('button', { name: '3 problèmes à corriger' }),
+        ).toBeDisabled();
     });
 
     it('shows no message and « Enregistrer » in ink on a coherent card', async () => {

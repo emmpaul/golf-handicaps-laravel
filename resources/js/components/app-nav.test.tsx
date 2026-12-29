@@ -95,14 +95,6 @@ describe('AppNav on a round sub-page', () => {
         ]);
     });
 
-    it('keeps the accessible name of a tab whose label is closed', () => {
-        expect(
-            within(bar())
-                .getByRole('link', { name: 'Handicaps' })
-                .getAttribute('href'),
-        ).toBe('/handicaps');
-    });
-
     it('shows no badge on Importer without the count (no session)', () => {
         expect(
             importer().querySelector('[data-slot="pending-badge"]'),
@@ -174,22 +166,19 @@ describe('AppNav current section', () => {
         ).toEqual(expected);
     });
 
-    it.each(['/rounds', '/handicaps', '/courses', '/players', '/strokes'])(
-        'has no link to /strokes nor named « Coups » on %s',
-        (path) => {
-            url = path;
-            pendingImports = 0;
-            render(<AppNav />);
+    it('has no link to /strokes nor named « Coups » on /rounds', () => {
+        url = '/rounds';
+        pendingImports = 0;
+        render(<AppNav />);
 
-            expect(
-                links().filter(
-                    (link) =>
-                        link.getAttribute('href') === '/strokes' ||
-                        link.getAttribute('aria-label') === 'Coups',
-                ),
-            ).toEqual([]);
-        },
-    );
+        expect(
+            links().filter(
+                (link) =>
+                    link.getAttribute('href') === '/strokes' ||
+                    link.getAttribute('aria-label') === 'Coups',
+            ),
+        ).toEqual([]);
+    });
 });
 
 describe('AppNav on the home page', () => {

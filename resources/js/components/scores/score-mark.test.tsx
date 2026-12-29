@@ -11,6 +11,7 @@ import { ScoreLegend, ScoreMark } from '@/components/scores/score-mark';
 // Mutations: eagle threshold at −1 (`strokes - par <= -1`) → 3 on a par 4 is
 // drawn as an eagle and the birdie test goes red; double square from +1
 // (`strokes - par >= 1`) → 5 on a par 4 is a double bogey and the bogey test
+// goes red; double square from +3 only → 6 on a par 4 is unmarked and its case
 // goes red.
 
 function renderMark(strokes: number, par: number): HTMLElement {
@@ -81,7 +82,7 @@ describe('ScoreMark', () => {
 
     it.each([
         [7, '7, double bogey ou plus'],
-        [9, '9, double bogey ou plus'],
+        [6, '6, double bogey ou plus'],
     ])(
         'draws %i on a par 4 in a double square, weight 600, spoken « %s »',
         (strokes, spoken) => {

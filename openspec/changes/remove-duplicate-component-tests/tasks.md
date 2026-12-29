@@ -32,25 +32,25 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 2. Tests des composants
 
-- [ ] 2.1 L30-1, L30-3 et L36-11, `components/round-editor/round-editor.test.tsx`. Preuve : mutations de L30-1, L30-3 et L36-11.
+- [x] 2.1 L30-1, L30-3 et L36-11, `components/round-editor/round-editor.test.tsx`. Preuve : mutations de L30-1, L30-3 et L36-11.
   - supprimer « shows « Création du joueur… » beside the line while creating » ; sa mutation de l'en-tête nomme « keeps the wait then the refusal… » et « disables both « Créer »… » ;
   - retirer le compte de trois groupes de « adds a forgotten third line… » ;
   - « shows « Ce joueur existe déjà » beside the line, without losing a cell » perd la constante `line` et l'attente sur l'alerte, et devient « keeps the cells and « Nouveau joueur… » chosen when « Créer » is refused » ;
   - retirer le cas « interrupted by another visit » d'ici et du `it.each` de `useSingleWrite` (`lib/single-write.test.ts`) ; l'en-tête compte deux tests « keeps « Julien »… ». Les cas de `writeCallbacks` restent.
-- [ ] 2.2 L29-2, `components/round-editor/editor-save-bar.test.tsx` : déplacer l'attente sur le bouton « 3 problèmes à corriger » dans « lists the remaining messages… », puis supprimer « joins the remaining messages… ». Preuve : les deux mutations du constat.
-- [ ] 2.3 L28-2, L28-3 et L28-5, `components/round-editor/autosave.test.ts` : supprimer « tries again 5 s after a 503 » et « sends nothing on pagehide without a pending change » ; retirer `toHaveLength(1)` devant `methods(…)` dans le test des 401, 404 et 422. Les tests du jeton périmé restent. Preuve : les trois mutations des constats.
-- [ ] 2.4 L28-4, `components/round-editor/distances-block.test.tsx` : supprimer « opens by itself when a distance is invalid » ; l'en-tête nomme les tests par leur titre et non par leur rang. Preuve : mutation du constat.
-- [ ] 2.5 L24-4 et X-tests-ts-16 (design D1), `components/courses/list-state.test.ts` : retirer `'name'` du tableau de « stays by name under the sort… » et écrire « the two sorts » dans l'en-tête ; supprimer « follows the open course corrected from 144 to 100, to page 3 », dont la mutation nomme « stays on page 3 ». Preuve : les quatre mutations des constats.
-- [ ] 2.6 L23-3 et L23-4, `components/app-nav.test.tsx` : supprimer « keeps the accessible name of a tab whose label is closed » ; le `it.each` des liens « Coups » devient un seul test, sur `/rounds`. Preuves : mutation de L23-4 ; `aria-label` retiré du lien d'un onglet rougit « lists the four tabs… ».
-- [ ] 2.7 L26-1 et L25-1 : supprimer « draws the segments of the bar at the share of each class » de `scoring-stats.test.tsx` ; retirer la boucle sur `RULE_TEXTS` de « renders none of the seven rule lines » (`computation-help.test.tsx`), dont le reste ne bouge pas. Preuve : les deux mutations.
-- [ ] 2.8 L23-7, L17-2 et L32-6 : retirer `not.toHaveClass('text-xs')` d'`app-version.test.tsx`, l'attente sur `order` d'`app-layout.test.tsx` avec « without reordering it » dans le titre, et `queryByText(/Ignorer/)` de `virtual-match-suggestion.test.tsx`. Preuve : les trois mutations.
-- [ ] 2.9 L32-1, L32-2 et L32-5 (design D6). Preuve : les deux mutations, rouges sur le seul test corrigé.
+- [x] 2.2 L29-2, `components/round-editor/editor-save-bar.test.tsx` : déplacer l'attente sur le bouton « 3 problèmes à corriger » dans « lists the remaining messages… », puis supprimer « joins the remaining messages… ». Preuve : les deux mutations du constat.
+- [x] 2.3 L28-2, L28-3 et L28-5, `components/round-editor/autosave.test.ts` : supprimer « tries again 5 s after a 503 » et « sends nothing on pagehide without a pending change » ; retirer `toHaveLength(1)` devant `methods(…)` dans le test des 401, 404 et 422. Les tests du jeton périmé restent. Preuve : les trois mutations des constats.
+- [x] 2.4 L28-4, `components/round-editor/distances-block.test.tsx` : supprimer « opens by itself when a distance is invalid » ; l'en-tête nomme les tests par leur titre et non par leur rang. Preuve : mutation du constat.
+- [x] 2.5 L24-4 et X-tests-ts-16 (design D1), `components/courses/list-state.test.ts` : retirer `'name'` du tableau de « stays by name under the sort… » et écrire « the two sorts » dans l'en-tête ; supprimer « follows the open course corrected from 144 to 100, to page 3 », dont la mutation nomme « stays on page 3 ». Preuve : les quatre mutations des constats.
+- [x] 2.6 L23-3 et L23-4, `components/app-nav.test.tsx` : supprimer « keeps the accessible name of a tab whose label is closed » ; le `it.each` des liens « Coups » devient un seul test, sur `/rounds`. Preuves : mutation de L23-4 ; `aria-label` retiré du lien d'un onglet rougit « lists the four tabs… ».
+- [x] 2.7 L26-1 et L25-1 : supprimer « draws the segments of the bar at the share of each class » de `scoring-stats.test.tsx` ; retirer la boucle sur `RULE_TEXTS` de « renders none of the seven rule lines » (`computation-help.test.tsx`), dont le reste ne bouge pas. Preuve : les deux mutations.
+- [x] 2.8 L23-7, L17-2 et L32-6 : retirer `not.toHaveClass('text-xs')` d'`app-version.test.tsx`, l'attente sur `order` d'`app-layout.test.tsx` avec « without reordering it » dans le titre, et `queryByText(/Ignorer/)` de `virtual-match-suggestion.test.tsx`. Preuve : les trois mutations.
+- [x] 2.9 L32-1, L32-2 et L32-5 (design D6). Preuve : les deux mutations, rouges sur le seul test corrigé.
   - `virtual-match-picks.test.tsx` : « removes Gab by his pill… » devient « removes Manu by his pill, and keeps Sean of the same round », rendu avec `[...picks, candidates[1]]` ; l'adresse attendue garde Gab puis Sean, et la mutation de l'en-tête parle de Sean ;
   - `score-mark.test.tsx` : le cas 9 devient `[6, '6, double bogey ou plus']`.
-- [ ] 2.10 `CHANGELOG.md`. Preuve : les deux lignes sont dans le diff.
+- [x] 2.10 `CHANGELOG.md`. Preuve : les deux lignes sont dans le diff.
   - `### Removed` : « Tests: the React tests of the components that repeated a neighbour. » ;
   - `### Fixed` : « Tests: removing one of two players of the same round from a virtual match, and the double bogey at two over par, are now checked. »
-- [ ] 2.11 `make format`, puis `make check` au vert, avec quinze tests de moins (1364 attendus). Commiter sous `test: remove the duplicate tests of the components`. Preuve : `git status` est vide.
+- [x] 2.11 `make format`, puis `make check` au vert, avec quinze tests de moins (1364 attendus). Commiter sous `test: remove the duplicate tests of the components`. Preuve : `git status` est vide.
 
 ## 3. Tests de `lib` et des feuilles de styles
 
