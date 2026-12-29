@@ -26,7 +26,7 @@ test('every route asks for the passcode session, except the open ones', function
     expect($openRoutes)->toBe([
         'GET|HEAD api/version',
         'GET|HEAD login',
-        // Serving and upload routes of the framework's local disk (config/filesystems.php).
+        // Serving and upload routes of the framework's local disk.
         'GET|HEAD storage/{path}',
         'GET|HEAD up',
         'POST login',
