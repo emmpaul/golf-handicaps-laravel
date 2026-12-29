@@ -1,9 +1,8 @@
 import { CalendarIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import type { ComponentProps, ComponentType, Ref } from 'react';
+import { useRef, useState } from 'react';
 import { fr } from 'react-day-picker/locale';
 import { Button } from '@/components/ui/button';
-import { Calendar, CalendarDayButton } from '@/components/ui/calendar';
+import { Calendar } from '@/components/ui/calendar';
 import {
     Popover,
     PopoverContent,
@@ -13,37 +12,6 @@ import { formatPlayedOn, isoToLocalDate, localDateToIso } from '@/lib/format';
 
 /** Premier mois proposé dans la liste des années du calendrier. */
 const START_MONTH = new Date(2020, 0);
-
-type DayButtonProps = ComponentProps<typeof CalendarDayButton>;
-
-/** `CalendarDayButton` passe ses autres props, `ref` compris (React 19), au bouton. */
-const RegistryDayButton = CalendarDayButton as ComponentType<
-    DayButtonProps & { ref: Ref<HTMLButtonElement> }
->;
-
-/**
- * Bouton du jour qui prend le focus quand le calendrier le désigne. Celui du
- * registre ne relie pas sa ref au bouton : sans ce relais, les flèches ne
- * déplacent pas le focus.
- */
-function DayButton({ modifiers, ...props }: DayButtonProps) {
-    const ref = useRef<HTMLButtonElement>(null);
-
-    useEffect(() => {
-        if (modifiers.focused) {
-            ref.current?.focus();
-        }
-    }, [modifiers.focused]);
-
-    return (
-        <RegistryDayButton
-            ref={ref}
-            modifiers={modifiers}
-            locale={fr}
-            {...props}
-        />
-    );
-}
 
 /**
  * Date de jeu de l'éditeur : un bouton qui affiche « 17 octobre 2026 » et
@@ -111,7 +79,6 @@ export function DateField({
                     startMonth={START_MONTH}
                     endMonth={new Date(new Date().getFullYear(), 11)}
                     className="[--cell-size:min(--spacing(11),calc((100vw-2.5rem)/7))]"
-                    components={{ DayButton }}
                     onSelect={(date) => {
                         onChange(localDateToIso(date));
                         setOpen(false);

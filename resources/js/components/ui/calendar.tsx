@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import {
@@ -16,15 +14,11 @@ function Calendar({
   className,
   classNames,
   showOutsideDays = true,
-  captionLayout = "label",
-  buttonVariant = "ghost",
   locale,
   formatters,
   components,
   ...props
-}: React.ComponentProps<typeof DayPicker> & {
-  buttonVariant?: React.ComponentProps<typeof Button>["variant"]
-}) {
+}: React.ComponentProps<typeof DayPicker>) {
   const defaultClassNames = getDefaultClassNames()
 
   return (
@@ -32,11 +26,8 @@ function Calendar({
       showOutsideDays={showOutsideDays}
       className={cn(
         "group/calendar bg-surface-1 p-2 [--cell-radius:var(--radius-8)] [--cell-size:--spacing(10)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
-        String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
-        String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
         className
       )}
-      captionLayout={captionLayout}
       locale={locale}
       formatters={{
         formatMonthDropdown: (date) =>
@@ -58,12 +49,12 @@ function Calendar({
         // À icône seule, elles prennent l'appui des boutons `icon`. Sous 348 px de large,
         // `touch-target` leur garde 44 px de toucher.
         button_previous: cn(
-          buttonVariants({ variant: buttonVariant, size: null }),
+          buttonVariants({ variant: "ghost", size: null }),
           "touch-target size-(--cell-size) rounded-(--cell-radius) p-0 select-none active:not-disabled:not-aria-disabled:scale-92 aria-disabled:text-ink-3",
           defaultClassNames.button_previous
         ),
         button_next: cn(
-          buttonVariants({ variant: buttonVariant, size: null }),
+          buttonVariants({ variant: "ghost", size: null }),
           "touch-target size-(--cell-size) rounded-(--cell-radius) p-0 select-none active:not-disabled:not-aria-disabled:scale-92 aria-disabled:text-ink-3",
           defaultClassNames.button_next
         ),
@@ -84,12 +75,9 @@ function Calendar({
           "absolute inset-0 bg-surface-1 text-body-l opacity-0",
           defaultClassNames.dropdown
         ),
+        // Le libellé, que couvre la liste, en fixe la zone de toucher : une case.
         caption_label: cn(
-          "text-label-14 select-none",
-          captionLayout === "label"
-            ? "text-label-14"
-            : // Le libellé, que couvre la liste, en fixe la zone de toucher : une case.
-              "flex h-(--cell-size) items-center gap-1 rounded-(--cell-radius) text-label-14 [&>svg]:size-3.5 [&>svg]:text-ink-2",
+          "flex h-(--cell-size) items-center gap-1 rounded-(--cell-radius) text-label-14 select-none [&>svg]:size-3.5 [&>svg]:text-ink-2",
           defaultClassNames.caption_label
         ),
         month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
@@ -99,29 +87,9 @@ function Calendar({
           defaultClassNames.weekday
         ),
         week: cn("mt-2 flex w-full", defaultClassNames.week),
-        week_number_header: cn(
-          "w-(--cell-size) select-none",
-          defaultClassNames.week_number_header
-        ),
-        week_number: cn(
-          "font-mono text-caption text-ink-2 select-none",
-          defaultClassNames.week_number
-        ),
         day: cn(
-          "group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius)",
-          props.showWeekNumber
-            ? "[&:nth-child(2)[data-selected=true]_button]:rounded-l-(--cell-radius)"
-            : "[&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius)",
+          "group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius) [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius)",
           defaultClassNames.day
-        ),
-        range_start: cn(
-          "relative isolate z-0 rounded-l-(--cell-radius) bg-surface-3 after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-surface-3",
-          defaultClassNames.range_start
-        ),
-        range_middle: cn("rounded-none", defaultClassNames.range_middle),
-        range_end: cn(
-          "relative isolate z-0 rounded-r-(--cell-radius) bg-surface-3 after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-surface-3",
-          defaultClassNames.range_end
         ),
         today: cn(
           "rounded-(--cell-radius) bg-surface-3 text-ink data-[selected=true]:rounded-none",
@@ -139,15 +107,8 @@ function Calendar({
         ...classNames,
       }}
       components={{
-        Root: ({ className, rootRef, ...props }) => {
-          return (
-            <div
-              data-slot="calendar"
-              ref={rootRef}
-              className={cn(className)}
-              {...props}
-            />
-          )
+        Root: ({ rootRef, ...props }) => {
+          return <div data-slot="calendar" ref={rootRef} {...props} />
         },
         Chevron: ({ className, orientation, ...props }) => {
           if (orientation === "left") {
@@ -169,15 +130,6 @@ function Calendar({
         DayButton: ({ ...props }) => (
           <CalendarDayButton locale={locale} {...props} />
         ),
-        WeekNumber: ({ children, ...props }) => {
-          return (
-            <td {...props}>
-              <div className="flex size-(--cell-size) items-center justify-center text-center">
-                {children}
-              </div>
-            </td>
-          )
-        },
         ...components,
       }}
       {...props}
@@ -203,20 +155,13 @@ function CalendarDayButton({
   // (la taille `icon` passe à 44 px sous `md`, ce que `size-auto` n'efface pas à partir de `md`).
   return (
     <Button
+      ref={ref}
       variant="ghost"
       size={null}
       data-day={day.date.toLocaleDateString(locale?.code)}
-      data-selected-single={
-        modifiers.selected &&
-        !modifiers.range_start &&
-        !modifiers.range_end &&
-        !modifiers.range_middle
-      }
-      data-range-start={modifiers.range_start}
-      data-range-end={modifiers.range_end}
-      data-range-middle={modifiers.range_middle}
+      data-selected-single={modifiers.selected}
       className={cn(
-        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 text-link-13 group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:outline-2 group-data-[focused=true]/day:outline-offset-2 group-data-[focused=true]/day:outline-solid group-data-[focused=true]/day:outline-ring data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-r-(--cell-radius) data-[range-end=true]:bg-ink data-[range-end=true]:text-bg data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-surface-3 data-[range-middle=true]:text-ink data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-l-(--cell-radius) data-[range-start=true]:bg-ink data-[range-start=true]:text-bg data-[selected-single=true]:bg-ink data-[selected-single=true]:text-bg [&>span]:text-caption-9",
+        "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 text-link-13 group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:outline-2 group-data-[focused=true]/day:outline-offset-2 group-data-[focused=true]/day:outline-solid group-data-[focused=true]/day:outline-ring data-[selected-single=true]:bg-ink data-[selected-single=true]:text-bg [&>span]:text-caption-9",
         defaultClassNames.day,
         className
       )}
@@ -225,4 +170,4 @@ function CalendarDayButton({
   )
 }
 
-export { Calendar, CalendarDayButton }
+export { Calendar }
