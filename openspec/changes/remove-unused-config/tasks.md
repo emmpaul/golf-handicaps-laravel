@@ -8,10 +8,10 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 1. Rendu serveur coupé
 
-- [ ] 1.1 RED (design D1) : créer `tests/Feature/ServerRenderingTest.php`. Un fichier temporaire contenant `http://localhost:5173` est passé à `Vite::useHotFile()`, `GET /login` attend 200, puis le fichier est effacé dans un `finally`. L'en-tête nomme la mutation, en anglais : `ssr.enabled` remis à `true` dans `config/inertia.php`. Preuve : le test échoue avec 500 et `StrayRequestException` sur `/__inertia_ssr`.
-- [ ] 1.2 GREEN : réduire `config/inertia.php` au contenu de design D1. Preuves : le test passe ; le relevé d'`inertia` ne montre que les trois écarts `inertia.*` du tableau.
-- [ ] 1.3 `ARCHITECTURE.md`, section Frontend : préciser que « sans rendu serveur » est fixé par `ssr.enabled` à `false` dans `config/inertia.php`. `CHANGELOG.md`, `### Fixed` : « Development: pages no longer call a server renderer that does not exist while `make dev` runs, which also made most page tests of `make test-backend` answer 500. » Preuve : les deux lignes sont dans le diff.
-- [ ] 1.4 `make format`, puis `make check` au vert. Commiter sous `fix: turn off the server rendering the application does not have`. Preuve : `git status` est vide.
+- [x] 1.1 RED (design D1) : créer `tests/Feature/ServerRenderingTest.php`. Un fichier temporaire contenant `http://localhost:5173` est passé à `Vite::useHotFile()`, `GET /login` attend 200, puis le fichier est effacé dans un `finally`. L'en-tête nomme la mutation, en anglais : `ssr.enabled` remis à `true` dans `config/inertia.php`. Preuve : le test échoue avec 500 et `StrayRequestException` sur `/__inertia_ssr`.
+- [x] 1.2 GREEN : réduire `config/inertia.php` au contenu de design D1. Preuves : le test passe ; le relevé d'`inertia` ne montre que les trois écarts `inertia.*` du tableau.
+- [x] 1.3 `ARCHITECTURE.md`, section Frontend : préciser que « sans rendu serveur » est fixé par `ssr.enabled` à `false` dans `config/inertia.php`. `CHANGELOG.md`, `### Fixed` : « Development: pages no longer call a server renderer that does not exist while `make dev` runs, which also made most page tests of `make test-backend` answer 500. » Preuve : les deux lignes sont dans le diff.
+- [x] 1.4 `make format`, puis `make check` au vert. Commiter sous `fix: turn off the server rendering the application does not have`. Preuve : `git status` est vide.
 
 ## 2. Fichiers de configuration supprimés
 
