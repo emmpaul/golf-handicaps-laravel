@@ -80,7 +80,7 @@ All notable changes to this application, version by version. The format follows 
 - Source archives of a release: `CHANGELOG.md` is included, so the test suite passes from the archive.
 - Calendar primitive: the arrows move the focus by themselves; the date field no longer needs its own relay.
 - Tests: a rating removed by a request without a session would now be seen; the test only counted the rows, which a removal keeps.
-- Tests: removing one of two players of the same round from a virtual match, and the double bogey at two over par, are now checked.
+- Tests: opening the application without network, removing one of two players of the same round from a virtual match, and the double bogey at two over par are now checked.
 
 ### Removed
 
@@ -107,7 +107,7 @@ All notable changes to this application, version by version. The format follows 
 - Tests: the PHP tests of the access, the pages, the players and the imports that repeated a neighbour.
 - Tests: the PHP tests of the courses, the computations and the factories that repeated a neighbour, and one case of the table shared with TypeScript.
 - Tests: the React tests of the pages that repeated a neighbour, and the stubs and setup without effect.
-- Tests: the React tests of the components that repeated a neighbour.
+- Tests: the React tests of the components, of `lib` and of the stylesheets that repeated a neighbour or compared a constant with itself.
 
 ## [0.5.0] - 2026-12-24
 

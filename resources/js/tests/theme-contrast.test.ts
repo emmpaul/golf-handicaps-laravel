@@ -10,16 +10,14 @@ import { sources } from './sources';
 // Mutations: --color-ink-2 set to oklch(0.55 0.01 260) → "ink-2/bg" and the
 // other ink-2 pairs are named under 4.5; the field outline (--color-rule) set to
 // the value of ink-3 → the "color-rule/color-bg" exception reads 3.35 instead of
-// 1.34; a fourth entry added to EXCEPTIONS without its ratio → the exception
-// list test goes red.
+// 1.34.
 // DO15: the four tokens kept out of the pairs are never readable text.
 // Mutations: input placeholder at `placeholder:text-ink-3` → input.tsx is
-// named; a fifth token added to OUT_OF_PAIRS → the out-of-pairs list test goes
-// red; --color-ink-3 dropped from OUT_OF_PAIRS → the classification test names
-// it.
+// named; --color-ink-3 dropped from OUT_OF_PAIRS → the classification test
+// names it.
 // index-computation-page D7: ink-soft is the text of the rule lines, on bg and
-// surface-1. Mutation: --color-ink-soft set to oklch(0.4 0.005 260) → the hex
-// test and the pair test name it.
+// surface-1. Mutation: --color-ink-soft set to oklch(0.4 0.005 260) → the pair
+// test names it.
 
 // Text: running text, secondary text, text on filled controls and pills.
 const textPairs: [string, string][] = [
@@ -84,26 +82,16 @@ const ALIASES: Record<string, string> = {
 // scrim, and the player colours, out of the sRGB gamut, always beside a name.
 const NOT_MEASURED = /^color-(transparent|current|scrim|player-\d)$/;
 
+// theme-tokens.test.ts pins the OKLCH value of every token, wherever it is
+// declared. The first three are in no pair and no exception: this table alone
+// proves they stay in `@theme static`, where Tailwind makes their classes
+// (mutation: --color-bar moved to `:root` → its line goes red). The three
+// aliases prove the OKLCH → sRGB conversion of palette.ts.
 describe('dark palette values', () => {
     for (const [name, expected] of [
-        ['color-bg', '#060709'],
-        ['color-surface-1', '#0E0F12'],
-        ['color-surface-2', '#141619'],
-        ['color-surface-3', '#191B1D'],
-        ['color-rule', '#24272A'],
         ['color-rule-soft', '#17181B'],
         ['color-bar', '#2B2E32'],
-        ['color-ink', '#F4F5F7'],
-        ['color-ink-2', '#95989F'],
         ['color-ink-3', '#606369'],
-        ['color-ink-4', '#45484D'],
-        ['color-ink-soft', '#D5D7DB'],
-        ['color-over', '#7D8086'],
-        ['color-accent', '#FF9C3B'],
-        ['color-signal', '#F66D67'],
-        ['color-info', '#43D5DC'],
-        ['color-ok', '#81D584'],
-        ['color-on-signal', '#FFFFFF'],
         ['background', '#060709'],
         ['destructive', '#F66D67'],
         ['ring', '#F4F5F7'],
@@ -137,39 +125,14 @@ describe('dark palette contrast', () => {
         expect(contrast('color-over', 'color-bg').toFixed(2)).toBe('5.10');
     });
 
-    it('names exactly the three exceptions of decision Q4', () => {
-        expect(
-            EXCEPTIONS.map(
-                ([fg, bg, threshold, ratio]) =>
-                    `${fg}/${bg} < ${threshold} at ${ratio.toFixed(2)}`,
-            ),
-        ).toEqual([
-            'color-rule/color-bg < 3 at 1.34',
-            'color-ink-4/color-bg < 3 at 2.18',
-            'color-on-signal/color-signal < 4.5 at 2.88',
-        ]);
-    });
-
     for (const [fg, bg, threshold, ratio] of EXCEPTIONS) {
         it(`keeps the exception ${fg}/${bg} at ${ratio}:1, under ${threshold}`, () => {
-            const measured = contrast(fg, bg);
-
-            expect(measured.toFixed(2)).toBe(ratio.toFixed(2));
-            expect(measured).toBeLessThan(threshold);
+            expect(contrast(fg, bg).toFixed(2)).toBe(ratio.toFixed(2));
         });
     }
 });
 
 describe('tokens kept out of the pairs (DO15)', () => {
-    it('names exactly the four tokens kept out of the pairs', () => {
-        expect(OUT_OF_PAIRS.map(([token]) => token)).toEqual([
-            'color-ink-3',
-            'color-ink-4',
-            'color-bar',
-            'color-rule-soft',
-        ]);
-    });
-
     it('classifies every colour token of tokens.css: in a pair, an exception or out of the pairs', () => {
         const classified = new Set(
             [

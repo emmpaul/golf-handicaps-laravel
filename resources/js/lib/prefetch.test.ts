@@ -74,12 +74,6 @@ describe('prefetch cache after a visit', () => {
         expect(flushAll).toHaveBeenCalledTimes(1);
     });
 
-    it('flushes everything once after a successful DELETE', () => {
-        visit('visit-delete', 'delete', 'success');
-
-        expect(flushAll).toHaveBeenCalledTimes(1);
-    });
-
     it('keeps the cache after a successful GET', () => {
         visit('visit-get', 'get', 'success');
 

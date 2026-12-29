@@ -43,7 +43,9 @@ import {
 //   Inertia would open: the « stays on the page » test goes red;
 // - the copy kept when its page is asked again → the « asked again » test goes
 //   red; every copy forgotten then → the same test goes red;
-// - `online` not listened → the « back online » test goes red.
+// - `online` not listened → the « back online » test goes red;
+// - `online: true` instead of `navigator.onLine` at the opening → the « offline
+//   from the start » test goes red, alone.
 
 type Offline = typeof import('@/lib/offline');
 type Method = HttpRequestConfig['method'];
@@ -219,10 +221,15 @@ describe('write without network', () => {
 });
 
 describe('offline state', () => {
-    it('is online, without copy, while the device has network', async () => {
+    it('is offline from the start when the application opens without network', async () => {
+        browser('offline');
+
         const offline = await install();
 
-        expect(offline.offlineSnapshot()).toEqual({ online: true, copies: {} });
+        expect(offline.offlineSnapshot()).toEqual({
+            online: false,
+            copies: {},
+        });
     });
 
     it('follows the offline and online events', async () => {

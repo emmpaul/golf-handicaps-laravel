@@ -54,19 +54,19 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Tests de `lib` et des feuilles de styles
 
-- [ ] 3.1 L18-4 (design D6), `lib/offline.test.tsx` : « is online, without copy, while the device has network » devient « is offline from the start when the application opens without network » : `browser('offline')` avant `install()`, puis `{ online: false, copies: {} }`. Nommer la mutation dans l'en-tête. Preuve : la mutation rougit ce test seul.
-- [ ] 3.2 L20-1, `lib/sections.test.ts` : ajouter `['/courses/rating', ['/courses']]` au premier tableau, puis supprimer le second ; sa mutation passe dans l'en-tête. Preuve : les deux mutations du constat.
-- [ ] 3.3 L20-2 et L19-5 : supprimer « keeps a text colour beside the styles of the index computation page » (`lib/utils.test.ts`, avec la fin de l'en-tête) et « flushes everything once after a successful DELETE » (`lib/prefetch.test.ts`). Preuve : les trois mutations.
-- [ ] 3.4 L19-7 (design D7), `lib/round-checks.test.ts` : « reads the cases of the shared table » devient « has the 20 cases of the shared table », avec `toHaveLength(20)` et sa raison en commentaire. Preuve : un cas retiré de `tests/fixtures/round-checks.json` rougit ce test et `RoundCardChecksTest`.
-- [ ] 3.5 L36-1, X-tests-ts-2, L36-2 et X-tests-ts-17 (design D2), `tests/theme-contrast.test.ts`. Preuve : les cinq mutations des constats ; `--color-bar` dans `:root` rougit la ligne `color-bar` seule.
+- [x] 3.1 L18-4 (design D6), `lib/offline.test.tsx` : « is online, without copy, while the device has network » devient « is offline from the start when the application opens without network » : `browser('offline')` avant `install()`, puis `{ online: false, copies: {} }`. Nommer la mutation dans l'en-tête. Preuve : la mutation rougit ce test seul.
+- [x] 3.2 L20-1, `lib/sections.test.ts` : ajouter `['/courses/rating', ['/courses']]` au premier tableau, puis supprimer le second ; sa mutation passe dans l'en-tête. Preuve : les deux mutations du constat.
+- [x] 3.3 L20-2 et L19-5 : supprimer « keeps a text colour beside the styles of the index computation page » (`lib/utils.test.ts`, avec la fin de l'en-tête) et « flushes everything once after a successful DELETE » (`lib/prefetch.test.ts`). Preuve : les trois mutations.
+- [x] 3.4 L19-7 (design D7), `lib/round-checks.test.ts` : « reads the cases of the shared table » devient « has the 20 cases of the shared table », avec `toHaveLength(20)` et sa raison en commentaire. Preuve : un cas retiré de `tests/fixtures/round-checks.json` rougit ce test et `RoundCardChecksTest`.
+- [x] 3.5 L36-1, X-tests-ts-2, L36-2 et X-tests-ts-17 (design D2), `tests/theme-contrast.test.ts`. Preuve : les cinq mutations des constats ; `--color-bar` dans `:root` rougit la ligne `color-bar` seule.
   - supprimer « names exactly the three exceptions of decision Q4 » et « names exactly the four tokens kept out of the pairs », et leurs mutations de l'en-tête ; les deux listes restent ;
   - retirer `toBeLessThan(threshold)` des tests d'exception ;
   - le tableau hexadécimal ne garde que `color-rule-soft`, `color-bar`, `color-ink-3`, `background`, `destructive` et `ring`, avec la raison en commentaire ; l'en-tête ne dit plus « the hex test » pour `ink-soft`.
-- [ ] 3.6 L36-5, `tests/theme-tokens.test.ts` : supprimer « keeps no token of the scoreboard paper » et sa mutation. Preuve : le fichier passe, et `grep -rn 'color-paper' resources` ne trouve rien.
-- [ ] 3.7 `CHANGELOG.md`. Preuve : une seule ligne pour les retraits des sections 2 et 3.
+- [x] 3.6 L36-5, `tests/theme-tokens.test.ts` : supprimer « keeps no token of the scoreboard paper » et sa mutation. Preuve : le fichier passe, et `grep -rn 'color-paper' resources` ne trouve rien.
+- [x] 3.7 `CHANGELOG.md`. Preuve : une seule ligne pour les retraits des sections 2 et 3.
   - `### Removed` : la ligne de 2.10 devient « Tests: the React tests of the components, of `lib` and of the stylesheets that repeated a neighbour or compared a constant with itself. » ;
   - `### Fixed` : la ligne de 2.10 devient « Tests: opening the application without network, removing one of two players of the same round from a virtual match, and the double bogey at two over par are now checked. »
-- [ ] 3.8 `make format`, puis `make check` au vert, avec vingt-trois tests de moins qu'en 2.11 (1341 attendus). Commiter sous `test: remove the duplicate tests of lib and the stylesheets`. Preuve : `git status` est vide.
+- [x] 3.8 `make format`, puis `make check` au vert, avec vingt-trois tests de moins qu'en 2.11 (1341 attendus). Commiter sous `test: remove the duplicate tests of lib and the stylesheets`. Preuve : `git status` est vide.
 
 ## 4. Vérification
 
