@@ -19,7 +19,6 @@
         "resources/js/routes/**",
         "resources/js/wayfinder/**",
         "resources/js/components/ui/**",
-        "config/database.php",
         "database/migrations/**"
     ],
     "ignorePattern": ["(?m)^use [A-Za-z\\\\]+( as \\w+)?;$"],
