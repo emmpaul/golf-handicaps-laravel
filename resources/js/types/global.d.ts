@@ -9,7 +9,6 @@ declare module 'react' {
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
-            name: string;
             sidebarOpen: boolean;
             app: {
                 version: string;

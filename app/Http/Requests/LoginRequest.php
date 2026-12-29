@@ -10,8 +10,6 @@ use Illuminate\Validation\ValidationException;
 class LoginRequest extends FormRequest
 {
     /**
-     * Get the validation rules that apply to the request.
-     *
      * An empty passcode is not a validation error: it gets "Code incorrect" like any wrong one.
      *
      * @return array<string, list<string>>

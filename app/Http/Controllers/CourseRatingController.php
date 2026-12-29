@@ -7,7 +7,6 @@ use App\Domain\Courses\Actions\SaveCourseRating;
 use App\Http\Requests\RemoveCourseRatingRequest;
 use App\Http\Requests\SaveCourseRatingRequest;
 use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
 
 /**
  * The rating of a course and tees, addressed by its pair in the body: a course without rating
@@ -27,7 +26,7 @@ class CourseRatingController extends Controller
             $request->slope(),
         );
 
-        return Inertia::flash('toast', ['type' => 'success', 'message' => 'Rating enregistrée.'])->back();
+        return $this->withSuccessToast(back(), 'Rating enregistrée.');
     }
 
     /**
@@ -37,6 +36,6 @@ class CourseRatingController extends Controller
     {
         $removeCourseRating->handle($request->string('courseName')->value(), $request->string('tees')->value());
 
-        return Inertia::flash('toast', ['type' => 'success', 'message' => 'Rating retirée.'])->back();
+        return $this->withSuccessToast(back(), 'Rating retirée.');
     }
 }

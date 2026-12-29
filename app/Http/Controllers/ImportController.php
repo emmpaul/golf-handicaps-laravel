@@ -49,9 +49,7 @@ class ImportController extends Controller
             return response()->json(['id' => $import->id], $import->wasRecentlyCreated ? 201 : 200);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Lecture en file d\'attente. Tu peux envoyer la photo suivante.']);
-
-        return back();
+        return $this->withSuccessToast(back(), 'Lecture en file d\'attente. Tu peux envoyer la photo suivante.');
     }
 
     /**

@@ -122,7 +122,7 @@ class RoundController extends Controller
 
         $createRound->handle($request->card());
 
-        return $this->saved(to_route('rounds.index'), 'Round enregistré.');
+        return $this->withSuccessToast(to_route('rounds.index'), 'Round enregistré.');
     }
 
     /**
@@ -136,7 +136,7 @@ class RoundController extends Controller
 
         $updateRound->handle($round, $request->card());
 
-        return $this->saved(to_route('rounds.show', $round), 'Round enregistré.');
+        return $this->withSuccessToast(to_route('rounds.show', $round), 'Round enregistré.');
     }
 
     /**
@@ -146,6 +146,6 @@ class RoundController extends Controller
     {
         $deleteRound->handle($round);
 
-        return $this->saved(to_route('rounds.index'), 'Round supprimé.');
+        return $this->withSuccessToast(to_route('rounds.index'), 'Round supprimé.');
     }
 }

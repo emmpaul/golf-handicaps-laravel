@@ -31,6 +31,6 @@ class ImportRoundController extends Controller
 
         $saveRound->handle($import, $request->card());
 
-        return $this->saved(to_route('rounds.index'), 'Round enregistré.');
+        return $this->withSuccessToast(to_route('rounds.index'), 'Round enregistré.');
     }
 }

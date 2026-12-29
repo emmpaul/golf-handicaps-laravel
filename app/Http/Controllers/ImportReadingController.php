@@ -7,7 +7,6 @@ use App\Domain\Imports\AiReading;
 use App\Models\Import;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
 
 class ImportReadingController extends Controller
 {
@@ -20,8 +19,6 @@ class ImportReadingController extends Controller
 
         $retryReading->handle($import, CarbonImmutable::now());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Lecture relancée.']);
-
-        return to_route('import.index');
+        return $this->withSuccessToast(to_route('import.index'), 'Lecture relancée.');
     }
 }

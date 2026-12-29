@@ -15,16 +15,6 @@ use Illuminate\Support\Str;
 class CompareRoundsRequest extends FormRequest
 {
     /**
-     * Nothing is refused: every value is read leniently by the accessors below.
-     *
-     * @return array<string, list<string>>
-     */
-    public function rules(): array
-    {
-        return [];
-    }
-
-    /**
      * The requested course name, null when absent or unreadable.
      */
     public function courseName(): ?string
