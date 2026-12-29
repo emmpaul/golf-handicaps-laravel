@@ -38,6 +38,7 @@ All notable changes to this application, version by version. The format follows 
 - Tests: the waiting orb, the photos of the queue, the offline device and the reading of a stylesheet are each simulated or written once in `resources/js/tests`; what the tests check does not change.
 - `make test-frontend` also runs the tests of `.ai/skills`.
 - `verify-golf-handicaps` map: the fragment check goes through the browser history, the only way to see the defect; new checks for « Golf » on the home page the history leads back to, a login cut by the network, the first round of a player, an index that changes before another player is chosen, and a session closed in between.
+- `verify-golf-handicaps`: a section says how to check a scenario that needs `make dev`, started only once `drive doctor` passes.
 
 ### Fixed
 
