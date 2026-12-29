@@ -1,5 +1,3 @@
-"use client"
-
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
@@ -103,19 +101,6 @@ function AlertDialogFooter({
   )
 }
 
-function AlertDialogMedia({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="alert-dialog-media"
-      className={cn("inline-flex size-10 items-center justify-center", className)}
-      {...props}
-    />
-  )
-}
-
 function AlertDialogTitle({
   className,
   ...props
@@ -143,32 +128,17 @@ function AlertDialogDescription({
 }
 
 function AlertDialogAction({
-  className,
   size = "lg",
   ...props
 }: React.ComponentProps<typeof Button>) {
-  return (
-    <Button
-      data-slot="alert-dialog-action"
-      size={size}
-      className={cn(className)}
-      {...props}
-    />
-  )
+  return <Button data-slot="alert-dialog-action" size={size} {...props} />
 }
 
-function AlertDialogCancel({
-  className,
-  variant = "outline",
-  size = "lg",
-  ...props
-}: DialogPrimitive.Close.Props &
-  Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
+function AlertDialogCancel({ ...props }: DialogPrimitive.Close.Props) {
   return (
     <DialogPrimitive.Close
       data-slot="alert-dialog-cancel"
-      className={cn(className)}
-      render={<Button variant={variant} size={size} />}
+      render={<Button variant="outline" size="lg" />}
       {...props}
     />
   )
@@ -182,9 +152,6 @@ export {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
-  AlertDialogOverlay,
-  AlertDialogPortal,
   AlertDialogTitle,
   AlertDialogTrigger,
 }

@@ -5,13 +5,12 @@ import { cn } from "@/lib/utils"
 // Bloc de message du design (D5, DO24) : surface `surface-1`, coins de 12 px,
 // texte courant Geist 13 px ; titre en Geist 600, 14 px.
 const alertVariants = cva(
-  "group/alert relative grid w-full gap-1 rounded-12 bg-surface-1 px-4 py-3 text-left text-body-13 has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+  "group/alert relative grid w-full gap-1 rounded-12 bg-surface-1 px-4 py-3 text-left text-body-13 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: "text-ink",
-        destructive:
-          "text-signal *:data-[slot=alert-description]:text-signal *:[svg]:text-current",
+        destructive: "text-signal *:data-[slot=alert-description]:text-signal",
       },
     },
     defaultVariants: {
@@ -64,14 +63,4 @@ function AlertDescription({
   )
 }
 
-function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="alert-action"
-      className={cn("absolute top-2 right-2", className)}
-      {...props}
-    />
-  )
-}
-
-export { Alert, AlertTitle, AlertDescription, AlertAction }
+export { Alert, AlertTitle, AlertDescription }

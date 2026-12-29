@@ -104,7 +104,7 @@ Primitives sous `resources/js/components/ui/`, possédées par le projet (ADR 00
 - `alert-dialog` : une feuille du bas, bâtie sur le `Dialog` de base-ui avec `role="alertdialog"` pour que toucher le voile la ferme. Fond `surface-1`, filet du haut `rule`, coins du haut de 22 px, titre en Geist 600 20 px, bouton d'action puis « Annuler », de 52 px. L'attente s'affiche entre le texte et les boutons, dans la place réservée de `FormStatus`.
 - `toaster` : sonner en pilule centrée à 52 px sous la zone sûre, 2,2 s. Confirmation claire avec coche dans un `role="status"` ; erreur en pilule rouge sans coche dans un `role="alert"`. Toucher la pilule la ferme. sonner place et empile les messages ; la pilule (`ToastPill`) tient son mouvement et son temps, parce que sonner retire un message 200 ms après l'avoir fermé.
 - `pending` : région `role="status"` toujours montée ; pendant l'attente, l'orbe de `thinking-orbs` en variante sombre et un texte en `text-meta-12` `ink-2` qui finit par « … ».
-- `checkbox`, `calendar`, `popover`, `field`, `label`, `alert`, `table`, `separator` aux surfaces et à l'échelle du design.
+- `checkbox`, `calendar`, `popover`, `field`, `label`, `alert` aux surfaces et à l'échelle du design.
 
 Composants du cadre et du thème sous `resources/js/components/` :
 
