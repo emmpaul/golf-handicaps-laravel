@@ -86,7 +86,7 @@ export function DistancesBlock({
                                 }
                                 onBlur={() => onLeave?.(key)}
                                 className={cn(
-                                    'h-11 w-full min-w-0 rounded-8 border px-0.5 text-center font-mono text-num-m-16 text-ink-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                                    'h-11 w-full min-w-0 rounded-8 border px-0.5 text-center font-mono text-num-m-16 text-ink-2',
                                     error
                                         ? 'border-accent/60 bg-accent/8'
                                         : 'border-rule bg-transparent',

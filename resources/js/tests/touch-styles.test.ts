@@ -126,6 +126,20 @@ describe('press-dim utility in app.css', () => {
     });
 });
 
+// Spec visual-theme « Focus visible au clavier » (design D4): this rule is the
+// only source of the outline for the controls outside `components/ui`.
+// Mutation: the `:focus-visible` rule removed from base.css → red.
+describe('keyboard focus in base.css', () => {
+    it('draws 2 px of ink, 2 px away, on `:focus-visible` alone', () => {
+        expect(selectorsOf('outline')).toEqual({
+            '2px solid var(--color-ink)': [':focus-visible'],
+        });
+        expect(selectorsOf('outline-offset')).toEqual({
+            '2px': [':focus-visible'],
+        });
+    });
+});
+
 // Spec app-shell « Gestes du système sur les contrôles » (design D8). Only a
 // real phone shows the effect; these rules are what asks for it.
 // Mutations: `touch-action: none`, which also stops the scroll and the pinch →

@@ -251,7 +251,7 @@ export function LinePlayers({
                 <button
                     type="button"
                     onClick={onAdd}
-                    className="flex h-11 items-center justify-center gap-1 rounded-10 border border-dashed border-rule text-link text-ink-2 transition-[scale] duration-(--dur-press) ease-out outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:not-disabled:not-aria-disabled:scale-[0.98]"
+                    className="flex h-11 items-center justify-center gap-1 rounded-10 border border-dashed border-rule text-link text-ink-2 transition-[scale] duration-(--dur-press) ease-out active:not-disabled:not-aria-disabled:scale-[0.98]"
                 >
                     <span aria-hidden="true">+</span>
                     Ajouter une ligne
