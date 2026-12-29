@@ -8,9 +8,10 @@ import { sources } from './sources';
 // pair keeps 4.5:1, every non-text mark 3:1, except the three pairs of the
 // maintainer's decision Q4, each pinned to its ratio.
 // Mutations: --color-ink-2 set to oklch(0.55 0.01 260) → "ink-2/bg" and the
-// other ink-2 pairs are named under 4.5; the field outline (--input) pointed at
-// ink-3 → the "input/bg" exception reads 3.35 instead of 1.34; a fourth entry
-// added to EXCEPTIONS without its ratio → the exception list test goes red.
+// other ink-2 pairs are named under 4.5; the field outline (--color-rule) set to
+// the value of ink-3 → the "color-rule/color-bg" exception reads 3.35 instead of
+// 1.34; a fourth entry added to EXCEPTIONS without its ratio → the exception
+// list test goes red.
 // DO15: the four tokens kept out of the pairs are never readable text.
 // Mutations: input placeholder at `placeholder:text-ink-3` → input.tsx is
 // named; a fifth token added to OUT_OF_PAIRS → the out-of-pairs list test goes
@@ -51,11 +52,11 @@ const markPairs: [string, string][] = [
 // [fg, bg, threshold the pair stays under, ratio rounded to the hundredth]
 const EXCEPTIONS: [string, string, number, number][] = [
     // Field outline (design value oklch(0.27 0.008 260)).
-    ['input', 'color-bg', 3, 1.34],
+    ['color-rule', 'color-bg', 3, 1.34],
     // Border of an unchecked box (design value oklch(0.4 0.01 260)).
     ['color-ink-4', 'color-bg', 3, 2.18],
     // White text of the red « Supprimer » button.
-    ['destructive-foreground', 'destructive', 4.5, 2.88],
+    ['color-on-signal', 'color-signal', 4.5, 2.88],
 ];
 
 // Colour tokens kept out of the pairs (DO15), with the only use each is
@@ -76,10 +77,7 @@ const OUT_OF_PAIRS: [string, string][] = [
 
 // The shadcn variables of the pairs, as the tokens they point at (app.css).
 const ALIASES: Record<string, string> = {
-    input: 'color-rule',
     ring: 'color-ink',
-    destructive: 'color-signal',
-    'destructive-foreground': 'color-on-signal',
 };
 
 // Colour tokens that are no text nor mark of the pairs: utility keywords, the
@@ -107,8 +105,6 @@ describe('dark palette values', () => {
         ['color-ok', '#81D584'],
         ['color-on-signal', '#FFFFFF'],
         ['background', '#060709'],
-        ['foreground', '#F4F5F7'],
-        ['input', '#24272A'],
         ['destructive', '#F66D67'],
         ['ring', '#F4F5F7'],
     ] as const) {
@@ -148,9 +144,9 @@ describe('dark palette contrast', () => {
                     `${fg}/${bg} < ${threshold} at ${ratio.toFixed(2)}`,
             ),
         ).toEqual([
-            'input/color-bg < 3 at 1.34',
+            'color-rule/color-bg < 3 at 1.34',
             'color-ink-4/color-bg < 3 at 2.18',
-            'destructive-foreground/destructive < 4.5 at 2.88',
+            'color-on-signal/color-signal < 4.5 at 2.88',
         ]);
     });
 

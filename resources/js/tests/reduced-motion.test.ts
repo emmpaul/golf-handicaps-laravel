@@ -25,9 +25,9 @@ function reducedMotionRule() {
 describe('reduced motion in base.css', () => {
     it('targets every element and its pseudo-elements', () => {
         expect(reducedMotionRule().selectors).toEqual([
-            '*:not(.keep-motion)',
-            '*:not(.keep-motion)::before',
-            '*:not(.keep-motion)::after',
+            '*',
+            '*::before',
+            '*::after',
         ]);
     });
 

@@ -1,11 +1,5 @@
 /* Base rules on the tokens of the visual redesign (D1, D2), imported into
  * layer(base) by app.css. */
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
-
 html,
 body {
     overflow-x: clip;
@@ -19,13 +13,10 @@ html {
 }
 
 body {
-    margin: 0;
     background: var(--color-bg);
     color: var(--color-ink);
-    font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
-    -webkit-font-smoothing: antialiased;
     caret-color: var(--color-ink);
 }
 
@@ -42,7 +33,6 @@ body {
 }
 
 a {
-    color: inherit;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.16em;
 }
@@ -50,7 +40,6 @@ a {
 h1,
 h2,
 h3 {
-    margin: 0;
     font-family: var(--font-sans);
     font-synthesis: none;
     overflow-wrap: break-word;
@@ -59,35 +48,11 @@ h3 {
 }
 
 p {
-    margin: 0;
     text-wrap: pretty;
 }
 
 p:not([class]) {
     max-width: 65ch;
-}
-
-img,
-video {
-    max-width: 100%;
-    height: auto;
-    display: block;
-}
-
-svg {
-    display: block;
-}
-
-/* hidden must win over any display utility. */
-[hidden] {
-    display: none !important;
-}
-
-button,
-input,
-select,
-textarea {
-    font: inherit;
 }
 
 /* Pas de zoom au double toucher ; le défilement et le zoom à deux doigts
@@ -111,34 +76,11 @@ nav[aria-label='Sections'] a {
     -webkit-touch-callout: none;
 }
 
-.container {
-    width: 100%;
-    max-width: var(--column);
-    margin-inline: auto;
-    padding-inline: var(--gutter);
-    box-sizing: border-box;
-}
-
-.num,
-.figure,
-td.num {
-    font-variant-numeric: tabular-nums;
-}
-
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
-
 /* Reduced motion must win over every animation and transition utility. */
 @media (prefers-reduced-motion: reduce) {
-    *:not(.keep-motion),
-    *:not(.keep-motion)::before,
-    *:not(.keep-motion)::after {
+    *,
+    *::before,
+    *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;

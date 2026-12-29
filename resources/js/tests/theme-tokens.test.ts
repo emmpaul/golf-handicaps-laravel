@@ -127,7 +127,6 @@ const motion: [string, string][] = [
     ['--dur-swap', '300ms'],
     ['--dur-nav', '350ms'],
     ['--dur-sheet', '400ms'],
-    ['--dur-enter', '420ms'],
     ['--dur-bar', '600ms'],
 ];
 

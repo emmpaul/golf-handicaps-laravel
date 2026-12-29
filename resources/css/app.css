@@ -3,7 +3,6 @@
 @import './base.css' layer(base);
 
 @source '../views';
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source not '../../docs';
 
 /* Polices de repli aux métriques de Geist (design D3, plan B) : Arial ajustée
@@ -110,15 +109,8 @@
 
 @theme inline {
     --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --color-primary: var(--primary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
     --color-border: var(--border);
-    --color-input: var(--input);
     --color-destructive: var(--destructive);
-    --color-destructive-foreground: var(--destructive-foreground);
     --color-ring: var(--ring);
 }
 
@@ -126,15 +118,8 @@
  * (D1). Thème sombre seul (décision Q1). */
 :root {
     --background: var(--color-bg);
-    --foreground: var(--color-ink);
-    --primary: var(--color-ink);
-    --primary-foreground: var(--color-bg);
-    --muted: var(--color-surface-1);
-    --muted-foreground: var(--color-ink-2);
     --border: var(--color-rule);
-    --input: var(--color-rule);
     --destructive: var(--color-signal);
-    --destructive-foreground: var(--color-on-signal);
     --ring: var(--color-ink);
     /* Zones sûres (encoche, barre d'accueil) : 0 hors plein écran. */
     --safe-top: env(safe-area-inset-top, 0px);
@@ -147,13 +132,9 @@
         @apply border-border outline-ring/50;
     }
 
-    body {
-        @apply bg-background text-foreground;
-    }
-
     /* Même fond que body et que l'en-tête collé : Safari iOS prend sa teinte
      * de barre d'état dans l'un ou l'autre. */
     html {
-        @apply bg-background font-sans;
+        @apply bg-background;
     }
 }
