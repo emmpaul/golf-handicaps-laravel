@@ -5,6 +5,7 @@ import RoundsIndex from '@/pages/rounds/index';
 import type { RoundListItem } from '@/pages/rounds/index';
 import { ROUND } from '@/tests/reference-round';
 import { expectPrefetchedOnTouchAndHover } from '@/tests/list-link-prefetch';
+import { topRow } from '@/tests/top-row';
 import {
     JEAN_FRANCOIS_LONG,
     JEAN_PHILIPPE,
@@ -199,15 +200,11 @@ describe('Rounds page', () => {
             />,
         );
 
-        const topRow = document.querySelector(
-            '[data-slot="page-top-row"]',
-        ) as HTMLElement;
-
-        expect(within(topRow).getByText('8 ROUNDS').textContent).toBe(
+        expect(within(topRow()).getByText('8 ROUNDS').textContent).toBe(
             '8 ROUNDS',
         );
         expect(
-            within(topRow)
+            within(topRow())
                 .getByRole('link', { name: 'Golf' })
                 .getAttribute('href'),
         ).toBe('/');

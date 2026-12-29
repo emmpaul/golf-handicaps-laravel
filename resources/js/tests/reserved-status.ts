@@ -1,3 +1,4 @@
+import { within } from '@testing-library/react';
 import { expect } from 'vite-plus/test';
 
 // Spec loading-feedback « Attente et refus sans décalage » (design D4 of
@@ -12,6 +13,13 @@ export function reservedBlock(status: HTMLElement): HTMLElement {
 
     return block as HTMLElement;
 }
+
+/** The waits shown on the page, or in one of its parts. */
+export const waits = (part: HTMLElement = document.body) =>
+    within(part)
+        .getAllByRole('status')
+        .map((status) => status.textContent)
+        .filter((text) => text !== '');
 
 /** Expects these nodes to follow one another in the document. */
 export function expectInOrder(...nodes: HTMLElement[]): void {

@@ -35,7 +35,7 @@ import {
     STROKE_INDEXES,
 } from '@/tests/reference-round';
 import { holeCells } from '@/tests/grid-cells';
-import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
+import { expectInOrder, reservedBlock, waits } from '@/tests/reserved-status';
 import { playWrite } from '@/tests/writes';
 
 // Spec rounds « Saisie manuelle neuve sans alerte », « Contrôles de
@@ -199,13 +199,6 @@ async function startCreatingPlayer(name: string) {
     await typeNewPlayer(name);
     await userEvent.click(createButton());
 }
-
-/** The waits shown on the page, or in one of its parts. */
-const waits = (part: HTMLElement = document.body) =>
-    within(part)
-        .getAllByRole('status')
-        .map((status) => status.textContent)
-        .filter((text) => text !== '');
 
 describe('RoundEditor, fresh manual entry', () => {
     it('marks no cell in error and counts every problem on the button', () => {

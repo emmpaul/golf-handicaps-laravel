@@ -13,6 +13,7 @@ import {
 
 import StrokesIndex from '@/pages/strokes/index';
 import { GAB, MANU, SEAN, STROKE_INDEXES } from '@/tests/reference-round';
+import { topRow } from '@/tests/top-row';
 import { ELOISE } from '@/tests/worst-case';
 
 // Spec match-strokes « Page Coups protégée et sans écriture », « Préparation
@@ -136,16 +137,12 @@ describe('Strokes page', () => {
     it('opens on the back link « Handicaps » to /handicaps, without « Golf »', () => {
         render(<StrokesIndex players={players} courses={courses} />);
 
-        const topRow = document.querySelector(
-            '[data-slot="page-top-row"]',
-        ) as HTMLElement;
-
         expect(
-            within(topRow)
+            within(topRow())
                 .getByRole('link', { name: 'Handicaps' })
                 .getAttribute('href'),
         ).toBe('/handicaps');
-        expect(within(topRow).queryByText('Golf')).toBeNull();
+        expect(within(topRow()).queryByText('Golf')).toBeNull();
     });
 
     it('shows « Manu » and « Index 17,4 » on his row', () => {

@@ -11,19 +11,16 @@ import type {
     EditorAction,
     FormGesture,
     FormState,
-    KnownCourse,
 } from '@/components/round-editor/form-state';
 import {
-    DISTANCES,
     GAB,
     GAB_STROKES,
     MANU,
     MANU_STROKES,
-    PARS,
     REFERENCE_CARD,
+    REFERENCE_COURSE,
     ROUND,
     SEAN,
-    STROKE_INDEXES,
 } from '@/tests/reference-round';
 
 // Spec rounds « Saisie manuelle neuve sans alerte », « Détection de doublon »,
@@ -43,14 +40,6 @@ import {
 //   effect » test goes red;
 // - the lines emptied by `course` → the known course test goes red;
 // - the `key` of the lines left in the card sent → the card sent test goes red.
-
-const BETHPAGE: KnownCourse = {
-    courseName: 'BETHPAGE BLACK',
-    tees: 'Red',
-    pars: PARS,
-    strokeIndexes: STROKE_INDEXES,
-    distances: DISTANCES,
-};
 
 const manualEntry = () => openForm(emptyEditorState('2026-10-17'));
 const referenceForm = () => openForm(cardEditorState(REFERENCE_CARD));
@@ -132,7 +121,7 @@ describe('formReducer, duplicate warning', () => {
         associate: (key) => ({ type: 'associate', key, playerId: SEAN }),
         addLine: () => ({ type: 'addLine' }),
         removeLine: (key) => ({ type: 'removeLine', key }),
-        course: () => ({ type: 'course', course: BETHPAGE }),
+        course: () => ({ type: 'course', course: REFERENCE_COURSE }),
     };
 
     it.each(Object.entries(EDITS))(
@@ -220,7 +209,7 @@ describe('formReducer, known course', () => {
         );
 
         const { roundCard } = manualView(
-            play(opened, { type: 'course', course: BETHPAGE }),
+            play(opened, { type: 'course', course: REFERENCE_COURSE }),
         );
 
         expect(roundCard).toEqual(REFERENCE_CARD);

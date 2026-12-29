@@ -15,6 +15,7 @@ import RoundsCompare from '@/pages/rounds/compare';
 import type { VirtualMatchPage } from '@/pages/rounds/compare';
 import { GAB, HOLES, MANU, MANU_STROKES, SEAN } from '@/tests/reference-round';
 import { cardRow } from '@/tests/scorecard-rows';
+import { topRow } from '@/tests/top-row';
 
 // Spec virtual-match « Choix du parcours de la partie virtuelle », « Au moins
 // deux joueurs », « Classement de la partie virtuelle », « Encadré du
@@ -137,9 +138,6 @@ beforeEach(() => {
 afterEach(() => {
     vi.restoreAllMocks();
 });
-
-const topRow = () =>
-    document.querySelector('[data-slot="page-top-row"]') as HTMLElement;
 
 describe('Virtual match page', () => {
     it('puts the back link « Rounds » to /rounds in the top row, then « Partie virtuelle »', () => {

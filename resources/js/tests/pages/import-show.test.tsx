@@ -23,6 +23,7 @@ import {
     MANU_STROKES,
     PLAYERS,
 } from '@/tests/reference-round';
+import { topRow } from '@/tests/top-row';
 
 // Spec scorecard-import « Correction manuelle d'un import », « Repère de
 // lecture par l'IA », « Cases vides de la lecture surlignées dès
@@ -306,16 +307,13 @@ describe('Layout of the verification screen', () => {
     it('titles « Vérifier la carte » under the back link « Importer », the photo in its 16/10 frame below', () => {
         render(page(readyImport, fromReading));
 
-        const topRow = document.querySelector(
-            '[data-slot="page-top-row"]',
-        ) as HTMLElement;
         const title = screen.getByRole('heading', { level: 1 });
         const photo = screen.getByRole('img', {
             name: 'Photo de la carte importée',
         });
 
-        expect(within(topRow).getByRole('link').textContent).toBe('Importer');
-        expect(within(topRow).getByRole('link').getAttribute('href')).toBe(
+        expect(within(topRow()).getByRole('link').textContent).toBe('Importer');
+        expect(within(topRow()).getByRole('link').getAttribute('href')).toBe(
             '/import',
         );
         expect(title.textContent).toBe('Vérifier la carte');

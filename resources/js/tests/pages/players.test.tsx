@@ -12,7 +12,7 @@ import {
 } from 'vite-plus/test';
 
 import PlayersIndex from '@/pages/players/index';
-import { expectInOrder, reservedBlock } from '@/tests/reserved-status';
+import { expectInOrder, reservedBlock, waits } from '@/tests/reserved-status';
 import { LONG_ALIAS } from '@/tests/worst-case';
 import { playWrite } from '@/tests/writes';
 
@@ -141,13 +141,6 @@ const activeSends = () =>
         .map(
             (button) => button.getAttribute('aria-label') ?? button.textContent,
         );
-
-/** The waits shown on the page, or in one of its parts. */
-const waits = (part: HTMLElement = document.body) =>
-    within(part)
-        .getAllByRole('status')
-        .map((status) => status.textContent)
-        .filter((text) => text !== '');
 
 describe('Players page', () => {
     it('lists the players in the order received, each with its aliases', () => {
