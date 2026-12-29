@@ -83,6 +83,9 @@ import { playWrite } from '@/tests/writes';
 //   the other imports stay active: the retry test and the four « one retry or
 //   deletion at a time » tests go red;
 // - the links of the other imports disabled too → the same four tests go red;
+// - « Ouvrir l'écran de correction vide » hidden instead of disabled on the
+//   import read again → the « while a failed import is read again » test goes
+//   red;
 // - the sheet closed without an answer → the « network drops » test goes red.
 // Capitals of the design go through `uppercase` (design D2): the DOM keeps
 // « Imports », « Caméra », « Échec »; the words the design changes
@@ -1243,6 +1246,11 @@ describe('List of imports, one retry or deletion at a time', () => {
         );
         await write(post).start();
 
+        expect(actions(retried)).toEqual([
+            "Ouvrir l'écran de correction vide",
+            'Relancer la lecture',
+            'Supprimer',
+        ]);
         expect(activeActions(retried)).toEqual([]);
         expect(activeActions(other)).toEqual([
             "Ouvrir l'écran de correction vide",

@@ -52,8 +52,11 @@ import type { CourseWithLookup } from '@/pages/courses/index';
 // → the naming test goes red; « Retirer la rating » shown on a row without
 // rating → the removal presence test goes red; « Enregistrer » left enabled
 // during the removal → the case « a removal » of « lets $other open and fill
-// during $write… » goes red; `aria-describedby` dropped → the error test goes
-// red; ComputationLink removed → the link test goes red.
+// during $write… » goes red;
+// a send button hidden instead of disabled on the row that sends → the same
+// test goes red, in the cases where that row has this button;
+// `aria-describedby` dropped → the error test goes red; ComputationLink
+// removed → the link test goes red.
 // Spec course-ratings « Mise en page de la page Parcours » and « Recherche SGT
 // dans le bloc d'un parcours »:
 // - a relaunched course left in « Confirmés » (the rating alone looked at) →
@@ -1591,6 +1594,7 @@ describe('Courses page, writes', () => {
         {
             write: 'a save',
             sender: BETHPAGE,
+            senderSends: 3,
             button: 'Enregistrer',
             wait: 'Enregistrement de la rating…',
             other: PAYNES,
@@ -1599,6 +1603,7 @@ describe('Courses page, writes', () => {
         {
             write: 'a removal',
             sender: BETHPAGE,
+            senderSends: 3,
             button: REMOVE_BETHPAGE,
             wait: 'Retrait de la rating…',
             other: GOLD,
@@ -1607,6 +1612,7 @@ describe('Courses page, writes', () => {
         {
             write: 'a confirmation',
             sender: PAYNES,
+            senderSends: 3,
             button: CONFIRM_PAYNES,
             wait: 'Confirmation de la rating…',
             other: SANCTUARY,
@@ -1615,6 +1621,7 @@ describe('Courses page, writes', () => {
         {
             write: 'a relaunch',
             sender: PAYNES,
+            senderSends: 3,
             button: 'Relancer la recherche pour PAYNES VALLEY / Blue',
             wait: 'Relance de la recherche…',
             other: BETHPAGE,
@@ -1622,7 +1629,7 @@ describe('Courses page, writes', () => {
         },
     ])(
         'lets $other open and fill during $write, but sends nothing until the answer',
-        async ({ sender, button, wait, other, sends }) => {
+        async ({ sender, senderSends, button, wait, other, sends }) => {
             render(page([bethpage, chooseTee, paynesProposed, chooseCourse]));
             await userEvent.click(toggle(sender));
             await pressSend(button);
@@ -1637,6 +1644,7 @@ describe('Courses page, writes', () => {
                     post.mock.calls.length +
                     remove.mock.calls.length,
             ).toBe(1);
+            expect(sendButtons(sender)).toHaveLength(senderSends);
             expect(sendButtons(other)).toHaveLength(sends);
             for (const send of [
                 ...sendButtons(sender),
