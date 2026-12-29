@@ -191,6 +191,7 @@ function placeLock(file: string, holder: Holder): boolean {
     const draft = `${file}.${holder.pid}`;
 
     try {
+        mkdirSync(dirname(file), { recursive: true });
         writeFileSync(draft, JSON.stringify(holder));
         linkSync(draft, file);
 
@@ -252,7 +253,6 @@ export function acquireLock(
     }: { pid?: number; isAlive?: (pid: number) => boolean } = {},
 ): Lock {
     const file = join(root, 'lock.json');
-    mkdirSync(root, { recursive: true });
 
     if (!placeLock(file, { pid, change })) {
         const holder = readHolder(file);

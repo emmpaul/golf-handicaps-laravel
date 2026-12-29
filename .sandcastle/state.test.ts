@@ -24,11 +24,16 @@ import { acquireLock, newState, readState, writeState } from './state.ts';
 // Spec ai-pipeline « Une seule exécution à la fois » et « Arrêt et reprise », design D7.
 // Mutation nommée : le verrou accepté sans vérifier que le PID vit encore.
 
-// Le vrai système de fichiers, où seul `linkSync` peut être remplacé.
+// Le vrai système de fichiers, où ces trois écritures peuvent être remplacées.
 vi.mock('node:fs', async (importOriginal) => {
     const fs = await importOriginal<typeof import('node:fs')>();
 
-    return { ...fs, linkSync: vi.fn(fs.linkSync) };
+    return {
+        ...fs,
+        linkSync: vi.fn(fs.linkSync),
+        mkdirSync: vi.fn(fs.mkdirSync),
+        writeFileSync: vi.fn(fs.writeFileSync),
+    };
 });
 
 let directory: string;
@@ -163,6 +168,33 @@ describe('acquireLock', () => {
 
         expect(() => acquireLock(directory, 'x', { pid: 200 })).toThrow(
             `Le verrou ${join(directory, 'lock.json')} ne peut pas être posé : EPERM`,
+        );
+        expect(readdirSync(directory)).toEqual([]);
+    });
+
+    // Design D4 de settle-agent-tooling. Un `chmod` n'arrêterait pas un test lancé en root.
+    const refuseOnce = () => {
+        throw Object.assign(new Error('EROFS: read-only file system'), {
+            code: 'EROFS',
+        });
+    };
+
+    // Mutation nommée : l'écriture du brouillon sortie du `try`.
+    it('dit que le disque est en lecture seule quand le dossier existe', () => {
+        vi.mocked(writeFileSync).mockImplementationOnce(refuseOnce);
+
+        expect(() => acquireLock(directory, 'x', { pid: 200 })).toThrow(
+            `Le verrou ${join(directory, 'lock.json')} ne peut pas être posé : EROFS`,
+        );
+        expect(readdirSync(directory)).toEqual([]);
+    });
+
+    // Mutation nommée : la création du dossier laissée dans `acquireLock`.
+    it("dit que le disque est en lecture seule quand le dossier n'existe pas encore", () => {
+        vi.mocked(mkdirSync).mockImplementationOnce(refuseOnce);
+
+        expect(() => acquireLock(directory, 'x', { pid: 200 })).toThrow(
+            `Le verrou ${join(directory, 'lock.json')} ne peut pas être posé : EROFS`,
         );
         expect(readdirSync(directory)).toEqual([]);
     });

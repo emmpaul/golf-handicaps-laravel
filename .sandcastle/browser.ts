@@ -7,9 +7,9 @@ type BrowserPorts = {
 };
 
 /**
- * Dit si un navigateur est disponible et ferme celui qu'une vérification ou une session a ouvert.
- * Le PID lu à la création désigne le Chrome du mainteneur, qui reste ouvert (design D1 de
- * harden-agent-tooling).
+ * Dit si un navigateur est disponible et ferme tout Chrome lancé par `make browser` depuis la
+ * création de la sonde, même lancé par le mainteneur ou sur un autre port. Seul celui dont le PID
+ * est lu à la création reste ouvert (design D1 de harden-agent-tooling).
  */
 export function createBrowserProbe({ make, readPid }: BrowserPorts) {
     const initialPid = readPid();

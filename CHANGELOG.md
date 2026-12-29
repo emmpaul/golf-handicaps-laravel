@@ -105,6 +105,7 @@ All notable changes to this application, version by version. The format follows 
 - `make browser`: a launch that fails after 15 s closes the Chrome it started, which kept the profile and made the next launch on another port fail.
 - `make browser`: refuses to start while its Chrome is already running on another port or no longer answers, and names its PID, instead of losing track of it.
 - `make browser-stop`: waits for Chrome to exit and forces it after 5 s, so a frozen one is closed too.
+- Pipeline and factory: on a read-only disk, the message about the lock also shows when the folder of the runs does not exist yet.
 
 ### Removed
 
