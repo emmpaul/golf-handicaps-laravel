@@ -20,6 +20,11 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 
+// « Sans session » of home-dashboard (« Accueil protégé », /), handicap-index (« Un joueur à la
+// fois sur la page Handicaps », /handicaps) and match-strokes (« Page Coups protégée et sans
+// écriture », /strokes): the redirection of each address. The answer without the data of the
+// group is proved for every address at once, since RequirePasscode builds one redirection, by
+// IndexComputationPageTest (names, score) and RoundComparePageTest (names, course).
 test('a page without a session redirects to the login page', function (string $uri) {
     $this->get($uri)->assertRedirect('/login');
 })->with([
@@ -47,6 +52,8 @@ test('the Coups and Parcours pages are served, even without any player', functio
     'courses' => ['/courses', 'courses/index'],
 ]);
 
+// « Sous-adresse inconnue » of handicap-index (« Un joueur à la fois sur la page Handicaps ») and
+// match-strokes (« Page Coups protégée et sans écriture »).
 test('a sub-address of a section without its own page answers 404', function (string $uri) {
     $this->withPasscodeSession()->get($uri)->assertNotFound();
 })->with([
