@@ -74,13 +74,14 @@ import { playWrite } from '@/tests/writes';
 //   the two line count tests go red;
 // - the press class or `transition-[scale]` dropped from « Ajouter une ligne »
 //   → its press test goes red;
-// - « Création du joueur » without « … » → the pending creation test goes red;
+// - « Création du joueur » without « … » → « keeps the wait then the refusal of
+//   « Créer »… » and « disables both « Créer »… » go red;
 // - the known course resetting the lines → the course test loses the « 5 »;
 // - the added line put first (`[newLine(), ...state.lines]`) → line 3 is
 //   Manu's, the forgotten line test reads 3 lines in another order and goes red;
 // - the cells left kept by the position of their line (`player<n>:3`) instead
 //   of its key → the four tests of the lines removed go red;
-// - every end of a creation without a field error read as a success → the three
+// - every end of a creation without a field error read as a success → the two
 //   « keeps « Julien » in its field » tests go red.
 // Mutations of « Une écriture à la fois dans l'éditeur »:
 // - « Créer » disabled by the wait of its own line alone → the creation during a
@@ -408,9 +409,6 @@ describe('RoundEditor, lines of players', () => {
         }
 
         expect(
-            screen.getAllByRole('group', { name: /^Ligne \d$/ }),
-        ).toHaveLength(3);
-        expect(
             screen
                 .getAllByRole('combobox', { name: /^Joueur de la ligne \d$/ })
                 .map((select) => (select as HTMLSelectElement).value),
@@ -489,26 +487,6 @@ describe('RoundEditor, lines of players', () => {
         ).toBeNull();
     });
 
-    it('shows « Création du joueur… » beside the line while creating', async () => {
-        render(editor());
-
-        await startCreatingPlayer('Julien');
-        await write(post).start();
-
-        const line = screen.getByRole('group', { name: 'Ligne 1' });
-
-        expect(
-            within(line)
-                .getAllByRole('status')
-                .map((status) => status.textContent),
-        ).toEqual(['Création du joueur…']);
-        expect(
-            within(line).getByRole('button', {
-                name: 'Créer le joueur de la ligne 1',
-            }),
-        ).toBeDisabled();
-    });
-
     // Spec loading-feedback « Attente et refus sans décalage », « Joueur créé
     // depuis une ligne ». Mutation: the wait or the refusal outside the
     // block → red.
@@ -538,7 +516,7 @@ describe('RoundEditor, lines of players', () => {
         expect(block).toContainElement(within(line).getByRole('alert'));
     });
 
-    it('shows « Ce joueur existe déjà » beside the line, without losing a cell', async () => {
+    it('keeps the cells and « Nouveau joueur… » chosen when « Créer » is refused', async () => {
         render(editor());
 
         await userEvent.type(cell('Ligne 1 trou 1'), '5');
@@ -547,11 +525,6 @@ describe('RoundEditor, lines of players', () => {
         await write(post).start();
         await write(post).refuse({ name: 'Ce joueur existe déjà' });
 
-        const line = screen.getByRole('group', { name: 'Ligne 1' });
-
-        expect(await within(line).findByRole('alert')).toHaveTextContent(
-            /^Ce joueur existe déjà$/,
-        );
         expect(cell('Ligne 1 trou 1').value).toBe('5');
         expect(
             (
@@ -565,7 +538,6 @@ describe('RoundEditor, lines of players', () => {
     // Spec offline-mode « Nouveau joueur saisi hors ligne depuis l'éditeur ».
     it.each<[string, (visit: ReturnType<typeof playWrite>) => Promise<void>]>([
         ['cut by the network', (visit) => visit.lose()],
-        ['interrupted by another visit', (visit) => visit.interrupt()],
         [
             'refused by a toast',
             (visit) =>

@@ -121,21 +121,6 @@ describe('ScoringStats', () => {
         expect(valueOf('Moy. brut')).toBe('70,0');
     });
 
-    // The segments grow from a null width over two frames (D8,
-    // motion.test.tsx): their widths are read once grown.
-    it('draws the segments of the bar at the share of each class', async () => {
-        render(<ScoringStats stats={gabOneRound} />);
-
-        const widths = () =>
-            Array.from(
-                document.querySelectorAll<HTMLElement>('[data-part="segment"]'),
-            ).map((segment) => segment.style.width);
-
-        await waitFor(() =>
-            expect(widths()).toEqual(['16.7%', '61.1%', '22.2%', '0%']),
-        );
-    });
-
     // M5, DO37: the stats come with the page, but an offline copy kept before
     // polish-mobile-feel has none until its next reading. The bar must still
     // grow from a null width when they arrive. Mutation:

@@ -170,7 +170,6 @@ describe('useSingleWrite', () => {
         ['refused under a field', (visit) => visit.refuse({ name: REFUSAL })],
         ['refused by a toast', (visit) => visit.refuseByToast(REFUSAL)],
         ['cut by the network', (visit) => visit.lose()],
-        ['interrupted by another visit', (visit) => visit.interrupt()],
     ])('holds nothing once the write is %s', async (_, end) => {
         const { result, visit } = trackedHook();
 

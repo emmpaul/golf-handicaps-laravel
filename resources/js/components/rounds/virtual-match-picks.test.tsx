@@ -27,7 +27,7 @@ import { GAB, MANU, SEAN } from '@/tests/reference-round';
 // - the accessible name without the year (« Retirer Gab, 18 nov. ») → the
 //   pill test goes red;
 // - the pill that removes every pick of the round (Manu and Sean share it)
-//   instead of its own → the removal test reads no pick of Manu;
+//   instead of its own → the removal test reads no pick of Sean;
 // - an added pick put first instead of last → the addition test reads Sean
 //   before Gab;
 // - the list left open after an addition → the addition test finds the list;
@@ -151,16 +151,16 @@ describe('VirtualMatchPicks', () => {
         ]);
     });
 
-    it('removes Gab by his pill, through a visit without his pick', async () => {
-        renderPicks();
+    it('removes Manu by his pill, and keeps Sean of the same round', async () => {
+        renderPicks([...picks, candidates[1]]);
 
         await userEvent.click(
-            screen.getByRole('button', { name: 'Retirer Gab, 18 nov. 2026' }),
+            screen.getByRole('button', { name: 'Retirer Manu, 19 nov. 2026' }),
         );
 
         expect(get).toHaveBeenCalledTimes(1);
         expect(get).toHaveBeenCalledWith(
-            `/rounds/compare?course=BETHPAGE+BLACK&tees=Red&picks=${BETHPAGE_RED_11_19}.${MANU}`,
+            `/rounds/compare?course=BETHPAGE+BLACK&tees=Red&picks=${BETHPAGE_RED_11_18}.${GAB}%2C${BETHPAGE_RED_11_19}.${SEAN}`,
             {},
             VISIT_OPTIONS,
         );

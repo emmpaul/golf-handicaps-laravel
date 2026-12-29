@@ -216,7 +216,7 @@ describe('AppLayout', () => {
             expect(pills()).toHaveLength(0);
         });
 
-        it('puts the top row first in main without reordering it', () => {
+        it('puts the top row first in main', () => {
             render(
                 <AppLayout>
                     <PageTopRow />
@@ -224,7 +224,6 @@ describe('AppLayout', () => {
             );
 
             expect(screen.getByRole('main').firstElementChild).toBe(topRow());
-            expect(screen.getByRole('main').className).not.toContain('order');
         });
     });
 

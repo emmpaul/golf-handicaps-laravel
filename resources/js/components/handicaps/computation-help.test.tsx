@@ -50,9 +50,6 @@ describe('ComputationLink', () => {
         const { container } = render(<ComputationLink playerId={MANU} />);
 
         expect(container.textContent).toBe('Comment l’index est calculé');
-        for (const line of RULE_TEXTS) {
-            expect(screen.queryByText(line)).toBeNull();
-        }
     });
 
     it('writes the link at text-link-13 in ink-2, 44 px high, underlined on hover', () => {

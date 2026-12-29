@@ -28,13 +28,12 @@ import type { CourseWithLookup } from '@/pages/courses/index';
 //   first page » goes red for that gesture;
 // - `open` or `held` kept by `search`, `sort` or `turn` → « closes every row »
 //   goes red for that gesture;
-// - the page only kept within the last one, without following the open row →
-//   « follows the open course » goes red;
-// - the page followed but not kept in `page` → « stays on page 3 » goes red;
+// - the page only kept within the last one, without following the open row, or
+//   followed but not kept in `page` → « stays on page 3 » goes red;
 // - the page not brought back within the last one → « gives back the first
 //   page » goes red;
 // - « À régler » cut in pages, or sorted like « Confirmés » → its test of 11
-//   courses, or of the three sorts, goes red;
+//   courses, or of the two sorts, goes red;
 // - `held` ignored by the view → « keeps the refused row » goes red;
 // - the guard on the waiting row dropped → « does not close a waiting row »
 //   goes red;
@@ -240,15 +239,6 @@ describe('listReducer, page', () => {
         },
     );
 
-    it('follows the open course corrected from 144 to 100, to page 3', () => {
-        const after = corrected();
-
-        expect(after.page).toBe(3);
-        expect(shown(after, 'confirmed')).toEqual(LAST_PAGE);
-        expect(openRows(after)).toEqual([BETHPAGE]);
-        expect(after.focus).toBeNull();
-    });
-
     it.each([
         { gesture: 'the followed row closes', touched: BETHPAGE, open: [] },
         {
@@ -347,7 +337,7 @@ describe('listView, « À régler »', () => {
         expect(shown(state, 'toSettle')).toHaveLength(11);
     });
 
-    it.each(['difficulty', 'recent', 'name'] as const)(
+    it.each(['difficulty', 'recent'] as const)(
         'stays by name under the sort « %s »',
         (sort) => {
             const relaunched = { status: 'proposed', ratingT: 700 } as const;

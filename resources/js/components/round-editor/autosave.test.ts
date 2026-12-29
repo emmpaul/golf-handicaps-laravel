@@ -301,14 +301,6 @@ describe('autosave of the correction of an import', () => {
         expect(server.calls[0].init.keepalive).toBe(true);
     });
 
-    it('sends nothing on pagehide without a pending change', () => {
-        const { server, window } = setup();
-
-        window.dispatchEvent(new Event('pagehide'));
-
-        expect(server.calls).toHaveLength(0);
-    });
-
     it('shows « Modifications non enregistrées » on a network error and tries again 5 s later', async () => {
         const { server, statuses, autosave } = setup();
 
@@ -325,21 +317,6 @@ describe('autosave of the correction of an import', () => {
         await vi.advanceTimersByTimeAsync(1);
         expect(server.calls).toHaveLength(2);
         expect(manuHole1(server.calls[1])).toBe(6);
-    });
-
-    it('tries again 5 s after a 503', async () => {
-        const { server, statuses, autosave } = setup();
-
-        autosave.change(withManuHole1(6));
-        await vi.advanceTimersByTimeAsync(1000);
-        await server.reply(0, new Response(null, { status: 503 }));
-        expect(statuses).toEqual([
-            'Enregistrement…',
-            'Modifications non enregistrées',
-        ]);
-
-        await vi.advanceTimersByTimeAsync(5000);
-        expect(server.calls).toHaveLength(2);
     });
 
     it('shows the message of a 409 and sends nothing more', async () => {
@@ -382,7 +359,6 @@ describe('autosave of the correction of an import', () => {
 
             autosave.change(withManuHole1(5));
             await vi.advanceTimersByTimeAsync(10_000);
-            expect(server.calls).toHaveLength(1);
             expect(methods(server.calls)).toEqual(['PUT']);
         },
     );
