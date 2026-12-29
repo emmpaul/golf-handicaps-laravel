@@ -32,5 +32,5 @@ Deux fois par an, le jour local ne dure pas 24 heures : le 2026-03-08 en compte 
 
 - Les tests d'affichage écrivent un instant UTC proche de minuit local et attendent la chaîne locale en littéral : `2026-11-02T04:30:00Z` s'affiche `2026-11-01 23:30`, `2026-07-15T03:30:00Z` s'affiche `2026-07-14 23:30`. `tests/Unit/LocalTimeTest.php` couvre aussi les bornes des jours de 25 heures (2026-11-01) et de 23 heures (2026-03-08) ; il devient rouge si `LocalTime` lit `app.timezone` au lieu de `app.display_timezone`.
 - Formater un instant sans passer par `LocalTime` reste possible dans le code ; seule la revue l'attrape. Aucune règle d'architecture ne l'interdit pour l'instant.
-- Côté frontend, une date `AAAA-MM-JJ` se lit par `parse` de `date-fns`, jamais par `new Date('2026-11-02')`, qui lit minuit UTC et recule d'un jour à l'ouest de Greenwich.
+- Côté frontend, une date `AAAA-MM-JJ` se lit par `isoToLocalDate` de `resources/js/lib/format.ts`, jamais par `new Date('2026-11-02')`, qui lit minuit UTC et recule d'un jour à l'ouest de Greenwich.
 - Le fuseau d'affichage est unique pour toute l'application. Un groupe dans un autre fuseau demanderait un réglage par groupe, hors du périmètre actuel.

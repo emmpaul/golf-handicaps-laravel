@@ -43,7 +43,7 @@ COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN ln -s ../lib/node_modules/corepack/dist/corepack.js /usr/local/bin/corepack \
     && corepack enable
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
 COPY --from=vendor /app/vendor ./vendor
