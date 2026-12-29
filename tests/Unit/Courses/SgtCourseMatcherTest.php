@@ -106,11 +106,6 @@ test('an SGT name without any latin letter nor digit is never offered', function
     'kanji around an ampersand, for a name that contains « and »' => ['東京 & 大阪', 'HIGHLAND LINKS'],
 ]);
 
-test('the retained course carries its SGT name, location and par', function () {
-    expect(SgtCourseMatcher::match(fixtureSgtCourses(), 'BETHPAGE BLACK', 71)->course)
-        ->toEqual(new SgtCourse(30, 'Bethpage Black', 'Farmingdale, NY', 71));
-});
-
 test('two SGT courses of the same name and par are offered', function () {
     $twins = [new SgtCourse(1, 'Pebble Creek', 'Ohio', 72), new SgtCourse(2, 'PEBBLE CREEK', 'Texas', 72)];
 

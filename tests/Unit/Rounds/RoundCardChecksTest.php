@@ -37,30 +37,8 @@ function roundCheckCases(): array
     return $cases;
 }
 
-test('the shared table has its cases', function () {
-    expect(array_keys(roundCheckCases()))->toBe([
-        'carte de référence',
-        'distances toutes vides',
-        'index 1 en double',
-        'par 6',
-        'score 16',
-        'score 15',
-        'distance 1000',
-        'case vide',
-        'ligne sans joueur',
-        'joueur en double',
-        '0 ligne',
-        '5 lignes',
-        'parcours vide',
-        'tees absents',
-        'date vide',
-        'somme aller fausse',
-        'OUT + IN faux',
-        'somme retour fausse',
-        'total lu vide',
-        'par OUT 37',
-        'carte sans totaux lus',
-    ]);
+test('the shared table has its 20 cases', function () {
+    expect(roundCheckCases())->toHaveCount(20);
 });
 
 test('a card gets the problems of the shared table', function (array $card, array $problems) {

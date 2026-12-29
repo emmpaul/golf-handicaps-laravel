@@ -75,10 +75,7 @@ arch('the matching on the Simulator Golf Tour list is pure: no framework, no mod
     ->expect('App\Domain\Courses\Sgt')->not->toUse(['Illuminate', 'App\Models']);
 
 // Design D3: SgtClient reaches Simulator Golf Tour for the lookup job only.
-// Mutation that turns both tests red: `use App\Integrations\Sgt\SgtClient` in an Action of
-// App\Domain, called in a method.
-arch('the domain layer does not reach Simulator Golf Tour')
-    ->expect('App\Domain')->not->toUse('App\Integrations\Sgt');
-
+// Mutation that turns this test and the rule on App\Integrations above red:
+// `use App\Integrations\Sgt\SgtClient` in an Action of App\Domain, called in a method.
 arch('only the jobs use the Simulator Golf Tour integration')
     ->expect('App\Integrations\Sgt')->toOnlyBeUsedIn(['App\Jobs', 'App\Integrations\Sgt']);

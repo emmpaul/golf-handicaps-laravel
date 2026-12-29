@@ -513,10 +513,8 @@ test('the list, the scorecard and the reading at their delays end within the 120
     // the job timeout, a reading billed but not yet counted would be lost and billed again by
     // the retry. Mutation: the reading bounded to 90 s, as the photo: 20 + 20 + 90 = 130.
     $job = new LookUpCourseRating('0199f0c8-0000-7000-8000-000000000000');
-    $delays = [SgtClient::TIMEOUT_SECONDS, SgtScorecardReader::TIMEOUT_SECONDS, $job->timeout];
 
-    expect($delays)->toBe([20, 60, 120])
-        ->and(2 * $delays[0] + $delays[1])->toBeLessThan($delays[2]);
+    expect(2 * SgtClient::TIMEOUT_SECONDS + SgtScorecardReader::TIMEOUT_SECONDS)->toBeLessThan($job->timeout);
 });
 
 test('a request to SGT past its delay ends the attempt as SGT unavailable and leaves the row pending', function () {

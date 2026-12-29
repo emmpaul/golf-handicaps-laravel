@@ -36,10 +36,6 @@ beforeEach(function () {
     app(SaveCourseRating::class)->handle('BETHPAGE BLACK', 'Red', 714, 144);
 });
 
-test('the reference rating gives Gab 0,5, Manu and Sean 13,0', function () {
-    expect(differentialsByName())->toBe(['Gab' => 5, 'Manu' => 130, 'Sean' => 130]);
-});
-
 /**
  * What the removal leaves on the only row: [rating_t, slope, source, status, note, proposed_tee].
  *
@@ -142,7 +138,7 @@ test('a course and tees without round are refused and nothing is erased', functi
     expect(fn () => app(RemoveCourseRating::class)->handle('PAYNES VALLEY', 'Blue'))
         ->toThrow(UnknownCourse::class, 'Parcours introuvable');
 
-    expect(CourseRating::query()->count())->toBe(1)
+    expect(CourseRating::query()->pluck('rating_t')->all())->toBe([714])
         ->and(differentialsByName())->toBe(['Gab' => 5, 'Manu' => 130, 'Sean' => 130]);
 });
 
@@ -152,7 +148,7 @@ test('without a session the removal redirects to /login and the row stays', func
         ->delete('/courses/rating', ['courseName' => 'BETHPAGE BLACK', 'tees' => 'Red'])
         ->assertRedirect('/login');
 
-    expect(CourseRating::query()->count())->toBe(1);
+    expect(CourseRating::query()->pluck('rating_t')->all())->toBe([714]);
 });
 
 describe('with a session', function () {
@@ -185,6 +181,6 @@ describe('with a session', function () {
             ->assertRedirect('/courses')
             ->assertSessionHasErrors('courseName');
 
-        expect(CourseRating::query()->count())->toBe(1);
+        expect(CourseRating::query()->pluck('rating_t')->all())->toBe([714]);
     });
 });

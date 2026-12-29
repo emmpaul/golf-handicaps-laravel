@@ -49,7 +49,6 @@ describe('checkRoundCard', () => {
             'somme retour fausse',
             'total lu vide',
             'par OUT 37',
-            'carte sans totaux lus',
         ]);
     });
 

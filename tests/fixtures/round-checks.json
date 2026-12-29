@@ -725,7 +725,6 @@
                         "strokes": [
                             5, 5, 3, 5, 4, 4, 4, 3, 3, 4, 4, 4, 4, 3, 4, 5, 3, 3
                         ],
-                        "readName": "GAB",
                         "totals": { "out": 38, "in": 34, "total": 72 }
                     },
                     {
@@ -733,7 +732,6 @@
                         "strokes": [
                             7, 5, 3, 7, 6, 5, 5, 3, 5, 3, 6, 5, 7, 4, 5, 4, 3, 5
                         ],
-                        "readName": "MANU",
                         "totals": null
                     }
                 ],
@@ -789,7 +787,6 @@
                         "strokes": [
                             5, 5, 3, 5, 4, 4, 4, 3, 5, 4, 4, 4, 4, 3, 4, 5, 3, 3
                         ],
-                        "readName": "GAB",
                         "totals": { "out": 38, "in": 34, "total": 73 }
                     },
                     {
@@ -797,7 +794,6 @@
                         "strokes": [
                             7, 5, 3, 7, 6, 5, 5, 3, 5, 3, 6, 5, 7, 4, 5, 4, 3, 5
                         ],
-                        "readName": "MANU",
                         "totals": null
                     }
                 ],
@@ -842,7 +838,6 @@
                         "strokes": [
                             5, 5, 3, 5, 4, 4, 4, 3, 5, 4, 4, 4, 4, 3, 4, 5, 3, 3
                         ],
-                        "readName": "GAB",
                         "totals": { "out": 38, "in": 35, "total": 73 }
                     },
                     {
@@ -850,7 +845,6 @@
                         "strokes": [
                             7, 5, 3, 7, 6, 5, 5, 3, 5, 3, 6, 5, 7, 4, 5, 4, 3, 5
                         ],
-                        "readName": "MANU",
                         "totals": null
                     }
                 ],
@@ -906,7 +900,6 @@
                         "strokes": [
                             5, 5, 3, 5, 4, 4, 4, 3, 5, 4, 4, 4, 4, 3, 4, 5, 3, 3
                         ],
-                        "readName": "GAB",
                         "totals": { "out": 38, "in": 34, "total": null }
                     },
                     {
@@ -914,7 +907,6 @@
                         "strokes": [
                             7, 5, 3, 7, 6, 5, 5, 3, 5, 3, 6, 5, 7, 4, 5, 4, 3, 5
                         ],
-                        "readName": "MANU",
                         "totals": null
                     }
                 ],
@@ -954,7 +946,6 @@
                         "strokes": [
                             5, 5, 3, 5, 4, 4, 4, 3, 5, 4, 4, 4, 4, 3, 4, 5, 3, 3
                         ],
-                        "readName": "GAB",
                         "totals": null
                     },
                     {
@@ -962,7 +953,6 @@
                         "strokes": [
                             7, 5, 3, 7, 6, 5, 5, 3, 5, 3, 6, 5, 7, 4, 5, 4, 3, 5
                         ],
-                        "readName": "MANU",
                         "totals": null
                     }
                 ],
@@ -985,54 +975,6 @@
                     ]
                 }
             ]
-        },
-        {
-            "name": "carte sans totaux lus",
-            "card": {
-                "courseName": "BETHPAGE BLACK",
-                "tees": "Red",
-                "playedOn": "2026-10-17",
-                "holes": [
-                    { "par": 4, "strokeIndex": 8, "distance": 420 },
-                    { "par": 4, "strokeIndex": 16, "distance": 344 },
-                    { "par": 3, "strokeIndex": 18, "distance": 128 },
-                    { "par": 5, "strokeIndex": 2, "distance": 444 },
-                    { "par": 4, "strokeIndex": 4, "distance": 398 },
-                    { "par": 4, "strokeIndex": 10, "distance": 377 },
-                    { "par": 5, "strokeIndex": 6, "distance": 480 },
-                    { "par": 3, "strokeIndex": 14, "distance": 155 },
-                    { "par": 4, "strokeIndex": 12, "distance": 392 },
-                    { "par": 4, "strokeIndex": 9, "distance": 353 },
-                    { "par": 4, "strokeIndex": 11, "distance": 405 },
-                    { "par": 4, "strokeIndex": 7, "distance": 392 },
-                    { "par": 5, "strokeIndex": 3, "distance": 470 },
-                    { "par": 3, "strokeIndex": 17, "distance": 149 },
-                    { "par": 4, "strokeIndex": 1, "distance": 401 },
-                    { "par": 4, "strokeIndex": 5, "distance": 423 },
-                    { "par": 3, "strokeIndex": 13, "distance": 173 },
-                    { "par": 4, "strokeIndex": 15, "distance": 337 }
-                ],
-                "lines": [
-                    {
-                        "playerId": "0190a6b2-7c3e-7000-8000-000000000001",
-                        "strokes": [
-                            5, 5, 3, 5, 4, 4, 4, 3, 5, 4, 4, 4, 4, 3, 4, 5, 3, 3
-                        ],
-                        "readName": "GAB",
-                        "totals": null
-                    },
-                    {
-                        "playerId": "0190a6b2-7c3e-7000-8000-000000000002",
-                        "strokes": [
-                            7, 5, 3, 7, 6, 5, 5, 3, 5, 3, 6, 5, 7, 4, 5, 4, 3, 5
-                        ],
-                        "readName": "MANU",
-                        "totals": null
-                    }
-                ],
-                "parTotals": null
-            },
-            "problems": []
         }
     ]
 }

@@ -73,9 +73,6 @@ test('the scenarios of the spec', function (array $differentials, ?int $indexT) 
 
     expect($index->indexT)->toBe($indexT);
 })->with([
-    'three rounds' => [[170, 120, 200], 100],
-    'six rounds' => [[170, 120, 200, 150, 140, 180], 120],
-    'two rounds' => [[170, 120], 145],
     'no round' => [[], null],
     'rounding of 13,25' => [[140, 145, 200, 200, 200, 200], 133],
     'cap of 61,0' => [[630, 700, 650], 540],

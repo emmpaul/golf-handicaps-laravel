@@ -87,8 +87,7 @@ test('a correction in another case updates the same row', function () {
 
     app(SaveCourseRating::class)->handle('bethpage black', 'red', 700, 130);
 
-    expect(CourseRating::query()->count())->toBe(1)
-        ->and(ratingRows())->toBe([['BETHPAGE BLACK', 'Red', 700, 130]])
+    expect(ratingRows())->toBe([['BETHPAGE BLACK', 'Red', 700, 130]])
         ->and(differentialsByName())->toBe(['Gab' => 17, 'Manu' => 156, 'Sean' => 156]);
 });
 

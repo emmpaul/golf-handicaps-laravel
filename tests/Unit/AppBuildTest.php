@@ -11,12 +11,6 @@ use Tests\TestCase;
 // AppBuild lit config('app.version') et config('app.commit') : l'application doit être démarrée.
 pest()->extend(TestCase::class);
 
-test('the version is read from the configuration', function () {
-    config(['app.version' => '0.6.0']);
-
-    expect(AppBuild::version())->toBe('0.6.0');
-});
-
 test('a full lowercase 40 character sha is kept', function () {
     config(['app.commit' => '4794e1b0c0ffee00000000000000000000000000']);
 

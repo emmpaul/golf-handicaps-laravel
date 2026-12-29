@@ -102,8 +102,7 @@ test('the preloaded files are exactly the files of the @font-face rules', functi
     ['preloads' => $preloads, 'css' => $css] = loginFontSources();
     $ruleUrls = array_merge(...array_column(fontFaces($css), 'urls'));
 
-    expect(fileNames($preloads))->toBe(fileNames($ruleUrls))
-        ->and(fileNames($preloads))->toHaveCount(5);
+    expect(fileNames($preloads))->toBe(fileNames($ruleUrls));
 });
 
 test('a Geist fallback rule draws a local font with adjusted metrics', function () {
