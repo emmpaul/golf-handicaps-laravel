@@ -38,7 +38,7 @@ Onglet d'un joueur touché après un round écrit ailleurs : `/handicaps` ouvert
 Trois suites du même parcours, sur `/handicaps` :
 
 - Premier round d'un joueur : ajouter un joueur sur `/players`, ouvrir `/handicaps` sur Gab, écrire son premier round, puis toucher son onglet. Son index et la pastille « PROVISOIRE » s'affichent, sans « Pas encore d'index. ».
-- Index retouché, puis autre joueur choisi : ce joueur affiché, écrire un autre de ses rounds, toucher de nouveau son onglet, puis celui de Manu. Le nouvel index s'efface et « 18,1 » le remplace ; l'index d'avant la relecture ne revient à aucune image. L'effacement dure 140 ms : un script `playwright-core` jetable sous `reports/` relève à chaque image (`requestAnimationFrame`) le texte et l'opacité de `[data-testid=player-index]`.
+- Index retouché, puis autre joueur choisi : ce joueur affiché, écrire un autre de ses rounds, au score différent pour que son index change, puis toucher de nouveau son onglet. Vérifier que l'index affiché a changé : sinon l'étape ne prouve rien, écrire un round d'un autre score. Toucher alors l'onglet de Manu. Le nouvel index s'efface et « 18,1 » le remplace ; l'index d'avant la relecture ne revient à aucune image. L'effacement dure 140 ms : un script `playwright-core` jetable sous `reports/` relève à chaque image (`requestAnimationFrame`) le texte et l'opacité de `[data-testid=player-index]`.
 - Session fermée entre-temps : `/handicaps` ouvert sur Gab, « Se déconnecter » depuis l'accueil dans un second onglet du même navigateur, puis toucher l'onglet de Sean dans le premier. L'adresse devient `/login`, et aucune réponse reçue après le toucher ne contient un nom de joueur ni un index. Le même script ouvre le second onglet et lit les réponses.
 
 ## Gotchas
