@@ -83,6 +83,7 @@ All notable changes to this application, version by version. The format follows 
 - Docker and CI: the autoloader built in the `vendor` stage and never read, variables equal to the defaults, the Ignition variable, job names equal to their identifiers and a publication condition that never decided.
 - Calendar primitive: ranges, week numbers, right-to-left classes and the button variant, which no screen used.
 - Primitives nothing rendered: `table`, `separator`, and the unused parts and options of `field`, `popover`, `alert-dialog`, `alert` and `native-select`.
+- Button and badge variants and sizes no screen asked for; `default` is the only neutral badge.
 
 ## [0.5.0] - 2026-12-24
 

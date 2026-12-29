@@ -8,15 +8,15 @@ import type {
 /** Pastille de chaque statut (spec « Recherche SGT dans le bloc d'un parcours »). */
 const STATUS_VARIANT: Record<
     Exclude<CourseRatingStatus, 'confirmed'>,
-    'info' | 'accent' | 'destructive' | 'secondary'
+    'info' | 'accent' | 'destructive' | 'default'
 > = {
     pending: 'info',
     proposed: 'accent',
     choose_course: 'accent',
     choose_tee: 'accent',
     failed: 'destructive',
-    manual: 'secondary',
-    not_found: 'secondary',
+    manual: 'default',
+    not_found: 'default',
 };
 
 /**

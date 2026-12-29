@@ -17,22 +17,16 @@ const buttonVariants = cva(
         default: "bg-ink text-bg hover:not-disabled:bg-ink/90",
         outline:
           "border-rule bg-transparent text-ink hover:not-disabled:bg-surface-2 aria-expanded:bg-surface-2",
-        secondary: "bg-surface-3 text-ink hover:not-disabled:bg-surface-2",
         ghost:
           "text-ink-2 hover:not-disabled:bg-surface-2 hover:not-disabled:text-ink aria-expanded:bg-surface-2 aria-expanded:text-ink",
         destructive: "bg-signal text-on-signal hover:not-disabled:bg-signal/90",
-        link: "text-ink underline decoration-1 underline-offset-4 hover:not-disabled:decoration-2",
       },
       size: {
         default: "h-12 rounded-10 px-[18px] text-label",
-        xs: "h-11 rounded-10 px-3 text-link-13",
         sm: "h-11 rounded-10 px-3.5 text-label-14",
         lg: "h-13 rounded-12 px-5 text-label",
         xl: "h-14 rounded-14 px-5 text-body-l font-semibold",
         icon: "size-11 rounded-10 active:not-disabled:not-aria-disabled:scale-92",
-        "icon-xs": "size-11 rounded-10 active:not-disabled:not-aria-disabled:scale-92",
-        "icon-sm": "size-11 rounded-10 active:not-disabled:not-aria-disabled:scale-92",
-        "icon-lg": "size-12 rounded-10 active:not-disabled:not-aria-disabled:scale-92",
       },
     },
     defaultVariants: {

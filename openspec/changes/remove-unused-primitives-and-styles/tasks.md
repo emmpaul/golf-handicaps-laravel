@@ -25,10 +25,10 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Variantes de boutons et de pastilles
 
-- [ ] 3.1 `button.tsx` : retirer les variantes `secondary` et `link` et les tailles `xs`, `icon-xs`, `icon-sm`, `icon-lg`. Preuve : `make lint` passe, donc aucun appelant ne les demande ; `controls.test.tsx` passe.
-- [ ] 3.2 `badge.tsx` (design D3) : retirer `outline`, `ghost`, `link`, `ok`, `secondary`, les classes d'icône et l'export `badgeVariants` ; rendre un `<span data-slot="badge">` sans `useRender` ni `mergeProps` ; ajuster le commentaire sur l'état neutre. `import-list.tsx` et `lookup-status.tsx` : `'default'` au lieu de `'secondary'`, type compris. `import-index.test.tsx` : même mot dans le commentaire de mutation. Preuves : `make lint` passe ; `import-index.test.tsx`, `courses.test.tsx` et `handicaps-computation.test.tsx` passent, attentes inchangées.
-- [ ] 3.3 `CHANGELOG.md`, `### Removed` : « Button and badge variants and sizes no screen asked for; `default` is the only neutral badge. » Preuve : la ligne est dans le diff.
-- [ ] 3.4 `make format`, puis `make check` au vert. Commiter sous `refactor: keep only the button and badge variants in use`. Preuve : `git status` est vide.
+- [x] 3.1 `button.tsx` : retirer les variantes `secondary` et `link` et les tailles `xs`, `icon-xs`, `icon-sm`, `icon-lg`. Preuve : `make lint` passe, donc aucun appelant ne les demande ; `controls.test.tsx` passe.
+- [x] 3.2 `badge.tsx` (design D3) : retirer `outline`, `ghost`, `link`, `ok`, `secondary`, les classes d'icône et l'export `badgeVariants` ; rendre un `<span data-slot="badge">` sans `useRender` ni `mergeProps` ; ajuster le commentaire sur l'état neutre. `import-list.tsx` et `lookup-status.tsx` : `'default'` au lieu de `'secondary'`, type compris. `import-index.test.tsx` : même mot dans le commentaire de mutation. Preuves : `make lint` passe ; `import-index.test.tsx`, `courses.test.tsx` et `handicaps-computation.test.tsx` passent, attentes inchangées.
+- [x] 3.3 `CHANGELOG.md`, `### Removed` : « Button and badge variants and sizes no screen asked for; `default` is the only neutral badge. » Preuve : la ligne est dans le diff.
+- [x] 3.4 `make format`, puis `make check` au vert. Commiter sous `refactor: keep only the button and badge variants in use`. Preuve : `git status` est vide.
 
 ## 4. Styles et marque
 
