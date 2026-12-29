@@ -22,11 +22,11 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Fichiers de configuration réduits
 
-- [ ] 3.1 Relever `database`, `cache`, `queue` et `filesystems`, puis les réduire aux clés listées dans la proposition. Garder le commentaire de `mask_bindings_in_exception_messages` et celui du disque `photos`. `local.serve` reste à `true`. Retirer de `database.php` les imports `Str` et `Mysql`. Preuves : les écarts sont ceux du tableau ; les clés dites identiques en design D2 le sont ; `QueryExceptionLogTest`, `RoundPhotoTest`, `ProtectedRoutesTest` et `WorkerHeartbeatTest` passent.
-- [ ] 3.2 Retirer `config/database.php` de la liste `ignore` de `.jscpd.json`. Preuve : `make duplicates` ne trouve aucun doublon.
-- [ ] 3.3 Relever `session` et `octane`. Retirer `files` et `store` de `config/session.php` (design D4). Retirer de `config/octane.php` `tables`, `cache`, `roadrunner`, les écouteurs commentés `FlushUploadedFiles`, `DisconnectFromDatabases` et `CollectGarbage`, et leurs trois imports (design D3). Preuves : aucun écart sur les deux relevés ; `SessionCookieTest`, `SessionLifetimeTest`, `SessionStorageTest` et `WorkerRequestIsolationTest` passent.
-- [ ] 3.4 `CHANGELOG.md`, `### Removed` : « Configuration: the settings of MySQL, MariaDB, SQL Server, SQLite, Redis, Memcached, DynamoDB, SQS, Beanstalkd, S3, Swoole and RoadRunner, which the application never uses. » Preuve : la ligne est dans le diff.
-- [ ] 3.5 `make format`, puis `make check` au vert. Commiter sous `refactor: keep only the config of the drivers in use`. Preuve : `git status` est vide.
+- [x] 3.1 Relever `database`, `cache`, `queue` et `filesystems`, puis les réduire aux clés listées dans la proposition. Garder le commentaire de `mask_bindings_in_exception_messages` et celui du disque `photos`. `local.serve` reste à `true`. Retirer de `database.php` les imports `Str` et `Mysql`. Preuves : les écarts sont ceux du tableau ; les clés dites identiques en design D2 le sont ; `QueryExceptionLogTest`, `RoundPhotoTest`, `ProtectedRoutesTest` et `WorkerHeartbeatTest` passent.
+- [x] 3.2 Retirer `config/database.php` de la liste `ignore` de `.jscpd.json`. Preuve : `make duplicates` ne trouve aucun doublon.
+- [x] 3.3 Relever `session` et `octane`. Retirer `files` et `store` de `config/session.php` (design D4). Retirer de `config/octane.php` `tables`, `cache`, `roadrunner`, les écouteurs commentés `FlushUploadedFiles`, `DisconnectFromDatabases` et `CollectGarbage`, et leurs trois imports (design D3). Preuves : aucun écart sur les deux relevés ; `SessionCookieTest`, `SessionLifetimeTest`, `SessionStorageTest` et `WorkerRequestIsolationTest` passent.
+- [x] 3.4 `CHANGELOG.md`, `### Removed` : « Configuration: the settings of MySQL, MariaDB, SQL Server, SQLite, Redis, Memcached, DynamoDB, SQS, Beanstalkd, S3, Swoole and RoadRunner, which the application never uses. » Preuve : la ligne est dans le diff.
+- [x] 3.5 `make format`, puis `make check` au vert. Commiter sous `refactor: keep only the config of the drivers in use`. Preuve : `git status` est vide.
 
 ## 4. Variables d'environnement
 
