@@ -38,14 +38,14 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 3. Message de `drive` (BUG-1, design D3 et D5)
 
-- [ ] 3.1 `vite.config.ts` : ajouter `.ai/skills/**/*.test.ts` à `test.include`. RED : `drive.test.ts`, à côté de `drive.ts`, lance `drive.ts snapshot` par `process.execPath` avec `CDP_PORT` réglé sur un port libre. Preuve : le premier cas échoue parce que la sortie dit « Aucun navigateur n'écoute ».
+- [x] 3.1 `vite.config.ts` : ajouter `.ai/skills/**/*.test.ts` à `test.include`. RED : `drive.test.ts`, à côté de `drive.ts`, lance `drive.ts snapshot` par `process.execPath` avec `CDP_PORT` réglé sur un port libre. Preuve : le premier cas échoue parce que la sortie dit « Aucun navigateur n'écoute ».
     - Un faux serveur donne une adresse WebSocket sur `/json/version` et répond 403 à la connexion : code 1, et la sortie d'erreur contient « refuse le pilotage », `make browser-stop` et `403 Forbidden`, sans « Aucun navigateur n'écoute ». Mutation : un seul message pour toute erreur.
     - Rien n'écoute : code 1, « Aucun navigateur n'écoute », sans `browser-stop`. Mutation : le message du refus dans tous les cas.
-- [ ] 3.2 GREEN : `connect()` dans `drive.ts` selon design D3, pour `drive()` et `doctor()`. Preuve : 3.1 passe.
-- [ ] 3.3 Vérifier `doctor` avec un faux serveur jetable sous `reports/`, effacé ensuite, qui répond sur `/json/version` et refuse le WebSocket, puis qui le laisse sans réponse. Preuve, à citer dans le compte rendu : dans les deux cas, `CDP_PORT=<port> node .ai/skills/verify-golf-handicaps/scripts/drive.ts doctor` sort en 1 et marque « navigateur » ✗ avec « refuse le pilotage » ; la cause du second est le délai de 5 s.
-- [ ] 3.4 `SKILL.md` : la place est libre quand `drive doctor` marque « navigateur » ✗ avec « Aucun navigateur n'écoute ». Le reste du paragraphe ne change pas. Preuve : le diff du fichier ne montre que cette phrase.
-- [ ] 3.5 `CHANGELOG.md`. `### Fixed` : « `verify-golf-handicaps` driver: a browser that answers but refuses to be driven gets its own message, with the cause and `make browser-stop`; `drive doctor` reports it too. » `### Changed` : « `make test-frontend` also runs the tests of `.ai/skills`. » Preuve : les deux lignes sont dans le diff.
-- [ ] 3.6 `make format`, puis `make check` au vert. Commiter sous `fix: tell a browser that refuses to be driven from a missing one`. Preuve : `git status` est vide.
+- [x] 3.2 GREEN : `connect()` dans `drive.ts` selon design D3, pour `drive()` et `doctor()`. Preuve : 3.1 passe.
+- [x] 3.3 Vérifier `doctor` avec un faux serveur jetable sous `reports/`, effacé ensuite, qui répond sur `/json/version` et refuse le WebSocket, puis qui le laisse sans réponse. Preuve, à citer dans le compte rendu : dans les deux cas, `CDP_PORT=<port> node .ai/skills/verify-golf-handicaps/scripts/drive.ts doctor` sort en 1 et marque « navigateur » ✗ avec « refuse le pilotage » ; la cause du second est le délai de 5 s.
+- [x] 3.4 `SKILL.md` : la place est libre quand `drive doctor` marque « navigateur » ✗ avec « Aucun navigateur n'écoute ». Le reste du paragraphe ne change pas. Preuve : le diff du fichier ne montre que cette phrase.
+- [x] 3.5 `CHANGELOG.md`. `### Fixed` : « `verify-golf-handicaps` driver: a browser that answers but refuses to be driven gets its own message, with the cause and `make browser-stop`; `drive doctor` reports it too. » `### Changed` : « `make test-frontend` also runs the tests of `.ai/skills`. » Preuve : les deux lignes sont dans le diff.
+- [x] 3.6 `make format`, puis `make check` au vert. Commiter sous `fix: tell a browser that refuses to be driven from a missing one`. Preuve : `git status` est vide.
 
 ## 4. Ménage (design D6)
 

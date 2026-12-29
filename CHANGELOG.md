@@ -36,6 +36,7 @@ All notable changes to this application, version by version. The format follows 
 - Tests: the helpers copied between the PHP test files have one copy in `tests/Pest.php`; what the tests check does not change.
 - Tests: the helpers and reference data copied between the React test files have one copy in `resources/js/tests`; what the tests check does not change.
 - Tests: the waiting orb, the photos of the queue, the offline device and the reading of a stylesheet are each simulated or written once in `resources/js/tests`; what the tests check does not change.
+- `make test-frontend` also runs the tests of `.ai/skills`.
 
 ### Fixed
 
@@ -84,6 +85,7 @@ All notable changes to this application, version by version. The format follows 
 - Tests: opening the application without network, removing one of two players of the same round from a virtual match, and the double bogey at two over par are now checked.
 - Pipeline and factory: a lock released while another run takes it no longer stops that run with a raw `ENOENT`; a disk that refuses the lock gets a message that says so.
 - Pipeline: checking whether a browser is available no longer stops a running `make dev` nor closes a Chrome opened before the pipeline; a Chrome left open by a session is closed when the run ends.
+- `verify-golf-handicaps` driver: a browser that answers but refuses to be driven gets its own message, with the cause and `make browser-stop`; `drive doctor` reports it too.
 
 ### Removed
 
