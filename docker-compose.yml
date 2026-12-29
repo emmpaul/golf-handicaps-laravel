@@ -21,7 +21,6 @@ x-app: &app
         INITIAL_PLAYERS: ${INITIAL_PLAYERS:-}
         DB_CONNECTION: pgsql
         DB_HOST: pgsql
-        DB_PORT: 5432
         DB_DATABASE: ${DB_DATABASE:-golf}
         DB_USERNAME: ${DB_USERNAME:-golf}
         DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD est obligatoire}

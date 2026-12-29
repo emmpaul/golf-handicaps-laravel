@@ -2,7 +2,7 @@
 # Image de production unique (design D2) : la commande lancée choisit le rôle.
 #   web     : php artisan octane:frankenphp … (par défaut, mode worker, ADR 0015)
 #   worker  : php artisan queue:work …
-#   migrate : php artisan migrate --force
+#   migrate : php artisan migrate --force && … (docker-compose.yml)
 # Image publique : aucun secret au build, toute la configuration arrive par l'environnement.
 
 # FrankenPHP v1.13.0, PHP 8.5.11, Caddy v2.11.7, Debian trixie ; curl présent (healthcheck du web).
@@ -33,8 +33,7 @@ COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 RUN install-php-extensions zip
 COPY composer.json composer.lock ./
 RUN --mount=type=cache,target=/root/.cache/composer \
-    composer install --no-dev --no-scripts --no-interaction --no-progress \
-        --prefer-dist --optimize-autoloader --classmap-authoritative
+    composer install --no-dev --no-scripts --no-interaction --no-progress --no-autoloader
 
 # 3. assets : Vite a besoin de PHP, de vendor et du code (Wayfinder lance php artisan).
 FROM base AS assets
@@ -51,7 +50,7 @@ COPY . .
 # Valeur d'APP_NAME dans .env.example : .dockerignore écarte .env, et Vite inscrit la variable
 # dans le JavaScript compilé. Sans elle, l'onglet de /login affiche « Connexion - Laravel ».
 ENV VITE_APP_NAME="Handicaps golf"
-# L'autoloader de vendor ne connaît pas encore App\ : le classmap se refait avec le code.
+# L'étape vendor n'a pas d'autoloader : il se construit ici, avec le code.
 RUN --mount=type=bind,from=composer,source=/usr/bin/composer,target=/usr/local/bin/composer \
     composer dump-autoload --no-dev --no-scripts --classmap-authoritative \
     && pnpm run build
