@@ -17,8 +17,8 @@ use Laravel\Ai\Promptable;
  * What laravel/ai v1.3.0 does, read in vendor/laravel/ai and checked by a probe against
  * Http::fake (task 1.2 of scorecard-ai-import, 2026-10-28). Never against the network.
  *
- * - Key: config('ai.providers.anthropic.key'), from ANTHROPIC_API_KEY (config/ai.php). A faked
- *   agent never reads it: the fake answers with the key empty.
+ * - Key: config('ai.providers.anthropic.key'), from ANTHROPIC_API_KEY (configuration of the
+ *   laravel/ai package). A faked agent never reads it: the fake answers with the key empty.
  * - Call: $agent->prompt($text, attachments: [...], provider: Lab::Anthropic, model: $model,
  *   timeout: $seconds). The SDK HTTP timeout defaults to 60 s.
  * - Structured output: implement HasStructuredOutput; schema(JsonSchema $schema) returns
