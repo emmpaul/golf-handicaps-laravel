@@ -113,6 +113,7 @@ All notable changes to this application, version by version. The format follows 
 - Tests: the PHP tests of the courses, the computations and the factories that repeated a neighbour, and one case of the table shared with TypeScript.
 - Tests: the React tests of the pages that repeated a neighbour, and the stubs and setup without effect.
 - Tests: the React tests of the components, of `lib` and of the stylesheets that repeated a neighbour or compared a constant with itself.
+- Pipeline and `verify-golf-handicaps` driver: unused types, exports, a field and default values, and test lines without effect.
 
 ## [0.5.0] - 2026-12-24
 

@@ -5,7 +5,7 @@ import type { State } from './state.ts';
 
 /** Un dépôt, un agent et un terminal en mémoire, pour tester l'enchaînement sans rien lancer. */
 
-export const TASKS = `# Tasks
+const TASKS = `# Tasks
 
 ## 1. Domaine
 
@@ -25,7 +25,7 @@ export const TASKS = `# Tasks
 - Archiver.
 `;
 
-export const SPEC = `### Requirement: Match
+const SPEC = `### Requirement: Match
 
 #### Scenario: Ex æquo
 - **WHEN** x

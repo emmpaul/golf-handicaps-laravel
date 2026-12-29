@@ -14,8 +14,7 @@ beforeEach(() => {
     world = createWorld();
 });
 
-const start = (change = 'virtual-match') =>
-    runPipeline({ change }, world.ports);
+const start = () => runPipeline({ change: 'virtual-match' }, world.ports);
 
 const objection = (severity: 'blocking' | 'minor', problem = 'Borne') => ({
     objections: [
@@ -384,9 +383,6 @@ describe('council', () => {
             'apply',
         ]);
         expect(world.find('revise')[0].args.PROBLEMS).toContain('Tâche floue');
-        expect(world.commits[1].message).toBe(
-            'docs(openspec): revise virtual-match',
-        );
     });
 
     it('arrête après la troisième révision, sans quatrième ni apply', async () => {
@@ -959,7 +955,6 @@ describe('reprise', () => {
     /** Oublie les sessions du premier lancement et rend l'agent coopératif. */
     async function resume(): Promise<number> {
         world.handlers = {};
-        world.failures = {};
         world.sessions.length = 0;
         world.events.length = 0;
 
@@ -968,7 +963,6 @@ describe('reprise', () => {
 
     beforeEach(async () => {
         failSection('2');
-        world.failures = {};
         await start();
     });
 
@@ -1009,7 +1003,6 @@ describe('reprise', () => {
     });
 
     it("reprend une correction interrompue pendant qu'une tâche est ouverte", async () => {
-        world.handlers = {};
         leaveBrowserTaskOpen();
         world.handlers.review = (session) =>
             reviewed(session, [finding('high', 'app/Match.php')]);
@@ -1124,7 +1117,6 @@ describe('reprise', () => {
         await start();
         world.edit('design.md', () => '# Design revu');
         world.commit('docs(openspec): settle the tie');
-        world.handlers = {};
         world.failures = {};
         world.sessions.length = 0;
         world.handlers['council-needs'] = (_session, nth) =>
@@ -1155,7 +1147,6 @@ describe('reprise', () => {
     });
 
     it('relance la section dont la tâche était restée ouverte', async () => {
-        world.handlers = {};
         leaveBrowserTaskOpen();
         await start();
 

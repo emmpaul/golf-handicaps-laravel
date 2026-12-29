@@ -2,7 +2,6 @@ import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import { createBrowserProbe } from './browser.ts';
-import type { Plan } from './checks.ts';
 import { createCommands } from './command.ts';
 import { createGitHub } from './github.ts';
 import type { Host } from './pipeline.ts';
@@ -175,7 +174,7 @@ export function createHost(root: string, runs: string, lock: Lock): Host {
                 await git('diff', '--name-only', '--no-renames', from, 'HEAD'),
             ),
 
-        async readPlan(change): Promise<Plan | null> {
+        async readPlan(change) {
             const directory = findPlanDirectory(change);
 
             if (directory === undefined) {

@@ -394,7 +394,7 @@ async function drive(
         await page.emulateMedia({ reducedMotion: settings.reducedMotion });
 
         const scope = options.in ? await zone(page, options.in, options) : page;
-        const [first = '', second = ''] = args;
+        const [first, second] = args;
 
         switch (command) {
             case 'login':
@@ -490,7 +490,7 @@ async function main(): Promise<number> {
             full: { type: 'boolean' },
         },
     });
-    const [command = '', ...args] = positionals;
+    const [command, ...args] = positionals;
 
     const hasZoneWithoutRole =
         values.in === undefined &&
