@@ -4,17 +4,19 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 - Les numéros de ligne de l'issue ont bougé : chercher le texte, pas la ligne.
 - Jamais deux `make test-backend` à la fois, `make check` compris : ils partagent la base `testing`.
-- **Sonde** : `resources/js/lib/zz-probe.ts`, jetable, effacée avant tout commit.
+- **Sondes** : `resources/js/lib/zz-probe.ts` et `resources/js/components/ui/zz-probe.ts`, jetables, effacées avant tout commit.
 
 ## 1. TypeScript
 
 - [ ] 1.1 RED (BUG-28) : lancer `vendor/bin/sail pnpm run types:check`. Preuve : échec TS2322 dans `resources/js/lib/photo-queue.ts`.
 - [ ] 1.2 GREEN : rendre `flush()` `async` dans `photo-queue.ts` (design D1), sans autre changement. Preuves : la commande de 1.1 sort en 0 ; `make test-frontend FILES="resources/js/lib/photo-queue.test.ts resources/js/lib/photo-sync.test.tsx"` passe.
-- [ ] 1.3 RED (BUG-70) : écrire la sonde `export const probe = [cacheKey(new Request('/')), LIMITS];` et lancer `make lint`. Preuve : aucune erreur de type n'est signalée, alors que ces noms n'existent pas dans l'application.
+- [ ] 1.3 RED (BUG-70) : écrire dans la sonde de `lib` `export const probe = [cacheKey(new Request('/')), LIMITS];` et lancer `make lint`. Preuve : aucune erreur de type n'est signalée, alors que ces noms n'existent pas dans l'application.
 - [ ] 1.4 GREEN : remplacer `tsconfig.json` par celui de design D2. Preuves : `make lint` échoue sur la sonde avec « Cannot find name 'cacheKey' » et « Cannot find name 'LIMITS' » ; sonde effacée, `make lint` et `vendor/bin/sail pnpm run types:check` passent, `resources/js/tests/service-worker.test.ts` aussi.
-- [ ] 1.5 `package.json` : retirer les scripts `build:ssr`, `check`, `check:fix` et `types:check`. Preuves : il reste `build`, `dev` et `prepare` ; `git grep -nE "types:check|build:ssr|check:fix" -- ':!openspec' ':!CHANGELOG.md'` ne renvoie rien.
-- [ ] 1.6 `CHANGELOG.md`. `### Fixed` : « Types: a module that uses a function of the service worker without importing it now fails `make lint` instead of the browser. » `### Removed` : « `package.json`: the scripts `build:ssr`, `check`, `check:fix` and `types:check`; `make lint` is the only type check. » Preuve : les deux lignes sont dans le diff.
-- [ ] 1.7 `make format`, puis `make check` au vert. Commiter sous `fix: keep the service worker names out of the type check`. Preuve : `git status` est vide.
+- [ ] 1.5 RED (primitives, design D1) : écrire dans la sonde de `components/ui` une fonction exportée `probe(): string` qui rend `1` et `export const key = cacheKey(new Request('/'));`, puis lancer `make lint` et `vendor/bin/sail pnpm run types:check`. Preuve : `make lint` passe, alors que `types:check` signale TS2322 et TS2304 dans la sonde.
+- [ ] 1.6 GREEN : retirer `'resources/js/components/ui/*'` de `lint.ignorePatterns` dans `vite.config.ts`, et le garder dans `fmt.ignorePatterns`. ADR 0006, « Conséquences » : « Les primitives sont exclues du formatage et de jscpd, mais pas du lint, du contrôle des types ni du test de `theme-sources`. » Preuves : `make lint` échoue sur la sonde en nommant le fichier et la ligne des deux erreurs ; sonde effacée, `make lint` passe et compte 21 fichiers de plus au lint, sans qu'une primitive ait changé.
+- [ ] 1.7 `package.json` : retirer les scripts `build:ssr`, `check`, `check:fix` et `types:check`. Preuves : il reste `build`, `dev` et `prepare` ; `git grep -nE "types:check|build:ssr|check:fix" -- ':!openspec' ':!CHANGELOG.md'` ne renvoie rien.
+- [ ] 1.8 `CHANGELOG.md`. `### Fixed` : « Types: a module that uses a function of the service worker without importing it now fails `make lint` instead of the browser. » `### Changed` : « `make lint` also checks the lint rules and the types of the primitives in `resources/js/components/ui`. » `### Removed` : « `package.json`: the scripts `build:ssr`, `check`, `check:fix` and `types:check`; `make lint` is the only type check. » Preuve : les trois lignes sont dans le diff.
+- [ ] 1.9 `make format`, puis `make check` au vert. Commiter sous `fix: keep the service worker names out of the type check`. Preuve : `git status` est vide.
 
 ## 2. Dépendances
 
