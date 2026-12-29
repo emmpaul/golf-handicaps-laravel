@@ -51,19 +51,11 @@ export default defineConfig({
             presets: [reactCompilerPreset()],
         }),
         tailwindcss(),
-        wayfinder({
-            formVariants: true,
-        }),
+        wayfinder(),
     ]),
     server: {
         watch: {
-            ignored: [
-                '**/.agents/**',
-                '**/.claude/**',
-                '**/.cursor/**',
-                '**/.junie/**',
-                '**/vendor/**',
-            ],
+            ignored: ['**/.claude/**', '**/vendor/**'],
         },
     },
     test: {
@@ -82,8 +74,6 @@ export default defineConfig({
             'vendor/**',
             'node_modules/**',
             'public/**',
-            'bootstrap/ssr/**',
-            'tailwind.config.js',
             'resources/js/actions/**',
             'resources/js/routes/**',
             'resources/js/wayfinder/**',
@@ -98,9 +88,6 @@ export default defineConfig({
         printWidth: 80,
         tabWidth: 4,
         singleQuote: true,
-        semi: true,
-        singleAttributePerLine: false,
-        htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
             '.github/**',
             '.mcp.json',

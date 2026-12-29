@@ -64,6 +64,7 @@ All notable changes to this application, version by version. The format follows 
 - Development: pages no longer call a server renderer that does not exist while `make dev` runs, which also made most page tests of `make test-backend` answer 500.
 - Tests: the session lifetime and encryption are tested with the defaults production uses; in an existing `.env`, remove `SESSION_LIFETIME` and `SESSION_ENCRYPT` to get the same.
 - Types: a module that uses a function of the service worker without importing it now fails `make lint` instead of the browser.
+- Source archives of a release: `CHANGELOG.md` is included, so the test suite passes from the archive.
 
 ### Removed
 
@@ -75,6 +76,7 @@ All notable changes to this application, version by version. The format follows 
 - `package.json`: the scripts `build:ssr`, `check`, `check:fix` and `types:check`; `make lint` is the only type check.
 - Dependencies nothing uses: `concurrently`, `date-fns` as a direct dependency, `@laravel/multiplex`, three platform binaries, `laravel/pail` and `pestphp/pest-plugin-drift`, with the `composer dev` script.
 - `.npmrc`, whose only setting PNPM ignored.
+- Template leftovers: `public/.htaccess`, `pint.json`, the unused `.form()` variants of Wayfinder, and tool settings without effect or equal to the defaults.
 
 ## [0.5.0] - 2026-12-24
 

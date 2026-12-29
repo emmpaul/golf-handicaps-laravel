@@ -116,7 +116,6 @@ openspec: ## Lance la CLI OpenSpec épinglée ; ARGS="list", ARGS="validate --al
 
 VITE_PROCESS := node_modules/.*(vp|vite\.js) dev
 CDP_PORT ?= 9333
-CHROME ?=
 CHROME_CANDIDATES := "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" google-chrome chromium chromium-browser
 
 dev: ## Lance Vite avec rechargement à chaud dans le conteneur
@@ -158,7 +157,7 @@ build: ## Compile les assets ; supprime un public/hot périmé
 	$(PNPM) run build
 
 wayfinder: ## Interne : génère les routes et actions Wayfinder
-	$(ARTISAN) wayfinder:generate --with-form
+	$(ARTISAN) wayfinder:generate
 
 ##@ Qualité
 
@@ -214,7 +213,6 @@ update-shards: ## Recalcule la répartition des partitions (tests/.pest/shards.j
 
 # Lancées sur l'hôte, sans Sail : elles pilotent Docker lui-même (design D10).
 IMAGE ?= golf-handicaps-laravel:local
-GIT_COMMIT ?=
 SMOKE_PORT ?= 8080
 SMOKE_COMPOSE = SMOKE_IMAGE=$(IMAGE) SMOKE_PORT=$(SMOKE_PORT) docker compose \
 	-f docker-compose.yml -f docker-compose.smoke.yml --env-file docker/smoke.env
@@ -238,8 +236,6 @@ image-smoke: ## Lance la stack de production sur l'image locale, attend l'état 
 
 # Règle de publication de la CI (design D9) ; VERSION_FILE ne sert qu'aux tests.
 # Exportées : la recette les lit en variables du shell, jamais collées dans le script.
-REF ?=
-SHA ?=
 VERSION_FILE ?= version.txt
 export REF SHA VERSION_FILE
 
@@ -263,7 +259,6 @@ image-tags: ## Affiche les tags d'image à publier pour REF et SHA (main, ou vX.
 # Mesure en lecture seule (design D2 d'optimize-performance) : un POST /login, puis des GET.
 # Le code d'accès passe de l'hôte au conteneur par le nom de la variable seulement (exec -e
 # PERF_PASSCODE) : sa valeur n'apparaît ni dans la commande affichée ni dans un fichier.
-URL ?=
 RUNS ?= 20
 PERF_PROBE := $(if $(RUN),$(SAIL) exec $$([ -t 0 ] || echo -T) -u sail -e PERF_PASSCODE laravel.test php artisan,php artisan)
 
