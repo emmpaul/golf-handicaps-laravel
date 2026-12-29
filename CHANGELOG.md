@@ -81,6 +81,7 @@ All notable changes to this application, version by version. The format follows 
 - Calendar primitive: the arrows move the focus by themselves; the date field no longer needs its own relay.
 - Tests: a rating removed by a request without a session would now be seen; the test only counted the rows, which a removal keeps.
 - Tests: opening the application without network, removing one of two players of the same round from a virtual match, and the double bogey at two over par are now checked.
+- Pipeline and factory: a lock released while another run takes it no longer stops that run with a raw `ENOENT`; a disk that refuses the lock gets a message that says so.
 
 ### Removed
 

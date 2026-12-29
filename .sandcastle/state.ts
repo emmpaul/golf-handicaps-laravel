@@ -180,20 +180,67 @@ function readHolder(file: string): Holder | null {
     }
 }
 
-/** Pose le verrou déjà rempli : `linkSync` échoue s'il existe, et personne ne le lit à moitié écrit. */
+const hasCode = (error: unknown, code: string): boolean =>
+    error instanceof Error && 'code' in error && error.code === code;
+
+/**
+ * Pose le verrou déjà rempli, ou rend `false` s'il est pris : `linkSync` échoue s'il existe, et
+ * personne ne le lit à moitié écrit.
+ */
 function placeLock(file: string, holder: Holder): boolean {
     const draft = `${file}.${holder.pid}`;
-    writeFileSync(draft, JSON.stringify(holder));
 
     try {
+        writeFileSync(draft, JSON.stringify(holder));
         linkSync(draft, file);
 
         return true;
-    } catch {
-        return false;
+    } catch (error) {
+        if (hasCode(error, 'EEXIST')) {
+            return false;
+        }
+
+        throw new Error(
+            `Le verrou ${file} ne peut pas être posé : ${error instanceof Error ? error.message : String(error)}`,
+            { cause: error },
+        );
     } finally {
-        rmSync(draft);
+        rmSync(draft, { force: true });
     }
+}
+
+/**
+ * Écarte le verrou mort de `holder` et dit si la place est libre. Le renommage ne réussit que pour
+ * un seul des lancements qui voient ce verrou. Si un autre l'a déjà remplacé, c'est son verrou
+ * vivant qui est déplacé : il est remis en place.
+ */
+function clearStaleLock(
+    file: string,
+    holder: Holder | null,
+    pid: number,
+): boolean {
+    const stale = `${file}.${pid}.stale`;
+
+    try {
+        renameSync(file, stale);
+    } catch (error) {
+        // Le tenant vient de partir, ou un autre lancement a déjà écarté le verrou.
+        if (hasCode(error, 'ENOENT')) {
+            return true;
+        }
+
+        throw error;
+    }
+
+    if (readHolder(stale)?.pid !== holder?.pid) {
+        renameSync(stale, file);
+
+        return false;
+    }
+
+    rmSync(stale);
+
+    return true;
 }
 
 export function acquireLock(
@@ -216,19 +263,10 @@ export function acquireLock(
             );
         }
 
-        // Le renommage ne réussit que pour un seul des lancements qui voient ce verrou mort. Si un
-        // autre l'a déjà remplacé, c'est son verrou vivant qui est déplacé : il est remis en place.
-        const stale = `${file}.${pid}.stale`;
-        renameSync(file, stale);
-        const moved = readHolder(stale);
-
-        if (moved?.pid !== holder?.pid) {
-            renameSync(stale, file);
-        } else {
-            rmSync(stale);
-        }
-
-        if (moved?.pid !== holder?.pid || !placeLock(file, { pid, change })) {
+        if (
+            !clearStaleLock(file, holder, pid) ||
+            !placeLock(file, { pid, change })
+        ) {
             throw new Error('Une autre exécution vient de démarrer.');
         }
     }
