@@ -70,14 +70,14 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 ## 4. Vérification
 
-- [ ] 4.1 Comparer la couverture avant et après, hors du dépôt, avec l'enveloppe de la décision D5 de `openspec/changes/archive/2026-12-29-remove-duplicate-page-tests/design.md`. Preuve : aucune instruction, fonction ou branche couverte avant ne manque après ; les nombres sont dans le compte rendu, et `git status` est vide.
+- [x] 4.1 Comparer la couverture avant et après, hors du dépôt, avec l'enveloppe de la décision D5 de `openspec/changes/archive/2026-12-29-remove-duplicate-page-tests/design.md`. Preuve : aucune instruction, fonction ou branche couverte avant ne manque après ; les nombres sont dans le compte rendu, et `git status` est vide.
   - dans le conteneur, un répertoire neuf (`mktemp -d`) reçoit `@vitest/coverage-v8`, à la version installée de Vitest, et l'enveloppe ;
   - deux autres reçoivent `git archive` de `git merge-base origin/main HEAD` et de `HEAD`, des liens vers `node_modules` et `vendor`, `.env`, et les dossiers générés `actions`, `routes` et `wayfinder` de `resources/js` ;
   - dans chacun, une copie de `vite.config.ts` ajoute à `test` un `coverage` avec `enabled`, `provider: 'custom'`, `customProviderModule`, le rapport `json`, `include: ['resources/js/**/*.{ts,tsx}']` et, dans `exclude`, les tests, `resources/js/tests` et les dossiers générés ; lancer les deux en même temps, avec `LARAVEL_BYPASS_ENV_CHECK=1 node_modules/.bin/vp test run -c <copie>` ;
   - comparer les deux `coverage-final.json` par chemin relatif : les compteurs `s`, `f` et `b` supérieurs à zéro ; supprimer ensuite les trois répertoires.
-- [ ] 4.2 Relire l'issue 97 et nommer, pour chacun des 54 constats et des deux points « À trancher », le retrait fait et la mutation vue rouge, ou la raison de garder. Preuve : la liste est dans le compte rendu.
-- [ ] 4.3 `git diff --name-only origin/main...HEAD` ne montre que des tests et des aides sous `resources/js`, `CHANGELOG.md` et `openspec/`. Pas de passe navigateur : aucune page ne change (design D8). Preuve : la liste des fichiers est dans le compte rendu.
-- [ ] 4.4 `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the duplicate component tests`. Preuve : `git status` est vide.
+- [x] 4.2 Relire l'issue 97 et nommer, pour chacun des 54 constats et des deux points « À trancher », le retrait fait et la mutation vue rouge, ou la raison de garder. Preuve : la liste est dans le compte rendu.
+- [x] 4.3 `git diff --name-only origin/main...HEAD` ne montre que des tests et des aides sous `resources/js`, `CHANGELOG.md` et `openspec/`. Pas de passe navigateur : aucune page ne change (design D8). Preuve : la liste des fichiers est dans le compte rendu.
+- [x] 4.4 `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the duplicate component tests`. Preuve : `git status` est vide.
 
 ## Workflow follow-up
 
