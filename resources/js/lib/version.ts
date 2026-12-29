@@ -1,5 +1,5 @@
 /** Page des releases GitHub du dépôt ; le tag est `v<version>`. */
-export const RELEASES_URL =
+const RELEASES_URL =
     'https://github.com/emmpaul/golf-handicaps-laravel/releases/tag/';
 
 /** Version d'avant la première release : aucune page à lier. */

@@ -88,7 +88,6 @@ function Stairs({
             <div className="flex h-28 items-end gap-0.75 border-b border-rule">
                 {RETAINED_BY_ROUNDS.map((retained, position) => {
                     const rounds = position + 1;
-                    // La couleur du joueur sur la marche du joueur, aucune sans joueur.
                     const slot = rounds === count ? colorSlot : null;
                     const current = slot !== null;
 
@@ -175,7 +174,6 @@ function RoundList({
             <ul aria-labelledby="computation-rounds">
                 {rounds.map((round) => {
                     const { day, month } = playedOnParts(round.playedOn);
-                    // La pastille du joueur sur un round retenu, aucune sinon.
                     const slot = round.countsInCurrent ? colorSlot : null;
 
                     return (

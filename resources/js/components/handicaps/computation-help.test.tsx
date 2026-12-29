@@ -65,7 +65,6 @@ describe('ComputationLink', () => {
         }
     });
 
-    // D6: text-link-13 in grey, underlined on hover, 44 px high.
     it('writes the link at text-link-13 in ink-2, 44 px high, underlined on hover', () => {
         render(<ComputationLink />);
 

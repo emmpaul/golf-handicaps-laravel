@@ -37,11 +37,9 @@ const SIZES = {
 export function PlayerSwatch({
     colorSlot,
     size = 8,
-    className,
 }: {
     colorSlot: number;
     size?: keyof typeof SIZES;
-    className?: string;
 }) {
     return (
         <span
@@ -50,7 +48,6 @@ export function PlayerSwatch({
                 'inline-block flex-none',
                 SIZES[size],
                 PLAYER_BG[colorSlot],
-                className,
             )}
         />
     );

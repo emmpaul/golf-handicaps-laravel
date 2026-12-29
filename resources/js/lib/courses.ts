@@ -9,6 +9,15 @@ import type { CourseWithLookup } from '@/pages/courses/index';
 /** « Difficulté », « Récents » and « Nom ». */
 export type CourseSort = 'difficulty' | 'recent' | 'name';
 
+/** « BETHPAGE BLACK / Red »: a course and its tees. */
+export const courseLabel = ({
+    courseName,
+    tees,
+}: {
+    courseName: string;
+    tees: string;
+}) => `${courseName} / ${tees}`;
+
 /** Confirmed courses shown on one page. */
 export const PER_PAGE = 10;
 

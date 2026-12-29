@@ -31,6 +31,7 @@ All notable changes to this application, version by version. The format follows 
 - Round editor: a cell of « Distances » fades to amber in 150 ms when it becomes an error, like the score cells; at once under reduced motion.
 - Round editor: the types of the grid say which rows have totals; unused props, aliases and guards are removed.
 - Front end: one helper for the error messages born in the page, one reduced-motion hook and one two-second refresh; nothing changes on screen.
+- Front end: one text for the trend of an index, the rating of the chosen course, the name of a course and the sums of a score card; nothing changes on screen.
 
 ### Fixed
 
@@ -97,6 +98,7 @@ All notable changes to this application, version by version. The format follows 
 - The application name shared with every page, which no page read.
 - Laravel template leftovers in PHP: the `inspire` command, the password rule of an application without passwords, comments and members equal to the framework's; and `WorkerHeartbeat::isFresh()`, which only its tests called.
 - Fields sent to the pages that no page read: the index before the round in the leaderboards, the status of an import on its own screen, the colour of the suggested players and of the lines of a score card, and two counts of the STATS block.
+- Front-end code nothing used: two number formatters, optional props every caller filled, guards that never applied and types of the Laravel template.
 
 ## [0.5.0] - 2026-12-24
 

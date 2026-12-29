@@ -59,11 +59,11 @@ export type StrokeMode = 'ecart' | 'complet';
 
 /**
  * Strokes received by each player. « Complet »: the whole playing handicap.
- * « Écart » (default): the gap to the lowest playing handicap of the match.
+ * « Écart »: the gap to the lowest playing handicap of the match.
  */
 export function matchStrokes(
     indexesT: readonly number[],
-    mode: StrokeMode = 'ecart',
+    mode: StrokeMode,
     course?: RatedCourse,
 ): number[] {
     const handicaps = indexesT.map((indexT) => courseHandicap(indexT, course));

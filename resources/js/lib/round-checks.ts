@@ -272,7 +272,6 @@ export function checkRoundCard(card: RoundCard): Problem[] {
     ];
 }
 
-/** A row of 18 values with its OUT, IN and TOT totals, `null` when a hole is empty. */
 export function withTotals(holes: readonly CellValue[]): HoleRow {
     const out = sum(holes.slice(0, 9));
     const back = sum(holes.slice(9));

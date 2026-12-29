@@ -130,25 +130,15 @@ export function formatTenths(tenths: number): string {
     return tenths < 0 ? `\u2212${digits}` : digits;
 }
 
-/** Index shown: « 10,0 », « 14,5 (provisoire) », or « — » without round. */
-export function formatIndex(
-    indexT: number | null,
-    provisional: boolean,
-): string {
-    if (indexT === null) {
-        return NO_VALUE;
+/** Trend of an index: « ▼ 0,4 », « ▲ 0,4 », « = stable », or `null` before the second round. */
+export function trend(deltaT: number | null): string | null {
+    if (deltaT === null) {
+        return null;
     }
 
-    return provisional
-        ? `${formatTenths(indexT)} (provisoire)`
-        : formatTenths(indexT);
-}
-
-/** Delta in tenths: « +0,3 », « −0,3 » with the typographic minus U+2212, or « = ». */
-export function formatSignedTenths(tenths: number): string {
-    if (tenths === 0) {
-        return '=';
+    if (deltaT === 0) {
+        return '= stable';
     }
 
-    return `${tenths < 0 ? '\u2212' : '+'}${formatTenths(Math.abs(tenths))}`;
+    return `${deltaT < 0 ? '▼' : '▲'} ${formatTenths(Math.abs(deltaT))}`;
 }

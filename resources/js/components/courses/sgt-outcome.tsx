@@ -4,6 +4,7 @@ import {
     confirm,
 } from '@/actions/App/Http/Controllers/CourseRatingLookupController';
 import { COURSE_LINK, CourseAction } from '@/components/courses/course-action';
+import { courseLabel } from '@/lib/courses';
 import { formatTenths } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { CourseWithLookup } from '@/pages/courses/index';
@@ -74,7 +75,7 @@ function Outcome({
     id: string;
     revealed: boolean;
 }) {
-    const label = `${course.courseName} / ${course.tees}`;
+    const label = courseLabel(course);
 
     if (course.status === 'proposed' && course.proposal !== null) {
         const { name, ratingT, slope } = course.proposal;

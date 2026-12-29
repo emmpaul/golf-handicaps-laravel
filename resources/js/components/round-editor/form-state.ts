@@ -282,14 +282,6 @@ export function parseCell(text: string): CellValue {
     return /^\d{1,5}$/.test(trimmed) ? Number(trimmed) : null;
 }
 
-export const courseLabel = ({
-    courseName,
-    tees,
-}: {
-    courseName: string;
-    tees: string;
-}) => `${courseName} / ${tees}`;
-
 /**
  * Le joueur créé depuis une ligne, retrouvé dans les props rechargées : le nom
  * est unique sans tenir compte de la casse (spec `players`), le serveur le

@@ -1,7 +1,8 @@
 import { PLAYER_TEXT } from '@/components/player-swatch';
 import { cn } from '@/lib/utils';
 
-const plural = (count: number) => (Math.abs(count) > 1 ? 'coups' : 'coup');
+export const plural = (count: number) =>
+    Math.abs(count) > 1 ? 'coups' : 'coup';
 
 /** Name of a hole for screen readers: « Trou 3 : aucun coup », « Trou 15 : 2 coups », « Trou 3 : rend 1 coup ». */
 function holeLabel(hole: number, count: number): string {
@@ -14,12 +15,8 @@ function holeLabel(hole: number, count: number): string {
         : `Trou ${hole} : ${count} ${plural(count)}`;
 }
 
-/** Visible count: « · » without stroke, « −1 » with U+2212 for a stroke given back. */
+/** Visible count: « −1 » with U+2212 for a stroke given back. */
 function holeCount(count: number): string {
-    if (count === 0) {
-        return '·';
-    }
-
     return count < 0 ? `−${-count}` : String(count);
 }
 

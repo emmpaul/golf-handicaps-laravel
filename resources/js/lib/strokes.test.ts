@@ -20,8 +20,7 @@ import fixture from '../../../tests/fixtures/course-handicap.json';
 // - courseHandicap rounded up (Math.ceil): 100 gives 14 instead of 13;
 // - `index < S mod 18` instead of `≤`: 1 stroke falls nowhere, 16 strokes skip hole 9;
 // - strokes given back on the lowest indexes: −2 marks holes 15 and 4;
-// - rating ignored by matchStrokes: [0, 16] and [1, 17] on BETHPAGE BLACK / Red;
-// - default mode « complet »: matchStrokes([10, 174]) gives [1, 17].
+// - rating ignored by matchStrokes: [0, 16] and [1, 17] on BETHPAGE BLACK / Red.
 
 const playingCases = fixture.playingHandicap as {
     indexT: number;
@@ -117,8 +116,4 @@ describe('matchStrokes', () => {
             );
         },
     );
-
-    it('uses the « Écart » mode by default', () => {
-        expect(matchStrokes([10, 174])).toEqual([0, 16]);
-    });
 });

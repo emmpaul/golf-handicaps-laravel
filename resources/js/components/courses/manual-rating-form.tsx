@@ -14,6 +14,7 @@ import { FormStatus } from '@/components/form-status';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { courseLabel } from '@/lib/courses';
 import { formatTenths } from '@/lib/format';
 
 /**
@@ -43,10 +44,10 @@ export function ManualRatingForm({
     ratingT: number | null;
     slope: number | null;
     /** Liens d'action placés avant « Retirer la rating » (« Relancer la recherche »). */
-    links?: ReactNode;
+    links: ReactNode;
 }) {
     // « BETHPAGE BLACK / Red » : nomme les champs d'un parcours parmi les autres.
-    const course = `${courseName} / ${tees}`;
+    const course = courseLabel({ courseName, tees });
     const ratingId = useId();
     const slopeId = useId();
     const ratingErrorId = useId();

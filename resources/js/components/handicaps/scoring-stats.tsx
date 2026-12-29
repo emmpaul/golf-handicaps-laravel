@@ -4,7 +4,7 @@ import { useEntered } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
 /** Teinte d'un écart par par, décidée par le serveur avant arrondi (D13). */
-export type ScoreTint = 'good' | 'neutral' | 'bad';
+type ScoreTint = 'good' | 'neutral' | 'bad';
 
 /** Le bloc STATS d'un joueur tel que `PlayerScoringStats` l'envoie (D13). */
 export type ScoringStatsData = {
@@ -143,34 +143,32 @@ function StatsBlock({ stats }: { stats: ScoringStatsData }) {
                     </li>
                 ))}
             </ul>
-            {stats.pars.length > 0 ? (
-                <ul
-                    aria-label="Moyennes par par"
-                    className="mt-[22px] flex gap-px overflow-hidden rounded-12 bg-rule"
-                >
-                    {stats.pars.map((par) => (
-                        <li
-                            key={par.par}
-                            className="flex min-w-0 flex-1 flex-col gap-2 bg-surface-1 px-3 py-3.5"
+            <ul
+                aria-label="Moyennes par par"
+                className="mt-[22px] flex gap-px overflow-hidden rounded-12 bg-rule"
+            >
+                {stats.pars.map((par) => (
+                    <li
+                        key={par.par}
+                        className="flex min-w-0 flex-1 flex-col gap-2 bg-surface-1 px-3 py-3.5"
+                    >
+                        <span className="font-mono text-caption text-ink-2 uppercase">
+                            Par {par.par}
+                        </span>
+                        <span className="font-mono text-num-l tracking-[-0.03em]">
+                            {formatTenths(par.averageT)}
+                        </span>
+                        <span
+                            className={cn(
+                                'font-mono text-section tracking-normal',
+                                TINT_TEXT[par.tint],
+                            )}
                         >
-                            <span className="font-mono text-caption text-ink-2 uppercase">
-                                Par {par.par}
-                            </span>
-                            <span className="font-mono text-num-l tracking-[-0.03em]">
-                                {formatTenths(par.averageT)}
-                            </span>
-                            <span
-                                className={cn(
-                                    'font-mono text-section tracking-normal',
-                                    TINT_TEXT[par.tint],
-                                )}
-                            >
-                                {signedTenths(par.deltaT)}
-                            </span>
-                        </li>
-                    ))}
-                </ul>
-            ) : null}
+                            {signedTenths(par.deltaT)}
+                        </span>
+                    </li>
+                ))}
+            </ul>
         </section>
     );
 }

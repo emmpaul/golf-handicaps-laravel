@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { ScoreLegend, ScoreMark } from '@/components/scores/score-mark';
 import { formatDayMonth } from '@/lib/format';
+import { type CellValue, withTotals } from '@/lib/round-checks';
 import { scorecardNames } from '@/lib/scorecard-names';
 import { cn } from '@/lib/utils';
 
@@ -16,12 +17,6 @@ export type SavedCard = {
     }[];
 };
 
-const sum = (values: number[]) =>
-    values.reduce((total, value) => total + value, 0);
-
-/** Holes 1 to 9 (`from` 0) or 10 to 18 (`from` 9) of a row of 18 values. */
-const nine = (values: number[], from: number) => values.slice(from, from + 9);
-
 /**
  * Cellule de score : 52 px, 44 px au moins (spec « Carte de score à quatre
  * joueurs ») ; au-delà, la carte défile dans son cadre (DO47).
@@ -33,7 +28,13 @@ const columnName = ({ name, playedOn }: SavedCard['lines'][number]) =>
     playedOn === undefined ? name : `${name}, ${formatDayMonth(playedOn)}`;
 
 /** Rangée de sous-total : 40 px, fond `surface-1`, coins de 8 px. */
-function SubtotalRow({ label, totals }: { label: string; totals: number[] }) {
+function SubtotalRow({
+    label,
+    totals,
+}: {
+    label: string;
+    totals: CellValue[];
+}) {
     return (
         <tr className="h-10 font-mono text-meta-12">
             <th
@@ -68,12 +69,11 @@ function SubtotalRow({ label, totals }: { label: string; totals: number[] }) {
  * « JEA…P » quand elles sont les mêmes (« Noms distincts sur la carte ») : la
  * colonne est alors annoncée par le nom complet. Un en-tête trop large pour sa
  * colonne est coupé par « … ». Sous le nom, la date courte du round quand une
- * partie virtuelle la donne (« 18 nov. »). À 320 px avec quatre joueurs, les
- * colonnes de score gardent 44 px et la carte défile dans son cadre (DO47). La
- * légende suit la carte.
+ * partie virtuelle la donne (« 18 nov. »). La légende suit la carte.
  */
 export function RoundScorecard({ card }: { card: SavedCard }) {
-    const pars = card.holes.map((hole) => hole.par);
+    const pars = withTotals(card.holes.map((hole) => hole.par));
+    const lines = card.lines.map((line) => withTotals(line.strokes));
     const headers = scorecardNames(card.lines.map((line) => line.name));
 
     return (
@@ -163,23 +163,19 @@ export function RoundScorecard({ card }: { card: SavedCard }) {
                                 </tr>
                                 {i === 8 ? (
                                     <SubtotalRow
-                                        label={`ALLER · PAR ${sum(nine(pars, 0))}`}
-                                        totals={card.lines.map((line) =>
-                                            sum(nine(line.strokes, 0)),
-                                        )}
+                                        label={`ALLER · PAR ${pars.out}`}
+                                        totals={lines.map((line) => line.out)}
                                     />
                                 ) : null}
                             </Fragment>
                         ))}
                         <SubtotalRow
-                            label={`RETOUR · PAR ${sum(nine(pars, 9))}`}
-                            totals={card.lines.map((line) =>
-                                sum(nine(line.strokes, 9)),
-                            )}
+                            label={`RETOUR · PAR ${pars.in}`}
+                            totals={lines.map((line) => line.in)}
                         />
                         <SubtotalRow
-                            label={`TOTAL · PAR ${sum(pars)}`}
-                            totals={card.lines.map((line) => sum(line.strokes))}
+                            label={`TOTAL · PAR ${pars.total}`}
+                            totals={lines.map((line) => line.total)}
                         />
                     </tbody>
                 </table>

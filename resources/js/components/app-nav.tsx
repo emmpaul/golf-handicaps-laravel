@@ -10,7 +10,7 @@ import { index as playersIndex } from '@/routes/players';
 import { index as roundsIndex } from '@/routes/rounds';
 
 /** Les quatre onglets de la barre, dans l'ordre du design (D4). */
-export const TABS = [
+const TABS = [
     { href: roundsIndex.url(), label: 'Rounds', icon: ListOrdered },
     { href: handicapsIndex.url(), label: 'Handicaps', icon: TrendingUp },
     { href: coursesIndex.url(), label: 'Parcours', icon: Flag },
