@@ -63,6 +63,7 @@ export default defineConfig({
         include: [
             'resources/js/**/*.test.{ts,tsx}',
             '.sandcastle/**/*.test.ts',
+            '.ai/skills/**/*.test.ts',
         ],
         setupFiles: ['resources/js/tests/setup.ts'],
         env: {

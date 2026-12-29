@@ -7,7 +7,7 @@ description: Lance l'application Golf Handicaps, la pilote comme un joueur dans 
 
 Toutes les commandes partent de la racine du dépôt. `drive` abrège `node .ai/skills/verify-golf-handicaps/scripts/drive.ts` : écrire la commande entière.
 
-Il n'y a qu'un port 80 et qu'une base : une seule vérification à la fois. Avant de commencer, lancer `drive doctor` : « navigateur » ✗ et un code 1 disent que la place est libre. Si « navigateur » est déjà ✓ sans que tu l'aies lancé, un autre agent pilote l'application : s'arrêter et le dire.
+Il n'y a qu'un port 80 et qu'une base : une seule vérification à la fois. Avant de commencer, lancer `drive doctor` : la place est libre quand il marque « navigateur » ✗ avec « Aucun navigateur n'écoute ». Si « navigateur » est déjà ✓ sans que tu l'aies lancé, un autre agent pilote l'application : s'arrêter et le dire.
 
 ## Launch
 

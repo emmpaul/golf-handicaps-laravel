@@ -8,6 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { parseArgs, parseEnv } from 'node:util';
 import { chromium } from 'playwright-core';
 import type {
+    Browser,
     CDPSession,
     ConsoleMessage,
     Locator,
@@ -59,6 +60,10 @@ function redact(text: string): string {
     return passcode === '' ? text : text.replaceAll(passcode, '••••');
 }
 
+function messageOf(error: unknown): string {
+    return error instanceof Error ? error.message : String(error);
+}
+
 function print(text: string): void {
     process.stdout.write(`${redact(text)}\n`);
 }
@@ -71,6 +76,38 @@ async function get(url: string): Promise<Response | null> {
     }
 }
 
+/** Un navigateur qui répond sans se laisser piloter ne se corrige pas comme un navigateur absent. */
+async function connect(): Promise<Browser> {
+    try {
+        return await chromium.connectOverCDP(CDP_URL, { timeout: 5000 });
+    } catch (error) {
+        const version = await get(`${CDP_URL}/json/version`);
+
+        if (version?.ok !== true) {
+            throw new Error(
+                `Aucun navigateur n'écoute sur ${CDP_URL} : make browser`,
+            );
+        }
+
+        const [cause] = messageOf(error).split('\n');
+
+        throw new Error(
+            `Un navigateur répond sur ${CDP_URL} mais refuse le pilotage : make browser-stop, puis make browser. S'il refuse encore, un autre programme tient le port : choisir un autre CDP_PORT. (${cause})`,
+        );
+    }
+}
+
+/** Ce qui empêche de piloter le navigateur, ou null. Se détache aussitôt, sans toucher à la page. */
+async function connectionFailure(): Promise<string | null> {
+    try {
+        await (await connect()).close();
+
+        return null;
+    } catch (error) {
+        return messageOf(error);
+    }
+}
+
 async function doctor(): Promise<boolean> {
     const expected = readFileSync(join(ROOT, 'version.txt'), 'utf8').trim();
     const up = await get(`${appUrl}/up`);
@@ -80,7 +117,7 @@ async function doctor(): Promise<boolean> {
         : 'aucune';
     const hot = existsSync(join(ROOT, 'public/hot'));
     const built = existsSync(join(ROOT, 'public/build/manifest.json'));
-    const browser = await get(`${CDP_URL}/json/version`);
+    const browserFailure = await connectionFailure();
 
     const points = [
         {
@@ -107,8 +144,8 @@ async function doctor(): Promise<boolean> {
         },
         {
             name: 'navigateur',
-            ok: browser?.ok === true,
-            detail: `rien n'écoute sur ${CDP_URL} : make browser`,
+            ok: browserFailure === null,
+            detail: browserFailure,
         },
     ];
 
@@ -344,15 +381,7 @@ async function drive(
     args: string[],
     options: ScopeOptions & { full?: boolean },
 ): Promise<void> {
-    let browser;
-
-    try {
-        browser = await chromium.connectOverCDP(CDP_URL, { timeout: 5000 });
-    } catch {
-        throw new Error(
-            `Aucun navigateur n'écoute sur ${CDP_URL} : make browser`,
-        );
-    }
+    const browser = await connect();
 
     try {
         const context = browser.contexts()[0];
@@ -514,8 +543,6 @@ async function main(): Promise<number> {
 try {
     process.exitCode = await main();
 } catch (error) {
-    process.stderr.write(
-        `${redact(error instanceof Error ? error.message : String(error))}\n`,
-    );
+    process.stderr.write(`${redact(messageOf(error))}\n`);
     process.exitCode = 1;
 }
