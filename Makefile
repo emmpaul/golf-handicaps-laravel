@@ -18,7 +18,7 @@ PNPM := $(if $(RUN),$(RUN) pnpm,pnpm)
 # Pas d'image laravelsail/php85-composer : l'image 8.4 installe vendor avec --ignore-platform-reqs.
 COMPOSER_BOOTSTRAP_IMAGE := laravelsail/php84-composer:latest
 
-.PHONY: help setup passcode-check up down dev dev-stop browser build migrate fresh demo data-save data-restore \
+.PHONY: help setup passcode-check up down dev dev-stop browser browser-stop build migrate fresh demo data-save data-restore \
 	openspec \
 	lint format analyse duplicates arch-test test-backend test-frontend test update-shards check \
 	pipeline factory commitlint changed-code wayfinder image image-smoke image-tags perf-probe
@@ -124,11 +124,7 @@ dev: ## Lance Vite avec rechargement à chaud dans le conteneur
 dev-stop: ## Arrête Vite, supprime public/hot et ferme le navigateur de make browser
 	@$(SAIL) exec laravel.test pkill -f '$(VITE_PROCESS)' || [ $$? -eq 1 ]
 	@rm -f public/hot
-	@if [ -f reports/browser/chrome.pid ]; then \
-		pid="$$(cat reports/browser/chrome.pid)"; \
-		if [ -n "$$pid" ] && ps -p "$$pid" -o comm= 2>/dev/null | grep -qiE 'chrom'; then \
-			kill "$$pid" && echo "Navigateur $$pid arrêté"; fi; \
-		rm -f reports/browser/chrome.pid; fi
+	@$(MAKE) --no-print-directory browser-stop
 
 browser: ## Lance un Chrome headless jetable sur l'hôte ; affiche BU_CDP_URL (CDP_PORT=9333, CHROME=binaire)
 	@url="http://127.0.0.1:$(CDP_PORT)"; \
@@ -148,6 +144,13 @@ browser: ## Lance un Chrome headless jetable sur l'hôte ; affiche BU_CDP_URL (C
 		sleep 0.5; \
 	done; \
 	echo "Chrome ne répond pas sur $$url après 15 s ; voir reports/browser/chrome.log" >&2; exit 1
+
+browser-stop: ## Ferme le navigateur de make browser, sans toucher à Vite
+	@if [ -f reports/browser/chrome.pid ]; then \
+		pid="$$(cat reports/browser/chrome.pid)"; \
+		if [ -n "$$pid" ] && ps -p "$$pid" -o comm= 2>/dev/null | grep -qiE 'chrom'; then \
+			kill "$$pid" && echo "Navigateur $$pid arrêté"; fi; \
+		rm -f reports/browser/chrome.pid; fi
 
 build: ## Compile les assets ; supprime un public/hot périmé
 	@if [ -f public/hot ]; then \

@@ -94,6 +94,8 @@ export type Host = CheckHost & {
     environmentProblem(): Promise<string | null>;
     hasPendingBackup(): boolean;
     restoreData(): Promise<CommandResult>;
+    /** Ferme le navigateur ouvert depuis le lancement, jamais celui du mainteneur. */
+    closeLeftoverBrowser: () => Promise<void>;
     head(): Promise<string>;
     /** Le commit d'`origin/main` d'où part la branche courante. */
     mergeBase(): Promise<string>;
@@ -1265,6 +1267,7 @@ export async function runPipeline(
         reason = ports.signal.aborted ? 'Interruption au clavier.' : message;
     } finally {
         restoration = await run.restoreData();
+        await ports.host.closeLeftoverBrowser();
     }
 
     if (reason === null && restoration === null) {
