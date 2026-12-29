@@ -18,15 +18,23 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 
 - [ ] 2.1 RED : ajouter `browser-stop` à la liste de « make help lists every documented target » dans `tests/Feature/MakefileHelpTest.php`. Preuve : `make test-backend FILES=tests/Feature/MakefileHelpTest.php` échoue en nommant `browser-stop`.
 - [ ] 2.2 GREEN : `Makefile` selon design D2, cible décrite « Ferme le navigateur de make browser, sans toucher à Vite » et ajoutée à `.PHONY`. Preuves : 2.1 passe ; `make browser-stop` sans navigateur lancé sort en 0.
-- [ ] 2.3 Sortir la vérification de `host.ts` sans changer son effet : `.sandcastle/browser.ts` exporte `createBrowserProbe({ make, readPid })`, qui lance encore `browser` puis `dev-stop`, et `host.ts` s'en sert. Preuve : `make test-frontend FILES=.sandcastle` passe.
-- [ ] 2.4 RED : `.sandcastle/browser.test.ts`, avec un faux `make` qui note les cibles et un faux PID (design D5). Preuve : les quatre cas échouent, parce que `dev-stop` est lancé.
+- [ ] 2.3 Sortir la vérification de `host.ts` sans changer son effet : `.sandcastle/browser.ts` exporte `createBrowserProbe({ make, readPid })`, qui rend `{ isAvailable }` et lance encore `browser` puis `dev-stop`. `host.ts` branche `isBrowserAvailable` dessus. Preuve : `make test-frontend FILES=.sandcastle` passe.
+- [ ] 2.4 RED : `.sandcastle/browser.test.ts`, avec un faux `make` qui note les cibles et un faux PID (design D5). Preuve : les quatre cas d'`isAvailable()` échouent parce que `dev-stop` est lancé, les deux de `closeLeftover()` parce que la fonction n'existe pas.
     - Chrome 100 ouvert à la création : disponible, cibles `['browser']`. Mutation : fermer sans comparer.
     - Rien à la création, `make browser` lance 200 : disponible, `['browser', 'browser-stop']`. Mutation : ne jamais fermer.
     - Rien à la création, une session laisse 300 : disponible, `['browser', 'browser-stop']`. Mutation : le PID de départ lu à chaque vérification.
     - Chrome absent : indisponible, `['browser']`. Mutation : rendre toujours vrai.
-- [ ] 2.5 GREEN : `createBrowserProbe` selon design D1. Preuves : 2.4 passe ; `git grep -n "dev-stop" .sandcastle` ne renvoie rien.
-- [ ] 2.6 `CHANGELOG.md`. `### Added` : « `make browser-stop`: closes the Chrome of `make browser` without stopping Vite; `make dev-stop` still does both. » `### Fixed` : « Pipeline: checking whether a browser is available no longer stops a running `make dev` nor closes a Chrome opened before the pipeline. » Preuve : les deux lignes sont dans le diff.
-- [ ] 2.7 `make format`, puis `make check` au vert. Commiter sous `fix(pipeline): leave vite and an open chrome alone when probing the browser`. Preuve : `git status` est vide.
+    - `closeLeftover()`, PID 100 à la création et à la fin : aucune cible. Mutation : fermer sans comparer.
+    - `closeLeftover()`, rien à la création, 300 à la fin : `['browser-stop']`. Mutation : passer par `isAvailable()`, qui lance `browser`.
+- [ ] 2.5 GREEN : `createBrowserProbe` selon design D1, avec dans `host.ts` un `make` en `ownGroup` pour la sonde. Preuves : 2.4 passe ; `git grep -n "dev-stop" .sandcastle` ne renvoie rien.
+- [ ] 2.6 RED : dans `fake-world.ts`, `leftoverBrowser: false` et le port `closeLeftoverBrowser()`, qui le remet à `false`. Dans `pipeline.test.ts`, une session d'apply met `leftoverBrowser` à `true` ; attendu après la commande : `false`. Preuve : les quatre cas échouent, `leftoverBrowser` vaut encore `true`.
+    - L'exécution réussit. Mutation : l'appel dans le `catch`.
+    - La session s'arrête sur une question. Mutation : l'appel à la fin du `try`.
+    - Ctrl+C pendant la session. Mutation : ne pas fermer quand `signal.aborted`.
+    - La restauration des données échoue. Mutation : fermer seulement si `restoration` vaut `null`.
+- [ ] 2.7 GREEN : `closeLeftoverBrowser()` dans le port `Host`, branché dans `host.ts` sur `closeLeftover`, et appelé dans le `finally` de `runPipeline` après `restoreData()` (design D1). Preuves : 2.6 passe ; `make test-frontend FILES=.sandcastle` passe.
+- [ ] 2.8 `CHANGELOG.md`. `### Added` : « `make browser-stop`: closes the Chrome of `make browser` without stopping Vite; `make dev-stop` still does both. » `### Fixed` : « Pipeline: checking whether a browser is available no longer stops a running `make dev` nor closes a Chrome opened before the pipeline; a Chrome left open by a session is closed when the run ends. » Preuve : les deux lignes sont dans le diff.
+- [ ] 2.9 `make format`, puis `make check` au vert. Commiter sous `fix(pipeline): leave vite and an open chrome alone when probing the browser`. Preuve : `git status` est vide.
 
 ## 3. Message de `drive` (BUG-1, design D3 et D5)
 
@@ -56,7 +64,7 @@ Chaque section finit par `make format`, `make check` au vert et un commit. Aprè
 ## 5. Vérification
 
 - [ ] 5.1 Passe navigateur avec le skill `verify-golf-handicaps`, jusqu'au nettoyage : `drive login`, `drive open /rounds`, puis toucher un lien de la barre d'onglets. Avant le nettoyage, relancer `drive doctor` et `drive snapshot`. Preuves : chaque commande sort en 0, la console est sans erreur, et la page ouverte est la même après `doctor`. Aucune page ne change : la carte du skill reste telle quelle.
-- [ ] 5.2 Prouver BUG-4 sur le poste, une fois la place libre. Lancer `make dev` en tâche de fond, sauf s'il tourne déjà, et `make browser`. Lancer ensuite `node --input-type=module -e "import { createHost } from './.sandcastle/host.ts'; console.log(await createHost(process.cwd(), 'reports/pipeline', { rename() {}, release() {} }).isBrowserAvailable())"`. Preuves : `true` s'affiche, `/json/version` répond encore sur 9333 et `public/hot` existe. Puis `make browser-stop` : le port 9333 ne répond plus et `public/hot` existe toujours. Relancer la même commande sans Chrome ouvert : `true`, et le port ne répond plus après. Arrêter Vite par `make dev-stop` seulement s'il a été lancé ici.
+- [ ] 5.2 Prouver BUG-4 sur le poste, une fois la place libre. Lancer `make dev` en tâche de fond, sauf s'il tourne déjà, et `make browser`. Lancer ensuite `node --input-type=module -e "import { createHost } from './.sandcastle/host.ts'; console.log(await createHost(process.cwd(), 'reports/pipeline', { rename() {}, release() {} }).isBrowserAvailable())"`. Preuves : `true` s'affiche, `/json/version` répond encore sur 9333 et `public/hot` existe. Puis `make browser-stop` : le port 9333 ne répond plus et `public/hot` existe toujours. Relancer la même commande sans Chrome ouvert : `true`, et le port ne répond plus après. Prouver ensuite la fermeture de fin d'exécution avec le même `createHost`, gardé dans `host` : sans Chrome ouvert, `await host.make('browser'); await host.closeLeftoverBrowser()` laisse le port muet ; avec un Chrome ouvert par `make browser` avant la commande, `await host.closeLeftoverBrowser()` seul le laisse répondre. Le fermer par `make browser-stop`. Arrêter Vite par `make dev-stop` seulement s'il a été lancé ici.
 - [ ] 5.3 Relire chaque scénario des quatre deltas et nommer sa preuve dans le compte rendu, avec le sort des 3 bogues et des 12 constats de l'issue. `make openspec ARGS="validate --all --strict"` et `make check` au vert sur le dernier état. Commiter les cases cochées sous `docs(openspec): tick the verification of the agent tooling`. Preuve : `git status` est vide.
 
 ## Workflow follow-up

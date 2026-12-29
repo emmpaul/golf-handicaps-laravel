@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Poste du mainteneur pendant la vérification du navigateur
-Quand il vérifie si un navigateur est disponible, le pipeline MUST NOT arrêter Vite, supprimer `public/hot`, ni fermer un navigateur ouvert avant son lancement. Il SHALL fermer le navigateur que cette vérification a ouvert, ou qu'une session a laissé ouvert.
+Quand il vérifie si un navigateur est disponible, le pipeline MUST NOT arrêter Vite, supprimer `public/hot`, ni fermer un navigateur ouvert avant son lancement. Il SHALL fermer alors le navigateur ouvert depuis son lancement, par cette vérification ou par une session. À la fin de l'exécution, succès, arrêt ou interruption compris, il SHALL fermer de même celui qu'une session a laissé ouvert.
 
 #### Scenario: Vite et navigateur déjà ouverts
 - **GIVEN** le mainteneur a lancé `make dev` et `make browser`
@@ -16,9 +16,24 @@ Quand il vérifie si un navigateur est disponible, le pipeline MUST NOT arrêter
 - **THEN** il l'annonce disponible, et le Chrome ouvert pour le savoir est fermé
 
 #### Scenario: Navigateur laissé par une session
-- **GIVEN** aucun navigateur n'était ouvert au lancement, et une session s'est arrêtée sans fermer le sien
+- **GIVEN** aucun navigateur n'était ouvert au lancement, et une session a fini sans fermer le sien
 - **WHEN** le pipeline vérifie le navigateur avant la session suivante
 - **THEN** ce Chrome est fermé, et la session suivante trouve la place libre
+
+#### Scenario: Reprise après une session arrêtée
+- **GIVEN** aucun navigateur n'était ouvert au lancement, et une session s'arrête sur une question en laissant le sien ouvert
+- **WHEN** le pipeline s'arrête, puis qu'on lance la commande de reprise
+- **THEN** ce Chrome est fermé avant la fin de la première commande, et la session reprise trouve la place libre
+
+#### Scenario: Session interrompue pendant la passe navigateur
+- **GIVEN** aucun navigateur n'était ouvert au lancement, et une session a ouvert le sien
+- **WHEN** on presse Ctrl+C, puis qu'on lance la commande de reprise
+- **THEN** ce Chrome est fermé avant la fin de la première commande, et la session reprise trouve la place libre
+
+#### Scenario: Navigateur du mainteneur à la fin de l'exécution
+- **GIVEN** le mainteneur a lancé `make browser` avant le pipeline
+- **WHEN** l'exécution se termine, par un succès ou par un arrêt
+- **THEN** ce Chrome reste ouvert
 
 ## MODIFIED Requirements
 
